@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Çalışma Merkezi</title>
+<link rel="manifest" href="/merkez/manifest.webmanifest">
+<link rel="icon" href="/merkez/simge-192.png">
+<link rel="apple-touch-icon" href="/merkez/simge-192.png">
+<meta name="theme-color" content="#D9120E">
+<style>
+  html,body{height:100%;margin:0}
+  body{background:#D9120E;color:#FCECD6;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;font-family:Georgia,'Times New Roman',serif;text-align:center;padding:24px;box-sizing:border-box}
+  .kana{font-size:64px;letter-spacing:.06em;line-height:1}
+  h1{font-weight:normal;font-style:italic;font-size:28px;margin:0}
+  a{color:#D9120E;background:#FCECD6;text-decoration:none;font:600 16px system-ui,-apple-system,sans-serif;padding:12px 22px;border-radius:12px}
+  p{margin:0;font:15px system-ui,-apple-system,sans-serif;opacity:.85}
+</style>
+</head>
+<body>
+  <div class="kana" aria-hidden="true">お帰り</div>
+  <h1>Çalışma Merkezi</h1>
+  <p id="durum">Açılıyor…</p>
+  <a id="ac" href="https://claude.ai/artifact/X8USmxFAmfoXPSGisie3vp">Aç</a>
+<script>
+  // Ana ekrandaki simgeden açılınca doğrudan uygulamaya geçer.
+  var hedef=document.getElementById('ac').href;
+  setTimeout(function(){location.replace(hedef)},350);
+</script>
+</body>
+</html>

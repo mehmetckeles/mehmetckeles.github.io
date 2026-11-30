@@ -1,6 +1,7 @@
 User-agent: *
 Allow: /
 Disallow: /panel/
+Disallow: /merkez/
 Disallow: /bizde/
 
 Sitemap: https://mehmetcihatkeles.com/sitemap.xml

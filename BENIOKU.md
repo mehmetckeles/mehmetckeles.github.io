@@ -86,3 +86,7 @@ Konaklama sayfasındaki listede bir köpeğin adına ilk dokunuş geliş sayıs�
 Profil herkese açıktır: ad, bugüne kadarki gelişlerin tarihi ve gece sayısı, toplamlar, en uzun kalış ve kayıtların Ocak 2022'den
 başladığını söyleyen not. Aile adı, telefon ve ileri tarihli rezervasyonlar çıkmaz. Veri herkese açık dağıtımın ?profil=kimlik
 yanıtından gelir (10 dakika önbellek). Gece sayıları "Misafir geçmişi"nin G sütunundan.
+
+## Çalışma Merkezi kapısı (/merkez/)
+
+mehmetcihatkeles.com/merkez: yalnızca Mehmet için, arama motorlarına kapalı. Telefonun ana ekranına kırmızı お帰り simgesiyle eklenebilsin diye var (merkez/manifest.webmanifest); açılınca Claude'daki "Hokairi Çalışma Merkezi" uygulamasına (https://claude.ai/artifact/X8USmxFAmfoXPSGisie3vp) geçer. Uygulamanın kendisi burada değil, Claude'da durur.
