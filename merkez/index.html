@@ -24,9 +24,12 @@
   <p id="durum">Açılıyor…</p>
   <a id="ac" href="https://claude.ai/artifact/X8USmxFAmfoXPSGisie3vp">Aç</a>
 <script>
-  // Ana ekrandaki simgeden açılınca doğrudan uygulamaya geçer.
+  // Ana ekrandaki simgeden açılınca doğrudan uygulamaya geçer;
+  // tarayıcıda açılınca bekler ki ⋮ menüsünden "Uygulamayı yükle" seçilebilsin.
   var hedef=document.getElementById('ac').href;
-  setTimeout(function(){location.replace(hedef)},350);
+  var uygulama=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+  if(uygulama){setTimeout(function(){location.replace(hedef)},300)}
+  else{document.getElementById('durum').textContent='Ana ekrana eklemek için ⋮ menüsünden “Uygulamayı yükle”yi seç.'}
 </script>
 </body>
 </html>
