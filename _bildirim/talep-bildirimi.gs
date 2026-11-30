@@ -402,7 +402,7 @@ function bildirim(t, tabloUrl) {
    Site bunu ayrı bir dağıtımla okur: Dağıt → Yeni dağıtım → Web uygulaması, Çalıştıran: ben, Erişim: Herkes.
    (Takvime işle bağlantıları imza ister; herkese açık dağıtım onları açmaz.) */
 function misafirlerJson() {
-  var on = CacheService.getScriptCache(), k = 'misafirler6-' + Utilities.formatDate(new Date(), 'Europe/Istanbul', 'yyyyMMdd');
+  var on = CacheService.getScriptCache(), k = 'misafirler7-' + Utilities.formatDate(new Date(), 'Europe/Istanbul', 'yyyyMMdd');
   var veri = on.get(k);
   if (!veri) {
     veri = JSON.stringify(bugunkuMisafirler());
@@ -438,6 +438,9 @@ function bugunkuMisafirler() {
     }).join(' ');
     kayit.renk = renkAdi(r ? r[1] : serbest);
     kayit.boy = boyAdi(b ? b[1] : serbest);
+    var kl = acik.match(/(?:^|\n|<br>)\s*kulak\s*:\s*([^\n<]+)/i);
+    kayit.kulak = kulakAdi(kl ? kl[1] : serbest);
+    if (!kayit.kulak) delete kayit.kulak;
     if (!kayit.renk) delete kayit.renk;
     if (!kayit.boy) delete kayit.boy;
     var km = acik.match(/(?:^|\n|<br>)\s*kimlik\s*:\s*([^\n<]+)/i);
@@ -458,6 +461,13 @@ function renkAdi(x) {
   for (var i = 0; i < l.length; i++) if (t.indexOf(l[i]) > -1) return l[i];
   if (/kahve/.test(t)) return 'kahverengi';
   if (/altin|golden/.test(t)) return 'sari';
+  return undefined;
+}
+// kulak: "Kulak: düşük/dik" satırı ya da serbest yazıdaki ırk adından
+function kulakAdi(x) {
+  var t = sade(x);
+  if (/\b(dusuk|sarkik|yatik)/.test(t) || /cocker|spaniel|beagle|basset|golden|labrador|retriever|setter|pointer|dachshund|teckel|bloodhound|cavalier|maltese|malti|shih|pudel|poodle|kanis/.test(t)) return 'dusuk';
+  if (/\bdik\b/.test(t) || /husky|kurdu|malinois|corgi|chihuahua|shiba|akita|spitz|pomeranian|french|fransiz|yorkshire|westie/.test(t)) return 'dik';
   return undefined;
 }
 function boyAdi(x) { var t = sade(x); return /\b(kucuk|mini|minik)/.test(t) ? 'kucuk' : /\b(buyuk|iri)\b/.test(t) ? 'buyuk' : /\borta\b/.test(t) ? 'orta' : undefined; }
