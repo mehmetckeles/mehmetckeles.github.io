@@ -402,7 +402,7 @@ function bildirim(t, tabloUrl) {
    Site bunu ayrı bir dağıtımla okur: Dağıt → Yeni dağıtım → Web uygulaması, Çalıştıran: ben, Erişim: Herkes.
    (Takvime işle bağlantıları imza ister; herkese açık dağıtım onları açmaz.) */
 function misafirlerJson() {
-  var on = CacheService.getScriptCache(), k = 'misafirler5-' + Utilities.formatDate(new Date(), 'Europe/Istanbul', 'yyyyMMdd');
+  var on = CacheService.getScriptCache(), k = 'misafirler6-' + Utilities.formatDate(new Date(), 'Europe/Istanbul', 'yyyyMMdd');
   var veri = on.get(k);
   if (!veri) {
     veri = JSON.stringify(bugunkuMisafirler());
@@ -431,8 +431,15 @@ function bugunkuMisafirler() {
     // açıklamadaki "Renk: …" ve "Boy: …" satırları (yalnız bu iki bilgi siteye çıkar)
     var acik = ev.getDescription() || '', kayit = { ad: ad, tur: tur, kalan: kalan, yeni: gun(bas) === 0 };
     var r = acik.match(/(?:^|\n|<br>)\s*renk\s*:\s*([^\n<]+)/i), b = acik.match(/(?:^|\n|<br>)\s*boy\s*:\s*([^\n<]+)/i);
-    if (r) kayit.renk = renkAdi(r[1]);
-    if (b) kayit.boy = boyAdi(b[1]);
+    // etiket yoksa serbest yazıdan oku ("Orta boy, kahverengi, Cocker" gibi);
+    // otomatik aktarım satırı ve kimlik satırı hariç
+    var serbest = acik.replace(/<br\s*\/?>/gi, '\n').split('\n').filter(function (s) {
+      return !/aktarıldı|^\s*kimlik\s*:/i.test(s);
+    }).join(' ');
+    kayit.renk = renkAdi(r ? r[1] : serbest);
+    kayit.boy = boyAdi(b ? b[1] : serbest);
+    if (!kayit.renk) delete kayit.renk;
+    if (!kayit.boy) delete kayit.boy;
     var km = acik.match(/(?:^|\n|<br>)\s*kimlik\s*:\s*([^\n<]+)/i);
     kayit._kimlik = km ? sade(km[1]) : null;
     kayit._bas = Utilities.formatDate(bas, 'Europe/Istanbul', 'yyyy-MM-dd');
@@ -453,7 +460,7 @@ function renkAdi(x) {
   if (/altin|golden/.test(t)) return 'sari';
   return undefined;
 }
-function boyAdi(x) { var t = sade(x); return /kucuk|mini|minik/.test(t) ? 'kucuk' : /buyuk|iri/.test(t) ? 'buyuk' : /orta/.test(t) ? 'orta' : undefined; }
+function boyAdi(x) { var t = sade(x); return /\b(kucuk|mini|minik)/.test(t) ? 'kucuk' : /\b(buyuk|iri)\b/.test(t) ? 'buyuk' : /\borta\b/.test(t) ? 'orta' : undefined; }
 
 /* ---------- Kaçıncı gelişi ----------
    Geçmiş (Ocak 2022 – Ekim 2026) bu tablonun "Misafir geçmişi" sekmesinde: bir köpek bir satır,

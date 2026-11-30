@@ -84,7 +84,7 @@
   }
   window.mckYuz=yuz;   /* köpek profili sayfası da aynı yüzü çizer */
   if(!rozet&&!liste) return;
-  var k='mck-misafir6', simdi=Date.now(), bugun=new Date().toDateString();
+  var k='mck-misafir7', simdi=Date.now(), bugun=new Date().toDateString();
   try{ var o=JSON.parse(sessionStorage.getItem(k)||'null'); if(o&&o.gun===bugun&&simdi-o.t<600000){ ciz(o.v); return; } }catch(e){}
   fetch(U).then(function(r){return r.json()}).then(function(v){
     try{ sessionStorage.setItem(k,JSON.stringify({t:simdi,gun:bugun,v:v})); }catch(e){}
