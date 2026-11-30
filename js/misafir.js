@@ -8,7 +8,7 @@
   var KOPEK={
     'kaju':{renk:'kahverengi',boy:'orta'},
     'dobi':{renk:'beyaz-siyah',boy:'orta'}, 'dobby':{renk:'beyaz-siyah',boy:'orta'},
-    'cedric':{renk:'beyaz',boy:'orta'}, 'karamel':{renk:'kahverengi',boy:'orta'}
+    'cedric':{renk:'beyaz',boy:'orta'}, 'karamel':{renk:'kahverengi',boy:'orta',kulak:'dusuk'}
   };
   var RENKLER={ 'kahverengi':['#8A5A2E','#5C3818'], 'beyaz':['#FBF8F2','#E2D9CB'], 'beyaz-siyah':['#FBF8F2','#1E1A18',1],
     'siyah':['#2B2522','#151110'], 'gri':['#9A8F86','#5E554F'], 'sari':['#E0B25A','#A97A26'], 'krem':['#F1E3C8','#C9A877'], 'kizil':['#B9643A','#7A3A1C'] };
@@ -20,16 +20,21 @@
     for(var i=0;i<RENK.length;i++){ var r=(h+i)%RENK.length; if(!dolu[r]){ dolu[r]=1; return secim[ad]=[r,k]; } }
     return secim[ad]=[h%RENK.length,k]; }
   function yuz(ad,x){   /* x: takvimden gelen renk/boy (varsa tablodan önce gelir) */
-    var tablo=KOPEK[ad.toLocaleLowerCase('tr-TR')]||{}, bilgi={renk:(x&&x.renk)||tablo.renk, boy:(x&&x.boy)||tablo.boy}, s=sec(ad), kulak=s[1];
+    var tablo=KOPEK[ad.toLocaleLowerCase('tr-TR')]||{}, bilgi={renk:(x&&x.renk)||tablo.renk, boy:(x&&x.boy)||tablo.boy, kulak:(x&&x.kulak)||tablo.kulak}, s=sec(ad),
+      kulak=bilgi.kulak==='dusuk'?3:bilgi.kulak==='dik'?1:s[1];
     var r=(bilgi.renk&&RENKLER[bilgi.renk])||RENK[s[0]], leke=!!r[2], koyu=(r[0]==='#2B2522');
     var boy=bilgi.boy==='kucuk'?' kucuk':bilgi.boy==='buyuk'?' buyuk':'';
     var g=koyu?'#F6F1E7':'#1A1512';
     var k = kulak===0 ? '<ellipse cx="13" cy="25" rx="7" ry="13" transform="rotate(18 13 25)" fill="'+r[1]+'"/><ellipse cx="51" cy="25" rx="7" ry="13" transform="rotate(-18 51 25)" fill="'+r[1]+'"/>'
           : kulak===1 ? '<path d="M12 22 L16 4 L28 16Z" fill="'+r[1]+'"/><path d="M52 22 L48 4 L36 16Z" fill="'+r[1]+'"/>'
-          : '<path d="M10 18 Q12 6 24 12 Q18 22 14 30Z" fill="'+r[1]+'"/><path d="M54 18 Q52 6 40 12 Q46 22 50 30Z" fill="'+r[1]+'"/>';
+          : kulak===2 ? '<path d="M10 18 Q12 6 24 12 Q18 22 14 30Z" fill="'+r[1]+'"/><path d="M54 18 Q52 6 40 12 Q46 22 50 30Z" fill="'+r[1]+'"/>'
+          : '';
+    /* düşük kulak (cocker, beagle…): başın iki yanından aşağı sarkar, ucu dalgalı tüy */
+    var sarkik = kulak===3 ? '<path d="M21 17 Q10 17 8 30 Q6 44 8 52 Q10 56 13 53 Q15 57 18 53 Q21 55 22 49 Q24 36 21 17Z" fill="'+r[1]+'"/>'
+          +'<path d="M43 17 Q54 17 56 30 Q58 44 56 52 Q54 56 51 53 Q49 57 46 53 Q43 55 42 49 Q40 36 43 17Z" fill="'+r[1]+'"/>' : '';
     var lekeSvg = leke ? '<ellipse cx="38.5" cy="30" rx="7.5" ry="6.5" fill="'+r[1]+'" transform="rotate(-15 38.5 30)"/><path d="M18 22 Q24 15 30 19 Q25 23 22 29Z" fill="'+r[1]+'"/>' : '';
     return '<svg class="yuz'+boy+'" viewBox="0 0 64 64" aria-hidden="true">'+k
-      +'<circle cx="32" cy="34" r="20" fill="'+r[0]+'"/>'+lekeSvg
+      +'<circle cx="32" cy="34" r="20" fill="'+r[0]+'"/>'+lekeSvg+sarkik
       +'<ellipse cx="32" cy="43" rx="10" ry="8" fill="'+(koyu?'#4A403A':(r[0]==='#FBF8F2'?'#EFE6D8':'#FFF8EC'))+'" opacity=".9"/>'
       +'<circle cx="25" cy="32" r="2.6" fill="'+g+'"/>'+(leke?'<circle cx="39" cy="32" r="3.4" fill="#FBF8F2"/>':'')+'<circle cx="39" cy="32" r="2.6" fill="'+g+'"/>'
       +'<circle cx="25.8" cy="31.2" r=".8" fill="#fff"/><circle cx="39.8" cy="31.2" r=".8" fill="#fff"/>'
@@ -84,7 +89,7 @@
   }
   window.mckYuz=yuz;   /* köpek profili sayfası da aynı yüzü çizer */
   if(!rozet&&!liste) return;
-  var k='mck-misafir7', simdi=Date.now(), bugun=new Date().toDateString();
+  var k='mck-misafir8', simdi=Date.now(), bugun=new Date().toDateString();
   try{ var o=JSON.parse(sessionStorage.getItem(k)||'null'); if(o&&o.gun===bugun&&simdi-o.t<600000){ ciz(o.v); return; } }catch(e){}
   fetch(U).then(function(r){return r.json()}).then(function(v){
     try{ sessionStorage.setItem(k,JSON.stringify({t:simdi,gun:bugun,v:v})); }catch(e){}
