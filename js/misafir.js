@@ -8,7 +8,7 @@
   var KOPEK={
     'kaju':{renk:'kahverengi',boy:'orta'},
     'dobi':{renk:'beyaz-siyah',boy:'orta'}, 'dobby':{renk:'beyaz-siyah',boy:'orta'},
-    'cedric':{renk:'beyaz',boy:'orta'}
+    'cedric':{renk:'beyaz',boy:'orta'}, 'karamel':{renk:'kahverengi',boy:'orta'}
   };
   var RENKLER={ 'kahverengi':['#8A5A2E','#5C3818'], 'beyaz':['#FBF8F2','#E2D9CB'], 'beyaz-siyah':['#FBF8F2','#1E1A18',1],
     'siyah':['#2B2522','#151110'], 'gri':['#9A8F86','#5E554F'], 'sari':['#E0B25A','#A97A26'], 'krem':['#F1E3C8','#C9A877'], 'kizil':['#B9643A','#7A3A1C'] };
