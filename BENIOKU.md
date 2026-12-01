@@ -44,6 +44,8 @@ Her değişiklikten sonra uçtan uca test: depo klasöründe `python3 -m http.se
 
 mehmetcihatkeles.com/panel: yalnızca Mehmet için, arama motorlarına kapalı (robots.txt ve noindex) paylaşım paneli; bilerek sade tutuluyor (Ailelere: Konaklama ve ücret, Tanışma formu, Ön rezervasyon formu, Ödeme; Okumaya: Köpeksel Bilgiler Okulası, Tarihten Köpekler'in günün yazısı). Sayfaların listesi panel/index.html içindeki G nesnesinde; yeni bir sayfa eklenince oraya bir satır eklenir. Tarihten Köpekler'in en yeni yazısını articles.json'dan kendisi bulur. Ana ekrana eklenebilir (panel/manifest.webmanifest).
 
+Panelin en üstünde "Evdekiler · hesabı hazırla": bugün evde olan köpekler, gidiş gününe göre sıralı. Bırakış ve alış günü "Misafirler" takviminden gelir (misafirlerJson'daki giris/cikis; cikis = kaydın son günü); açıklamada "alış … 17.00" yazıyorsa alış saati de oradan gelir (alis), yoksa 19:00. Mehmet yalnız saati seçer; "Hesabı hazırla" ödeme sayfasını /odeme/?hazirla&giris&cikis&saat ile dolu açar, aile adını orada yazar. Herkese açık uçta aile adı yine yoktur.
+
 ## Talep bildirimi
 
 Ön rezervasyon ve tanışma formları Google Form'a, oradan Drive'daki "Site talepleri · mehmetcihatkeles.com" tablosuna düşer. Tabloya bağlı "Talep bildirimi" adlı Apps Script (Uzantılar → Apps Script) her yeni satırda cihatk@gmail.com'a "Yeni talep · Ad Soyad · …" başlıklı bir e-posta yollar: ad, telefon, köpek, tarihler, ayrıntılar ve hazır mesajla WhatsApp'ı açan "WhatsApp'ta yanıtla" düğmesi. Kodun bir kopyası _bildirim/talep-bildirimi.gs; değişiklik önce orada yapılır, sonra Apps Script'e yapıştırılır. kur() tetikleyiciyi ve iki takvimi kurar, sonTalebiGonder() son talep için bildirimi yeniden yollar.
