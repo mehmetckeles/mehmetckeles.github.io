@@ -402,7 +402,7 @@ function bildirim(t, tabloUrl) {
    Site bunu ayrı bir dağıtımla okur: Dağıt → Yeni dağıtım → Web uygulaması, Çalıştıran: ben, Erişim: Herkes.
    (Takvime işle bağlantıları imza ister; herkese açık dağıtım onları açmaz.) */
 function misafirlerJson() {
-  var on = CacheService.getScriptCache(), k = 'misafirler7-' + Utilities.formatDate(new Date(), 'Europe/Istanbul', 'yyyyMMdd');
+  var on = CacheService.getScriptCache(), k = 'misafirler8-' + Utilities.formatDate(new Date(), 'Europe/Istanbul', 'yyyyMMdd');
   var veri = on.get(k);
   if (!veri) {
     veri = JSON.stringify(bugunkuMisafirler());
@@ -446,6 +446,11 @@ function bugunkuMisafirler() {
     var km = acik.match(/(?:^|\n|<br>)\s*kimlik\s*:\s*([^\n<]+)/i);
     kayit._kimlik = km ? sade(km[1]) : null;
     kayit._bas = Utilities.formatDate(bas, 'Europe/Istanbul', 'yyyy-MM-dd');
+    // panelin "hesabı hazırla" listesi için: bırakış ve alış günü (alış = son - 1 gün), açıklamada yazıyorsa alış saati
+    kayit.giris = kayit._bas;
+    kayit.cikis = Utilities.formatDate(new Date(son.getTime() - 864e5 + 12 * 36e5), 'Europe/Istanbul', 'yyyy-MM-dd');
+    var al = acik.match(/alı[şs][^\n<]*?(\d{1,2})[.:](\d{2})/i);
+    if (al && +al[1] < 24) kayit.alis = ('0' + al[1]).slice(-2) + ':' + al[2];
     liste.push(kayit);
   });
   try { gelisSayilari(c, liste); } catch (hata) { console.log('geliş sayısı: ' + hata); }

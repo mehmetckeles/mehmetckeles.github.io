@@ -32,6 +32,18 @@ body{padding-bottom:48px}
 .kalem button.pay{background:var(--hl);color:var(--hl-ink);border-color:var(--hl-ink)}
 .ek{grid-column:1/-1;margin-top:4px}
 .ek .git{display:inline-block}
+.cik{display:grid;grid-template-columns:48px 1fr;gap:4px 12px;align-items:center;padding:14px 0;border-top:1px solid var(--rule)}
+.cik:last-child{border-bottom:1px solid var(--rule)}
+.cik .yuz{grid-row:1/span 2;width:44px;height:44px}
+.cik .yuz.kucuk{width:36px;height:36px}.cik .yuz.buyuk{width:48px;height:48px}
+.cik b{font-family:var(--display);font-weight:500;font-size:var(--t-metin);color:var(--ink)}
+.cik .ne{font-family:var(--mono);font-size:var(--t-etiket);color:var(--muted)}
+.cik .ne em{font-style:normal;color:var(--ink)}
+.cik .is{grid-column:1/-1;display:flex;gap:10px;align-items:center;margin-top:8px}
+.cik label{font-family:var(--mono);font-size:var(--t-etiket);color:var(--muted)}
+.cik input[type=time]{font-family:var(--display);font-size:var(--t-kucuk);color:var(--ink);background:transparent;border:1px solid var(--rule);border-radius:6px;padding:8px 10px}
+.cik .git{margin-left:auto;font-family:var(--display);font-size:var(--t-kucuk);font-weight:500;color:var(--hl-ink);background:var(--hl);border:1px solid var(--hl-ink);border-radius:99px;padding:9px 14px;text-decoration:none;white-space:nowrap}
+.cik-bos{color:var(--muted);font-size:var(--t-kucuk);padding:14px 0;border-top:1px solid var(--rule)}
 .not{margin-top:30px;color:var(--muted);font-size:var(--t-kucuk);line-height:1.6}
 </style>
 </head>
@@ -39,6 +51,7 @@ body{padding-bottom:48px}
 <main class="pn">
   <div class="pn-ust"><img src="/img/portre-kucuk.jpg" alt=""><div><h1>Panel</h1><p>Paylaşmak için bağlantılar</p></div><button class="theme pn-tema" type="button" data-theme-toggle>Gece</button></div>
 
+  <section class="grup"><p class="label">Evdekiler · hesabı hazırla</p><div id="g-cikis"><p class="cik-bos">Takvimden alınıyor…</p></div></section>
   <section class="grup"><p class="label">Ailelere</p><div id="g-aile"></div></section>
   <section class="grup"><p class="label">Okumaya</p><div id="g-oku"></div></section>
 
@@ -99,6 +112,40 @@ body{padding-bottom:48px}
     d.ayarla('/tarihten/#/'+son.slug, son.title);
     d.querySelector('.ad').textContent='Tarihten Köpekler · '+son.title;
   }).catch(function(){ document.querySelector('#bugun .yol').textContent='şu an alınamadı'; });
+})();
+</script>
+<script src="../js/misafir.js?v=9"></script>
+<script>
+/* Evdeki köpekler: bırakış/alış günleri "Misafirler" takviminden gelir; yalnız saat seçilir,
+   "Hesabı hazırla" ödeme sayfasını bu tarihlerle dolu açar (?hazirla&giris&cikis&saat). */
+(function(){
+  var U='https://script.google.com/macros/s/AKfycbwKtB63l09gq7bLoSmVAFuQLSMHf54G9StF38-EkFIHp2IwLJDZESgdLMna8PoAlIDb/exec?misafir=1';
+  var AY=['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'], GUN=['Pazar','Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartesi'];
+  var kap=document.getElementById('g-cikis');
+  function g(t){ var d=new Date(t+'T12:00'); return d.getDate()+' '+AY[d.getMonth()]; }
+  function ne(x){
+    var gece=Math.round((new Date(x.cikis+'T12:00')-new Date(x.giris+'T12:00'))/864e5);
+    var gidis=x.kalan<=0?'<em>bugün gidiyor</em>':x.kalan===1?'<em>yarın gidiyor</em>':g(x.cikis)+' '+GUN[new Date(x.cikis+'T12:00').getDay()]+' gidiyor';
+    return gece<=0 ? 'gündüz · '+g(x.giris) : g(x.giris)+' → '+g(x.cikis)+' · '+gece+' gece · '+gidis;
+  }
+  function satir(x){
+    var d=document.createElement('div'); d.className='cik';
+    d.innerHTML=(window.mckYuz?window.mckYuz(x.ad,x):'<span></span>')+'<b></b><span class="ne"></span>'
+      +'<div class="is"><label>Alış saati <input type="time" step="900"></label><a class="git">Hesabı hazırla →</a></div>';
+    d.querySelector('b').textContent=x.ad;
+    d.querySelector('.ne').innerHTML=ne(x);
+    var s=d.querySelector('input'), a=d.querySelector('.git');
+    s.value=x.alis||'19:00';
+    function yol(){ a.href='/odeme/?hazirla&giris='+x.giris+'&cikis='+x.cikis+'&saat='+(s.value||'19:00'); }
+    s.addEventListener('input',yol); s.addEventListener('change',yol); yol();
+    return d;
+  }
+  fetch(U+'&t='+Date.now()).then(function(r){return r.json()}).then(function(v){
+    var m=((v&&v.misafirler)||[]).filter(function(x){return x.giris&&x.cikis});
+    kap.innerHTML='';
+    if(!m.length){ kap.innerHTML='<p class="cik-bos">Bugün evde köpek yok.</p>'; return; }
+    m.sort(function(a,b){return a.cikis<b.cikis?-1:a.cikis>b.cikis?1:0}).forEach(function(x){ kap.appendChild(satir(x)); });
+  }).catch(function(){ kap.innerHTML='<p class="cik-bos">Takvime şu an ulaşılamadı.</p>'; });
 })();
 </script>
 </body>
