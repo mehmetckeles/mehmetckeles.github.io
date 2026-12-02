@@ -152,7 +152,7 @@ a.ne-kart:active{transform:scale(.99)}
 .ah-boylar{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:6px;font-size:var(--t-kucuk);color:#fff;opacity:.95}
 .ah-boylar b{font-family:var(--mono);font-size:var(--t-etiket);letter-spacing:.1em;font-weight:500;background:#F3FF53;color:#151515;padding:3px 10px;border-radius:99px}
 .ah-boylar i{font-style:normal;flex-basis:100%}
-.ah-boylar b.ah-b2{background:rgba(255,255,255,.16);color:#fff;text-transform:uppercase;margin-left:0}
+.ah-boylar-2 b{background:rgba(255,255,255,.16);color:#fff}
 .ah-boy{font-family:var(--mono);font-size:var(--t-etiket);letter-spacing:.1em;text-transform:uppercase;background:#F3FF53;color:#151515;padding:3px 10px;border-radius:99px;font-weight:500}
 .ah-boy-2{background:rgba(255,255,255,.16);color:#fff}
 .ah-ne{font-family:var(--display);font-size:var(--t-metin);color:#fff;line-height:1.35}
