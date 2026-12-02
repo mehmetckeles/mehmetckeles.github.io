@@ -132,3 +132,19 @@ a.ne-kart:active{transform:scale(.99)}
 .ne-kart.secili span{color:var(--hl-ink);opacity:.75}
 .ne-kart.aka{background:#BC002D;border-color:#BC002D;color:#FFF}
 .ne-kart.aka span{color:#FFF;opacity:.85}
+
+/* Aralık 2026 tanışma hediyesi (tanisma-gorusmesi); 31 Aralık'tan sonra kaldırılır */
+.aralik-hediye{border:1px solid var(--ink);border-radius:20px;padding:18px 20px 6px;margin:0 0 30px;background:var(--paper-2)}
+.aralik-hediye .label{margin:0 0 8px}
+.ah-baslik{font-family:var(--display);font-weight:500;font-size:var(--t-ara);line-height:1.2;letter-spacing:-.015em;color:var(--ink);margin:0 0 10px}
+.ah-liste{list-style:none;margin:0;padding:0}
+.ah-liste li{display:grid;grid-template-columns:1fr;gap:2px;padding:12px 0;border-top:1px solid var(--rule)}
+.ah-boy{font-family:var(--mono);font-size:var(--t-etiket);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.ah-ne{font-family:var(--display);font-size:var(--t-metin);color:var(--ink)}
+.ah-ne strong{font-weight:600}
+.ah-not{font-size:var(--t-kucuk);color:var(--ink-2)}
+@media(min-width:720px){
+  .aralik-hediye{padding:22px 28px 8px}
+  .ah-liste li{grid-template-columns:150px 1fr;column-gap:20px;align-items:baseline}
+  .ah-liste li .ah-not{grid-column:2}
+}
