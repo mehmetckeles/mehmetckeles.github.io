@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Ev hâli · deneme · Mehmet Cihat Keleş</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;1,400&family=Poppins:ital,wght@0,300;0,400;0,500;0,600;1,300&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/site.css">
+<style>
+:root{--paper:#F6F6F2;--paper-2:#EEEEE8;--ink:#151515;--ink-2:#3A3A36;--muted:#6B6B64;--rule:#D9D9D1;--hl:#F3FF53;--hl-ink:#151515;
+  --display:"Poppins",system-ui,sans-serif;--serif:"Lora",Georgia,serif;--mono:"IBM Plex Mono",ui-monospace,monospace;--pad:clamp(20px,5vw,40px)}
+body{background:var(--paper);color:var(--ink);font-family:var(--serif);margin:0}
+.eh{max-width:36rem;margin:0 auto;padding:clamp(28px,7vw,56px) var(--pad) 64px}
+.eh .label{font-family:var(--mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.eh h1{font-family:var(--display);font-weight:300;font-size:clamp(2.35rem,10vw,3.6rem);line-height:1.06;letter-spacing:-.025em;margin:14px 0 0}
+.eh h1 b{font-weight:600}
+.hl{background:linear-gradient(transparent 14%,var(--hl) 14%,var(--hl) 90%,transparent 90%);color:var(--hl-ink);padding:0 .12em}
+.eh .an{margin-top:10px}
+.cumleler{list-style:none;margin:28px 0 0;padding:0;display:flex;flex-direction:column;gap:10px}
+.cumleler li{font-family:var(--display);font-size:clamp(1.15rem,4.6vw,1.4rem);line-height:1.4;color:var(--ink)}
+.cumleler li.yok{color:var(--muted)}
+.bolum{margin-top:44px}
+.bolum h2{font-family:var(--display);font-weight:500;font-size:clamp(1.3rem,3.6vw,1.6rem);margin:0 0 14px}
+.izgara{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.kart{border:1px solid var(--rule);border-radius:16px;padding:16px 18px}
+.kart .deger{font-family:var(--display);font-weight:500;font-size:clamp(1.5rem,6.5vw,1.9rem);line-height:1.2;margin-top:8px;font-variant-numeric:tabular-nums}
+.kart .deger small{font-weight:300;font-size:.6em;margin-left:2px}
+.genis{grid-column:1/-1}
+.cizelge{margin-top:10px}
+.cizelge svg{display:block;width:100%;height:auto}
+.cizelge text{font-family:var(--mono);font-size:10px;fill:var(--muted)}
+.notlar p{color:var(--ink-2);line-height:1.7;margin:0}
+.notlar .label{display:block;margin-top:14px}
+.dis{padding:40px var(--pad);color:var(--muted);font-family:var(--display)}
+</style>
+</head>
+<body>
+<main class="eh" id="eh" hidden>
+  <p class="label" id="tarih">—</p>
+  <h1>Ev <b class="hl">hâli</b></h1>
+  <p class="label an" id="son">—</p>
+
+  <ul class="cumleler">
+    <li id="c-sic">—</li>
+    <li id="c-dis" hidden></li>
+    <li id="c-hava" hidden></li>
+  </ul>
+
+  <section class="bolum">
+    <h2>Şimdi</h2>
+    <div class="izgara">
+      <div class="kart"><span class="label">Köpek hizasında</span><div class="deger" id="k-sic">—</div></div>
+      <div class="kart"><span class="label">Nem</span><div class="deger" id="k-nem">—</div></div>
+      <div class="kart"><span class="label">Dışarıda</span><div class="deger" id="k-dis">—</div></div>
+      <div class="kart"><span class="label">Pencere</span><div class="deger" id="k-pen">—</div></div>
+    </div>
+  </section>
+
+  <section class="bolum">
+    <h2>Bugün</h2>
+    <div class="izgara">
+      <div class="kart genis"><span class="label">Toplam havalandırma · bugün</span><div class="deger" id="k-hava">—</div>
+        </div>
+      <div class="kart genis"><span class="label">Köpek hizasında sıcaklık · son 24 saat</span>
+        <div class="cizelge" id="sicaklik-grafigi"></div></div>
+    </div>
+  </section>
+
+  <section class="bolum notlar">
+    <h2>Gözlem notları</h2>
+    <p>Ses ölçümü henüz başlamadı.</p>
+    <p>Partikül ölçümü henüz başlamadı.</p>
+    <span class="label">Deneme sayfası · sessiz gözlem dönemi</span>
+  </section>
+</main>
+<p class="dis" id="dis" hidden>Şu an ölçüm alınamıyor.</p>
+
+<script>
+(function () {
+  var KAYNAK = 'https://evhali.cihatk.workers.dev/ozet';
+  var AYLAR = ['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
+  var GUNLER = ['Pazar','Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartesi'];
+  var nf = new Intl.NumberFormat('tr-TR', { maximumFractionDigits: 1 });
+  var ESKI = 15 * 60000;
+  var $ = function (id) { return document.getElementById(id); };
+  var sayi = function (v) { return (typeof v === 'number' && isFinite(v)) ? v : null; };
+  var zmn = function (v) { var t = Date.parse(v); return isFinite(t) ? t : null; };
+  var tazeMi = function (t) { if (t === null) return false; var f = Date.now() - t; return f >= -60000 && f <= ESKI; };
+
+  function yaz(o) {
+    var simdi = new Date();
+    $('tarih').textContent = simdi.getDate() + ' ' + AYLAR[simdi.getMonth()] + ', ' + GUNLER[simdi.getDay()];
+    var alindi = o ? zmn(o.alindi) : null;
+    var servisTaze = tazeMi(alindi);
+    var t = o ? sayi(o.sicaklik) : null, n = o ? sayi(o.nem) : null, d = o ? sayi(o.disari) : null, hv = o ? sayi(o.havalandirma_dk) : null;
+    var tT = servisTaze && t !== null && tazeMi(zmn(o.sicaklik_zaman));
+    var tN = servisTaze && n !== null && tazeMi(zmn(o.nem_zaman));
+    var yas = alindi === null ? null : Math.floor((simdi - alindi) / 60000);
+    $('son').textContent = (servisTaze && yas !== null) ? 'son gözlem ' + (yas < 1 ? 'az önce' : yas + ' dakika önce') : 'şu an ölçüm yok';
+
+    $('c-sic').textContent = tT ? 'Köpek hizasında ' + nf.format(t) + '°.' : 'Sıcaklık: şu an ölçüm yok.';
+    $('c-sic').className = tT ? '' : 'yok';
+    var dGoster = servisTaze && d !== null;
+    $('c-dis').hidden = !dGoster; if (dGoster) $('c-dis').textContent = 'Dışarısı ' + nf.format(d) + '°.';
+    var hvGoster = servisTaze && hv !== null && hv >= 5;
+    $('c-hava').hidden = !hvGoster; if (hvGoster) $('c-hava').textContent = 'Ev bugün ' + Math.round(hv) + ' dakika havalandı.';
+
+    $('k-sic').innerHTML = tT ? nf.format(t) + '<small>°C</small>' : '—';
+    $('k-nem').textContent = tN ? '%' + nf.format(n) : '—';
+    $('k-dis').innerHTML = dGoster ? nf.format(d) + '<small>°C</small>' : '—';
+    $('k-pen').textContent = servisTaze && o.pencere === 'acik' ? 'Açık' : servisTaze && o.pencere === 'kapali' ? 'Kapalı' : '—';
+    $('k-hava').innerHTML = (servisTaze && hv !== null) ? Math.round(hv) + '<small> dakika</small>' : '—';
+    grafik(o, tT);
+  }
+
+  var NS = 'http://www.w3.org/2000/svg';
+  function ek(s, tag, at, txt) { var e = document.createElementNS(NS, tag); for (var k in at) e.setAttribute(k, at[k]); if (txt) e.textContent = txt; s.appendChild(e); return e; }
+  function grafik(o, tT) {
+    var el = $('sicaklik-grafigi');
+    var son = Date.now(), bas = son - 24 * 3600000;
+    var iz = (o && Array.isArray(o.iz) ? o.iz : []).map(function (p) { return { z: zmn(p.z), v: sayi(p.t) }; })
+      .filter(function (p) { return p.z !== null && p.z >= bas; });
+    var gecerli = iz.filter(function (p) { return p.v !== null; });
+    if (gecerli.length < 2) { el.textContent = 'Grafik için henüz yeterli ölçüm yok; birkaç ölçümden sonra belirir.'; return; }
+    var W1 = 330, H2 = 170, ust = 10, alt = 24, sol = 30;
+    var vmin = Math.min.apply(null, gecerli.map(function (p) { return p.v; })) - .3, vmax = Math.max.apply(null, gecerli.map(function (p) { return p.v; })) + .3;
+    var x = function (z) { return sol + (z - bas) / (son - bas) * (W1 - sol - 8); };
+    var y = function (v) { return ust + (vmax - v) / (vmax - vmin) * (H2 - ust - alt); };
+    var s = document.createElementNS(NS, 'svg'); s.setAttribute('viewBox', '0 0 ' + W1 + ' ' + H2);
+    s.setAttribute('role', 'img'); s.setAttribute('aria-label', 'Son 24 saatte köpek hizasındaki sıcaklık');
+    var adim = (vmax - vmin) > 2.5 ? 1 : .5;
+    for (var v = Math.ceil(vmin / adim) * adim; v <= vmax; v += adim) {
+      ek(s, 'line', { x1: sol, x2: W1 - 8, y1: y(v), y2: y(v), stroke: 'var(--rule)', 'stroke-width': 1 });
+      ek(s, 'text', { x: sol - 6, y: y(v) + 3, 'text-anchor': 'end' }, nf.format(v) + '°');
+    }
+    // Ölçüm yoksa ya da iki ölçüm arası 15 dakikayı aşarsa çizgi kesilir.
+    var d = '', onceki = null;
+    iz.forEach(function (p) {
+      if (p.v === null) { onceki = null; return; }
+      if (!onceki || p.z - onceki.z > ESKI) d += ' M' + x(p.z) + ',' + y(p.v);
+      else d += ' L' + x(p.z) + ',' + y(p.v);
+      onceki = p;
+    });
+    ek(s, 'path', { d: d.trim(), fill: 'none', stroke: 'var(--ink)', 'stroke-width': 1.6, 'stroke-linejoin': 'round' });
+    if (tT && onceki) ek(s, 'circle', { cx: x(onceki.z), cy: y(onceki.v), r: 4, fill: 'var(--hl)', stroke: 'var(--ink)', 'stroke-width': 1.2 });
+    for (var tt = Math.ceil(bas / 21600000) * 21600000; tt <= son; tt += 21600000) {
+      ek(s, 'text', { x: x(tt), y: H2 - 6, 'text-anchor': 'middle' }, String(new Date(tt).getHours()).padStart(2, '0') + ':00');
+    }
+    el.replaceChildren(s);
+  }
+
+  function yukle() {
+    fetch(KAYNAK, { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then(function (o) { $('eh').hidden = false; $('dis').hidden = true; yaz(o); })
+      .catch(function () { $('eh').hidden = false; $('dis').hidden = true; yaz(null); });
+  }
+  yukle();
+  setInterval(yukle, 60000);
+})();
+</script>
+</body>
+</html>

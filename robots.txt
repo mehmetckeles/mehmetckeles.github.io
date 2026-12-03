@@ -3,6 +3,7 @@ Allow: /
 Disallow: /panel/
 Disallow: /merkez/
 Disallow: /bizde/
+Disallow: /deneme-panel/
 
 Sitemap: https://mehmetcihatkeles.com/sitemap.xml
 Disallow: /kopek/
