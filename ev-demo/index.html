@@ -439,6 +439,9 @@ footer {
   .detail-time { margin-top:6px; }
   .measure { padding:6px 9px; }
 }
+#entryReplay,#entrySkip{position:absolute;bottom:12px;left:14px;z-index:8;background:var(--paper);border:1px solid var(--rule);border-radius:8px;padding:9px 12px;min-height:40px;font:10px var(--mono)}
+#entryWelcome{position:absolute;top:12%;left:50%;transform:translateX(-50%);z-index:7;background:var(--paper);color:var(--ink);padding:8px 16px;border-radius:8px;font-size:clamp(22px,5vw,34px);letter-spacing:-.04em;white-space:nowrap;pointer-events:none;box-shadow:0 4px 20px #15151518}
+#entryWelcome strong{background:var(--yellow);font-weight:500}
 </style>
 </head>
 
@@ -460,6 +463,9 @@ footer {
   </header>
 
   <main id="stage">
+<button id="entryReplay" hidden>Kapıdan gir</button>
+<button id="entrySkip" hidden>Geç →</button>
+<div id="entryWelcome" hidden>Hoş <strong>geldiniz</strong>.</div>
 
     <span class="stage-label" id="stageLabel">
       Evin temsili görünümü
@@ -1325,6 +1331,47 @@ box(gate, 0.84, 0.08, 0.08,
 
 gate.rotation.y = -0.65;
 
+// Independent introductory facade: never included in the interior bounds.
+const entryScene = group(scene);
+entryScene.visible=false;
+const brick='#A65E43', grey='#BAC1C4', trim='#F5F2E9';
+box(entryScene,11.6,.34,9.4,'#D8CCBA',0,-.06,.55,.15);
+box(entryScene,10.4,.12,2.9,'#A8BC92',0,.18,3.55,.10);
+box(entryScene,9.8,5.6,6.8,grey,-.05,3.03,-.65,.06);
+box(entryScene,10.05,.18,7.05,'#898D8C',-.05,5.92,-.65,.05);
+box(entryScene,.64,1.1,.72,brick,-1.1,6.45,-1.9,.04);
+box(entryScene,.82,.14,.88,'#754A37',-1.1,7.02,-1.9,.03);
+for(const x of [.1,2.65])box(entryScene,1.48,5.45,.08,brick,x,3.0,2.80,.02);
+for(const y of [1.85,4.55]){
+  for(const x of [-3.0,.1,2.65]){
+    const bay=x===-3.0,w=bay?2.65:1.08,h=1.42,z=bay?3.04:2.89;
+    box(entryScene,w+.16,h+.18,bay?.45:.12,trim,x,y,z,.03);
+    box(entryScene,w,h,.05,'#A9C2C9',x,y,z+(bay?.24:.08),.01);
+    for(const f of (bay?[-.33,0,.33]:[0]))box(entryScene,.055,h,.05,trim,x+w*f,y,z+(bay?.28:.12),.008);
+    box(entryScene,w,.06,.05,trim,x,y+.3,z+(bay?.28:.12),.008);
+    if(bay)box(entryScene,w+.18,.60,.42,brick,x,y-1.03,z,.03);
+  }
+}
+// Open gap aligned with the existing garden path.
+for(const [x,w] of [[-1.9,7.8],[4.65,1.35]]){
+ box(entryScene,w,.91,.30,brick,x,.69,4.63,.04);
+ box(entryScene,w,.60,.24,'#418052',x,1.44,4.63,.04);
+}
+const entryGate=group(entryScene,3.85,.23,4.63);
+box(entryGate,1.8,1.3,.09,'#39413E',-.9,.65,0,.03);
+for(const x of [1.98,3.85])box(entryScene,.22,1.78,.35,brick,x,1.04,4.63,.03);
+box(entryScene,12,.09,1.15,'#D5D0C6',0,.02,5.5,.04);
+box(entryScene,12,.08,3.4,'#51565C',0,-.03,7.75,.04);
+for(let i=0;i<4;i++)box(entryScene,.65,.055,.36,'#E0D7C6',2.75,.27,3.0+i*.44,.04);
+const entryRain=group(entryScene); const entrySnow=group(entryScene); const entryFog=group(entryScene);
+const entryDrops=[],entryFlakes=[];
+for(let i=0;i<36;i++){
+ const x=-5+10*((i*0.618)%1), z=3.35+4*((i*.381)%1);
+ entryDrops.push(box(entryRain,.025,.23,.025,'#A7C6E8',x,2,z,.008));
+ entryFlakes.push(oval(entrySnow,'#FFFFFF',x,2,z,.055,.055,.055));
+}
+const mistMat=new THREE.MeshBasicMaterial({color:0xE4E8E8,transparent:true,opacity:.13,depthWrite:false});
+for(let i=0;i<5;i++){const m=new THREE.Mesh(new THREE.SphereGeometry(1,12,8),mistMat);m.scale.set(2,.22,.6);m.position.set(-4+i*2,1.0,5.4);entryFog.add(m);}
 const weatherGroup = group(scene, 0, 0, 0);
 const cloudGroup = group(weatherGroup, -0.3, 0, -0.8);
 const rainDrops = [];
@@ -1872,6 +1919,52 @@ const V=(x,y,z)=>new THREE.Vector3(x,y,z);
 const rig={position:V(0,0,0),look:V(0,0,0),fov:35};
 let flight=null;
 let previousSelection=null;
+// Intro uses its own path and visibility. Existing sensor flights stay untouched.
+let entry=null;
+const entryKey='evhali-entry-v022';
+function entrySeen(){try{return localStorage.getItem(entryKey)==='1';}catch{return false;}}
+function rememberEntry(){try{localStorage.setItem(entryKey,'1');}catch{}}
+function syncEntryButton(){ $('entryReplay').hidden=!!entry||!!state.selected; }
+function entryFinish(){
+ if(!entry)return;
+ entry=null;renderer.domElement.style.opacity="1";entryScene.visible=false;house.visible=true;weatherGroup.visible=true;
+ $('entryWelcome').hidden=true;$('entrySkip').hidden=true;
+ $('stageLabel').hidden=false;$('footerHint').textContent='Sensörlere dokunun.';
+ rememberEntry();snap(finalView(null));syncEntryButton();
+}
+function entryStart(){
+ if(entry||state.selected)return;
+ if(reducedMotion){rememberEntry();return;}
+ flight=null;entry={start:performance.now()};
+ entryScene.visible=true;house.visible=false;weatherGroup.visible=false;
+ $('stageLabel').hidden=true;$('entryWelcome').hidden=false;$('entrySkip').hidden=false;
+ $('footerHint').textContent='';syncEntryButton();
+ for(const id of ['floorMarker','airMarker','soundMarker','windowMarker'])$(id).hidden=true;
+ entryUpdate();
+}
+function entryUpdate(){
+ const t=THREE.MathUtils.clamp((performance.now()-entry.start)/3600,0,1);
+ const aspect=state.width/state.height;
+ const smooth=x=>{x=THREE.MathUtils.clamp(x,0,1);return x*x*(3-2*x);};
+ // Keep the street facade in its own unscaled coordinate system.
+ const start=node(V(1.1,3.5,Math.max(17,10.5/Math.max(.35,aspect))),V(0,3.15,1.1),40);
+ const door=node(V(2.75,1.75,5.15),V(2.75,1.5,2.1),52);
+ const inside=node(worldPoint(V(2.75,2.0,3.55)),worldPoint(V(-.6,1.0,-.5)),60);
+ const end=finalView(null);
+ entryGate.rotation.y=-Math.PI*.48*smooth((t-.15)/.35);
+ const outside=t<.48;
+ entryScene.visible=outside;house.visible=!outside;weatherGroup.visible=!outside;
+ if(outside){const q=smooth((t-.13)/.35);rig.position.lerpVectors(start.eye,door.eye,q);rig.look.lerpVectors(start.look,door.look,q);rig.fov=THREE.MathUtils.lerp(start.fov,door.fov,q);}
+ else{const q=smooth((t-.48)/.52);rig.position.lerpVectors(inside.eye,end.eye,q);rig.look.lerpVectors(inside.look,end.look,q);rig.fov=Math.exp(THREE.MathUtils.lerp(Math.log(inside.fov),Math.log(end.fov),q));}
+ // A brief paper-colored dissolve conceals the cutaway transition.
+ const fade=Math.max(0,1-Math.abs(t-.48)/.065);renderer.domElement.style.opacity=String(1-fade);
+ $('entryWelcome').hidden=t>.35;
+ const sky=skyData();entryRain.visible=sky.durum==='yagmur';entrySnow.visible=sky.durum==='kar';entryFog.visible=sky.durum==='sis';
+ for(let i=0;i<entryDrops.length;i++){entryDrops[i].position.y=5.8-((t*28+i*.83)%5.6);entryFlakes[i].position.y=5.8-((t*5+i*.83)%5.6);}
+ if(t>=1)entryFinish();
+}
+$('entryReplay').addEventListener('click',entryStart);
+$('entrySkip').addEventListener('click',()=>{entryFinish();renderer.domElement.style.opacity='1';});
 const VISITS={
   floor:{eye:V(-2.98,1.02,.40),look:V(-4.53,.70,.35),entry:V(-.7,1.75,3.15),inside:V(-1.7,1.55,.85),fov:43},
   air:{eye:V(3.38,1.97,-2.05),look:V(3.36,1.98,-3.65),entry:V(2.85,1.75,3.15),inside:V(2.85,1.65,.15),fov:44},
@@ -1961,13 +2054,15 @@ function resize(){
   if(changed && flight){flight=null;snap(finalView(state.selected));}
   renderer.setSize(state.width,state.height,false);
   if(!state.cameraReady){snap(finalView(state.selected));state.cameraReady=true;}
+  else if(entry){}
   else if(flight){flight.nodes[flight.nodes.length-1]=finalView(state.selected);}
   else snap(finalView(state.selected));
   camera.updateProjectionMatrix();
 }
 const observer=new ResizeObserver(resize);observer.observe(stage);
 function updateCamera(dt){
-  if(flight){
+  if(entry){entryUpdate();}
+  else if(flight){
     const f=flight;f.t+=dt;
     while(f.t>=f.durations[f.i]){
       f.t-=f.durations[f.i];f.i++;
@@ -1999,7 +2094,7 @@ function updateMarkers() {
   const placed=[];
   for (const [id, element] of markers) {
 
-    if (flight || (state.selected && state.selected !== id)) {
+    if (entry || flight || (state.selected && state.selected !== id)) {
       element.hidden = true;
       continue;
     }
@@ -2040,6 +2135,7 @@ function updateMarkers() {
 }
 
 function showSensor(id) {
+  if(entry)return;
   if (state.selected === id) {
     closeSensor();
     return;
@@ -2047,6 +2143,7 @@ function showSensor(id) {
 
   const from=state.selected;
   state.selected = id;
+  syncEntryButton();
 
   $("detail").hidden = false;
   $("homeButton").hidden = false;
@@ -2068,6 +2165,7 @@ function closeSensor() {
   if(!state.selected)return;
   const from=state.selected;
   state.selected = null;
+  syncEntryButton();
 
   $("detail").hidden = true;
   $("homeButton").hidden = true;
@@ -2093,7 +2191,7 @@ $("closeDetail").addEventListener("click", closeSensor);
 $("homeButton").addEventListener("click", closeSensor);
 
 document.addEventListener("keydown", event => {
-  if (event.key === "Escape") closeSensor();
+  if (event.key === "Escape") {if(entry){entryFinish();renderer.domElement.style.opacity="1";}else closeSensor();}
 });
 
 // Also support tapping the actual 3D device.
@@ -2118,6 +2216,7 @@ renderer.domElement.addEventListener("pointerup", event => {
   down = null;
 
   if (movement > 9) return;
+  if(entry){entryFinish();renderer.domElement.style.opacity="1";return;}
 
   const rect = renderer.domElement.getBoundingClientRect();
 
@@ -2306,6 +2405,8 @@ $("exampleBtn").addEventListener("click", () => {
 
 applyEV(window.EV, initialDemo);
 resize();
+syncEntryButton();
+if(!entrySeen()&&!reducedMotion)entryStart();
 
 let elapsed = 0;
 
