@@ -127,7 +127,7 @@ body{background:var(--paper);color:var(--ink);font-family:var(--serif);margin:0}
       .filter(function (p) { return p.z !== null && p.z >= bas; });
     var gecerli = iz.filter(function (p) { return p.v !== null; });
     if (gecerli.length < 2) { el.textContent = 'Grafik için henüz yeterli ölçüm yok; birkaç ölçümden sonra belirir.'; return; }
-    var W1 = 330, H2 = 170, ust = 10, alt = 24, sol = 30;
+    var W1 = 330, H2 = 170, ust = 10, alt = 24, sol = 42;
     var vmin = Math.min.apply(null, gecerli.map(function (p) { return p.v; })) - .3, vmax = Math.max.apply(null, gecerli.map(function (p) { return p.v; })) + .3;
     var x = function (z) { return sol + (z - bas) / (son - bas) * (W1 - sol - 8); };
     var y = function (v) { return ust + (vmax - v) / (vmax - vmin) * (H2 - ust - alt); };
