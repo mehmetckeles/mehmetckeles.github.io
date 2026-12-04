@@ -888,7 +888,7 @@ for(const [x,w] of [[-3.05,1.88],[-.85,1.45]]){backWallPart(x,w,0,.93);backWallP
 wallZ(-4.93,-4.80,6.45); wallZ(1.87,-4.80,6.45,.30);
 wallX(-3.12,-1.57,3.62,.30); // open salon-to-hall passage at right
 wallX(3.28,-1.57,2.95,2.75); // mirror wall, behind corridor
-wallZ(-1.22,-.72,1.70,.30);wallZ(4.92,-.72,1.70,.30);
+wallZ(-1.22,-.72,1.70,.30);wallZ(4.92,-1.43,.28,.30);wallZ(4.92,-.03,.28,.30);
 wallX(4.18,.13,1.45,.30);wallX(-.91,.13,.60,.30);
 wallZ(-1.30,1.19,2.10,.30);wallZ(1.85,1.19,2.10,.30);wallZ(3.67,1.19,2.10,.30);
 wallX(.28,2.27,3.12,.30);wallX(2.77,2.27,1.75,.28);
@@ -896,7 +896,7 @@ wallX(.28,2.27,3.12,.30);wallX(2.77,2.27,1.75,.28);
 function closedDoor(x,z){box(house,.88,1.95,.09,"#563B2E",x,FLOOR_Y+.975,z,.025);box(house,.64,.85,.025,"#40342E",x,FLOOR_Y+1.34,z+.055,.018);oval(house,"#B5A17C",x+.29,FLOOR_Y+.92,z+.075,.045,.035,.025);}
 closedDoor(4.12,-1.46);
 // Low cutaway threshold marks the exterior door without blocking the view.
-box(house,1.35,.05,.16,"#654638",2.77,FLOOR_Y+.025,2.25,.02);
+box(house,.16,.05,1.12,"#654638",4.92,FLOOR_Y+.025,-.75,.02);
 // Tiled corridor grid.
 for(let x=-1;x<4.8;x+=.48)box(house,.012,.008,1.62,"#BEB6AA",x,FLOOR_Y+.005,-.72,0);
 for(let z=-1.4;z<.1;z+=.40)box(house,5.95,.008,.012,"#BEB6AA",1.85,FLOOR_Y+.005,z,0);
@@ -924,48 +924,94 @@ function windowFrame(x, width, height = 1.35) {
   return g;
 }
 
-// Monitored salon window: frame stays fixed, two leaves swing inward.
-const salonWindow = group(house,-3.05,FLOOR_Y+0.93+1.35/2,backZ+0.13);
-const ww=1.88, wh=1.35;
-for(const x of [-ww/2,ww/2]) box(salonWindow,.09,wh+.12,.18,"#FAF7EE",x,0,0);
-for(const y of [-wh/2,wh/2]) box(salonWindow,ww+.1,.09,.18,"#FAF7EE",0,y,0);
-const sashes=[];
-for(const side of [-1,1]) {
-  const hinge=group(salonWindow,side*(ww/2-.07),0,.06);
-  const cx=-side*(ww/4-.035), sw=ww/2-.08;
-  // Light blue glass is visible only in the moving leaf, not across the opening.
-  box(hinge,sw-.08,wh-.15,.035,P.blue,cx,0,0,.012);
-  for(const xx of [cx-sw/2,cx+sw/2]) box(hinge,.065,wh-.08,.10,"#FAF7EE",xx,0,.02);
-  for(const yy of [-(wh-.08)/2,0,(wh-.08)/2]) box(hinge,sw,.065,.10,"#FAF7EE",cx,yy,.02);
-  box(hinge,.035,.15,.055,"#777A72",cx-side*(sw/2-.10),0,.085,.012);
-  sashes.push({hinge,side});
+// Salon windows now face the attached front garden / street side.
+const SALON_WINDOW_Z = backZ + .13;
+const SALON_WINDOW_XS = [-3.05, -.85];
+
+function createSalonWindow(x, openable = false) {
+  const g = group(house, x, FLOOR_Y + 0.93 + 1.35 / 2, SALON_WINDOW_Z);
+  const localWW = openable ? 1.88 : 1.45;
+  const localWH = 1.35;
+
+  for (const x of [-localWW / 2, localWW / 2]) {
+    box(g, 0.09, localWH + 0.12, 0.18, '#FAF7EE', x, 0, 0);
+  }
+  for (const y of [-localWH / 2, localWH / 2]) {
+    box(g, localWW + 0.10, 0.09, 0.18, '#FAF7EE', 0, y, 0);
+  }
+
+  // Soft outdoor plane behind the opening.
+  // The real miniature garden is visible through the opening.
+
+  // Iron bars seen from inside and outside.
+  for (let i = -2; i <= 2; i++) {
+    box(g, 0.028, localWH - 0.12, 0.03, '#5D605E', i * 0.29, 0, -0.12, 0.005);
+  }
+
+  let windowData = { group: g, sashes: [], curtainRail: null, curtainLeft: null, curtainRight: null };
+
+  if (openable) {
+    const localSashes = [];
+    for (const side of [-1, 1]) {
+      const hinge = group(g, side * (localWW / 2 - 0.07), 0, 0.06);
+      const cx = -side * (localWW / 4 - 0.035);
+      const sw = localWW / 2 - 0.08;
+      box(hinge, sw - 0.08, localWH - 0.15, 0.035, P.blue, cx, 0, 0, 0.012);
+      for (const xx of [cx - sw / 2, cx + sw / 2]) {
+        box(hinge, 0.065, localWH - 0.08, 0.10, '#FAF7EE', xx, 0, 0.02);
+      }
+      for (const yy of [-(localWH - 0.08) / 2, 0, (localWH - 0.08) / 2]) {
+        box(hinge, sw, 0.065, 0.10, '#FAF7EE', cx, yy, 0.02);
+      }
+      box(hinge, 0.035, 0.15, 0.055, '#777A72', cx - side * (sw / 2 - 0.10), 0, 0.085, 0.012);
+      localSashes.push({ hinge, side });
+    }
+    const rail = group(g, 0, localWH / 2 + 0.08, 0.10);
+    box(rail, localWW + 0.24, 0.05, 0.05, '#E7DDCB', 0, 0, 0, 0.02);
+    const leftCurtain = group(rail, -0.52, -0.66, 0.03);
+    const rightCurtain = group(rail, 0.52, -0.66, 0.03);
+    box(leftCurtain, 0.40, 1.28, 0.03, '#F4EEE1', 0, 0, 0, 0.02);
+    box(rightCurtain, 0.40, 1.28, 0.03, '#F4EEE1', 0, 0, 0, 0.02);
+
+    windowData = {
+      group: g,
+      sashes: localSashes,
+      curtainRail: rail,
+      curtainLeft: leftCurtain,
+      curtainRight: rightCurtain
+    };
+  } else {
+    box(g, localWW - 0.12, localWH - 0.12, 0.035, P.blue, 0, 0, 0, 0.012);
+    box(g, 0.065, localWH, 0.12, '#FAF7EE', 0, 0, 0.05);
+    box(g, localWW, 0.065, 0.12, '#FAF7EE', 0, 0, 0.05);
+  }
+
+  return windowData;
 }
-// An outdoor view behind the opening (no fake readings).
-box(salonWindow,ww-.12,wh-.12,.025,"#B9CDAA",0,0,-.19,.01);
-const curtainRail = group(salonWindow, 0, wh/2 + 0.08, 0.10);
-box(curtainRail, ww + 0.24, 0.05, 0.05, "#E7DDCB", 0, 0, 0, 0.02);
-const curtainLeft = group(curtainRail, -0.52, -0.66, 0.03);
-const curtainRight = group(curtainRail, 0.52, -0.66, 0.03);
-box(curtainLeft, 0.40, 1.28, 0.03, "#F4EEE1", 0, 0, 0, 0.02);
-box(curtainRight, 0.40, 1.28, 0.03, "#F4EEE1", 0, 0, 0, 0.02);
-let windowAngle=0;
-function animateWindow(dt, elapsed=0) {
-  const goal=window.EV.pencere?.durum==='acik' ? Math.PI*.43 : 0;
-  windowAngle=THREE.MathUtils.lerp(windowAngle,goal,reducedMotion?1:1-Math.exp(-dt*5));
-  for(const {hinge,side} of sashes) hinge.rotation.y=side*windowAngle;
-  const sway = (window.EV.pencere?.durum==='acik' ? 0.12 : 0.03) * Math.sin(elapsed * 1.8);
-  curtainLeft.rotation.z = -0.05 + sway;
-  curtainRight.rotation.z = 0.05 + sway * 0.85;
-  salonWindow.visible=true;
+
+const salonWindowInfo = createSalonWindow(SALON_WINDOW_XS[0], true);
+const salonWindow = salonWindowInfo.group;
+const ww = 1.88, wh = 1.35;
+const sashes = salonWindowInfo.sashes;
+const curtainRail = salonWindowInfo.curtainRail;
+const curtainLeft = salonWindowInfo.curtainLeft;
+const curtainRight = salonWindowInfo.curtainRight;
+// Pencere: açıkken kanatlar açılır, perde kıpırdar (V0.2.5'teki davranış).
+let windowAngle = 0;
+function animateWindow(dt, elapsed = 0) {
+  const acik = window.EV.pencere?.durum === 'acik';
+  const goal = acik ? Math.PI * .43 : 0;
+  windowAngle = THREE.MathUtils.lerp(windowAngle, goal, reducedMotion ? 1 : 1 - Math.exp(-dt * 5));
+  for (const { hinge, side } of sashes) hinge.rotation.y = side * windowAngle;
+  const sway = (acik ? 0.12 : 0.03) * Math.sin(elapsed * 1.8);
+  if (curtainLeft) curtainLeft.rotation.z = -0.05 + sway;
+  if (curtainRight) curtainRight.rotation.z = 0.05 + sway * 0.85;
 }
-windowFrame(-.85, 1.45);
+const secondSalonWindow = createSalonWindow(SALON_WINDOW_XS[1], false).group;
 
-
-
-// Radiator beneath the second window, simple ironwork.
+// Radiator kept in the salon, shifted beneath the front garden-facing window line.
 box(house,1.32,.62,.17,"#F4F2EB",-.85,FLOOR_Y+.39,-7.79,.025);
 for(let i=0;i<10;i++)box(house,.055,.51,.04,"#E1DED7",-1.42+i*.125,FLOOR_Y+.39,-7.68,.01);
-for(const x of [-3.05,-.85])for(let i=-2;i<=2;i++)box(house,.026,1.22,.025,"#595C5C",x+i*.29,FLOOR_Y+1.60,-8.00,.005);
 const sofa = group(house, -0.65, FLOOR_Y, -5.55);
 sofa.rotation.y = -Math.PI / 2;
 
@@ -1137,83 +1183,54 @@ plant(-4.43,-2.20,.65);plant(-4.45,-3.05,.60);
    06 — LITTLE GARDEN
 ===================================================== */
 
-// Attached garden, compact across the front of the dining room and entry.
-const garden = group(house,1.10,0,-.58);
-garden.scale.x=.60;
-box(garden,11.6,.42,2.36,"#D8CCBA",0,-.02,3.87,.13);
-// A strip of garden in front of the open house.
-
-box(garden, 10.45, 0.12, 1.88,
-    P.grass, 0, 0.18, 3.78, 0.12);
-
-// Walking path.
-
-for (let i = 0; i < 4; i++) {
-  box(
-    garden,
-    0.68, 0.055, 0.35,
-    "#DBD4C3",
-    2.75, 0.27, 2.98 + i * 0.44, 0.08
-  );
+// Coordinates follow the approved plan: +x right, +z down; street at -z.
+const gardenBrick='#A65E43', hedge='#4D8757';
+const garden=group(house,-1.50,0,-9.25);
+box(garden,6.80,.42,2.55,'#D8CCBA',0,-.02,.02,.08);
+box(garden,6.72,.12,2.30,P.grass,0,.18,0,.05);
+for(const [x,z,r] of [[-2.85,-.50,.36],[-2.18,.52,.30],[2.78,-.52,.37],[2.23,.55,.28]]){
+ oval(garden,'#7C9C69',x,.45,z,r,r*.72,r*.83);
+ oval(garden,'#97B483',x+.13,.52,z-.10,r*.66,r*.60,r*.65);
 }
-
-// Low wooden garden fence.
-
-for (let i = 0; i < 13; i++) {
-  const x = -5.03 + i * 0.83;
-
-  if (x > 2.1 && x < 3.5) continue;
-
-  box(garden, 0.12, 0.48, 0.12,
-      P.timber, x, 0.43, 4.63, 0.025);
+for(let i=0;i<7;i++){
+ const x=-1.5+i*.45;
+ cylinder(garden,.018,.018,.23,'#648858',x,.35,-.82);
+ oval(garden,i%2?'#D9A37F':'#E5D58C',x,.48,-.82,.085,.07,.085);
 }
-
-box(garden, 7.0, 0.09, 0.08,
-    P.timber, -1.56, 0.52, 4.63);
-
-box(garden, 1.34, 0.09, 0.08,
-    P.timber, 4.3, 0.52, 4.63);
-
-// Shrubs.
-
-for (const [x, z, size] of [
-  [-4.65, 3.55, 0.54],
-  [-3.75, 4.10, 0.41],
-  [4.57, 3.62, 0.50],
-  [3.85, 4.22, 0.35]
-]) {
-  oval(garden, "#7C9C69", x, 0.48, z,
-       size, size * 0.72, size * 0.83);
-
-  oval(garden, "#97B483",
-       x + size * 0.28, 0.56, z - 0.12,
-       size * 0.66, size * 0.60, size * 0.65);
+// Continuous stepped street wall, leaving only the arched entrance open.
+for(const [left,right,h] of [[-4.9,-2.45,.66],[-2.45,.0,.80],[0,2.45,.94],[2.45,4.95,1.08]]){
+ const w=right-left,x=(left+right)/2;
+ box(house,w,h,.30,gardenBrick,x,.19+h/2,-10.60,.025);
+ box(house,w,.43,.24,hedge,x,.19+h+.215,-10.60,.025);
 }
-
-// Colorful miniature flowers.
-
-for (let i = 0; i < 7; i++) {
-  const x = -3.3 + i * 0.36;
-  const z = 4.18 + Math.sin(i * 2) * 0.12;
-
-  cylinder(garden, 0.018, 0.018, 0.23,
-           "#648858", x, 0.36, z);
-
-  oval(garden, i % 2 ? "#D9A37F" : "#E5D58C",
-       x, 0.49, z, 0.085, 0.07, 0.085);
+// Raised street landing and descending side passage, continuous to the hall.
+const sideWalk=group(house,5.625,0,0);
+box(sideWalk,1.35,.40,10.75,'#D8CCBA',0,-.02,-5.225,.06);
+const descent=[[-10.60,-8.30,.83],[-8.30,-7.85,.68],[-7.85,-7.40,.53],[-7.40,-6.95,.38],[-6.95,.10,.23]];
+for(const [z1,z2,y] of descent){
+ const h=y+.18;
+ box(sideWalk,1.35,h,z2-z1,'#E5D8BF',0,y-h/2,(z1+z2)/2,.025);
 }
-
-// A visible open entrance gate.
-
-const gate = group(garden, 2.18, FLOOR_Y, 2.76);
-
-box(gate, 0.12, 0.7, 0.12,
-    P.timber, 0, 0.35, 0);
-
-box(gate, 0.84, 0.08, 0.08,
-    P.timber, 0.42, 0.55, 0);
-
-gate.rotation.y = -0.65;
+for(const [z1,z2,y] of descent)box(sideWalk,.12,.26,z2-z1,'#C5C0B7',.61,y+.13,(z1+z2)/2,.018);
+// Arch lies in the XY plane, its open passage points along +z.
+const arch=group(house,5.625,.83,-10.60);
+for(const x of [-.54,.54])box(arch,.24,1.25,.38,gardenBrick,x,.625,0,.025);
+const archRing=mesh(arch,new THREE.TorusGeometry(.54,.12,10,32,Math.PI),gardenBrick,0,1.25,0);
+// Short exterior-door frame on the right end of the hall. Open cutaway doorway.
+for(const z of [-1.31,-.19])box(house,.16,1.97,.12,'#654638',4.92,FLOOR_Y+.985,z,.018);
+box(house,.16,.13,1.24,'#654638',4.92,FLOOR_Y+1.97,-.75,.018);
+// Closed kitchen: x 1.9..4.9, z -7.2..-1.6; bay faces the street (-z).
+const kitchenBlock=group(house,3.40,FLOOR_Y,-4.40);
+box(kitchenBlock,3.0,2.68,5.60,'#BEC7CB',0,1.34,0,.04);
+box(kitchenBlock,3.0,.08,5.60,'#F5F0E8',0,2.72,0,.02);
+const bay=group(kitchenBlock,0,1.62,-2.80);
+bay.rotation.y=Math.PI;
+box(bay,2.34,1.35,.48,'#FAF7EE',0,0,.20,.04);
+box(bay,2.18,1.17,.06,'#BFD3D9',0,0,.46,.02);
+for(const x of [-.73,0,.73])box(bay,.055,1.17,.08,'#FAF7EE',x,0,.49,.01);
+box(bay,2.23,.055,.08,'#FAF7EE',0,.30,.49,.01);
+// Small base joins the garden and entrance along the street edge.
+box(house,11.20,.18,.32,'#D8CCBA',.70,.10,-10.60,.025);
 
 // Independent introductory facade: never included in the interior bounds.
 const entryScene = group(scene);
@@ -1287,8 +1304,8 @@ for (let i = 0; i < 10; i++) {
 
 // Match the outdoor effects to the attached garden footprint.
 for(const p of [...rainDrops,...snowFlakes,...fogPuffs]){
-  p.x0=1.10+.60*p.x0;
-  p.z0=THREE.MathUtils.clamp(p.z0-.58,2.48,4.05);
+  p.x0=THREE.MathUtils.clamp(-1.5+.72*p.x0,-4.55,1.55);
+  p.z0=-10.15+(THREE.MathUtils.clamp(p.z0,1.8,4.6)-1.8)/2.8*1.75;
   p.mesh.position.x=p.x0;p.mesh.position.z=p.z0;
 }
 // Sky ornaments should not cast shadows into the miniature.
@@ -1362,7 +1379,7 @@ soundSensor.userData.sensorId="sound";
 sensors.sound={object:soundSensor,anchor:new THREE.Vector3(.12,2.45,-7.38)};
 sensorObjects.push(soundSensor);
 salonWindow.userData.sensorId="window";
-sensors.window={object:salonWindow,anchor:new THREE.Vector3(-3.05,2.75,-7.70)};
+sensors.window={object:salonWindow,anchor:new THREE.Vector3(SALON_WINDOW_XS[0], 2.75, -7.70)};
 sensorObjects.push(salonWindow);
 
 // Actual sensor screen digits, generated locally.
@@ -1854,9 +1871,9 @@ function entryUpdate(){
 $('entryReplay').addEventListener('click',entryStart);
 $('entrySkip').addEventListener('click',()=>{entryFinish();renderer.domElement.style.opacity='1';});
 const VISITS={
- floor:{eye:V(-3.0,.95,-3.95),look:V(-4.53,.70,-3.95),entry:V(.9,1.75,-1.0),inside:V(-1.9,1.55,-3.35),fov:43},
- air:{eye:V(2.85,1.98,.48),look:V(2.85,2.04,-1.06),entry:V(2.77,1.75,2.45),inside:V(2.77,1.65,.25),fov:44},
- sound:{eye:V(.15,1.94,-6.45),look:V(.12,1.92,-7.65),entry:V(.95,1.75,-1.0),inside:V(1.15,1.70,-4.45),fov:38},
+ floor:{eye:V(-3.55,.88,-3.92),look:V(-4.55,.74,-3.95),entry:V(2.55,1.75,1.75),inside:V(.85,1.65,-2.35),fov:24},
+ air:{eye:V(2.95,2.00,.52),look:V(2.85,2.04,-1.06),entry:V(2.72,1.75,2.15),inside:V(2.72,1.65,.30),fov:44},
+ sound:{eye:V(-0.35,1.95,-6.20),look:V(.12,1.92,-7.65),entry:V(2.55,1.75,1.75),inside:V(.95,1.72,-4.35),fov:38},
  window:{eye:V(-2.95,2.05,-6.15),look:V(-3.05,1.84,-7.80),entry:V(.95,1.85,-1.0),inside:V(-2.45,2.15,-4.0),fov:56}
 };
 function overviewView(){
@@ -1865,7 +1882,7 @@ function overviewView(){
   bounds.setFromObject(house);
   const center=bounds.getCenter(V(0,0,0));
   // In portrait the long side recedes into the screen rather than spanning its width.
-  const dir=aspect<.85?V(.48,2.65,1.05).normalize():V(.93,1.08,1.22).normalize();
+  const dir=aspect<.85?V(.10,3.20,.72).normalize():V(.70,1.65,1.35).normalize();
   const eye=center.clone().addScaledVector(dir,55);
   const test=new THREE.PerspectiveCamera(35,aspect,.04,180);
   test.position.copy(eye);test.lookAt(center);test.updateMatrixWorld(true);
