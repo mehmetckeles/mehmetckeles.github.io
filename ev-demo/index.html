@@ -421,6 +421,24 @@ footer {
     transition-duration: .01ms !important;
   }
 }
+/* V0.2: compact sensor pins, readable on portrait screens. */
+.marker { width:44px; height:44px; }
+.marker-dot { width:25px; height:25px; font-size:10px; }
+.marker-caption { top:35px; padding:3px 5px; }
+#stage .marker.selected .marker-caption { display:none; }
+#detail .measure-value { font-size:clamp(18px,5vw,24px); }
+.sound-chart { grid-column:1/-1; padding:8px 10px; border:1px solid var(--rule); border-radius:10px; }
+.sound-chart svg { display:block; width:100%; height:64px; }
+.sound-chart .measure-label { margin-bottom:2px; }
+@media(max-width:600px) {
+  .stage-label { top:10px; }
+  .marker-caption { font-size:9px; }
+  #detail { max-height:35dvh; }
+  .detail-inner { padding:8px 14px 10px; }
+  .detail-head { margin-bottom:6px; }
+  .detail-time { margin-top:6px; }
+  .measure { padding:6px 9px; }
+}
 </style>
 </head>
 
@@ -469,6 +487,8 @@ footer {
       <span class="marker-caption">Hava</span>
     </button>
 
+    <button class="marker" id="soundMarker" aria-label="Salon mikrofonu"><span class="marker-dot">3</span><span class="marker-caption">Ses</span></button>
+    <button class="marker" id="windowMarker" aria-label="Salon penceresi"><span class="marker-dot">4</span><span class="marker-caption">Pencere</span></button>
     <div id="errorMessage" hidden>
       Bu cihazda 3B görünüm başlatılamadı.
     </div>
@@ -536,7 +556,9 @@ const EXAMPLE = {
     nem: 40,
     zaman: "12.58"
   },
-  disari: 6.1
+  disari: 6.1,
+  pencere: {durum:"acik", bugun_dk:24},
+  ses: {son:-39, zaman:"12.58", son30:[-46,-45,-45,-44,-46,-45,-44,-43,-45,-39,-38,-34,-40,-42,-44,-46,-45,-44,-43,-40,-37,-41,-44,-45,-46,-42,-39,-36,-40,-39]}
 };
 
 const initialDemo = !window.EV;
@@ -616,6 +638,8 @@ try {
   $("errorMessage").hidden = false;
   $("floorMarker").hidden = true;
   $("airMarker").hidden = true;
+  $("soundMarker").hidden = true;
+  $("windowMarker").hidden = true;
   throw error;
 }
 
@@ -636,9 +660,7 @@ stage.prepend(renderer.domElement);
 
 const scene = new THREE.Scene();
 
-const camera = new THREE.OrthographicCamera(
-  -8, 8, 8, -8, 0.1, 100
-);
+const camera = new THREE.PerspectiveCamera(35, 1, 0.04, 180);
 
 const clock = new THREE.Clock();
 
@@ -857,7 +879,7 @@ function backWallPart(x, w, bottom, height) {
 }
 
 backWallPart(-4.35, 1.0, 0, wallHeight);
-backWallPart(-1.45, 1.35, 0, wallHeight);
+backWallPart(-1.40, 1.14, 0, wallHeight);
 backWallPart(0.4, 0.8, 0, wallHeight);
 backWallPart(2.35, 3.15, 0, wallHeight);
 backWallPart(4.55, 1.0, 0, wallHeight);
@@ -895,14 +917,15 @@ box(house, 0.26, 0.10, 6.83,
 
 // Near walls are CUT LOW, so nothing blocks the view.
 
-box(house, 10.0, 0.32, 0.19,
-    P.plaster, 0, 0.39, 2.73);
+for(const [x,w] of [[-3.2,3.6],[.9,1.6],[4.0,2.0]]){
+  box(house,w,.32,.19,P.plaster,x,.39,2.73);
+  box(house,w+.04,.075,.23,P.plasterEdge,x,.585,2.73);
+}
 
 box(house, 0.19, 0.32, 6.75,
     P.plaster, 4.94, 0.39, -0.65);
 
-box(house, 10.05, 0.075, 0.23,
-    P.plasterEdge, 0, 0.585, 2.73);
+
 
 box(house, 0.23, 0.075, 6.75,
     P.plasterEdge, 4.94, 0.585, -0.65);
@@ -945,7 +968,31 @@ function windowFrame(x, width, height = 1.35) {
   return g;
 }
 
-windowFrame(-2.91, 1.88);
+// Monitored salon window: frame stays fixed, two leaves swing inward.
+const salonWindow = group(house,-2.91,FLOOR_Y+0.93+1.35/2,backZ+0.13);
+const ww=1.88, wh=1.35;
+for(const x of [-ww/2,ww/2]) box(salonWindow,.09,wh+.12,.18,"#FAF7EE",x,0,0);
+for(const y of [-wh/2,wh/2]) box(salonWindow,ww+.1,.09,.18,"#FAF7EE",0,y,0);
+const sashes=[];
+for(const side of [-1,1]) {
+  const hinge=group(salonWindow,side*(ww/2-.07),0,.06);
+  const cx=-side*(ww/4-.035), sw=ww/2-.08;
+  // Light blue glass is visible only in the moving leaf, not across the opening.
+  box(hinge,sw-.08,wh-.15,.035,P.blue,cx,0,0,.012);
+  for(const xx of [cx-sw/2,cx+sw/2]) box(hinge,.065,wh-.08,.10,"#FAF7EE",xx,0,.02);
+  for(const yy of [-(wh-.08)/2,0,(wh-.08)/2]) box(hinge,sw,.065,.10,"#FAF7EE",cx,yy,.02);
+  box(hinge,.035,.15,.055,"#777A72",cx-side*(sw/2-.10),0,.085,.012);
+  sashes.push({hinge,side});
+}
+// An outdoor view behind the opening (no fake readings).
+box(salonWindow,ww-.12,wh-.12,.025,"#B9CDAA",0,0,-.19,.01);
+let windowAngle=0;
+function animateWindow(dt) {
+  const goal=window.EV.pencere?.durum==='acik' ? Math.PI*.43 : 0;
+  windowAngle=THREE.MathUtils.lerp(windowAngle,goal,reducedMotion?1:1-Math.exp(-dt*5));
+  for(const {hinge,side} of sashes) hinge.rotation.y=side*windowAngle;
+  salonWindow.visible=true;
+}
 windowFrame(-0.43, 0.8);
 windowFrame(4.04, 0.42);
 
@@ -1218,7 +1265,7 @@ const sensorObjects = [];
 // Floor-level temperature sensor.
 
 const floorSensor = group(
-  house, 0.94, FLOOR_Y, 1.96
+  house, -4.70, FLOOR_Y + 0.45 - 0.125, 0.35
 );
 
 box(floorSensor, 0.44, 0.25, 0.29,
@@ -1230,11 +1277,12 @@ box(floorSensor, 0.29, 0.12, 0.018,
 oval(floorSensor, P.ink,
      0.14, 0.23, 0.08, 0.018, 0.018, 0.018);
 
+floorSensor.rotation.y = Math.PI/2;
 floorSensor.userData.sensorId = "floor";
 
 sensors.floor = {
   object: floorSensor,
-  anchor: new THREE.Vector3(0.94, 0.96, 1.96)
+  anchor: new THREE.Vector3(-4.42, FLOOR_Y+0.88, 0.35)
 };
 
 sensorObjects.push(floorSensor);
@@ -1266,6 +1314,17 @@ sensors.air = {
 };
 
 sensorObjects.push(airSensor);
+// Wall microphone, with a small grille and mounting plate.
+const soundSensor=group(house,0.40,1.92,-3.79);
+box(soundSensor,.33,.42,.15,"#EAE7DF",0,0,0,.045);
+box(soundSensor,.24,.31,.12,"#383A36",0,0,.095,.045);
+for(let i=0;i<5;i++) box(soundSensor,.16,.018,.018,"#9A9B91",0,-.09+i*.045,.161,.005);
+soundSensor.userData.sensorId="sound";
+sensors.sound={object:soundSensor,anchor:new THREE.Vector3(.40,2.45,-3.38)};
+sensorObjects.push(soundSensor);
+salonWindow.userData.sensorId="window";
+sensors.window={object:salonWindow,anchor:new THREE.Vector3(-2.91,2.75,-3.70)};
+sensorObjects.push(salonWindow);
 
 // Actual sensor screen digits, generated locally.
 
@@ -1360,6 +1419,7 @@ function createDog(data, index) {
 
   const root = group(dogGroup);
   root.scale.setScalar(scale);
+  root.matrixAutoUpdate=false;
 
   const body = group(root, 0, 0.44, 0);
 
@@ -1699,6 +1759,11 @@ function animateDogs(dt, elapsed) {
     dog.root.position.y =
       dog.floorHeight +
       (moving ? Math.abs(Math.sin(walkPhase)) * 0.025 : 0);
+    // Keep the dog figurines undistorted in the portrait floor plan.
+    dog.root.matrix.compose(dog.root.position,dog.root.quaternion,dog.root.scale);
+    dog.root.matrix.premultiply(new THREE.Matrix4().makeScale(1/layoutScale.x,1,1/layoutScale.z));
+    dog.root.matrix.setPosition(dog.root.position);
+    dog.root.matrixWorldNeedsUpdate=true;
   }
 }
 
@@ -1709,204 +1774,158 @@ function animateDogs(dt, elapsed) {
    Works for narrow portrait and wide landscape layouts.
 ===================================================== */
 
-const bounds = new THREE.Box3().setFromObject(house);
-
-const rig = {
-  look: new THREE.Vector3(),
-  position: new THREE.Vector3(),
-  zoom: 1,
-  targetLook: new THREE.Vector3(),
-  targetPosition: new THREE.Vector3(),
-  targetZoom: 1
+// Perspective camera: distant, narrow FOV for the miniature; real dolly for visits.
+const layoutScale = new THREE.Vector3(1,1,1);
+const worldPoint = p => p.clone().multiply(layoutScale);
+const bounds = new THREE.Box3();
+const V=(x,y,z)=>new THREE.Vector3(x,y,z);
+const rig={position:V(0,0,0),look:V(0,0,0),fov:35};
+let flight=null;
+let previousSelection=null;
+const VISITS={
+  floor:{eye:V(-2.98,1.02,.40),look:V(-4.53,.70,.35),entry:V(-.7,1.75,3.15),inside:V(-1.7,1.55,.85),fov:43},
+  air:{eye:V(3.38,1.97,-2.05),look:V(3.36,1.98,-3.65),entry:V(2.85,1.75,3.15),inside:V(2.85,1.65,.15),fov:44},
+  sound:{eye:V(.35,1.94,-2.30),look:V(.40,1.92,-3.65),entry:V(.35,1.75,3.15),inside:V(.35,1.70,.10),fov:38},
+  window:{eye:V(-2.91,2.05,-.65),look:V(-2.91,1.84,-3.80),entry:V(-.70,1.85,3.15),inside:V(-1.50,1.90,-.15),fov:56}
 };
-
-const VIEW_HEIGHT = 10;
-
-const overviewDirection = new THREE.Vector3(
-  0.93, 1.08, 1.22
-).normalize();
-
-function calculateOverview() {
-  const center = bounds.getCenter(new THREE.Vector3());
-
-  const testCamera = new THREE.OrthographicCamera(
-    -1, 1, 1, -1, 0.1, 100
-  );
-
-  testCamera.position.copy(
-    center.clone().addScaledVector(overviewDirection, 22)
-  );
-
-  testCamera.lookAt(center);
-  testCamera.updateMatrixWorld(true);
-
-  const projected = [];
-
-  for (const x of [bounds.min.x, bounds.max.x]) {
-    for (const y of [bounds.min.y, bounds.max.y]) {
-      for (const z of [bounds.min.z, bounds.max.z]) {
-        projected.push(
-          new THREE.Vector3(x, y, z)
-            .applyMatrix4(testCamera.matrixWorldInverse)
-        );
-      }
+function overviewView(){
+  const aspect=state.width/state.height;
+  house.updateMatrixWorld(true);
+  bounds.setFromObject(house);
+  const center=bounds.getCenter(V(0,0,0));
+  // In portrait the long side recedes into the screen rather than spanning its width.
+  const dir=aspect<.85?V(1.25,1.85,.19).normalize():V(.93,1.08,1.22).normalize();
+  const eye=center.clone().addScaledVector(dir,55);
+  const test=new THREE.PerspectiveCamera(35,aspect,.04,180);
+  test.position.copy(eye);test.lookAt(center);test.updateMatrixWorld(true);
+  // Fit the actual geometry, not the corners of an empty bounding box.
+  let half=0;
+  house.updateMatrixWorld(true);
+  const corner=V(0,0,0);
+  house.traverse(obj=>{
+    if(!obj.isMesh || !obj.geometry || !obj.visible) return;
+    if(!obj.geometry.boundingBox)obj.geometry.computeBoundingBox();
+    const b=obj.geometry.boundingBox;
+    for(const x of [b.min.x,b.max.x])for(const y of [b.min.y,b.max.y])for(const z of [b.min.z,b.max.z]){
+      corner.set(x,y,z).applyMatrix4(obj.matrixWorld).applyMatrix4(test.matrixWorldInverse);
+      if(corner.z<0)half=Math.max(half,Math.abs(corner.y/corner.z)/.87,Math.abs(corner.x/corner.z)/aspect/.94);
     }
-  }
-
-  const xs = projected.map(p => p.x);
-  const ys = projected.map(p => p.y);
-
-  const sceneWidth = Math.max(...xs) - Math.min(...xs);
-  const sceneHeight = Math.max(...ys) - Math.min(...ys);
-
-  const aspect = state.width / state.height;
-
-  // Extra margin for the sensor labels.
-
-  // Telefonda (dik ekran) ev biraz daha yakın: bahçenin uç köşeleri kırpılabilir.
-  const availableWidth =
-    VIEW_HEIGHT * aspect * (aspect < 0.8 ? 1.22 : 0.90);
-
-  const availableHeight =
-    VIEW_HEIGHT * 0.86;
-
-  const zoom = Math.min(
-    availableWidth / sceneWidth,
-    availableHeight / sceneHeight
-  );
-
-  return {
-    look: center,
-    position: center.clone()
-      .addScaledVector(overviewDirection, 22),
-    zoom
-  };
+  });
+  return {eye,look:center,fov:THREE.MathUtils.radToDeg(2*Math.atan(half))};
 }
-
-function setCameraTarget() {
-  const aspect = state.width / state.height;
-
-  let view;
-
-  if (!state.selected) {
-    view = calculateOverview();
-  } else {
-    const isFloor = state.selected === "floor";
-    const sensor = sensors[state.selected];
-
-    const center = sensor.object.getWorldPosition(
-      new THREE.Vector3()
-    );
-
-    if (isFloor) {
-      center.y += 0.35;
+function finalView(id){
+  if(!id)return overviewView();
+  const v=VISITS[id], aspect=state.width/state.height;
+  // Wider vertical field on narrow screens so the device remains fully visible.
+  const eye=worldPoint(v.eye),look=worldPoint(v.look);
+  let fov=aspect<.8?Math.min(78,v.fov+(.8-aspect)*45):v.fov;
+  // Ensure the whole selected object fits even when the portrait room is elongated.
+  const test=new THREE.PerspectiveCamera(fov,aspect,.04,180);
+  test.position.copy(eye);test.lookAt(look);test.updateMatrixWorld(true);
+  house.updateMatrixWorld(true);
+  const b=new THREE.Box3().setFromObject(sensors[id].object),p=V(0,0,0);
+  let half=0;
+  for(const x of [b.min.x,b.max.x])for(const y of [b.min.y,b.max.y])for(const z of [b.min.z,b.max.z]){
+    p.set(x,y,z).applyMatrix4(test.matrixWorldInverse);
+    if(p.z<-.05)half=Math.max(half,Math.abs(p.y/p.z)/.8,Math.abs(p.x/p.z)/aspect/.82);
+  }
+  fov=Math.min(92,Math.max(fov,THREE.MathUtils.radToDeg(2*Math.atan(half))));
+  return {eye,look,fov};
+}
+function snap(v){rig.position.copy(v.eye);rig.look.copy(v.look);rig.fov=v.fov;}
+function node(eye,look,fov){return {eye:eye.clone(),look:look.clone(),fov};}
+function startFlight(id,from){
+  const dest=finalView(id);
+  if(reducedMotion){flight=null;snap(dest);return;}
+  const nodes=[node(rig.position,rig.look,rig.fov)];
+  if(from && VISITS[from] && !flight){
+    const a=VISITS[from];
+    nodes.push(node(worldPoint(a.inside),worldPoint(a.look),55),node(worldPoint(a.entry),worldPoint(a.inside),60));
+  }
+  if(id){
+    const b=VISITS[id];
+    if(!from){
+      // Approach the doorway from above, then descend into the room.
+      nodes.push(node(worldPoint(V(b.entry.x,5.0,4.9)),worldPoint(b.inside),56));
     }
-
-    const direction = isFloor
-      ? new THREE.Vector3(0.65, 0.7, 1.3).normalize()
-      : new THREE.Vector3(0.4, 0.25, 1.4).normalize();
-
-    // Close enough to see the device,
-    // while retaining a little of its surrounding room.
-
-    const desiredWidth = isFloor ? 2.3 : 2.8;
-    const desiredHeight = isFloor ? 2.1 : 2.6;
-
-    const zoom = Math.min(
-      VIEW_HEIGHT * aspect / desiredWidth,
-      VIEW_HEIGHT / desiredHeight
-    );
-
-    view = {
-      look: center,
-      position: center.clone()
-        .addScaledVector(direction, 15),
-      zoom
-    };
+    nodes.push(node(worldPoint(b.entry),worldPoint(b.inside),58),node(worldPoint(b.inside),worldPoint(b.look),54));
+  }else if(from && !flight){
+    const a=VISITS[from];nodes.push(node(worldPoint(V(a.entry.x,5,5)),dest.look,54));
   }
-
-  rig.targetLook.copy(view.look);
-  rig.targetPosition.copy(view.position);
-  rig.targetZoom = view.zoom;
-
-  if (!state.cameraReady || reducedMotion) {
-    rig.look.copy(rig.targetLook);
-    rig.position.copy(rig.targetPosition);
-    rig.zoom = rig.targetZoom;
-    state.cameraReady = true;
-  }
+  nodes.push(dest);
+  const durations=nodes.slice(1).map((n,i)=>{
+    const d=n.eye.distanceTo(nodes[i].eye);
+    return Math.max(.34,Math.min(1.05,d*.30));
+  });
+  flight={nodes,durations,i:0,t:0};
 }
-
-function resize() {
-  state.width = Math.max(1, stage.clientWidth);
-  state.height = Math.max(1, stage.clientHeight);
-
-  const aspect = state.width / state.height;
-
-  camera.left = -VIEW_HEIGHT * aspect / 2;
-  camera.right = VIEW_HEIGHT * aspect / 2;
-  camera.top = VIEW_HEIGHT / 2;
-  camera.bottom = -VIEW_HEIGHT / 2;
-
-  renderer.setSize(
-    state.width,
-    state.height,
-    false
-  );
-
-  setCameraTarget();
+function resize(){
+  state.width=Math.max(1,stage.clientWidth);state.height=Math.max(1,stage.clientHeight);
+  camera.aspect=state.width/state.height;
+  // Lock the layout to the viewport orientation, not the shrinking stage.
+  const portrait=window.innerWidth/window.innerHeight<.85;
+  const newScale=portrait?V(1.42,1,.72):V(1,1,1);
+  const changed=!layoutScale.equals(newScale);
+  layoutScale.copy(newScale);house.scale.copy(layoutScale);
+  house.updateMatrixWorld(true);
+  if(changed && flight){flight=null;snap(finalView(state.selected));}
+  renderer.setSize(state.width,state.height,false);
+  if(!state.cameraReady){snap(finalView(state.selected));state.cameraReady=true;}
+  else if(flight){flight.nodes[flight.nodes.length-1]=finalView(state.selected);}
+  else snap(finalView(state.selected));
   camera.updateProjectionMatrix();
 }
-
-const observer = new ResizeObserver(resize);
-observer.observe(stage);
-
-function updateCamera(dt) {
-  const factor = reducedMotion
-    ? 1
-    : 1 - Math.exp(-dt * 5.5);
-
-  rig.position.lerp(rig.targetPosition, factor);
-  rig.look.lerp(rig.targetLook, factor);
-
-  rig.zoom = THREE.MathUtils.lerp(
-    rig.zoom, rig.targetZoom, factor
-  );
-
-  camera.position.copy(rig.position);
-  camera.lookAt(rig.look);
-
-  camera.zoom = rig.zoom;
-  camera.updateProjectionMatrix();
-  camera.updateMatrixWorld();
+const observer=new ResizeObserver(resize);observer.observe(stage);
+function updateCamera(dt){
+  if(flight){
+    const f=flight;f.t+=dt;
+    while(f.t>=f.durations[f.i]){
+      f.t-=f.durations[f.i];f.i++;
+      if(f.i>=f.durations.length){snap(f.nodes.at(-1));flight=null;break;}
+    }
+    if(flight){
+      const a=f.nodes[f.i],b=f.nodes[f.i+1],u=f.t/f.durations[f.i];
+      // Smooth acceleration and braking at each room waypoint.
+      const q=u*u*(3-2*u);
+      rig.position.lerpVectors(a.eye,b.eye,q);rig.look.lerpVectors(a.look,b.look,q);
+      // Interpolate focal scale logarithmically for a natural lens transition.
+      rig.fov=Math.exp(THREE.MathUtils.lerp(Math.log(a.fov),Math.log(b.fov),q));
+    }
+  }
+  camera.position.copy(rig.position);camera.lookAt(rig.look);camera.fov=rig.fov;
+  camera.updateProjectionMatrix();camera.updateMatrixWorld(true);
 }
 
-/* =====================================================
-   10 — SENSOR MARKERS AND INTERACTION
-===================================================== */
+/* 10 — SENSOR MARKERS AND INTERACTION */
 
 const projection = new THREE.Vector3();
 
 function updateMarkers() {
   const markers = [
     ["floor", $("floorMarker")],
-    ["air", $("airMarker")]
+    ["air", $("airMarker")], ["sound", $("soundMarker")], ["window", $("windowMarker")]
   ];
 
+  const placed=[];
   for (const [id, element] of markers) {
 
-    if (state.selected && state.selected !== id) {
+    if (flight || (state.selected && state.selected !== id)) {
       element.hidden = true;
       continue;
     }
 
-    projection.copy(sensors[id].anchor);
+    projection.copy(worldPoint(sensors[id].anchor));
     projection.project(camera);
 
-    const px = (projection.x * 0.5 + 0.5) * state.width;
+    let px = (projection.x * 0.5 + 0.5) * state.width;
 
-    const py =
-      (-projection.y * 0.5 + 0.5) * state.height;
+    let py = (-projection.y * 0.5 + 0.5) * state.height;
+    if(!state.selected){
+      px=THREE.MathUtils.clamp(px,42,Math.max(42,state.width-42));
+      for(const prev of placed){if(Math.abs(px-prev.x)<65&&Math.abs(py-prev.y)<52)py=prev.y+53;}
+      py=THREE.MathUtils.clamp(py,25,Math.max(25,state.height-45));
+      placed.push({x:px,y:py});
+    }
 
     const visible =
       projection.z >= -1 &&
@@ -1936,13 +1955,14 @@ function showSensor(id) {
     return;
   }
 
+  const from=state.selected;
   state.selected = id;
 
   $("detail").hidden = false;
   $("homeButton").hidden = false;
 
   $("stageLabel").textContent =
-    id === "floor" ? "Salon" : "Hol";
+    id === "air" ? "Hol" : "Salon";
 
   $("footerHint").textContent = "Eve dönmek için ×";
 
@@ -1950,10 +1970,13 @@ function showSensor(id) {
 
   // Recalculate the camera after the layout changes.
 
+  startFlight(id,from);
   requestAnimationFrame(resize);
 }
 
 function closeSensor() {
+  if(!state.selected)return;
+  const from=state.selected;
   state.selected = null;
 
   $("detail").hidden = true;
@@ -1962,6 +1985,7 @@ function closeSensor() {
   $("stageLabel").textContent = "Evin temsili görünümü";
   $("footerHint").textContent = "Sensörlere dokunun.";
 
+  startFlight(null,from);
   requestAnimationFrame(resize);
 }
 
@@ -1973,6 +1997,8 @@ $("airMarker").addEventListener(
   "click", () => showSensor("air")
 );
 
+$("soundMarker").addEventListener("click",()=>showSensor("sound"));
+$("windowMarker").addEventListener("click",()=>showSensor("window"));
 $("closeDetail").addEventListener("click", closeSensor);
 $("homeButton").addEventListener("click", closeSensor);
 
@@ -2060,50 +2086,33 @@ function createMeasure(label, value, unit) {
   return measure;
 }
 
-function renderDetail() {
-  if (!state.selected) return;
-
-  const floor = state.selected === "floor";
-
-  const data = floor
-    ? window.EV.zemin || {}
-    : window.EV.hava || {};
-
-  $("detailKicker").textContent = floor
-    ? "01 · Salon"
-    : "02 · Hol";
-
-  $("detailTitle").textContent = floor
-    ? "Köpek hizasında"
-    : "Evin havası";
-
-  const entries = floor
-    ? [
-        ["Sıcaklık", data.sicaklik, "°C"],
-        ["Nem", data.nem, "%"]
-      ]
-    : [
-        ["PM2.5", data.pm25, "µg/m³"],
-        ["PM10", data.pm10, "µg/m³"],
-        ["Sıcaklık", data.sicaklik, "°C"],
-        ["Nem", data.nem, "%"]
-      ];
-
-  const container = $("detailValues");
-
-  container.style.gridTemplateColumns = floor
-    ? "repeat(2, minmax(0, 1fr))"
-    : "";
-
-  container.replaceChildren(
-    ...entries
-      .filter(entry => floor || (entry[1] !== null && entry[1] !== undefined))
-      .map(entry => createMeasure(...entry))
-  );
-
-  $("detailTime").textContent = data.zaman
-    ? "Son ölçüm · " + String(data.zaman)
-    : "Ölçüm zamanı bilinmiyor.";
+function soundChart(values){
+  const wrap=document.createElement("div");wrap.className="sound-chart";
+  const label=document.createElement("div");label.className="measure-label";label.textContent="Son 30 dakika · dBFS";wrap.append(label);
+  const ns="http://www.w3.org/2000/svg", svg=document.createElementNS(ns,"svg");svg.setAttribute("viewBox","0 0 300 64");svg.setAttribute("role","img");svg.setAttribute("aria-label","Son 30 dakikanın ses seviyesi");
+  const el=(name,attrs,text)=>{const e=document.createElementNS(ns,name);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,v);if(text)e.textContent=text;svg.append(e);};
+  for(const [y,t] of [[5,"−15"],[49,"−60"]]){el("line",{x1:28,x2:298,y1:y,y2:y,stroke:"#D9D9D1"});el("text",{x:0,y:y+4,"font-size":9,fill:"#6B6B64"},t);}
+  const a=Array.isArray(values)?values.slice(-30):[];
+  if(!a.some(v=>typeof v==="number"&&Number.isFinite(v)))el("text",{x:164,y:30,"text-anchor":"middle","font-size":11,fill:"#6B6B64"},"Ölçüm yok");
+  a.forEach((v,i)=>{if(typeof v!=="number"||!Number.isFinite(v))return;const h=Math.max(1,44*(THREE.MathUtils.clamp(v,-60,-15)+60)/45);el("rect",{x:28+(30-a.length+i)*9,y:49-h,width:5,height:h,rx:1.5,fill:"#151515"});});
+  el("text",{x:28,y:62,"font-size":9,fill:"#6B6B64"},"30 dk önce");el("text",{x:298,y:62,"text-anchor":"end","font-size":9,fill:"#6B6B64"},"Şimdi");
+  wrap.append(svg);return wrap;
+}
+function renderDetail(){
+  if(!state.selected)return;
+  const ev=window.EV,id=state.selected;
+  const data=({floor:ev.zemin,air:ev.hava,sound:ev.ses,window:ev.pencere})[id]||{};
+  $("detailKicker").textContent=({floor:"01 · Salon",air:"02 · Hol",sound:"03 · Salon",window:"04 · Salon"})[id];
+  $("detailTitle").textContent=({floor:"Köpek hizasında",air:"Evin havası",sound:"Evin sesi",window:"Salon penceresi"})[id];
+  const c=$("detailValues");c.style.gridTemplateColumns=id==="air"?"":"repeat(2,minmax(0,1fr))";
+  const entries=id==="floor"?[["Sıcaklık",data.sicaklik,"°C"],["Nem",data.nem,"%"]]:id==="air"?[["PM2.5",data.pm25,"µg/m³"],["PM10",data.pm10,"µg/m³"],["Sıcaklık",data.sicaklik,"°C"],["Nem",data.nem,"%"]]:id==="sound"?[["Son dakika",data.son,"dBFS"]]:[["Bugün açık",data.bugun_dk,"dk"]];
+  // AirGuard'ın kendi sıcaklık/nem verisi henüz gönderilmiyor: boş kutu göstermeyelim
+  c.replaceChildren(...entries.filter(e=>id!=="air"||e[0].startsWith("PM")||(e[1]!==null&&e[1]!==undefined)).map(e=>createMeasure(...e)));
+  if(id==="window"){
+    const m=createMeasure("Durum",null,"");m.querySelector(".measure-value").textContent=data.durum==="acik"?"Açık":data.durum==="kapali"?"Kapalı":"—";c.prepend(m);
+  }
+  if(id==="sound")c.append(soundChart(data.son30));
+  $("detailTime").textContent=id==="window"?"":data.zaman?"Son ölçüm · "+String(data.zaman):"Ölçüm zamanı bilinmiyor.";
 }
 
 function renderUI() {
@@ -2133,6 +2142,7 @@ function renderUI() {
     "PM2.5"
   );
 
+  $("windowMarker").querySelector(".marker-caption").textContent=ev.pencere?.durum==="acik"?"Pencere açık":ev.pencere?.durum==="kapali"?"Pencere":"Pencere · —";
   renderDetail();
 }
 
@@ -2150,7 +2160,9 @@ function applyEV(ev, demo = false) {
     ev: ev.ev,
     zemin: ev.zemin || {},
     hava: ev.hava || {},
-    disari: ev.disari
+    disari: ev.disari,
+    pencere: ev.pencere || {},
+    ses: ev.ses || {}
   };
 
   state.demo = demo;
@@ -2189,7 +2201,9 @@ $("exampleBtn").addEventListener("click", () => {
       nem: active ? 40 : 41,
       zaman: active ? "13.09" : "13.15"
     },
-    disari: active ? 6.1 : 5.8
+    disari: active ? 6.1 : 5.8,
+    pencere:{durum:active?"acik":"kapali",bugun_dk:active?24:32},
+    ses:{son:active?-30:-46,zaman:active?"13.09":"13.15",son30:EXAMPLE.ses.son30.map(v=>active?Math.min(-15,v+8):v-3)}
   };
 
   applyEV(demo, true);
@@ -2213,6 +2227,7 @@ function animate() {
   if (document.hidden) return;
 
   animateDogs(dt, elapsed);
+  animateWindow(dt);
   updateCamera(dt);
   updateMarkers();
 
@@ -2221,7 +2236,7 @@ function animate() {
 
 animate();
 
-console.log("Ev Hâli V0.2 hazır.");
+console.log("Ev Hâli V0.2 · dört sensör hazır.");
 console.log("window.evGuncelle(EV) ile güncellenebilir.");
 
 </script>
@@ -2256,6 +2271,16 @@ console.log("window.evGuncelle(EV) ile güncellenebilir.");
     return 10 * Math.log10(enerji) > zemin + 6 ? 'hareketli' : 'sessiz';
   }
 
+  // Mikrofon: son dakikanın seviyesi ve son 30 dakika (dakika dakika, dBFS)
+  function sesVeri(o, canli) {
+    var dk = (o && Array.isArray(o.ses) ? o.ses : []).map(function (d) { return { t: zmn(d.z), v: sayi(d.v) }; })
+      .filter(function (d) { return d.t !== null && d.v !== null && Date.now() - d.t <= 30 * 60000; })
+      .sort(function (a, b) { return a.t - b.t; });
+    var sn = dk.length ? dk[dk.length - 1] : null;
+    if (!canli || !sn || !taze(sn.t)) return { son: null, zaman: sn ? saat(sn.t) : '—', son30: dk.map(function (d) { return d.v; }) };
+    return { son: sn.v, zaman: saat(sn.t), son30: dk.map(function (d) { return d.v; }) };
+  }
+
   function kopekler(m) {
     return ((m && m.misafirler) || []).map(function (x) {
       var t = TABLO[String(x.ad || '').toLocaleLowerCase('tr-TR')] || {};
@@ -2272,6 +2297,8 @@ console.log("window.evGuncelle(EV) ile güncellenebilir.");
       zemin: { sicaklik: canli && taze(z) ? sayi(s.sicaklik) : null, nem: canli ? sayi(s.nem) : null, zaman: z ? saat(z) : '—' },
       hava: { pm25: canli && taze(h) ? sayi(s.pm25) : null, pm10: canli && taze(h) ? sayi(s.pm10) : null, sicaklik: null, nem: null, zaman: h ? saat(h) : '—' },
       disari: canli ? sayi(s.disari) : null,
+      pencere: { durum: canli && (s.pencere === 'acik' || s.pencere === 'kapali') ? s.pencere : null, bugun_dk: canli ? sayi(s.havalandirma_dk) : null },
+      ses: sesVeri(o, canli),
       canli: canli
     };
   }
