@@ -1214,17 +1214,18 @@ for(const [left,right,h] of [[-4.9,-2.45,.66],[-2.45,.0,.80],[0,2.45,.94],[2.45,
  box(house,w,h,.30,gardenBrick,x,.19+h/2,-10.60,.025);
  box(house,w,.43,.24,hedge,x,.19+h+.215,-10.60,.025);
 }
-// Raised street landing and descending side passage, continuous to the hall.
+// Sokaktan antreye uzanan dış koridor.
 const sideWalk=group(house,5.625,0,0);
 box(sideWalk,1.35,.40,8.98,'#D8CCBA',0,-.02,-6.11,.06);
-const descent=[[-10.60,-8.30,.83],[-8.30,-7.85,.68],[-7.85,-7.40,.53],[-7.40,-6.95,.38],[-6.95,-1.66,.23]];
+// Sokaktan düz bir yol, sonda dış kapıya ÇIKAN basamaklar (Mehmet'in fotoğrafı).
+const descent=[[-10.60,-4.40,.05],[-4.40,-4.00,.09],[-4.00,-3.60,.13],[-3.60,-3.20,.17],[-3.20,-2.80,.21],[-2.80,-1.66,.25]];
 for(const [z1,z2,y] of descent){
  const h=y+.18;
  box(sideWalk,1.35,h,z2-z1,'#E5D8BF',0,y-h/2,(z1+z2)/2,.025);
 }
 for(const [z1,z2,y] of descent)box(sideWalk,.12,.26,z2-z1,'#C5C0B7',.61,y+.13,(z1+z2)/2,.018);
 // Arch lies in the XY plane, its open passage points along +z.
-const arch=group(house,5.625,.83,-10.60);
+const arch=group(house,5.625,.05,-10.60);
 for(const x of [-.54,.54])box(arch,.24,1.25,.38,gardenBrick,x,.625,0,.025);
 const archRing=mesh(arch,new THREE.TorusGeometry(.54,.12,10,32,Math.PI),gardenBrick,0,1.25,0);
 // İç kapı: koridordan antreye açılan kapı çerçevesi.
@@ -1278,14 +1279,35 @@ for(const x of [-5.95,-4.95])box(entryScene,.24,1.95,.40,brick,x,1.2,4.63,.03);
 const entryArch=mesh(entryScene,new THREE.TorusGeometry(.50,.13,10,28,Math.PI),brick,archX,2.17,4.63);
 const entryGate=group(entryScene,-5.83,.23,4.70);
 box(entryGate,.76,1.55,.06,'#4E7F52',.38,.80,0,.02);
-// Kemerden evin yanı boyunca inen basamaklı dış koridor.
-const entryPath=[[4.63,3.2,.24],[3.2,2.75,.12],[2.75,2.3,0],[2.3,1.85,-.12],[1.85,-4.3,-.24]];
-for(const [z1,z2,y] of entryPath){
- box(entryScene,.96,.30,z1-z2,'#E5D8BF',archX,y+.06,(z1+z2)/2,.02);
- box(entryScene,.10,.75,z1-z2,'#C9C2B6',-5.97,y+.55,(z1+z2)/2,.01);
+// Kemerden sonra dış koridor (Mehmet'in fotoğrafı): mermer döşeli düz yol, iki yanda alçak tuğla duvar,
+// sonda kapıya ÇIKAN merdiven; kapı yukarıda, üstünde sıcak lamba, solunda saksı.
+const pathTop=.23, stepH=.15, stepD=.32, nStep=8;
+const stairStart=1.25, stairEnd=stairStart-nStep*stepD, landing=pathTop+nStep*stepH, doorZ=-2.55;
+box(entryScene,.96,.10,4.63-stairStart,'#ECECE8',archX,pathTop,(4.63+stairStart)/2,.01);
+for(const x of [-.30,.30])box(entryScene,.06,.012,4.63-stairStart,'#5E6266',archX+x,pathTop+.056,(4.63+stairStart)/2,.002);
+for(let z=4.3;z>stairStart;z-=1.05)box(entryScene,.66,.012,.06,'#5E6266',archX,pathTop+.056,z,.002);
+for(let i=0;i<nStep;i++){
+ const y=pathTop+(i+1)*stepH, z=stairStart-(i+.5)*stepD;
+ box(entryScene,.96,y-pathTop+.05,stepD,'#DADBD7',archX,pathTop+(y-pathTop)/2,z,.01);
+ box(entryScene,.96,.03,.04,'#7A7F84',archX,y+.01,z+stepD/2-.02,.005);
 }
-box(entryScene,12,.09,1.15,'#D5D0C6',0,.02,5.5,.04);
-box(entryScene,12,.08,3.4,'#51565C',0,-.03,7.75,.04);
+box(entryScene,.96,landing-pathTop+.05,stairEnd-doorZ,'#DADBD7',archX,pathTop+(landing-pathTop)/2,(stairEnd+doorZ)/2,.01);
+// Alçak tuğla duvarlar, üstte tuğla başlık.
+for(const x of [-5.99,-4.91]){
+ box(entryScene,.16,.95,4.63-stairStart,brick,x,pathTop+.47,(4.63+stairStart)/2,.02);
+ box(entryScene,.22,.07,4.63-stairStart,'#B0644A',x,pathTop+.98,(4.63+stairStart)/2,.01);
+ box(entryScene,.16,landing-pathTop+.95,stairStart-doorZ,brick,x,pathTop+(landing-pathTop+.95)/2,(stairStart+doorZ)/2,.02);
+}
+// Kapının olduğu cephe, kapı, lamba ve saksı.
+box(entryScene,1.20,4.2,.30,'#9FA7AC',archX,landing+2.0,doorZ-.15,.03);
+box(entryScene,.92,.10,.70,'#8E969B',archX,landing+2.25,doorZ+.32,.02);
+box(entryScene,.70,1.95,.06,'#7A5A3C',archX,landing+.98,doorZ+.02,.015);
+box(entryScene,.56,1.86,.05,'#3B2A1F',archX,landing+.95,doorZ+.06,.012);
+const entryLamp=box(entryScene,.24,.07,.18,'#FFE2A3',archX,landing+2.17,doorZ+.30,.02);
+entryLamp.material=new THREE.MeshBasicMaterial({color:0xFFE2A3});
+const porchLight=new THREE.PointLight(0xFFC874,.9,3.2,1.6); porchLight.position.set(archX,landing+1.9,doorZ+.55); entryScene.add(porchLight);
+cylinder(entryScene,.16,.13,.34,'#7D8A84',archX-.30,landing+.17,doorZ+.45);
+for(let i=0;i<7;i++){const l=box(entryScene,.04,.62,.10,'#5E8A4F',archX-.30,landing+.62,doorZ+.45,.01);l.rotation.z=(i-3)*.32;l.rotation.x=(i%2?.2:-.2);}
 for(let i=0;i<4;i++)box(entryScene,.65,.055,.36,'#E0D7C6',2.75,.27,3.0+i*.44,.04);
 const entryRain=group(entryScene); const entrySnow=group(entryScene); const entryFog=group(entryScene);
 const entryDrops=[],entryFlakes=[];
@@ -1876,11 +1898,11 @@ function entryUpdate(){
  const t=THREE.MathUtils.clamp((performance.now()-entry.start)/4400,0,1);
  const aspect=state.width/state.height;
  const smooth=x=>{x=THREE.MathUtils.clamp(x,0,1);return x*x*(3-2*x);};
- // Yol (Mehmet'in planı): sokak → soldaki kemerli giriş → evin yanından inen dış koridor → dış kapı → antre → ev.
+ // Yol (Mehmet'in planı ve fotoğrafı): sokak → soldaki kemerli giriş → mermer yol → kapıya çıkan merdiven → dış kapı → antre → ev.
  const sx=aspect<.8?-3.3:-1.0; // dik ekranda kemer de ilk karede görünsün
  const start=node(V(sx,3.3,Math.max(16,11.5/Math.max(.35,aspect))),V(sx,2.7,1.0),40);
  const arch=node(V(-5.45,1.75,7.4),V(-5.45,1.55,3.2),50);
- const pass=node(V(-5.45,1.55,2.2),V(-5.45,1.1,-3.6),58);
+ const pass=node(V(-5.45,1.55,3.0),V(-5.45,1.85,-2.6),56); // merdivenin dibinden yukarıdaki kapıya bakış
  const inside=node(worldPoint(V(5.62,1.65,-2.55)),worldPoint(V(4.6,1.05,-.25)),62);
  const end=finalView(null);
  const lerpNode=(a,b,q)=>{rig.position.lerpVectors(a.eye,b.eye,q);rig.look.lerpVectors(a.look,b.look,q);rig.fov=THREE.MathUtils.lerp(a.fov,b.fov,q);};
