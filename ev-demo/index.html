@@ -876,8 +876,8 @@ function slab(x,z,w,d,color=P.oak){
 }
 slab(-1.52,-4.80,6.75,6.45); // salon
 slab(1.85,-.72,6.05,1.70,"#D8D1C5"); // hall
-slab(2.77,1.19,1.75,2.10,"#D8D1C5"); // entry leg
-slab(.28,1.19,3.10,2.10); // dining
+slab(2.91,1.19,4.02,2.10); // dining: koridorun sağ yarısının altında (Mehmet'in planı)
+slab(5.96,-.585,2.08,1.97,"#D8D1C5"); // antre (haritada "Oda"): dış kapı buraya açılır
 
 const wallColor="#C3CCD0";
 function wallX(x,z,w,h=2.75){box(house,w,h,.18,wallColor,x,FLOOR_Y+h/2,z,.025);box(house,w,.07,.22,"#F5F0E8",x,FLOOR_Y+h,z,.012);}
@@ -887,11 +887,22 @@ for(const [x,w] of [[-4.46,.85],[-1.83,.52],[.95,1.9]])backWallPart(x,w,0,wallHe
 for(const [x,w] of [[-3.05,1.88],[-.85,1.45]]){backWallPart(x,w,0,.93);backWallPart(x,w,2.28,.47);}
 wallZ(-4.93,-4.80,6.45); wallZ(1.87,-4.80,6.45,.30);
 wallX(-3.12,-1.57,3.62,.30); // open salon-to-hall passage at right
-wallX(3.28,-1.57,2.95,2.75); // mirror wall, behind corridor
+wallX(3.28,-1.57,2.95,2.75); // koridorun mutfak tarafındaki duvarı
 wallZ(-1.22,-.72,1.70,.30);wallZ(4.92,-1.43,.28,.30);wallZ(4.92,-.03,.28,.30);
-wallX(4.18,.13,1.45,.30);wallX(-.91,.13,.60,.30);
-wallZ(-1.30,1.19,2.10,.30);wallZ(1.85,1.19,2.10,.30);wallZ(3.67,1.19,2.10,.30);
-wallX(.28,2.27,3.12,.30);wallX(2.77,2.27,1.75,.28);
+// Koridorun yemek odası tarafı: solda kapalı alan, ortada aynalı duvar, sağda yemek odasına açıklık.
+wallX(-.16,.13,2.12,.30); wallX(1.175,.13,.55,.30); wallX(2.10,.13,1.30,2.75); wallX(3.025,.13,.55,.30);
+wallZ(.90,1.19,2.10,.30);wallZ(4.92,1.19,2.10,.30);
+wallX(2.91,2.27,4.04,.30);
+// Antre: dış kapı kuzey duvarında, dış koridorun bittiği yerde; iç kapı koridorun ucunda.
+wallX(5.035,-1.57,.23,2.75); wallX(6.55,-1.57,.90,2.75);
+box(house,.95,.78,.18,wallColor,5.625,FLOOR_Y+2.36,-1.57,.025);
+wallZ(7.0,-.585,1.97,.30); wallX(5.96,.40,2.08,.30);
+for(const x of [5.15,6.10])box(house,.12,1.97,.16,'#654638',x,FLOOR_Y+.985,-1.57,.018);
+box(house,1.07,.13,.16,'#654638',5.625,FLOOR_Y+1.97,-1.57,.018);
+const outerDoor=group(house,6.04,FLOOR_Y,-1.50); outerDoor.rotation.y=-1.15;
+box(outerDoor,.88,1.93,.06,'#563B2E',-.44,.975,0,.02);
+box(outerDoor,.56,.80,.02,'#2E2A28',-.44,1.30,.035,.012);
+oval(outerDoor,'#B5A17C',-.80,.95,.05,.04,.035,.025);
 // Closed door faces on the rear hall wall, no extra rooms.
 function closedDoor(x,z){box(house,.88,1.95,.09,"#563B2E",x,FLOOR_Y+.975,z,.025);box(house,.64,.85,.025,"#40342E",x,FLOOR_Y+1.34,z+.055,.018);oval(house,"#B5A17C",x+.29,FLOOR_Y+.92,z+.075,.045,.035,.025);}
 closedDoor(4.12,-1.46);
@@ -1111,8 +1122,8 @@ box(house,.22,.35,1.15,"#F1F1EA",-4.74,2.62,-7.05,.055);
 const bench=group(house,.55,FLOOR_Y,-5.55);box(bench,.36,.14,1.45,"#9C9D99",0,.43,0,.07);
 for(const z of [-.57,.57])box(bench,.25,.36,.075,"#D7D1C5",0,.19,z,.02);
 box(bench,.24,.15,.42,"#D6B68B",0,.58,-.35,.03);for(const z of [-.48,-.22])oval(bench,"#484C49",-.13,.58,z,.025,.058,.058);
-// Hall mirror and shelf on the high rear wall.
-const hallShelf=group(house,2.85,FLOOR_Y,-1.40);
+// Ayna ve raf: koridorun yemek odası tarafındaki duvarda, koridora bakar.
+const hallShelf=group(house,2.10,FLOOR_Y,.04); hallShelf.rotation.y=Math.PI;
 box(hallShelf,1.35,.10,.43,P.timber,0,1.30,.10,.035);
 const mirrorFrame=mesh(hallShelf,new THREE.TorusGeometry(.44,.025,12,40),"#D7D0C3",0,2.28,.02);
 const mirrorGlass=mesh(hallShelf,new THREE.CircleGeometry(.425,40),"#C8D7DA",0,2.28,.025);
@@ -1120,10 +1131,10 @@ box(hallShelf,.19,.25,.035,"#EDE0C9",-.49,1.49,.14,.02);
 cylinder(hallShelf,.055,.075,.25,"#D9C2A4",.48,1.48,.10);cylinder(hallShelf,.12,.19,.23,"#F3E3BD",.48,1.71,.10);
 const hallLamp=new THREE.PointLight(0xFFD39B,0,4.5,2);hallLamp.position.set(3.33,1.95,-1.12);scene.add(hallLamp);
 // Dining room: round dark wooden table, compact chairs, clear doorway.
-const dining=group(house,.13,FLOOR_Y,1.18);
+const dining=group(house,2.91,FLOOR_Y,1.22);
 cylinder(dining,.66,.66,.10,"#79523B",0,.72,0);cylinder(dining,.13,.24,.63,"#694832",0,.34,0);
 for(const [x,z,r] of [[-.93,0,Math.PI/2],[.93,0,-Math.PI/2],[0,.83,Math.PI]]){const c=group(dining,x,0,z);c.rotation.y=r;box(c,.40,.10,.40,"#74503A",0,.38,0,.035);box(c,.42,.55,.08,"#694832",0,.68,-.19,.025);for(const xx of [-.15,.15])for(const zz of [-.15,.15])box(c,.06,.34,.06,"#694832",xx,.17,zz,.012);}
-const diningWindow=group(house,-1.20,FLOOR_Y+.94,1.19);diningWindow.rotation.y=Math.PI/2;
+const diningWindow=group(house,.92,FLOOR_Y+.94,1.19);diningWindow.rotation.y=Math.PI/2;
 box(diningWindow,1.35,1.12,.075,"#BFD3D9",0,.45,0,.02);for(const x of [-.68,.68])box(diningWindow,.07,1.20,.13,"#FAF7EE",x,.45,.03,.01);for(const y of [-.14,1.04])box(diningWindow,1.42,.07,.13,"#FAF7EE",0,y,.03,.01);for(let i=-2;i<=2;i++)box(diningWindow,.025,1.12,.03,"#626763",i*.25,.45,.08,.005);
 function bowl(x, z, color) {
   const g = group(house, x, FLOOR_Y, z);
@@ -1205,8 +1216,8 @@ for(const [left,right,h] of [[-4.9,-2.45,.66],[-2.45,.0,.80],[0,2.45,.94],[2.45,
 }
 // Raised street landing and descending side passage, continuous to the hall.
 const sideWalk=group(house,5.625,0,0);
-box(sideWalk,1.35,.40,10.75,'#D8CCBA',0,-.02,-5.225,.06);
-const descent=[[-10.60,-8.30,.83],[-8.30,-7.85,.68],[-7.85,-7.40,.53],[-7.40,-6.95,.38],[-6.95,.10,.23]];
+box(sideWalk,1.35,.40,8.98,'#D8CCBA',0,-.02,-6.11,.06);
+const descent=[[-10.60,-8.30,.83],[-8.30,-7.85,.68],[-7.85,-7.40,.53],[-7.40,-6.95,.38],[-6.95,-1.66,.23]];
 for(const [z1,z2,y] of descent){
  const h=y+.18;
  box(sideWalk,1.35,h,z2-z1,'#E5D8BF',0,y-h/2,(z1+z2)/2,.025);
@@ -1216,7 +1227,7 @@ for(const [z1,z2,y] of descent)box(sideWalk,.12,.26,z2-z1,'#C5C0B7',.61,y+.13,(z
 const arch=group(house,5.625,.83,-10.60);
 for(const x of [-.54,.54])box(arch,.24,1.25,.38,gardenBrick,x,.625,0,.025);
 const archRing=mesh(arch,new THREE.TorusGeometry(.54,.12,10,32,Math.PI),gardenBrick,0,1.25,0);
-// Short exterior-door frame on the right end of the hall. Open cutaway doorway.
+// İç kapı: koridordan antreye açılan kapı çerçevesi.
 for(const z of [-1.31,-.19])box(house,.16,1.97,.12,'#654638',4.92,FLOOR_Y+.985,z,.018);
 box(house,.16,.13,1.24,'#654638',4.92,FLOOR_Y+1.97,-.75,.018);
 // Closed kitchen: x 1.9..4.9, z -7.2..-1.6; bay faces the street (-z).
@@ -1347,8 +1358,10 @@ sensorObjects.push(floorSensor);
 // Attached to the rear wall of the hallway.
 
 const airSensor = group(
-  house, 2.85, 2.04, -1.16
+  house, 2.20, FLOOR_Y + 1.35 + 0.275, -0.10
 );
+airSensor.rotation.y = Math.PI;
+airSensor.scale.setScalar(0.6);
 
 box(airSensor, 0.68, 0.92, 0.22,
     "#FFFFFF", 0, 0, 0, 0.085);
@@ -1366,7 +1379,7 @@ airSensor.userData.sensorId = "air";
 
 sensors.air = {
   object: airSensor,
-  anchor: new THREE.Vector3(2.85, 2.72, -1.03)
+  anchor: new THREE.Vector3(2.20, FLOOR_Y + 2.15, -0.25)
 };
 
 sensorObjects.push(airSensor);
@@ -1872,7 +1885,7 @@ $('entryReplay').addEventListener('click',entryStart);
 $('entrySkip').addEventListener('click',()=>{entryFinish();renderer.domElement.style.opacity='1';});
 const VISITS={
  floor:{eye:V(-3.55,.88,-3.92),look:V(-4.55,.74,-3.95),entry:V(2.55,1.75,1.75),inside:V(.85,1.65,-2.35),fov:24},
- air:{eye:V(2.95,2.00,.52),look:V(2.85,2.04,-1.06),entry:V(2.72,1.75,2.15),inside:V(2.72,1.65,.30),fov:44},
+ air:{eye:V(2.15,1.80,-1.22),look:V(2.18,1.72,-.08),entry:V(4.10,1.75,2.40),inside:V(4.10,1.70,-.80),fov:44},
  sound:{eye:V(-0.35,1.95,-6.20),look:V(.12,1.92,-7.65),entry:V(2.55,1.75,1.75),inside:V(.95,1.72,-4.35),fov:38},
  window:{eye:V(-2.95,2.05,-6.15),look:V(-3.05,1.84,-7.80),entry:V(.95,1.85,-1.0),inside:V(-2.45,2.15,-4.0),fov:56}
 };
