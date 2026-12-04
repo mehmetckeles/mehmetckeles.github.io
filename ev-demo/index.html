@@ -1,0 +1,2296 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Ev hâli · Ziyaret edilebilen bir ev</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.1/examples/jsm/"
+  }
+}
+</script>
+
+<style>
+:root {
+  --paper: #F6F6F2;
+  --paper2: #EEEEE8;
+  --ink: #151515;
+  --muted: #6B6B64;
+  --rule: #D9D9D1;
+  --yellow: #F3FF53;
+  --sans: "Poppins", sans-serif;
+  --mono: "IBM Plex Mono", monospace;
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html, body {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--sans);
+  overflow: hidden;
+}
+
+button {
+  font-family: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+button:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+#app {
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* Header */
+
+header {
+  flex: 0 0 auto;
+  min-height: 66px;
+  padding: 12px 24px;
+  padding-top: max(12px, env(safe-area-inset-top));
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border-bottom: 1px solid var(--rule);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  white-space: nowrap;
+}
+
+h1 {
+  margin: 0;
+  font-size: 25px;
+  font-weight: 300;
+  letter-spacing: -.055em;
+  line-height: 1.2;
+}
+
+h1 strong {
+  font-weight: 600;
+  background: linear-gradient(
+    transparent 24%,
+    var(--yellow) 24%,
+    var(--yellow) 90%,
+    transparent 90%
+  );
+  padding: 0 3px;
+}
+
+.live {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font: 400 10px var(--mono);
+  color: var(--muted);
+}
+
+.live-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--yellow);
+  border: 1px solid #858B43;
+}
+
+.demo-button {
+  background: transparent;
+  border: 1px solid var(--rule);
+  border-radius: 7px;
+  font: 400 10px var(--mono);
+  padding: 9px 10px;
+  min-height: 36px;
+  white-space: nowrap;
+}
+
+.demo-button:hover {
+  background: var(--yellow);
+}
+
+/* Dedicated 3D stage */
+
+#stage {
+  flex: 1 1 0;
+  min-height: 0;
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  background: radial-gradient(
+    ellipse at 50% 45%,
+    #FAFAF7 0%,
+    var(--paper) 75%
+  );
+}
+
+#stage canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: manipulation;
+}
+
+.stage-label {
+  position: absolute;
+  left: 20px;
+  top: 18px;
+  color: var(--muted);
+  font: 400 10px var(--mono);
+  letter-spacing: .04em;
+  pointer-events: none;
+  z-index: 2;
+}
+
+#homeButton {
+  position: absolute;
+  top: 13px;
+  right: 16px;
+  z-index: 5;
+  padding: 10px 13px;
+  border: 1px solid var(--rule);
+  border-radius: 9px;
+  background: var(--paper);
+  font-size: 12px;
+  min-height: 44px;
+}
+
+/* Screen-space sensor markers */
+
+.marker {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 54px;
+  height: 54px;
+  z-index: 4;
+  display: grid;
+  place-items: center;
+  transform: translate(-50%, -50%);
+  background: transparent;
+  border: none;
+  padding: 0;
+  touch-action: manipulation;
+}
+
+.marker-dot {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--yellow);
+  border: 1.5px solid var(--ink);
+  box-shadow: 0 3px 8px #15151525;
+  font: 600 12px var(--mono);
+  transition: transform .2s;
+}
+
+.marker:hover .marker-dot {
+  transform: scale(1.15);
+}
+
+.marker.selected .marker-dot {
+  background: var(--ink);
+  color: var(--yellow);
+}
+
+.marker-caption {
+  position: absolute;
+  top: 49px;
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  border-radius: 5px;
+  font: 400 10px var(--mono);
+  padding: 4px 7px;
+  box-shadow: 0 2px 5px #15151508;
+}
+
+/* Sensor panel: occupies its own space, never covers stage */
+
+#detail {
+  flex: 0 0 auto;
+  width: 100%;
+  border-top: 1px solid var(--rule);
+  background: var(--paper);
+  animation: panelIn .24s ease;
+  max-height: 38dvh;
+  overflow-y: auto;
+}
+
+@keyframes panelIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.detail-inner {
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 15px 24px 18px;
+}
+
+.detail-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.detail-kicker {
+  font: 400 10px var(--mono);
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 4px;
+}
+
+.detail-title {
+  font-size: 19px;
+  font-weight: 500;
+  letter-spacing: -.035em;
+  line-height: 1.2;
+  margin: 0;
+}
+
+.close-button {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid var(--rule);
+  background: var(--paper2);
+  font-size: 23px;
+  font-weight: 300;
+}
+
+.detail-values {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 9px;
+}
+
+.measure {
+  padding: 10px 12px;
+  border: 1px solid var(--rule);
+  border-radius: 10px;
+}
+
+.measure-label {
+  font: 400 10px var(--mono);
+  color: var(--muted);
+  margin-bottom: 6px;
+}
+
+.measure-value {
+  font-size: 23px;
+  line-height: 1.2;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -.04em;
+}
+
+.measure-value small {
+  font-size: 11px;
+  font-weight: 400;
+  margin-left: 3px;
+}
+
+.detail-time {
+  font: 400 10px var(--mono);
+  color: var(--muted);
+  margin-top: 11px;
+}
+
+/* Minimal footer */
+
+footer {
+  flex: 0 0 auto;
+  border-top: 1px solid var(--rule);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 11px 24px;
+  padding-bottom: max(11px, env(safe-area-inset-bottom));
+  font: 400 11px var(--mono);
+  color: var(--muted);
+}
+
+.footer-status {
+  display: flex;
+  gap: 13px;
+  align-items: center;
+}
+
+#moodText {
+  color: var(--ink);
+  background: var(--yellow);
+  padding: 4px 7px;
+  border-radius: 3px;
+}
+
+#errorMessage {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  text-align: center;
+  font-size: 14px;
+}
+
+@media (max-width: 600px) {
+  header {
+    min-height: 58px;
+    padding-left: 14px;
+    padding-right: 14px;
+  }
+
+  h1 { font-size: 23px; }
+  .brand { gap: 8px; }
+  .live { font-size: 9px; }
+
+  .demo-button {
+    font-size: 9px;
+    padding: 8px;
+  }
+
+  .stage-label {
+    top: 12px;
+    left: 14px;
+    font-size: 9px;
+  }
+
+  footer {
+    padding-left: 14px;
+    padding-right: 14px;
+    gap: 7px;
+    font-size: 10px;
+  }
+
+  .footer-status { gap: 8px; }
+
+  .detail-inner { padding: 12px 14px; }
+  .detail-values { grid-template-columns: repeat(2, 1fr); }
+  .measure-value { font-size: 21px; }
+  .detail-title { font-size: 17px; }
+  .measure { padding: 9px 11px; }
+
+  .marker-caption { font-size: 9px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    transition-duration: .01ms !important;
+  }
+}
+</style>
+</head>
+
+<body>
+<div id="app">
+
+  <header>
+    <div class="brand">
+      <h1>Ev <strong>hâli.</strong></h1>
+      <span class="live">
+        <span class="live-dot"></span>
+        <span id="liveText">Demo</span>
+      </span>
+    </div>
+
+    <button class="demo-button" id="exampleBtn">
+      Örnek veriyi değiştir
+    </button>
+  </header>
+
+  <main id="stage">
+
+    <span class="stage-label" id="stageLabel">
+      Evin temsili görünümü
+    </span>
+
+    <button id="homeButton" hidden>
+      ← Eve dön
+    </button>
+
+    <button
+      class="marker"
+      id="floorMarker"
+      aria-label="Köpek hizasındaki sıcaklık sensörünü aç"
+    >
+      <span class="marker-dot">1</span>
+      <span class="marker-caption">Köpek hizası</span>
+    </button>
+
+    <button
+      class="marker"
+      id="airMarker"
+      aria-label="Holdeki hava sensörünü aç"
+    >
+      <span class="marker-dot">2</span>
+      <span class="marker-caption">Hava</span>
+    </button>
+
+    <div id="errorMessage" hidden>
+      Bu cihazda 3B görünüm başlatılamadı.
+    </div>
+
+  </main>
+
+  <section id="detail" hidden aria-live="polite">
+    <div class="detail-inner">
+
+      <div class="detail-head">
+        <div>
+          <div id="detailKicker" class="detail-kicker"></div>
+          <h2 id="detailTitle" class="detail-title"></h2>
+        </div>
+
+        <button
+          class="close-button"
+          id="closeDetail"
+          aria-label="Sensör ayrıntısını kapat"
+        >×</button>
+      </div>
+
+      <div id="detailValues" class="detail-values"></div>
+      <div id="detailTime" class="detail-time"></div>
+
+    </div>
+  </section>
+
+  <footer>
+    <div class="footer-status">
+      <span id="moodText">Ev sessiz</span>
+      <span id="outsideText">Dışarıda 6,1°</span>
+    </div>
+    <span id="footerHint">Sensörlere dokunun.</span>
+  </footer>
+
+</div>
+
+<script type="module">
+
+import * as THREE from "three";
+import { RoundedBoxGeometry } from
+  "three/addons/geometries/RoundedBoxGeometry.js";
+
+/* =====================================================
+   01 — DATA
+===================================================== */
+
+const EXAMPLE = {
+  kopekler: [
+    { ad: "Cedric", renk: "beyaz", boy: "orta" },
+    { ad: "Maya", renk: "kızıl", boy: "kucuk" },
+    { ad: "Badem", renk: "beyaz-siyah", boy: "buyuk" }
+  ],
+  ev: "sessiz",
+  zemin: {
+    sicaklik: 21.3,
+    nem: 38,
+    zaman: "12.58"
+  },
+  hava: {
+    pm25: 48,
+    pm10: 52,
+    sicaklik: 21.0,
+    nem: 40,
+    zaman: "12.58"
+  },
+  disari: 6.1
+};
+
+const initialDemo = !window.EV;
+
+window.EV = window.EV || EXAMPLE;
+
+const $ = id => document.getElementById(id);
+
+const stage = $("stage");
+
+const reducedMotion = window.matchMedia(
+  "(prefers-reduced-motion: reduce)"
+).matches;
+
+const state = {
+  selected: null,
+  demo: initialDemo,
+  dogs: [],
+  dogSignature: "",
+  lastMood: null,
+  width: 1,
+  height: 1,
+  cameraReady: false
+};
+
+const nf = new Intl.NumberFormat("tr-TR", {
+  maximumFractionDigits: 1
+});
+
+function numberText(value) {
+  if (
+    value === null ||
+    value === undefined ||
+    value === "" ||
+    !Number.isFinite(Number(value))
+  ) return "—";
+
+  return nf.format(Number(value));
+}
+
+function displayValue(value, unit = "") {
+  const text = numberText(value);
+  return text === "—" ? text : text + unit;
+}
+
+/* =====================================================
+   02 — THREE.JS SETUP
+===================================================== */
+
+const P = {
+  paper: "#F6F6F2",
+  ink: "#151515",
+  yellow: "#F3FF53",
+  plaster: "#F1EADF",
+  plasterEdge: "#D7C8B6",
+  timber: "#B9946B",
+  oak: "#DEC4A1",
+  stone: "#CDC9BE",
+  sofa: "#9CA88F",
+  cushion: "#F2E5CF",
+  rug: "#DCC8AE",
+  green: "#7E9B69",
+  grass: "#ADC397",
+  blue: "#B7D5DB",
+  terracotta: "#C98A69"
+};
+
+let renderer;
+
+try {
+  renderer = new THREE.WebGLRenderer({
+    antialias: true,
+    alpha: true,
+    powerPreference: "high-performance"
+  });
+} catch (error) {
+  $("errorMessage").hidden = false;
+  $("floorMarker").hidden = true;
+  $("airMarker").hidden = true;
+  throw error;
+}
+
+renderer.setPixelRatio(
+  Math.min(window.devicePixelRatio || 1, 1.7)
+);
+
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.12;
+
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+renderer.setClearColor(P.paper, 0);
+
+stage.prepend(renderer.domElement);
+
+const scene = new THREE.Scene();
+
+const camera = new THREE.OrthographicCamera(
+  -8, 8, 8, -8, 0.1, 100
+);
+
+const clock = new THREE.Clock();
+
+const hemi = new THREE.HemisphereLight(
+  0xffffff,
+  0xb9a994,
+  2.15
+);
+
+scene.add(hemi);
+
+const sun = new THREE.DirectionalLight(0xfff5e4, 2.6);
+
+sun.position.set(6, 12, 8);
+sun.castShadow = true;
+
+sun.shadow.mapSize.set(1024, 1024);
+
+sun.shadow.camera.left = -12;
+sun.shadow.camera.right = 12;
+sun.shadow.camera.top = 12;
+sun.shadow.camera.bottom = -12;
+sun.shadow.camera.near = 0.5;
+sun.shadow.camera.far = 35;
+
+sun.shadow.normalBias = 0.025;
+sun.shadow.bias = -0.0002;
+sun.shadow.radius = 3;
+
+scene.add(sun);
+
+const fill = new THREE.DirectionalLight(0xffffff, 0.65);
+fill.position.set(-6, 5, -3);
+scene.add(fill);
+
+/* =====================================================
+   03 — GEOMETRY HELPERS
+===================================================== */
+
+const materialCache = new Map();
+const geometryCache = new Map();
+
+function material(color) {
+  if (!materialCache.has(color)) {
+    materialCache.set(
+      color,
+      new THREE.MeshStandardMaterial({
+        color,
+        roughness: 0.88,
+        metalness: 0
+      })
+    );
+  }
+
+  return materialCache.get(color);
+}
+
+function boxGeometry(w, h, d, radius = 0.04) {
+  const r = Math.min(radius, w / 2, h / 2, d / 2);
+  const key = [w, h, d, r].join(",");
+
+  if (!geometryCache.has(key)) {
+    geometryCache.set(
+      key,
+      new RoundedBoxGeometry(w, h, d, 2, r)
+    );
+  }
+
+  return geometryCache.get(key);
+}
+
+function mesh(parent, geometry, color, x = 0, y = 0, z = 0) {
+  const obj = new THREE.Mesh(
+    geometry,
+    material(color)
+  );
+
+  obj.position.set(x, y, z);
+  obj.castShadow = true;
+  obj.receiveShadow = true;
+  parent.add(obj);
+
+  return obj;
+}
+
+function box(
+  parent,
+  w, h, d,
+  color,
+  x = 0, y = 0, z = 0,
+  radius = 0.04
+) {
+  return mesh(
+    parent,
+    boxGeometry(w, h, d, radius),
+    color,
+    x, y, z
+  );
+}
+
+const sphereGeometry = new THREE.SphereGeometry(1, 18, 14);
+
+function oval(
+  parent,
+  color,
+  x, y, z,
+  sx, sy, sz
+) {
+  const obj = mesh(
+    parent,
+    sphereGeometry,
+    color,
+    x, y, z
+  );
+
+  obj.scale.set(sx, sy, sz);
+  return obj;
+}
+
+function cylinder(
+  parent,
+  r1, r2, height,
+  color,
+  x, y, z
+) {
+  const key = `cyl:${r1}:${r2}:${height}`;
+
+  if (!geometryCache.has(key)) {
+    geometryCache.set(
+      key,
+      new THREE.CylinderGeometry(r1, r2, height, 20)
+    );
+  }
+
+  return mesh(
+    parent,
+    geometryCache.get(key),
+    color,
+    x, y, z
+  );
+}
+
+function group(parent, x = 0, y = 0, z = 0) {
+  const obj = new THREE.Group();
+  obj.position.set(x, y, z);
+  parent.add(obj);
+  return obj;
+}
+
+/* =====================================================
+   04 — OPEN DOLLHOUSE
+
+   Camera looks from positive X and positive Z.
+   Full walls are at negative X and negative Z.
+   Absolutely no ceiling or roof.
+===================================================== */
+
+const house = new THREE.Group();
+scene.add(house);
+
+const FLOOR_Y = 0.23;
+
+const ground = new THREE.Mesh(
+  new THREE.PlaneGeometry(100, 100),
+  new THREE.ShadowMaterial({ opacity: 0.12 })
+);
+
+ground.rotation.x = -Math.PI / 2;
+ground.position.y = -0.29;
+ground.receiveShadow = true;
+scene.add(ground);
+
+// Toy-like foundation.
+
+box(house, 11.6, 0.42, 9.4,
+    "#D8CCBA", 0, -0.02, 0.55, 0.15);
+
+// Living room and hallway flooring.
+
+box(house, 9.8, 0.12, 6.8,
+    P.oak, -0.05, 0.17, -0.65, 0.04);
+
+box(house, 3.0, 0.035, 6.65,
+    "#E0D9CD", 3.34, FLOOR_Y, -0.65, 0.03);
+
+// Fine floorboard seams.
+
+for (let i = 0; i < 16; i++) {
+  box(
+    house,
+    0.012, 0.008, 6.63,
+    "#C7AA87",
+    -4.6 + i * 0.42,
+    FLOOR_Y + 0.004,
+    -0.65,
+    0
+  );
+}
+
+// Full back wall, built around openings.
+
+const wallY = FLOOR_Y;
+const wallHeight = 2.75;
+const backZ = -4.03;
+
+function backWallPart(x, w, bottom, height) {
+  return box(
+    house,
+    w, height, 0.22,
+    P.plaster,
+    x,
+    wallY + bottom + height / 2,
+    backZ,
+    0.035
+  );
+}
+
+backWallPart(-4.35, 1.0, 0, wallHeight);
+backWallPart(-1.45, 1.35, 0, wallHeight);
+backWallPart(0.4, 0.8, 0, wallHeight);
+backWallPart(2.35, 3.15, 0, wallHeight);
+backWallPart(4.55, 1.0, 0, wallHeight);
+
+// Window opening in living room.
+
+backWallPart(-2.91, 1.88, 0, 0.93);
+backWallPart(-2.91, 1.88, 2.28, 0.47);
+
+// Second window opening.
+
+backWallPart(-0.43, 0.8, 0, 0.93);
+backWallPart(-0.43, 0.8, 2.28, 0.47);
+
+// Hall window opening.
+
+backWallPart(4.04, 0.42, 0, 0.93);
+backWallPart(4.04, 0.42, 2.28, 0.47);
+
+// Left rear-side wall.
+
+box(
+  house, 0.22, 2.75, 6.75,
+  P.plaster,
+  -4.93, FLOOR_Y + 1.375, -0.65
+);
+
+// Wall cap strips.
+
+box(house, 10.1, 0.10, 0.26,
+    P.plasterEdge, 0, 3.01, backZ);
+
+box(house, 0.26, 0.10, 6.83,
+    P.plasterEdge, -4.93, 3.01, -0.65);
+
+// Near walls are CUT LOW, so nothing blocks the view.
+
+box(house, 10.0, 0.32, 0.19,
+    P.plaster, 0, 0.39, 2.73);
+
+box(house, 0.19, 0.32, 6.75,
+    P.plaster, 4.94, 0.39, -0.65);
+
+box(house, 10.05, 0.075, 0.23,
+    P.plasterEdge, 0, 0.585, 2.73);
+
+box(house, 0.23, 0.075, 6.75,
+    P.plasterEdge, 4.94, 0.585, -0.65);
+
+// Low cutaway divider between living room and hall.
+// A broad opening allows dogs to walk between rooms.
+
+box(house, 0.18, 0.78, 2.05,
+    P.plaster, 1.83, FLOOR_Y + 0.39, -2.93);
+
+box(house, 0.18, 0.32, 1.35,
+    P.plaster, 1.83, FLOOR_Y + 0.16, 2.00);
+
+box(house, 0.22, 0.08, 2.08,
+    P.plasterEdge, 1.83, 1.05, -2.93);
+
+// Window frames.
+
+function windowFrame(x, width, height = 1.35) {
+  const g = group(
+    house, x, FLOOR_Y + 0.93 + height / 2, backZ + 0.11
+  );
+
+  box(g, width, height, 0.045, P.blue);
+  box(g, width + 0.12, 0.095, 0.19,
+      "#FAF7EE", 0, height / 2, 0.03);
+  box(g, width + 0.15, 0.10, 0.24,
+      "#FAF7EE", 0, -height / 2, 0.06);
+
+  for (const side of [-1, 1]) {
+    box(g, 0.085, height, 0.15,
+        "#FAF7EE", side * width / 2, 0, 0.03);
+  }
+
+  box(g, 0.065, height, 0.12,
+      "#FAF7EE", 0, 0, 0.05);
+  box(g, width, 0.065, 0.12,
+      "#FAF7EE", 0, 0, 0.05);
+
+  return g;
+}
+
+windowFrame(-2.91, 1.88);
+windowFrame(-0.43, 0.8);
+windowFrame(4.04, 0.42);
+
+// Skirting boards.
+
+box(house, 9.75, 0.12, 0.07,
+    "#DFD4C4", 0, FLOOR_Y + 0.06, -3.88);
+
+box(house, 0.07, 0.12, 6.6,
+    "#DFD4C4", -4.78, FLOOR_Y + 0.06, -0.6);
+
+/* =====================================================
+   05 — FURNITURE
+===================================================== */
+
+// Large warm rug in the living room.
+
+box(house, 4.65, 0.055, 3.3,
+    P.rug, -1.55, FLOOR_Y + 0.03, 0.15, 0.18);
+
+box(house, 4.30, 0.015, 2.95,
+    "#E5D7C2", -1.55, FLOOR_Y + 0.064, 0.15, 0.15);
+
+// Sofa against rear wall.
+
+const sofa = group(house, -2.76, FLOOR_Y, -2.78);
+
+box(sofa, 3.0, 0.32, 1.3,
+    "#7E8B71", 0, 0.28, 0, 0.13);
+
+box(sofa, 2.9, 0.80, 0.32,
+    P.sofa, 0, 0.77, -0.54, 0.12);
+
+for (const x of [-1.29, 1.29]) {
+  box(sofa, 0.35, 0.63, 1.30,
+      P.sofa, x, 0.49, 0, 0.12);
+}
+
+for (const x of [-0.57, 0.57]) {
+  box(sofa, 1.10, 0.22, 0.94,
+      "#B1BBA5", x, 0.53, 0.12, 0.11);
+
+  box(sofa, 1.10, 0.57, 0.26,
+      "#A9B49D", x, 0.90, -0.36, 0.12);
+}
+
+const pillow1 = box(
+  sofa, 0.48, 0.46, 0.22,
+  P.cushion, -1.03, 0.85, -0.16, 0.10
+);
+pillow1.rotation.z = -0.2;
+
+const pillow2 = box(
+  sofa, 0.48, 0.46, 0.22,
+  P.terracotta, 1.03, 0.85, -0.16, 0.10
+);
+pillow2.rotation.z = 0.17;
+
+// Low side table rather than large central furniture.
+
+const table = group(house, -3.85, FLOOR_Y, -0.9);
+
+cylinder(table, 0.43, 0.43, 0.12,
+         P.timber, 0, 0.60, 0);
+
+cylinder(table, 0.10, 0.15, 0.52,
+         P.timber, 0, 0.29, 0);
+
+cylinder(table, 0.30, 0.33, 0.07,
+         P.timber, 0, 0.04, 0);
+
+// Small book.
+
+const book = box(table, 0.28, 0.065, 0.21,
+                 "#C18364", 0.08, 0.70, -0.02);
+book.rotation.y = 0.2;
+
+// Dog beds.
+
+function dogBed(x, z, color, width = 1.45) {
+  const bed = group(house, x, FLOOR_Y + 0.02, z);
+
+  oval(bed, color, 0, 0.13, 0,
+       width / 2, 0.14, 0.59);
+
+  oval(bed, "#EDE1CD", 0, 0.23, 0,
+       width / 2 - 0.14, 0.09, 0.45);
+
+  return bed;
+}
+
+dogBed(-3.45, 1.55, "#C49D82", 1.55);
+dogBed(3.55, -2.62, "#A5B299", 1.62);
+
+// Water bowls.
+
+function bowl(x, z, color) {
+  const g = group(house, x, FLOOR_Y, z);
+
+  cylinder(g, 0.27, 0.22, 0.14,
+           color, 0, 0.07, 0);
+
+  cylinder(g, 0.22, 0.22, 0.018,
+           "#9DBCC3", 0, 0.15, 0);
+
+  const ring = mesh(
+    g,
+    new THREE.TorusGeometry(0.245, 0.035, 8, 28),
+    color, 0, 0.155, 0
+  );
+
+  ring.rotation.x = -Math.PI / 2;
+
+  return g;
+}
+
+box(house, 1.25, 0.04, 0.77,
+    "#A8A18F", 3.52, FLOOR_Y + 0.015, 1.65, 0.12);
+
+bowl(3.22, 1.65, "#EAE5DA");
+bowl(3.82, 1.65, "#C9D4CA");
+
+// Hall console.
+
+const consoleTable = group(house, 3.0, FLOOR_Y, -3.58);
+
+box(consoleTable, 1.35, 0.10, 0.48,
+    P.timber, 0, 0.94, 0);
+
+for (const x of [-0.53, 0.53]) {
+  for (const z of [-0.17, 0.17]) {
+    box(consoleTable, 0.09, 0.90, 0.09,
+        P.timber, x, 0.45, z);
+  }
+}
+
+// Small toys scattered on rug.
+
+oval(house, "#C67C55", -0.33, FLOOR_Y + 0.18, 0.12,
+     0.14, 0.14, 0.14);
+
+const chew = group(house, -1.72, FLOOR_Y + 0.10, 1.10);
+box(chew, 0.36, 0.13, 0.12, "#E8D5B1", 0, 0, 0);
+for (const x of [-0.18, 0.18]) {
+  oval(chew, "#E8D5B1", x, 0, 0.06, 0.09, 0.09, 0.09);
+  oval(chew, "#E8D5B1", x, 0, -0.06, 0.09, 0.09, 0.09);
+}
+chew.rotation.y = 0.7;
+
+// Plants.
+
+function plant(x, z, scale = 1, outdoor = false) {
+  const g = group(house, x, FLOOR_Y, z);
+  g.scale.setScalar(scale);
+
+  cylinder(g, 0.23, 0.29, 0.40,
+           outdoor ? "#B99373" : P.terracotta,
+           0, 0.20, 0);
+
+  cylinder(g, 0.20, 0.20, 0.04,
+           "#77614A", 0, 0.40, 0);
+
+  for (let i = 0; i < 7; i++) {
+    const a = i * Math.PI * 2 / 7;
+
+    const leaf = oval(
+      g,
+      i % 2 ? "#91AA78" : "#6E925F",
+      Math.cos(a) * 0.20,
+      0.73 + (i % 3) * 0.10,
+      Math.sin(a) * 0.20,
+      0.16, 0.37, 0.13
+    );
+
+    leaf.rotation.z = Math.cos(a) * 0.45;
+    leaf.rotation.x = Math.sin(a) * 0.45;
+  }
+
+  return g;
+}
+
+plant(-4.28, -3.50, 1.08);
+plant(4.35, -3.32, 0.85);
+
+/* =====================================================
+   06 — LITTLE GARDEN
+===================================================== */
+
+// A strip of garden in front of the open house.
+
+box(house, 10.45, 0.12, 1.88,
+    P.grass, 0, 0.18, 3.78, 0.12);
+
+// Walking path.
+
+for (let i = 0; i < 4; i++) {
+  box(
+    house,
+    0.68, 0.055, 0.35,
+    "#DBD4C3",
+    2.75, 0.27, 2.98 + i * 0.44, 0.08
+  );
+}
+
+// Low wooden garden fence.
+
+for (let i = 0; i < 13; i++) {
+  const x = -5.03 + i * 0.83;
+
+  if (x > 2.1 && x < 3.5) continue;
+
+  box(house, 0.12, 0.48, 0.12,
+      P.timber, x, 0.43, 4.63, 0.025);
+}
+
+box(house, 7.0, 0.09, 0.08,
+    P.timber, -1.56, 0.52, 4.63);
+
+box(house, 1.34, 0.09, 0.08,
+    P.timber, 4.3, 0.52, 4.63);
+
+// Shrubs.
+
+for (const [x, z, size] of [
+  [-4.65, 3.55, 0.54],
+  [-3.75, 4.10, 0.41],
+  [4.57, 3.62, 0.50],
+  [3.85, 4.22, 0.35]
+]) {
+  oval(house, "#7C9C69", x, 0.48, z,
+       size, size * 0.72, size * 0.83);
+
+  oval(house, "#97B483",
+       x + size * 0.28, 0.56, z - 0.12,
+       size * 0.66, size * 0.60, size * 0.65);
+}
+
+// Colorful miniature flowers.
+
+for (let i = 0; i < 7; i++) {
+  const x = -3.3 + i * 0.36;
+  const z = 4.18 + Math.sin(i * 2) * 0.12;
+
+  cylinder(house, 0.018, 0.018, 0.23,
+           "#648858", x, 0.36, z);
+
+  oval(house, i % 2 ? "#D9A37F" : "#E5D58C",
+       x, 0.49, z, 0.085, 0.07, 0.085);
+}
+
+// A visible open entrance gate.
+
+const gate = group(house, 2.18, FLOOR_Y, 2.76);
+
+box(gate, 0.12, 0.7, 0.12,
+    P.timber, 0, 0.35, 0);
+
+box(gate, 0.84, 0.08, 0.08,
+    P.timber, 0.42, 0.55, 0);
+
+gate.rotation.y = -0.65;
+
+/* =====================================================
+   07 — SENSORS
+===================================================== */
+
+const sensors = {};
+const sensorObjects = [];
+
+// Floor-level temperature sensor.
+
+const floorSensor = group(
+  house, 0.94, FLOOR_Y, 1.96
+);
+
+box(floorSensor, 0.44, 0.25, 0.29,
+    "#F7F7F3", 0, 0.125, 0, 0.06);
+
+box(floorSensor, 0.29, 0.12, 0.018,
+    "#D7DFCE", 0, 0.15, 0.155, 0.02);
+
+oval(floorSensor, P.ink,
+     0.14, 0.23, 0.08, 0.018, 0.018, 0.018);
+
+floorSensor.userData.sensorId = "floor";
+
+sensors.floor = {
+  object: floorSensor,
+  anchor: new THREE.Vector3(0.94, 0.96, 1.96)
+};
+
+sensorObjects.push(floorSensor);
+
+// Wall-mounted AirGuard.
+// Attached to the rear wall of the hallway.
+
+const airSensor = group(
+  house, 3.36, 1.98, -3.80
+);
+
+box(airSensor, 0.68, 0.92, 0.22,
+    "#FFFFFF", 0, 0, 0, 0.085);
+
+box(airSensor, 0.46, 0.32, 0.025,
+    "#C7D8C5", 0, 0.16, 0.127, 0.045);
+
+for (let i = 0; i < 5; i++) {
+  box(airSensor, 0.42, 0.021, 0.02,
+      "#B8B9B2",
+      0, -0.33 + i * 0.055, 0.125, 0.008);
+}
+
+airSensor.userData.sensorId = "air";
+
+sensors.air = {
+  object: airSensor,
+  anchor: new THREE.Vector3(3.36, 2.71, -3.68)
+};
+
+sensorObjects.push(airSensor);
+
+// Actual sensor screen digits, generated locally.
+
+function makeSensorScreen(parent, w, h, x, y, z) {
+  const canvas = document.createElement("canvas");
+  canvas.width = 256;
+  canvas.height = 128;
+
+  const ctx = canvas.getContext("2d");
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+
+  const screen = new THREE.Mesh(
+    new THREE.PlaneGeometry(w, h),
+    new THREE.MeshBasicMaterial({
+      map: texture
+    })
+  );
+
+  screen.position.set(x, y, z);
+  parent.add(screen);
+
+  return { canvas, ctx, texture };
+}
+
+const floorScreen = makeSensorScreen(
+  floorSensor, 0.265, 0.105, 0, 0.15, 0.169
+);
+
+const airScreen = makeSensorScreen(
+  airSensor, 0.425, 0.275, 0, 0.16, 0.146
+);
+
+function drawScreen(screen, value, suffix, label = "") {
+  const ctx = screen.ctx;
+
+  ctx.fillStyle = "#CFDDCD";
+  ctx.fillRect(0, 0, 256, 128);
+
+  ctx.fillStyle = "#26382B";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+
+  ctx.font = "bold 68px monospace";
+  ctx.fillText(
+    displayValue(value, suffix),
+    128, label ? 49 : 64
+  );
+
+  if (label) {
+    ctx.font = "22px monospace";
+    ctx.fillText(label, 128, 104);
+  }
+
+  screen.texture.needsUpdate = true;
+}
+
+/* =====================================================
+   08 — TOY DOGS
+
+   Resting dogs have a genuinely lowered body.
+   Animated figures are illustrative, not tracked dogs.
+===================================================== */
+
+const dogColors = {
+  "kahverengi": "#A16C47",
+  "beyaz": "#F2F0E8",
+  "beyaz-siyah": "#F1EEE5",
+  "siyah": "#353632",
+  "gri": "#9D9E99",
+  "sarı": "#D3AE63",
+  "kızıl": "#C17A50"
+};
+
+const dogSizes = {
+  kucuk: 0.76,
+  orta: 1.0,
+  buyuk: 1.22
+};
+
+const dogGroup = group(house);
+
+function createDog(data, index) {
+  const color = dogColors[data.renk] || "#BEA17B";
+  const scale = dogSizes[data.boy] || 1;
+
+  const darkDog = data.renk === "siyah";
+
+  const earColor =
+    data.renk === "beyaz-siyah" ? "#353632" :
+    darkDog ? "#292A28" : color;
+
+  const root = group(dogGroup);
+  root.scale.setScalar(scale);
+
+  const body = group(root, 0, 0.44, 0);
+
+  // Dog faces positive X.
+
+  oval(body, color,
+       -0.06, 0, 0, 0.43, 0.25, 0.25);
+
+  oval(body, color,
+       0.25, 0.01, 0, 0.24, 0.27, 0.24);
+
+  if (data.renk === "beyaz-siyah") {
+    oval(body, "#353632",
+         -0.20, 0.11, 0.19, 0.23, 0.16, 0.075);
+
+    oval(body, "#353632",
+         -0.22, 0.15, -0.18, 0.19, 0.12, 0.09);
+  }
+
+  const head = group(body, 0.42, 0.25, 0);
+
+  oval(head, color,
+       0, 0, 0, 0.245, 0.245, 0.225);
+
+  oval(head, darkDog ? "#4B4C47" : color,
+       0.19, -0.08, 0, 0.17, 0.12, 0.15);
+
+  oval(head, "#232321",
+       0.32, -0.065, 0, 0.058, 0.041, 0.065);
+
+  const eyes = [];
+
+  for (const side of [-1, 1]) {
+    const eye = oval(
+      head,
+      darkDog ? "#D4C399" : "#252522",
+      0.135, 0.055, side * 0.165,
+      0.025, 0.032, 0.019
+    );
+
+    eyes.push(eye);
+
+    const ear = oval(
+      head,
+      earColor,
+      -0.06, 0.02, side * 0.205,
+      0.105, 0.19, 0.07
+    );
+
+    ear.rotation.x = side * 0.16;
+    ear.rotation.z = -0.14;
+  }
+
+  // Tail and pivot.
+
+  const tail = group(body, -0.40, 0.055, 0);
+
+  const tailShape = oval(
+    tail,
+    color,
+    -0.16, 0.13, 0,
+    0.23, 0.065, 0.065
+  );
+
+  tailShape.rotation.z = -0.65;
+
+  // Four independent legs.
+
+  const legs = [];
+
+  for (const [x, z] of [
+    [0.27, 0.155],
+    [0.27, -0.155],
+    [-0.31, 0.155],
+    [-0.31, -0.155]
+  ]) {
+    const leg = group(root, x, 0.38, z);
+
+    oval(leg, color,
+         0, -0.13, 0, 0.084, 0.16, 0.079);
+
+    oval(leg, color,
+         0.045, -0.29, 0, 0.115, 0.075, 0.09);
+
+    legs.push(leg);
+  }
+
+  return {
+    root,
+    body,
+    head,
+    tail,
+    legs,
+    eyes,
+    scale,
+    index,
+    phase: Math.random() * Math.PI * 2,
+    restBlend: 1,
+    pathIndex: index % 6,
+    pause: 0,
+    floorHeight: FLOOR_Y + 0.06,
+    targetHeight: FLOOR_Y + 0.06
+  };
+}
+
+// Clear furniture-free walking circuit.
+
+const WALK_PATH = [
+  new THREE.Vector3(-2.55, 0, -0.95),
+  new THREE.Vector3(-2.55, 0, 0.75),
+  new THREE.Vector3(-0.6, 0, 0.85),
+  new THREE.Vector3(2.75, 0, 0.45),
+  new THREE.Vector3(2.75, 0, -1.15),
+  new THREE.Vector3(-0.40, 0, -1.15)
+];
+
+const REST_SPOTS = [
+  { x: -2.90, z: -2.60, yaw: 0.12, y: FLOOR_Y + 0.66 },
+  { x: -1.05, z: 0.48, yaw: -0.8, y: FLOOR_Y + 0.07 },
+  { x: -3.45, z: 1.55, yaw: 0.3, y: FLOOR_Y + 0.32 },
+  { x: 3.55, z: -2.62, yaw: -1.2, y: FLOOR_Y + 0.32 },
+  { x: 0.10, z: -0.90, yaw: 1.3, y: FLOOR_Y + 0.07 },
+  { x: 3.55, z: -0.70, yaw: 0.8, y: FLOOR_Y + 0.04 },
+  { x: -2.50, z: 0.45, yaw: -0.3, y: FLOOR_Y + 0.07 },
+  { x: 0.15, z: 1.70, yaw: 2.0, y: FLOOR_Y + 0.04 },
+  { x: 3.6, z: 0.40, yaw: 2.7, y: FLOOR_Y + 0.04 },
+  { x: -0.9, z: -1.4, yaw: 0.7, y: FLOOR_Y + 0.07 }
+];
+
+function getRestSpot(index) {
+  if (index < REST_SPOTS.length) {
+    return REST_SPOTS[index];
+  }
+
+  // Extra figures arranged in the clear foreground area.
+
+  const i = index - REST_SPOTS.length;
+
+  return {
+    x: -3.6 + (i % 6) * 1.2,
+    z: 2.04 - Math.floor(i / 6) * 0.85,
+    yaw: Math.PI * 0.2,
+    y: FLOOR_Y + 0.05
+  };
+}
+
+function placeAtRest(dog) {
+  const spot = getRestSpot(dog.index);
+
+  dog.root.position.set(spot.x, spot.y, spot.z);
+  dog.root.rotation.y = spot.yaw;
+  dog.floorHeight = spot.y;
+  dog.targetHeight = spot.y;
+  dog.restBlend = 1;
+}
+
+function placeOnPath(dog) {
+  const a = WALK_PATH[dog.index % WALK_PATH.length];
+  const b = WALK_PATH[(dog.index + 1) % WALK_PATH.length];
+
+  const p = a.clone().lerp(b, (dog.index % 3) / 3);
+
+  dog.root.position.set(
+    p.x,
+    FLOOR_Y + 0.06,
+    p.z
+  );
+
+  dog.pathIndex = (dog.index + 1) % WALK_PATH.length;
+  dog.root.rotation.y = Math.atan2(
+    -(b.z - a.z),
+    b.x - a.x
+  );
+
+  dog.floorHeight = FLOOR_Y + 0.06;
+  dog.targetHeight = dog.floorHeight;
+  dog.restBlend = 0;
+}
+
+function rebuildDogsIfNeeded(list) {
+  // Names are not rendered; they are used only for identity.
+
+  const signature = JSON.stringify(
+    list.map(d => [d.ad, d.renk, d.boy])
+  );
+
+  if (signature === state.dogSignature) return;
+
+  dogGroup.clear();
+  state.dogs = [];
+
+  list.forEach((data, index) => {
+    const dog = createDog(data, index);
+    state.dogs.push(dog);
+
+    if (window.EV.ev === "hareketli") {
+      placeOnPath(dog);
+    } else {
+      placeAtRest(dog);
+    }
+  });
+
+  state.dogSignature = signature;
+}
+
+function rotateTowards(current, target, factor) {
+  let delta = target - current;
+
+  delta = Math.atan2(
+    Math.sin(delta),
+    Math.cos(delta)
+  );
+
+  return current + delta * factor;
+}
+
+function animateDogs(dt, elapsed) {
+  const active =
+    window.EV.ev === "hareketli" && !reducedMotion;
+
+  const mood = active ? "hareketli" : "sessiz";
+
+  // Reposition only on actual state changes, not data refresh.
+
+  if (state.lastMood !== mood) {
+    for (const dog of state.dogs) {
+      if (active) {
+        placeOnPath(dog);
+      } else {
+        placeAtRest(dog);
+      }
+    }
+
+    state.lastMood = mood;
+  }
+
+  for (const dog of state.dogs) {
+    const t = elapsed + dog.phase;
+
+    let moving = false;
+
+    if (active) {
+      dog.pause = Math.max(0, dog.pause - dt);
+
+      if (dog.pause === 0) {
+        const target = WALK_PATH[dog.pathIndex];
+
+        const dx = target.x - dog.root.position.x;
+        const dz = target.z - dog.root.position.z;
+        const distance = Math.hypot(dx, dz);
+
+        if (distance < 0.09) {
+          dog.pathIndex =
+            (dog.pathIndex + 1) % WALK_PATH.length;
+
+          dog.pause = 0.5 + Math.random() * 1.7;
+        } else {
+          moving = true;
+
+          const speed =
+            (0.52 + (dog.index % 3) * 0.07) * dog.scale;
+
+          const step = Math.min(distance, speed * dt);
+
+          dog.root.position.x += dx / distance * step;
+          dog.root.position.z += dz / distance * step;
+
+          const yaw = Math.atan2(-dz, dx);
+
+          dog.root.rotation.y = rotateTowards(
+            dog.root.rotation.y,
+            yaw,
+            1 - Math.exp(-dt * 7)
+          );
+        }
+      }
+    }
+
+    const restTarget = active ? 0 : 1;
+
+    dog.restBlend = THREE.MathUtils.lerp(
+      dog.restBlend,
+      restTarget,
+      1 - Math.exp(-dt * 5)
+    );
+
+    const r = dog.restBlend;
+    const motionTime = reducedMotion ? 0 : t;
+
+    // Breathing while lying down.
+
+    const breathing =
+      Math.sin(motionTime * 1.45) * 0.012 * r;
+
+    dog.body.position.y =
+      THREE.MathUtils.lerp(0.44, 0.19, r)
+      + breathing;
+
+    dog.body.scale.y = 1 + breathing * 0.35;
+
+    dog.head.position.y =
+      THREE.MathUtils.lerp(0.25, 0.045, r);
+
+    dog.head.rotation.z =
+      -0.14 * r
+      + Math.sin(motionTime * 1.2) * 0.025;
+
+    dog.tail.rotation.y =
+      Math.sin(motionTime * (active ? 8 : 1.5))
+      * (active ? 0.65 : 0.05);
+
+    const walkPhase = motionTime * 8;
+
+    dog.legs.forEach((leg, i) => {
+      const diagonal =
+        i === 0 || i === 3 ? 1 : -1;
+
+      const walkAngle =
+        moving ? Math.sin(walkPhase) * 0.48 * diagonal : 0;
+
+      leg.position.y =
+        THREE.MathUtils.lerp(0.38, 0.115, r);
+
+      leg.rotation.z =
+        THREE.MathUtils.lerp(
+          walkAngle,
+          i < 2 ? 1.10 : -1.10,
+          r
+        );
+    });
+
+    for (const eye of dog.eyes) {
+      eye.scale.y =
+        THREE.MathUtils.lerp(0.032, 0.006, r);
+    }
+
+    dog.root.position.y =
+      dog.floorHeight +
+      (moving ? Math.abs(Math.sin(walkPhase)) * 0.025 : 0);
+  }
+}
+
+/* =====================================================
+   09 — RESPONSIVE ORTHOGRAPHIC CAMERA
+
+   Fit actual world bounds into the available stage.
+   Works for narrow portrait and wide landscape layouts.
+===================================================== */
+
+const bounds = new THREE.Box3().setFromObject(house);
+
+const rig = {
+  look: new THREE.Vector3(),
+  position: new THREE.Vector3(),
+  zoom: 1,
+  targetLook: new THREE.Vector3(),
+  targetPosition: new THREE.Vector3(),
+  targetZoom: 1
+};
+
+const VIEW_HEIGHT = 10;
+
+const overviewDirection = new THREE.Vector3(
+  0.93, 1.08, 1.22
+).normalize();
+
+function calculateOverview() {
+  const center = bounds.getCenter(new THREE.Vector3());
+
+  const testCamera = new THREE.OrthographicCamera(
+    -1, 1, 1, -1, 0.1, 100
+  );
+
+  testCamera.position.copy(
+    center.clone().addScaledVector(overviewDirection, 22)
+  );
+
+  testCamera.lookAt(center);
+  testCamera.updateMatrixWorld(true);
+
+  const projected = [];
+
+  for (const x of [bounds.min.x, bounds.max.x]) {
+    for (const y of [bounds.min.y, bounds.max.y]) {
+      for (const z of [bounds.min.z, bounds.max.z]) {
+        projected.push(
+          new THREE.Vector3(x, y, z)
+            .applyMatrix4(testCamera.matrixWorldInverse)
+        );
+      }
+    }
+  }
+
+  const xs = projected.map(p => p.x);
+  const ys = projected.map(p => p.y);
+
+  const sceneWidth = Math.max(...xs) - Math.min(...xs);
+  const sceneHeight = Math.max(...ys) - Math.min(...ys);
+
+  const aspect = state.width / state.height;
+
+  // Extra margin for the sensor labels.
+
+  // Telefonda (dik ekran) ev biraz daha yakın: bahçenin uç köşeleri kırpılabilir.
+  const availableWidth =
+    VIEW_HEIGHT * aspect * (aspect < 0.8 ? 1.22 : 0.90);
+
+  const availableHeight =
+    VIEW_HEIGHT * 0.86;
+
+  const zoom = Math.min(
+    availableWidth / sceneWidth,
+    availableHeight / sceneHeight
+  );
+
+  return {
+    look: center,
+    position: center.clone()
+      .addScaledVector(overviewDirection, 22),
+    zoom
+  };
+}
+
+function setCameraTarget() {
+  const aspect = state.width / state.height;
+
+  let view;
+
+  if (!state.selected) {
+    view = calculateOverview();
+  } else {
+    const isFloor = state.selected === "floor";
+    const sensor = sensors[state.selected];
+
+    const center = sensor.object.getWorldPosition(
+      new THREE.Vector3()
+    );
+
+    if (isFloor) {
+      center.y += 0.35;
+    }
+
+    const direction = isFloor
+      ? new THREE.Vector3(0.65, 0.7, 1.3).normalize()
+      : new THREE.Vector3(0.4, 0.25, 1.4).normalize();
+
+    // Close enough to see the device,
+    // while retaining a little of its surrounding room.
+
+    const desiredWidth = isFloor ? 2.3 : 2.8;
+    const desiredHeight = isFloor ? 2.1 : 2.6;
+
+    const zoom = Math.min(
+      VIEW_HEIGHT * aspect / desiredWidth,
+      VIEW_HEIGHT / desiredHeight
+    );
+
+    view = {
+      look: center,
+      position: center.clone()
+        .addScaledVector(direction, 15),
+      zoom
+    };
+  }
+
+  rig.targetLook.copy(view.look);
+  rig.targetPosition.copy(view.position);
+  rig.targetZoom = view.zoom;
+
+  if (!state.cameraReady || reducedMotion) {
+    rig.look.copy(rig.targetLook);
+    rig.position.copy(rig.targetPosition);
+    rig.zoom = rig.targetZoom;
+    state.cameraReady = true;
+  }
+}
+
+function resize() {
+  state.width = Math.max(1, stage.clientWidth);
+  state.height = Math.max(1, stage.clientHeight);
+
+  const aspect = state.width / state.height;
+
+  camera.left = -VIEW_HEIGHT * aspect / 2;
+  camera.right = VIEW_HEIGHT * aspect / 2;
+  camera.top = VIEW_HEIGHT / 2;
+  camera.bottom = -VIEW_HEIGHT / 2;
+
+  renderer.setSize(
+    state.width,
+    state.height,
+    false
+  );
+
+  setCameraTarget();
+  camera.updateProjectionMatrix();
+}
+
+const observer = new ResizeObserver(resize);
+observer.observe(stage);
+
+function updateCamera(dt) {
+  const factor = reducedMotion
+    ? 1
+    : 1 - Math.exp(-dt * 5.5);
+
+  rig.position.lerp(rig.targetPosition, factor);
+  rig.look.lerp(rig.targetLook, factor);
+
+  rig.zoom = THREE.MathUtils.lerp(
+    rig.zoom, rig.targetZoom, factor
+  );
+
+  camera.position.copy(rig.position);
+  camera.lookAt(rig.look);
+
+  camera.zoom = rig.zoom;
+  camera.updateProjectionMatrix();
+  camera.updateMatrixWorld();
+}
+
+/* =====================================================
+   10 — SENSOR MARKERS AND INTERACTION
+===================================================== */
+
+const projection = new THREE.Vector3();
+
+function updateMarkers() {
+  const markers = [
+    ["floor", $("floorMarker")],
+    ["air", $("airMarker")]
+  ];
+
+  for (const [id, element] of markers) {
+
+    if (state.selected && state.selected !== id) {
+      element.hidden = true;
+      continue;
+    }
+
+    projection.copy(sensors[id].anchor);
+    projection.project(camera);
+
+    const px = (projection.x * 0.5 + 0.5) * state.width;
+
+    const py =
+      (-projection.y * 0.5 + 0.5) * state.height;
+
+    const visible =
+      projection.z >= -1 &&
+      projection.z <= 1 &&
+      px >= 22 &&
+      px <= state.width - 22 &&
+      py >= 18 &&
+      py <= state.height - 25;
+
+    element.hidden = !visible;
+
+    if (visible) {
+      element.style.left = px + "px";
+      element.style.top = py + "px";
+
+      element.classList.toggle(
+        "selected",
+        state.selected === id
+      );
+    }
+  }
+}
+
+function showSensor(id) {
+  if (state.selected === id) {
+    closeSensor();
+    return;
+  }
+
+  state.selected = id;
+
+  $("detail").hidden = false;
+  $("homeButton").hidden = false;
+
+  $("stageLabel").textContent =
+    id === "floor" ? "Salon" : "Hol";
+
+  $("footerHint").textContent = "Eve dönmek için ×";
+
+  renderDetail();
+
+  // Recalculate the camera after the layout changes.
+
+  requestAnimationFrame(resize);
+}
+
+function closeSensor() {
+  state.selected = null;
+
+  $("detail").hidden = true;
+  $("homeButton").hidden = true;
+
+  $("stageLabel").textContent = "Evin temsili görünümü";
+  $("footerHint").textContent = "Sensörlere dokunun.";
+
+  requestAnimationFrame(resize);
+}
+
+$("floorMarker").addEventListener(
+  "click", () => showSensor("floor")
+);
+
+$("airMarker").addEventListener(
+  "click", () => showSensor("air")
+);
+
+$("closeDetail").addEventListener("click", closeSensor);
+$("homeButton").addEventListener("click", closeSensor);
+
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape") closeSensor();
+});
+
+// Also support tapping the actual 3D device.
+
+const raycaster = new THREE.Raycaster();
+const pointer = new THREE.Vector2();
+
+let down = null;
+
+renderer.domElement.addEventListener("pointerdown", event => {
+  down = { x: event.clientX, y: event.clientY };
+});
+
+renderer.domElement.addEventListener("pointerup", event => {
+  if (!down) return;
+
+  const movement = Math.hypot(
+    event.clientX - down.x,
+    event.clientY - down.y
+  );
+
+  down = null;
+
+  if (movement > 9) return;
+
+  const rect = renderer.domElement.getBoundingClientRect();
+
+  pointer.x =
+    ((event.clientX - rect.left) / rect.width) * 2 - 1;
+
+  pointer.y =
+    -((event.clientY - rect.top) / rect.height) * 2 + 1;
+
+  raycaster.setFromCamera(pointer, camera);
+
+  const hits = raycaster.intersectObjects(
+    sensorObjects, true
+  );
+
+  if (!hits.length) return;
+
+  let object = hits[0].object;
+
+  while (object && !object.userData.sensorId) {
+    object = object.parent;
+  }
+
+  if (object) {
+    showSensor(object.userData.sensorId);
+  }
+});
+
+renderer.domElement.addEventListener("pointercancel", () => {
+  down = null;
+});
+
+/* =====================================================
+   11 — MINIMAL SENSOR DETAILS
+===================================================== */
+
+function createMeasure(label, value, unit) {
+  const measure = document.createElement("div");
+  measure.className = "measure";
+
+  const heading = document.createElement("div");
+  heading.className = "measure-label";
+  heading.textContent = label;
+
+  const val = document.createElement("div");
+  val.className = "measure-value";
+  val.textContent = numberText(value);
+
+  if (numberText(value) !== "—" && unit) {
+    const small = document.createElement("small");
+    small.textContent = unit;
+    val.appendChild(small);
+  }
+
+  measure.append(heading, val);
+  return measure;
+}
+
+function renderDetail() {
+  if (!state.selected) return;
+
+  const floor = state.selected === "floor";
+
+  const data = floor
+    ? window.EV.zemin || {}
+    : window.EV.hava || {};
+
+  $("detailKicker").textContent = floor
+    ? "01 · Salon"
+    : "02 · Hol";
+
+  $("detailTitle").textContent = floor
+    ? "Köpek hizasında"
+    : "Evin havası";
+
+  const entries = floor
+    ? [
+        ["Sıcaklık", data.sicaklik, "°C"],
+        ["Nem", data.nem, "%"]
+      ]
+    : [
+        ["PM2.5", data.pm25, "µg/m³"],
+        ["PM10", data.pm10, "µg/m³"],
+        ["Sıcaklık", data.sicaklik, "°C"],
+        ["Nem", data.nem, "%"]
+      ];
+
+  const container = $("detailValues");
+
+  container.style.gridTemplateColumns = floor
+    ? "repeat(2, minmax(0, 1fr))"
+    : "";
+
+  container.replaceChildren(
+    ...entries
+      .filter(entry => floor || (entry[1] !== null && entry[1] !== undefined))
+      .map(entry => createMeasure(...entry))
+  );
+
+  $("detailTime").textContent = data.zaman
+    ? "Son ölçüm · " + String(data.zaman)
+    : "Ölçüm zamanı bilinmiyor.";
+}
+
+function renderUI() {
+  const ev = window.EV;
+
+  $("liveText").textContent =
+    state.demo ? "Demo" : "Gözlem";
+
+  $("moodText").textContent =
+    ev.ev === "hareketli" ? "Ev hareketli" :
+    ev.ev === "sessiz" ? "Ev sessiz" :
+    "Ev hâli bilinmiyor";
+
+  $("outsideText").textContent =
+    "Dışarıda " + displayValue(ev.disari, "°");
+
+  drawScreen(
+    floorScreen,
+    ev.zemin?.sicaklik,
+    "°"
+  );
+
+  drawScreen(
+    airScreen,
+    ev.hava?.pm25,
+    "",
+    "PM2.5"
+  );
+
+  renderDetail();
+}
+
+/* =====================================================
+   12 — PUBLIC DATA API
+===================================================== */
+
+function applyEV(ev, demo = false) {
+  if (!ev || typeof ev !== "object") return;
+
+  window.EV = {
+    kopekler: Array.isArray(ev.kopekler)
+      ? ev.kopekler.filter(d => d && typeof d === "object")
+      : [],
+    ev: ev.ev,
+    zemin: ev.zemin || {},
+    hava: ev.hava || {},
+    disari: ev.disari
+  };
+
+  state.demo = demo;
+
+  rebuildDogsIfNeeded(window.EV.kopekler);
+  renderUI();
+}
+
+window.evGuncelle = function(ev) {
+  applyEV(ev, false);
+};
+
+/* =====================================================
+   13 — DEMO TOGGLE
+===================================================== */
+
+$("exampleBtn").addEventListener("click", () => {
+  const active = window.EV.ev !== "hareketli";
+
+  const demo = {
+    kopekler: [
+      { ad: "Cedric", renk: "beyaz", boy: "orta" },
+      { ad: "Maya", renk: "kızıl", boy: "kucuk" },
+      { ad: "Badem", renk: "beyaz-siyah", boy: "buyuk" }
+    ],
+    ev: active ? "hareketli" : "sessiz",
+    zemin: {
+      sicaklik: active ? 21.6 : 20.9,
+      nem: active ? 39 : 42,
+      zaman: active ? "13.09" : "13.15"
+    },
+    hava: {
+      pm25: active ? 48 : 22,
+      pm10: active ? 52 : 28,
+      sicaklik: active ? 21.3 : 21.0,
+      nem: active ? 40 : 41,
+      zaman: active ? "13.09" : "13.15"
+    },
+    disari: active ? 6.1 : 5.8
+  };
+
+  applyEV(demo, true);
+});
+
+/* =====================================================
+   14 — MAIN LOOP
+===================================================== */
+
+applyEV(window.EV, initialDemo);
+resize();
+
+let elapsed = 0;
+
+function animate() {
+  requestAnimationFrame(animate);
+
+  const dt = Math.min(clock.getDelta(), 0.05);
+  elapsed += dt;
+
+  if (document.hidden) return;
+
+  animateDogs(dt, elapsed);
+  updateCamera(dt);
+  updateMarkers();
+
+  renderer.render(scene, camera);
+}
+
+animate();
+
+console.log("Ev Hâli V0.2 hazır.");
+console.log("window.evGuncelle(EV) ile güncellenebilir.");
+
+</script>
+<script>
+/* Ev Hâli · ev demosu için canlı veri bağlantısı.
+   Sensör verisi Cloudflare'deki küçük servisten, bugünkü köpekler sitedeki misafir listesinden gelir.
+   Köpeklerin hâli evin sesinden türetilir: son 10 dakikanın sesi, bugünün sessiz zemininden
+   belirgin biçimde (6 dB) yüksekse "hareketli", değilse "sessiz". */
+(function () {
+  'use strict';
+  var KAYNAK = 'https://evhali.cihatk.workers.dev/ozet';
+  var MISAFIR = 'https://script.google.com/macros/s/AKfycbwKtB63l09gq7bLoSmVAFuQLSMHf54G9StF38-EkFIHp2IwLJDZESgdLMna8PoAlIDb/exec?misafir=1';
+  var ESKI = 15 * 60000;
+  // Sitedeki misafir listesiyle aynı tablo (takvimde renk/boy yazmıyorsa)
+  var TABLO = { kaju: { renk: 'kahverengi', boy: 'orta' }, dobi: { renk: 'beyaz-siyah', boy: 'orta' }, dobby: { renk: 'beyaz-siyah', boy: 'orta' },
+    cedric: { renk: 'beyaz', boy: 'orta' }, karamel: { renk: 'kahverengi', boy: 'orta' } };
+  var RENK = { sari: 'sarı', kizil: 'kızıl', krem: 'sarı', 'sarı': 'sarı', 'kızıl': 'kızıl', kahverengi: 'kahverengi', beyaz: 'beyaz',
+    'beyaz-siyah': 'beyaz-siyah', siyah: 'siyah', gri: 'gri' };
+  var sayi = function (v) { return typeof v === 'number' && isFinite(v) ? v : null; };
+  var zmn = function (v) { var t = Date.parse(v); return isFinite(t) ? t : null; };
+  var saat = function (t) { return new Intl.DateTimeFormat('tr-TR', { timeZone: 'Europe/Istanbul', hour: '2-digit', minute: '2-digit' }).format(t).replace(':', '.'); };
+  var taze = function (t) { return t !== null && Date.now() - t <= ESKI; };
+
+  function sesHali(o) {
+    var dk = (o && Array.isArray(o.ses) ? o.ses : []).map(function (d) { return { t: zmn(d.z), v: sayi(d.v) }; })
+      .filter(function (d) { return d.t !== null && d.v !== null; });
+    var son = dk.filter(function (d) { return Date.now() - d.t <= 10 * 60000; });
+    if (son.length < 3 || dk.length < 30) return 'sessiz';
+    var sirali = dk.map(function (d) { return d.v; }).sort(function (a, b) { return a - b; });
+    var zemin = sirali[Math.floor(sirali.length * 0.2)];
+    var enerji = son.reduce(function (s, d) { return s + Math.pow(10, d.v / 10); }, 0) / son.length;
+    return 10 * Math.log10(enerji) > zemin + 6 ? 'hareketli' : 'sessiz';
+  }
+
+  function kopekler(m) {
+    return ((m && m.misafirler) || []).map(function (x) {
+      var t = TABLO[String(x.ad || '').toLocaleLowerCase('tr-TR')] || {};
+      return { ad: x.ad, renk: RENK[x.renk || t.renk] || 'kahverengi', boy: x.boy || t.boy || 'orta' };
+    });
+  }
+
+  function ev(o, m) {
+    var s = (o && o.simdi) || {}, canli = taze(zmn(o && o.alindi));
+    var z = zmn(s.sicaklik_zaman), h = zmn(s.hava_zaman);
+    return {
+      kopekler: kopekler(m),
+      ev: canli ? sesHali(o) : 'sessiz',
+      zemin: { sicaklik: canli && taze(z) ? sayi(s.sicaklik) : null, nem: canli ? sayi(s.nem) : null, zaman: z ? saat(z) : '—' },
+      hava: { pm25: canli && taze(h) ? sayi(s.pm25) : null, pm10: canli && taze(h) ? sayi(s.pm10) : null, sicaklik: null, nem: null, zaman: h ? saat(h) : '—' },
+      disari: canli ? sayi(s.disari) : null,
+      canli: canli
+    };
+  }
+
+  var son = { o: null, m: null };
+  function yukle() {
+    var a = fetch(KAYNAK, { cache: 'no-store' }).then(function (r) { return r.json(); }).catch(function () { return null; });
+    var b = son.m ? Promise.resolve(son.m) : fetch(MISAFIR).then(function (r) { return r.json(); }).catch(function () { return null; });
+    Promise.all([a, b]).then(function (v) {
+      son.o = v[0]; son.m = v[1];
+      if (typeof window.evGuncelle === 'function') window.evGuncelle(ev(son.o, son.m));
+    });
+  }
+  // Canlı sayfada örnek veri düğmesi yalnızca ?deneme ile görünür
+  var dugme = document.getElementById('exampleBtn');
+  if (dugme && location.search.indexOf('deneme') < 0) dugme.hidden = true;
+  function bekle() { if (typeof window.evGuncelle === 'function') { yukle(); setInterval(yukle, 60000); } else setTimeout(bekle, 200); }
+  bekle();
+})();
+</script>
+</body>
+</html>

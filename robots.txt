@@ -7,3 +7,4 @@ Disallow: /deneme-panel/
 
 Sitemap: https://mehmetcihatkeles.com/sitemap.xml
 Disallow: /kopek/
+Disallow: /ev-demo/
