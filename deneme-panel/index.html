@@ -4,160 +4,283 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>Ev hâli · deneme · Mehmet Cihat Keleş</title>
+<title>Ev hâli · Mehmet Cihat Keleş</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;1,400&family=Poppins:ital,wght@0,300;0,400;0,500;0,600;1,300&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../css/site.css">
 <style>
 :root{--paper:#F6F6F2;--paper-2:#EEEEE8;--ink:#151515;--ink-2:#3A3A36;--muted:#6B6B64;--rule:#D9D9D1;--hl:#F3FF53;--hl-ink:#151515;
   --display:"Poppins",system-ui,sans-serif;--serif:"Lora",Georgia,serif;--mono:"IBM Plex Mono",ui-monospace,monospace;--pad:clamp(20px,5vw,40px)}
-body{background:var(--paper);color:var(--ink);font-family:var(--serif);margin:0}
-.eh{max-width:36rem;margin:0 auto;padding:clamp(28px,7vw,56px) var(--pad) 64px}
-.eh .label{font-family:var(--mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
-.eh h1{font-family:var(--display);font-weight:300;font-size:clamp(2.35rem,10vw,3.6rem);line-height:1.06;letter-spacing:-.025em;margin:14px 0 0}
-.eh h1 b{font-weight:600}
+*{box-sizing:border-box}
+body{background:var(--paper);color:var(--ink);font-family:var(--serif);margin:0;-webkit-font-smoothing:antialiased}
+.eh{max-width:36rem;margin:0 auto;padding:clamp(28px,7vw,56px) var(--pad) 72px}
+.label{font-family:var(--mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.ust{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.canli{display:inline-flex;align-items:center;gap:7px}
+.canli i{width:8px;height:8px;border-radius:50%;background:var(--ink);display:inline-block;animation:nabiz 2.4s ease-in-out infinite}
+.canli.yok i{background:var(--rule);animation:none}
+@keyframes nabiz{0%,100%{opacity:1}50%{opacity:.25}}
+h1{font-family:var(--display);font-weight:300;font-size:clamp(2.6rem,12vw,3.8rem);line-height:1.04;letter-spacing:-.03em;margin:18px 0 0}
+h1 b{font-weight:600}
 .hl{background:linear-gradient(transparent 14%,var(--hl) 14%,var(--hl) 90%,transparent 90%);color:var(--hl-ink);padding:0 .12em}
-.eh .an{margin-top:10px}
-.cumleler{list-style:none;margin:28px 0 0;padding:0;display:flex;flex-direction:column;gap:10px}
-.cumleler li{font-family:var(--display);font-size:clamp(1.15rem,4.6vw,1.4rem);line-height:1.4;color:var(--ink)}
-.cumleler li.yok{color:var(--muted)}
-.bolum{margin-top:44px}
-.bolum h2{font-family:var(--display);font-weight:500;font-size:clamp(1.3rem,3.6vw,1.6rem);margin:0 0 14px}
-.izgara{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.giris{font-family:var(--display);font-weight:300;font-size:clamp(1.2rem,5vw,1.45rem);line-height:1.4;color:var(--ink-2);margin:14px 0 0;letter-spacing:-.01em}
+.cift{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:34px}
 .kart{border:1px solid var(--rule);border-radius:16px;padding:16px 18px}
-.kart .deger{font-family:var(--display);font-weight:500;font-size:clamp(1.5rem,6.5vw,1.9rem);line-height:1.2;margin-top:8px;font-variant-numeric:tabular-nums}
-.kart .deger small{font-weight:300;font-size:.6em;margin-left:2px}
-.genis{grid-column:1/-1}
-.cizelge{margin-top:10px}
-.cizelge svg{display:block;width:100%;height:auto}
-.cizelge text{font-family:var(--mono);font-size:10px;fill:var(--muted)}
-.notlar p{color:var(--ink-2);line-height:1.7;margin:0}
-.notlar .label{display:block;margin-top:14px}
-.dis{padding:40px var(--pad);color:var(--muted);font-family:var(--display)}
+.kart.vurgu{background:var(--hl);border-color:var(--hl);color:var(--hl-ink)}
+.kart.vurgu .label{color:var(--hl-ink);opacity:.7}
+.deger{font-family:var(--display);font-weight:500;font-size:clamp(2rem,9vw,2.6rem);line-height:1.1;margin-top:10px;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.hal{font-family:var(--display);font-weight:400;font-size:clamp(1.3rem,5.4vw,1.6rem);line-height:1.35;margin:26px 0 0;letter-spacing:-.01em}
+.blok{margin-top:34px}
+.blok .label{display:block;margin-bottom:10px}
+.serit svg{display:block;width:100%;height:auto}
+.metin{font-family:var(--serif);font-size:1.05rem;line-height:1.65;color:var(--ink-2);margin:12px 0 0}
+.hava{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.hava .deger{font-size:clamp(1.5rem,6.5vw,1.9rem)}
+.hava .deger small,.deger small{font-weight:300;font-size:.5em;margin-left:3px;letter-spacing:0}
+.son{margin-top:22px}
+.ayrac{border:0;border-top:1px solid var(--rule);margin:52px 0 0}
+h2{font-family:var(--display);font-weight:300;font-size:clamp(2rem,9vw,2.7rem);letter-spacing:-.025em;line-height:1.1;margin:40px 0 0}
+.ozet{display:flex;gap:10px;margin-top:20px;flex-wrap:wrap}
+.ozet .kart{flex:1 1 9rem}
+.ozet .deger{font-size:clamp(1.45rem,6vw,1.8rem)}
+.gun{margin-top:22px}
+.gun svg{display:block;width:100%;height:auto;overflow:visible}
+.gun text{font-family:var(--mono);font-size:9px;fill:var(--muted);letter-spacing:.06em}
+.bilmedik{margin-top:16px}
+.bilmedik p{font-family:var(--serif);font-size:1.05rem;line-height:1.65;color:var(--ink-2);margin:0 0 6px}
+.dip{margin-top:56px}
 </style>
 </head>
 <body>
-<main class="eh" id="eh" hidden>
-  <p class="label" id="tarih">—</p>
-  <h1>Ev <b class="hl">hâli</b></h1>
-  <p class="label an" id="son">—</p>
+<main class="eh">
+  <div class="ust"><p class="label" id="tarih">—</p><p class="label canli yok" id="canli"><i></i><span>Canlı</span></p></div>
+  <h1>Ev <b class="hl">hâli</b>.</h1>
+  <p class="giris" id="giris">Siz başka bir yerdeyken, burada hayat devam ediyor.</p>
 
-  <ul class="cumleler">
-    <li id="c-sic">—</li>
-    <li id="c-dis" hidden></li>
-    <li id="c-hava" hidden></li>
-  </ul>
+  <div class="cift">
+    <div class="kart"><span class="label">Dışarıda</span><div class="deger" id="k-dis">—</div></div>
+    <div class="kart vurgu"><span class="label">Köpek hizasında</span><div class="deger" id="k-ic">—</div></div>
+  </div>
+  <p class="hal" id="hal">—</p>
 
-  <section class="bolum">
-    <h2>Şimdi</h2>
-    <div class="izgara">
-      <div class="kart"><span class="label">Köpek hizasında</span><div class="deger" id="k-sic">—</div></div>
+  <div class="blok">
+    <span class="label">Evin sesi · son 30 dakika</span>
+    <div class="serit" id="serit"></div>
+    <p class="metin" id="ses-metin"></p>
+  </div>
+
+  <div class="blok">
+    <span class="label">Evin havası</span>
+    <div class="hava">
+      <div class="kart"><span class="label">İnce toz</span><div class="deger" id="k-pm">—</div></div>
       <div class="kart"><span class="label">Nem</span><div class="deger" id="k-nem">—</div></div>
-      <div class="kart"><span class="label">Dışarıda</span><div class="deger" id="k-dis">—</div></div>
-      <div class="kart"><span class="label">Pencere</span><div class="deger" id="k-pen">—</div></div>
     </div>
-  </section>
+  </div>
+  <p class="label son" id="son">—</p>
 
-  <section class="bolum">
-    <h2>Bugün</h2>
-    <div class="izgara">
-      <div class="kart genis"><span class="label">Toplam havalandırma · bugün</span><div class="deger" id="k-hava">—</div>
-        </div>
-      <div class="kart genis"><span class="label">Köpek hizasında sıcaklık · son 24 saat</span>
-        <div class="cizelge" id="sicaklik-grafigi"></div></div>
-    </div>
-  </section>
+  <hr class="ayrac">
+  <h2>Bugün evde.</h2>
+  <div class="ozet">
+    <div class="kart"><span class="label">Havalandırma</span><div class="deger" id="o-hava">—</div></div>
+    <div class="kart"><span class="label">Sıcaklık</span><div class="deger" id="o-sic">—</div></div>
+  </div>
+  <div class="gun" id="gun"></div>
+  <div class="bilmedik" id="bilmedik"></div>
 
-  <section class="bolum notlar">
-    <h2>Gözlem notları</h2>
-    <p>Ses ölçümü henüz başlamadı.</p>
-    <p>Partikül ölçümü henüz başlamadı.</p>
-    <span class="label">Deneme sayfası · sessiz gözlem dönemi</span>
-  </section>
 </main>
-<p class="dis" id="dis" hidden>Şu an ölçüm alınamıyor.</p>
-
 <script>
 (function () {
+  'use strict';
   var KAYNAK = 'https://evhali.cihatk.workers.dev/ozet';
-  var AYLAR = ['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
-  var GUNLER = ['Pazar','Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartesi'];
-  var nf = new Intl.NumberFormat('tr-TR', { maximumFractionDigits: 1 });
-  var ESKI = 15 * 60000;
+  var ESKI = 15 * 60000;               // 15 dakikadan eski ölçüm "şu an" sayılmaz
+  var TZ = 'Europe/Istanbul';
   var $ = function (id) { return document.getElementById(id); };
+  var nf = new Intl.NumberFormat('tr-TR', { maximumFractionDigits: 1 });
   var sayi = function (v) { return (typeof v === 'number' && isFinite(v)) ? v : null; };
-  // Akla yatkın aralığın dışındaki değer gösterilmez; "ölçüm yok" sayılır.
-  var aralik = function (v, alt, ust) { var n = sayi(v); return (n !== null && n >= alt && n <= ust) ? n : null; };
+  var aralik = function (v, a, u) { var n = sayi(v); return (n !== null && n >= a && n <= u) ? n : null; };
   var zmn = function (v) { var t = Date.parse(v); return isFinite(t) ? t : null; };
-  var tazeMi = function (t) { if (t === null) return false; var f = Date.now() - t; return f >= -60000 && f <= ESKI; };
-
-  function yaz(o) {
-    var simdi = new Date();
-    $('tarih').textContent = simdi.getDate() + ' ' + AYLAR[simdi.getMonth()] + ', ' + GUNLER[simdi.getDay()];
-    var alindi = o ? zmn(o.alindi) : null;
-    var servisTaze = tazeMi(alindi);
-    var t = o ? aralik(o.sicaklik, -10, 45) : null, n = o ? aralik(o.nem, 0, 100) : null, d = o ? aralik(o.disari, -30, 50) : null, hv = o ? aralik(o.havalandirma_dk, 0, 1440) : null;
-    var tT = servisTaze && t !== null && tazeMi(zmn(o.sicaklik_zaman));
-    var tN = servisTaze && n !== null && tazeMi(zmn(o.nem_zaman));
-    var yas = alindi === null ? null : Math.floor((simdi - alindi) / 60000);
-    $('son').textContent = (servisTaze && yas !== null) ? 'son gözlem ' + (yas < 1 ? 'az önce' : yas + ' dakika önce') : 'şu an ölçüm yok';
-
-    $('c-sic').textContent = tT ? 'Köpek hizasında ' + nf.format(t) + '°.' : 'Sıcaklık: şu an ölçüm yok.';
-    $('c-sic').className = tT ? '' : 'yok';
-    var dGoster = servisTaze && d !== null;
-    $('c-dis').hidden = !dGoster; if (dGoster) $('c-dis').textContent = 'Dışarısı ' + nf.format(d) + '°.';
-    var hvGoster = servisTaze && hv !== null && hv >= 5;
-    $('c-hava').hidden = !hvGoster; if (hvGoster) $('c-hava').textContent = 'Ev bugün ' + Math.round(hv) + ' dakika havalandı.';
-
-    $('k-sic').innerHTML = tT ? nf.format(t) + '<small>°C</small>' : '—';
-    $('k-nem').textContent = tN ? '%' + nf.format(n) : '—';
-    $('k-dis').innerHTML = dGoster ? nf.format(d) + '<small>°C</small>' : '—';
-    $('k-pen').textContent = servisTaze && o.pencere === 'acik' ? 'Açık' : servisTaze && o.pencere === 'kapali' ? 'Kapalı' : '—';
-    $('k-hava').innerHTML = (servisTaze && hv !== null) ? Math.round(hv) + '<small> dakika</small>' : '—';
-    grafik(o, tT);
+  var taze = function (t, simdi) { return t !== null && simdi - t <= ESKI && simdi - t >= -120000; };
+  var saat = function (t) { return new Intl.DateTimeFormat('tr-TR', { timeZone: TZ, hour: '2-digit', minute: '2-digit' }).format(t).replace(':', '.'); };
+  // Saatten sonra gelen ek: 11.21'den, 12.40'ta, 08.03'te (son okunan sözcüğe göre ses uyumu)
+  var SOZ = { 0: ['a', 0], 1: ['e', 0], 2: ['e', 0], 3: ['e', 1], 4: ['e', 1], 5: ['e', 1], 6: ['a', 0], 7: ['e', 0], 8: ['e', 0], 9: ['a', 0] };
+  var ONLAR = { 1: ['a', 0], 2: ['e', 0], 3: ['a', 0], 4: ['a', 1], 5: ['e', 0] };
+  function saatEk(t, tur) {
+    var m = saat(t).split('.'), h = +m[0], d = +m[1], u;
+    if (d) u = d % 10 ? SOZ[d % 10] : ONLAR[d / 10]; else u = h % 10 ? SOZ[h % 10] : (h ? ONLAR[h / 10] : SOZ[0]);
+    var son = (u[1] ? 't' : 'd') + u[0];
+    return saat(t) + '’' + son + (tur === 'den' ? 'n' : '');
   }
-
+  // İstanbul saatine göre bugünün gece yarısı (UTC+3, yaz saati yok)
+  var gunBasi = function (simdi) { var d = new Date(simdi + 3 * 3600000); d.setUTCHours(0, 0, 0, 0); return d.getTime() - 3 * 3600000; };
+  var istSaat = function (t) { return new Date(t + 3 * 3600000).getUTCHours(); };
   var NS = 'http://www.w3.org/2000/svg';
   function ek(s, tag, at, txt) { var e = document.createElementNS(NS, tag); for (var k in at) e.setAttribute(k, at[k]); if (txt) e.textContent = txt; s.appendChild(e); return e; }
-  function grafik(o, tT) {
-    var el = $('sicaklik-grafigi');
-    var son = Date.now(), bas = son - 24 * 3600000;
-    var iz = (o && Array.isArray(o.iz) ? o.iz : []).map(function (p) { return { z: zmn(p.z), v: aralik(p.t, -10, 45) }; })
-      .filter(function (p) { return p.z !== null && p.z >= bas; });
-    var gecerli = iz.filter(function (p) { return p.v !== null; });
-    if (gecerli.length < 2) { el.textContent = 'Grafik için henüz yeterli ölçüm yok; birkaç ölçümden sonra belirir.'; return; }
-    var W1 = 330, H2 = 170, ust = 10, alt = 24, sol = 42;
-    var vmin = Math.min.apply(null, gecerli.map(function (p) { return p.v; })) - .3, vmax = Math.max.apply(null, gecerli.map(function (p) { return p.v; })) + .3;
-    var x = function (z) { return sol + (z - bas) / (son - bas) * (W1 - sol - 8); };
-    var y = function (v) { return ust + (vmax - v) / (vmax - vmin) * (H2 - ust - alt); };
-    var s = document.createElementNS(NS, 'svg'); s.setAttribute('viewBox', '0 0 ' + W1 + ' ' + H2);
-    s.setAttribute('role', 'img'); s.setAttribute('aria-label', 'Son 24 saatte köpek hizasındaki sıcaklık');
-    var adim = (vmax - vmin) > 2.5 ? 1 : .5;
-    for (var v = Math.ceil(vmin / adim) * adim; v <= vmax; v += adim) {
-      ek(s, 'line', { x1: sol, x2: W1 - 8, y1: y(v), y2: y(v), stroke: 'var(--rule)', 'stroke-width': 1 });
-      ek(s, 'text', { x: sol - 6, y: y(v) + 3, 'text-anchor': 'end' }, nf.format(v) + '°');
-    }
-    // Ölçüm yoksa ya da iki ölçüm arası 15 dakikayı aşarsa çizgi kesilir.
-    var d = '', onceki = null;
-    iz.forEach(function (p) {
-      if (p.v === null) { onceki = null; return; }
-      if (!onceki || p.z - onceki.z > ESKI) d += ' M' + x(p.z) + ',' + y(p.v);
-      else d += ' L' + x(p.z) + ',' + y(p.v);
-      onceki = p;
+  function svg(w, h, etiket) { var s = document.createElementNS(NS, 'svg'); s.setAttribute('viewBox', '0 0 ' + w + ' ' + h); s.setAttribute('role', 'img'); s.setAttribute('aria-label', etiket); return s; }
+
+  // Ses ölçeği sabit: -60 dBFS (en sessiz) ile -15 dBFS arası.
+  var SES_ALT = -60, SES_UST = -15;
+  var sesOran = function (v) { return Math.max(0, Math.min(1, (v - SES_ALT) / (SES_UST - SES_ALT))); };
+
+  function yaz(o) {
+    var simdi = Date.now();
+    var s = (o && o.simdi) || {};
+    var alindi = zmn(o && o.alindi);
+    var canli = taze(alindi, simdi);
+    var gece = (function (h) { return h >= 22 || h < 6; })(istSaat(simdi));
+
+    $('tarih').textContent = new Intl.DateTimeFormat('tr-TR', { timeZone: TZ, day: 'numeric', month: 'long', weekday: 'long' })
+      .format(simdi).replace(/(\d+ \S+) (\S+)/, '$1 · $2');
+    $('canli').classList.toggle('yok', !canli);
+    $('canli').querySelector('span').textContent = canli ? 'Canlı' : 'Şu an ölçüm yok';
+    $('giris').textContent = gece
+      ? 'İstanbul’da gece. Siz başka bir yerdeyken, burada hayat devam ediyor.'
+      : 'Siz başka bir yerdeyken, burada hayat devam ediyor.';
+
+    var ic = canli && taze(zmn(s.sicaklik_zaman), simdi) ? aralik(s.sicaklik, -10, 45) : null;
+    var dis = canli ? aralik(s.disari, -30, 50) : null;
+    var nem = canli && taze(zmn(s.nem_zaman), simdi) ? aralik(s.nem, 0, 100) : null;
+    var pm = canli && taze(zmn(s.hava_zaman), simdi) ? aralik(s.pm25, 0, 1000) : null;
+    var hv = aralik(s.havalandirma_dk, 0, 1440);
+    $('k-ic').textContent = ic !== null ? nf.format(ic) + '°' : '—';
+    $('k-dis').textContent = dis !== null ? nf.format(dis) + '°' : '—';
+    $('k-nem').textContent = nem !== null ? '%' + nf.format(Math.round(nem)) : '—';
+    $('k-pm').innerHTML = pm !== null ? Math.round(pm) + '<small>µg/m³</small>' : '—';
+
+    var hal;
+    if (!canli) hal = alindi ? 'Son ölçüm ' + saatEk(alindi, 'de') + ' geldi. Şu an evin hâlini bilmiyoruz.' : 'Şu an evin hâlini bilmiyoruz.';
+    else if (s.pencere === 'acik') hal = 'Ev havalanıyor.';
+    else if (hv !== null && hv >= 1) hal = 'Ev bugün ' + Math.round(hv) + ' dakika havalandı.';
+    else if (hv !== null) hal = 'Ev bugün henüz havalanmadı.';
+    else hal = '';
+    $('hal').textContent = hal;
+
+    var satirlar = (o && Array.isArray(o.satirlar) ? o.satirlar : []).map(function (r) {
+      return { z: zmn(r.z), t: aralik(r.t, -10, 45), p: aralik(r.p, 0, 300), pm: aralik(r.pm25, 0, 1000) };
+    }).filter(function (r) { return r.z !== null; }).sort(function (a, b) { return a.z - b.z; });
+    // Satırlar başlamadan önceki sıcaklık geçmişi (v0'dan kalan "iz") çizelgeyi tamamlar.
+    var ilkSatir = satirlar.length ? satirlar[0].z : Infinity;
+    var onceki = (o && Array.isArray(o.iz) ? o.iz : []).map(function (p) { return { z: zmn(p.z), t: aralik(p.t, -10, 45), p: null, pm: null }; })
+      .filter(function (r) { return r.z !== null && r.z < ilkSatir - 60000; });
+    satirlar = onceki.concat(satirlar);
+    // Dakikalık ses: her kayıt dakikanın başlangıç zamanı ve o dakikanın ortalaması
+    var dakikalar = (o && Array.isArray(o.ses) ? o.ses : []).map(function (d) { return { t: zmn(d.z), v: aralik(d.v, -100, 0) }; })
+      .filter(function (d) { return d.t !== null && d.v !== null; }).sort(function (a, b) { return a.t - b.t; });
+
+    serit(dakikalar, simdi);
+    gun(satirlar, dakikalar, simdi, hv);
+    $('son').textContent = alindi ? 'Son gözlem ' + (canli ? (Math.round((simdi - alindi) / 60000) < 2 ? 'az önce' : Math.round((simdi - alindi) / 60000) + ' dakika önce') : saat(alindi)) : '—';
+  }
+
+  // Son 30 dakikanın dakikalık ses çubukları
+  function serit(dk, simdi) {
+    var el = $('serit');
+    var bas = simdi - 30 * 60000;
+    var son = dk.filter(function (d) { return d.t >= bas; });
+    var W = 360, H = 64, w = W / 30;
+    var g = svg(W, H, 'Son 30 dakikada evin ses düzeyi');
+    ek(g, 'line', { x1: 0, x2: W, y1: H - .5, y2: H - .5, stroke: 'var(--rule)', 'stroke-width': 1 });
+    son.forEach(function (d) {
+      if (d.v === null) return;
+      var i = Math.floor((d.t - bas) / 60000); if (i < 0 || i > 29) return;
+      var h = Math.max(2, sesOran(d.v) * (H - 4));
+      ek(g, 'rect', { x: i * w + 1.5, y: H - h, width: w - 3, height: h, rx: 1.5, fill: 'var(--ink)' });
     });
-    ek(s, 'path', { d: d.trim(), fill: 'none', stroke: 'var(--ink)', 'stroke-width': 1.6, 'stroke-linejoin': 'round' });
-    if (tT && onceki) ek(s, 'circle', { cx: x(onceki.z), cy: y(onceki.v), r: 4, fill: 'var(--hl)', stroke: 'var(--ink)', 'stroke-width': 1.2 });
-    for (var tt = Math.ceil(bas / 21600000) * 21600000; tt <= son; tt += 21600000) {
-      ek(s, 'text', { x: x(tt), y: H2 - 6, 'text-anchor': 'middle' }, String(new Date(tt).getHours()).padStart(2, '0') + ':00');
+    el.replaceChildren(g);
+    var ilk = dk.length ? dk[0].t : null;
+    $('ses-metin').textContent = son.length
+      ? 'Evin sesini ' + (ilk && ilk > simdi - 24 * 3600000 ? 'bugün ' + saatEk(ilk, 'den') + ' beri' : 'bir süredir') + ' ölçüyoruz; henüz olağan ritmini öğreniyoruz. Ses kaydedilmez, yalnızca ne kadar yüksek olduğu ölçülür.'
+      : 'Son yarım saatte ses ölçümü gelmedi.';
+  }
+
+  // Bugünün ortak zaman çizelgesi: 00.00–24.00
+  function gun(satirlar, dakikalar, simdi, hv) {
+    var b = gunBasi(simdi), e = b + 24 * 3600000;
+    var bugun = satirlar.filter(function (r) { return r.z > b && r.z <= e; });
+    var W = 360, sol = 54, sag = W - 4;
+    var x = function (t) { return sol + (t - b) / (e - b) * (sag - sol); };
+    // Bantlar
+    var B = { sic: [8, 88], pen: [100, 114], ses: [126, 166], toz: [178, 208] }, H = 228;
+    var g = svg(W, H, 'Bugün evde: sıcaklık, havalandırma, ses ve ince toz aynı zaman çizgisinde');
+    function bantEtiket(ad, y0, y1) { ek(g, 'text', { x: 0, y: (y0 + y1) / 2 + 3 }, ad); }
+    // saat ızgarası
+    for (var hh = 0; hh <= 24; hh += 6) {
+      var tx = x(b + hh * 3600000);
+      ek(g, 'line', { x1: tx, x2: tx, y1: 2, y2: 210, stroke: 'var(--rule)', 'stroke-width': 1 });
+      ek(g, 'text', { x: tx, y: H - 4, 'text-anchor': hh === 0 ? 'start' : hh === 24 ? 'end' : 'middle' }, String(hh).padStart(2, '0') + '.00');
     }
-    el.replaceChildren(s);
+    // pencere açık bantları (tüm yükseklikte hafif fosforlu)
+    var toplamAcik = 0;
+    bugun.forEach(function (r) {
+      if (!r.p) return; toplamAcik += r.p;
+      var bas = r.z - 300000, gen = r.p * 1000;
+      ek(g, 'rect', { x: x(bas), y: B.pen[0], width: Math.max(3, x(bas + gen) - x(bas)), height: B.pen[1] - B.pen[0], rx: 2, fill: 'var(--hl)', stroke: 'var(--ink)', 'stroke-width': .6 });
+    });
+    ek(g, 'line', { x1: sol, x2: sag, y1: (B.pen[0] + B.pen[1]) / 2, y2: (B.pen[0] + B.pen[1]) / 2, stroke: 'var(--rule)', 'stroke-width': 1, 'stroke-dasharray': '2 3' });
+    // sıcaklık çizgisi
+    var ts = bugun.filter(function (r) { return r.t !== null; });
+    var aralikMetin = '—';
+    if (ts.length) {
+      var lo = Math.min.apply(null, ts.map(function (r) { return r.t; })), hi = Math.max.apply(null, ts.map(function (r) { return r.t; }));
+      aralikMetin = lo === hi ? nf.format(lo) + '°' : nf.format(lo) + '–' + nf.format(hi) + '°';
+      var vlo = Math.floor(lo - .5), vhi = Math.ceil(hi + .5);
+      var y = function (v) { return B.sic[1] - (v - vlo) / (vhi - vlo) * (B.sic[1] - B.sic[0]); };
+      ek(g, 'text', { x: 0, y: y(vhi) + 6 }, vhi + '°'); ek(g, 'text', { x: 0, y: y(vlo) }, vlo + '°');
+      var d = '', onceki = null;
+      bugun.forEach(function (r) {
+        if (r.t === null) { onceki = null; return; }
+        d += (!onceki || r.z - onceki.z > ESKI ? ' M' : ' L') + x(r.z).toFixed(1) + ',' + y(r.t).toFixed(1);
+        onceki = r;
+      });
+      ek(g, 'path', { d: d.trim(), fill: 'none', stroke: 'var(--ink)', 'stroke-width': 1.6, 'stroke-linejoin': 'round' });
+      if (onceki && simdi - onceki.z <= ESKI) ek(g, 'circle', { cx: x(onceki.z), cy: y(onceki.t), r: 3.6, fill: 'var(--hl)', stroke: 'var(--ink)', 'stroke-width': 1.2 });
+    }
+    // ses: dakikalık ince çubuklar
+    var sesBugun = dakikalar.filter(function (d) { return d.t >= b && d.t < e; });
+    sesBugun.forEach(function (d) {
+      var h = Math.max(1, sesOran(d.v) * (B.ses[1] - B.ses[0]));
+      ek(g, 'rect', { x: x(d.t), y: B.ses[1] - h, width: Math.max(.6, x(d.t + 60000) - x(d.t) - .2), height: h, fill: 'var(--ink)' });
+    });
+    ek(g, 'line', { x1: sol, x2: sag, y1: B.ses[1] + .5, y2: B.ses[1] + .5, stroke: 'var(--rule)', 'stroke-width': 1 });
+    // ince toz: 0–100 µg/m³ sabit ölçek
+    var pmd = '', pmo = null;
+    bugun.forEach(function (r) {
+      if (r.pm === null) { pmo = null; return; }
+      var py = B.toz[1] - Math.min(1, r.pm / 100) * (B.toz[1] - B.toz[0]);
+      pmd += (!pmo || r.z - pmo.z > ESKI ? ' M' : ' L') + x(r.z).toFixed(1) + ',' + py.toFixed(1);
+      pmo = r;
+    });
+    if (pmd) ek(g, 'path', { d: pmd.trim(), fill: 'none', stroke: 'var(--ink)', 'stroke-width': 1.4, 'stroke-linecap': 'round' });
+    if (pmo) ek(g, 'circle', { cx: x(pmo.z), cy: B.toz[1] - Math.min(1, pmo.pm / 100) * (B.toz[1] - B.toz[0]), r: 2.4, fill: 'var(--ink)' });
+    ek(g, 'line', { x1: sol, x2: sag, y1: B.toz[1] + .5, y2: B.toz[1] + .5, stroke: 'var(--rule)', 'stroke-width': 1 });
+    // şimdi çizgisi
+    if (simdi > b && simdi < e) ek(g, 'line', { x1: x(simdi), x2: x(simdi), y1: 2, y2: 210, stroke: 'var(--ink)', 'stroke-width': .8, 'stroke-dasharray': '1 2' });
+    bantEtiket('Pencere', B.pen[0], B.pen[1]); bantEtiket('Ses', B.ses[0], B.ses[1]); bantEtiket('Toz', B.toz[0], B.toz[1]);
+    $('gun').replaceChildren(g);
+
+    var dk = hv !== null ? hv : Math.round(toplamAcik / 60);
+    $('o-hava').innerHTML = Math.round(dk) + '<small>dk</small>';
+    $('o-sic').textContent = aralikMetin;
+
+    // Bilmediğimiz şeyler: ölçüm başlangıçları ve kesintiler
+    var notlar = [];
+    // zamanlar: her ölçümün başladığı an; adim: ölçümün olağan aralığı
+    function ilkVe(ad, zamanlar, adim, cumle) {
+      if (!zamanlar.length) { notlar.push(cumle + ' bugün henüz gelmedi.'); return; }
+      if (zamanlar[0] - b > 30 * 60000) notlar.push(cumle + ' bugün ' + saatEk(zamanlar[0], 'de') + ' başladı; öncesini bilmiyoruz.');
+      for (var i = 1; i < zamanlar.length; i++) if (zamanlar[i] - zamanlar[i - 1] > ESKI)
+        notlar.push(saat(zamanlar[i - 1] + adim) + '–' + saat(zamanlar[i]) + ' arası ' + ad + ' alınamadı; çizgideki boşluk bu süre.');
+    }
+    var basla = function (r) { return r.z - 300000; };
+    ilkVe('sıcaklık ölçümü', bugun.filter(function (r) { return r.t !== null; }).map(basla), 300000, 'Sıcaklık ölçümü');
+    ilkVe('ses ölçümü', sesBugun.map(function (d) { return d.t; }), 60000, 'Ses ölçümü');
+    ilkVe('toz ölçümü', bugun.filter(function (r) { return r.pm !== null; }).map(basla), 300000, 'Toz ölçümü');
+    $('bilmedik').replaceChildren.apply($('bilmedik'), notlar.map(function (n) { var p = document.createElement('p'); p.textContent = n; return p; }));
   }
 
   function yukle() {
+    if (window.EV_VERI) { yaz(window.EV_VERI); return; }
     fetch(KAYNAK, { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
-      .then(function (o) { $('eh').hidden = false; $('dis').hidden = true; yaz(o); })
-      .catch(function () { $('eh').hidden = false; $('dis').hidden = true; yaz(null); });
+      .then(yaz).catch(function () { yaz(null); });
   }
   yukle();
   setInterval(yukle, 60000);
