@@ -867,117 +867,39 @@ ground.position.y = -0.29;
 ground.receiveShadow = true;
 scene.add(ground);
 
-// Toy-like foundation.
-
-box(house, 11.6, 0.42, 9.4,
-    "#D8CCBA", 0, -0.02, 0.55, 0.15);
-
-// Living room and hallway flooring.
-
-box(house, 9.8, 0.12, 6.8,
-    P.oak, -0.05, 0.17, -0.65, 0.04);
-
-box(house, 3.0, 0.035, 6.65,
-    "#E0D9CD", 3.34, FLOOR_Y, -0.65, 0.03);
-
-// Fine floorboard seams.
-
-for (let i = 0; i < 16; i++) {
-  box(
-    house,
-    0.012, 0.008, 6.63,
-    "#BE8757",
-    -4.6 + i * 0.42,
-    FLOOR_Y + 0.004,
-    -0.65,
-    0
-  );
+// Three-room interpretation of the supplied plan; no rugs.
+const wallY=FLOOR_Y, wallHeight=2.75, backZ=-8.03;
+function slab(x,z,w,d,color=P.oak){
+ box(house,w+.25,.42,d+.25,"#D8CCBA",x,-.02,z,.09);
+ box(house,w,.12,d,color,x,.17,z,.025);
+ if(color===P.oak) for(let i=-w/2+.22;i<w/2;i+=.37)box(house,.012,.008,d-.05,"#BE8757",x+i,FLOOR_Y+.004,z,0);
 }
+slab(-1.52,-4.80,6.75,6.45); // salon
+slab(1.85,-.72,6.05,1.70,"#D8D1C5"); // hall
+slab(2.77,1.19,1.75,2.10,"#D8D1C5"); // entry leg
+slab(.28,1.19,3.10,2.10); // dining
 
-// Full back wall, built around openings.
-
-const wallY = FLOOR_Y;
-const wallHeight = 2.75;
-const backZ = -4.03;
-
-function backWallPart(x, w, bottom, height) {
-  return box(
-    house,
-    w, height, 0.22,
-    P.plaster,
-    x,
-    wallY + bottom + height / 2,
-    backZ,
-    0.035
-  );
-}
-
-backWallPart(-4.35, 1.0, 0, wallHeight);
-backWallPart(-1.40, 1.14, 0, wallHeight);
-backWallPart(0.4, 0.8, 0, wallHeight);
-backWallPart(2.35, 3.15, 0, wallHeight);
-backWallPart(4.55, 1.0, 0, wallHeight);
-
-// Window opening in living room.
-
-backWallPart(-2.91, 1.88, 0, 0.93);
-backWallPart(-2.91, 1.88, 2.28, 0.47);
-
-// Second window opening.
-
-backWallPart(-0.43, 0.8, 0, 0.93);
-backWallPart(-0.43, 0.8, 2.28, 0.47);
-
-// Hall window opening.
-
-backWallPart(4.04, 0.42, 0, 0.93);
-backWallPart(4.04, 0.42, 2.28, 0.47);
-
-// Left rear-side wall.
-
-box(
-  house, 0.22, 2.75, 6.75,
-  P.plaster,
-  -4.93, FLOOR_Y + 1.375, -0.65
-);
-
-// Wall cap strips.
-
-box(house, 10.1, 0.10, 0.26,
-    P.plasterEdge, 0, 3.01, backZ);
-
-box(house, 0.26, 0.10, 6.83,
-    P.plasterEdge, -4.93, 3.01, -0.65);
-
-// Near walls are CUT LOW, so nothing blocks the view.
-
-for(const [x,w] of [[-3.2,3.6],[.9,1.6],[4.0,2.0]]){
-  box(house,w,.32,.19,P.plaster,x,.39,2.73);
-  box(house,w+.04,.075,.23,P.plasterEdge,x,.585,2.73);
-}
-
-box(house, 0.19, 0.32, 6.75,
-    P.plaster, 4.94, 0.39, -0.65);
-
-
-
-box(house, 0.23, 0.075, 6.75,
-    P.plasterEdge, 4.94, 0.585, -0.65);
-
-// Low cutaway divider between living room and hall.
-// A broad opening allows dogs to walk between rooms.
-
-box(house, 0.18, 0.78, 2.05,
-    P.plaster, 1.83, FLOOR_Y + 0.39, -2.93);
-
-box(house, 0.18, 0.32, 1.35,
-    P.plaster, 1.83, FLOOR_Y + 0.16, 2.00);
-
-box(house, 0.22, 0.08, 2.08,
-    P.plasterEdge, 1.83, 1.05, -2.93);
-
-// Window frames.
-
+const wallColor="#C3CCD0";
+function wallX(x,z,w,h=2.75){box(house,w,h,.18,wallColor,x,FLOOR_Y+h/2,z,.025);box(house,w,.07,.22,"#F5F0E8",x,FLOOR_Y+h,z,.012);}
+function wallZ(x,z,d,h=2.75){box(house,.18,h,d,wallColor,x,FLOOR_Y+h/2,z,.025);box(house,.22,.07,d,"#F5F0E8",x,FLOOR_Y+h,z,.012);}
+function backWallPart(x,w,bottom,height){box(house,w,height,.22,wallColor,x,FLOOR_Y+bottom+height/2,backZ,.025);}
+for(const [x,w] of [[-4.46,.85],[-1.83,.52],[.95,1.9]])backWallPart(x,w,0,wallHeight);
+for(const [x,w] of [[-3.05,1.88],[-.85,1.45]]){backWallPart(x,w,0,.93);backWallPart(x,w,2.28,.47);}
+wallZ(-4.93,-4.80,6.45); wallZ(1.87,-4.80,6.45,.30);
+wallX(-3.12,-1.57,3.62,.30); // open salon-to-hall passage at right
+wallX(3.28,-1.57,2.95,2.75); // mirror wall, behind corridor
+wallZ(-1.22,-.72,1.70,.30);wallZ(4.92,-.72,1.70,.30);
+wallX(4.18,.13,1.45,.30);wallX(-.91,.13,.60,.30);
+wallZ(-1.30,1.19,2.10,.30);wallZ(1.85,1.19,2.10,.30);wallZ(3.67,1.19,2.10,.30);
+wallX(.28,2.27,3.12,.30);wallX(2.77,2.27,1.75,.28);
+// Closed door faces on the rear hall wall, no extra rooms.
+function closedDoor(x,z){box(house,.88,1.95,.09,"#563B2E",x,FLOOR_Y+.975,z,.025);box(house,.64,.85,.025,"#40342E",x,FLOOR_Y+1.34,z+.055,.018);oval(house,"#B5A17C",x+.29,FLOOR_Y+.92,z+.075,.045,.035,.025);}
+closedDoor(4.12,-1.46);
+// Low cutaway threshold marks the exterior door without blocking the view.
+box(house,1.35,.05,.16,"#654638",2.77,FLOOR_Y+.025,2.25,.02);
+// Tiled corridor grid.
+for(let x=-1;x<4.8;x+=.48)box(house,.012,.008,1.62,"#BEB6AA",x,FLOOR_Y+.005,-.72,0);
+for(let z=-1.4;z<.1;z+=.40)box(house,5.95,.008,.012,"#BEB6AA",1.85,FLOOR_Y+.005,z,0);
 function windowFrame(x, width, height = 1.35) {
   const g = group(
     house, x, FLOOR_Y + 0.93 + height / 2, backZ + 0.11
@@ -1003,7 +925,7 @@ function windowFrame(x, width, height = 1.35) {
 }
 
 // Monitored salon window: frame stays fixed, two leaves swing inward.
-const salonWindow = group(house,-2.91,FLOOR_Y+0.93+1.35/2,backZ+0.13);
+const salonWindow = group(house,-3.05,FLOOR_Y+0.93+1.35/2,backZ+0.13);
 const ww=1.88, wh=1.35;
 for(const x of [-ww/2,ww/2]) box(salonWindow,.09,wh+.12,.18,"#FAF7EE",x,0,0);
 for(const y of [-wh/2,wh/2]) box(salonWindow,ww+.1,.09,.18,"#FAF7EE",0,y,0);
@@ -1036,32 +958,15 @@ function animateWindow(dt, elapsed=0) {
   curtainRight.rotation.z = 0.05 + sway * 0.85;
   salonWindow.visible=true;
 }
-windowFrame(-0.43, 0.8);
-windowFrame(4.04, 0.42);
+windowFrame(-.85, 1.45);
 
-// Skirting boards.
 
-box(house, 9.75, 0.12, 0.07,
-    "#DFD4C4", 0, FLOOR_Y + 0.06, -3.88);
 
-box(house, 0.07, 0.12, 6.6,
-    "#DFD4C4", -4.78, FLOOR_Y + 0.06, -0.6);
-
-/* =====================================================
-   05 — FURNITURE
-===================================================== */
-
-// Large warm rug in the living room.
-
-box(house, 4.65, 0.055, 3.3,
-    P.rug, -1.55, FLOOR_Y + 0.03, 0.15, 0.18);
-
-box(house, 4.30, 0.015, 2.95,
-    "#E5D7C2", -1.55, FLOOR_Y + 0.064, 0.15, 0.15);
-
-// Sofa perpendicular to the windows, facing the two armchairs.
-
-const sofa = group(house, -0.72, FLOOR_Y, -2.05);
+// Radiator beneath the second window, simple ironwork.
+box(house,1.32,.62,.17,"#F4F2EB",-.85,FLOOR_Y+.39,-7.79,.025);
+for(let i=0;i<10;i++)box(house,.055,.51,.04,"#E1DED7",-1.42+i*.125,FLOOR_Y+.39,-7.68,.01);
+for(const x of [-3.05,-.85])for(let i=-2;i<=2;i++)box(house,.026,1.22,.025,"#595C5C",x+i*.29,FLOOR_Y+1.60,-8.00,.005);
+const sofa = group(house, -0.65, FLOOR_Y, -5.55);
 sofa.rotation.y = -Math.PI / 2;
 
 box(sofa, 3.0, 0.32, 1.3,
@@ -1106,30 +1011,30 @@ function armchair(x, z, rot = 0) {
   for (const sx of [-0.25, 0.25]) for (const sz of [-0.25, 0.25]) box(c, 0.07, 0.35, 0.07, P.timber, sx, 0.14, sz, 0.02);
   return c;
 }
-armchair(-3.85, -2.75, Math.PI / 2);
-armchair(-3.85, -1.40, Math.PI / 2);
+armchair(-4.15, -6.30, Math.PI / 2);
+armchair(-4.15, -4.85, Math.PI / 2);
 
-const fireplace = group(house, 1.08, FLOOR_Y, -3.54);
-box(fireplace, 1.14, 1.78, 0.46, P.stone, 0, 0.89, 0, 0.05);
+const fireplace = group(house, 1.18, FLOOR_Y, -7.46);
+box(fireplace, 1.14, 2.65, 0.46, P.stone, 0, 1.325, 0, 0.05);
 box(fireplace, 1.30, 0.12, 0.60, P.stoneLight, 0, 1.54, 0.05, 0.03);
 box(fireplace, 0.72, 0.88, 0.23, "#2A2522", 0, 0.58, 0.12, 0.02);
 box(fireplace, 1.22, 0.18, 0.18, "#6E665E", 0, 0.09, 0.14, 0.02);
 const emberGlow = box(fireplace, 0.48, 0.12, 0.10, P.ember, 0, 0.22, 0.22, 0.02);
 const fireLight = new THREE.PointLight(0xF6C17A, 0, 6, 2);
-fireLight.position.set(1.08, 0.74, -3.26);
+fireLight.position.set(1.18, 0.74, -7.18);
 scene.add(fireLight);
 
-const sideLamp = group(house, 2.20, FLOOR_Y, -1.80);
+const sideLamp = group(house, 1.25, FLOOR_Y, -6.35);
 for (const [dx, dz] of [[-0.18,-0.18],[0.18,-0.18],[-0.18,0.18],[0.18,0.18]]) box(sideLamp, 0.05, 0.34, 0.05, P.timber, dx, 0.17, dz, 0.01);
 box(sideLamp, 0.52, 0.05, 0.52, P.timber, 0, 0.36, 0, 0.05);
 box(sideLamp, 0.14, 0.46, 0.14, "#C8B396", 0, 0.62, 0, 0.05);
 box(sideLamp, 0.30, 0.32, 0.30, "#F2E7D0", 0, 0.96, 0, 0.08);
 const lampLight = new THREE.PointLight(0xFFD39B, 0, 7, 2);
-lampLight.position.set(2.20, 1.25, -1.80);
+lampLight.position.set(1.25, 1.25, -6.35);
 scene.add(lampLight);
 
 // Low wooden coffee table between the facing seats.
-const table = group(house, -2.28, FLOOR_Y, -2.05);
+const table = group(house, -2.45, FLOOR_Y, -5.55);
 box(table, 0.76, 0.12, 1.68, "#B98A5D", 0, 0.48, 0, 0.055);
 for (const x of [-0.28, 0.28]) {
   for (const z of [-0.69, 0.69]) {
@@ -1138,25 +1043,42 @@ for (const x of [-0.28, 0.28]) {
 }
 box(table, 0.63, 0.07, 1.44, "#F1EADF", 0, 0.15, 0, 0.035);
 
-// Dog beds.
 
-function dogBed(x, z, color, width = 1.45) {
-  const bed = group(house, x, FLOOR_Y + 0.02, z);
-
-  oval(bed, color, 0, 0.13, 0,
-       width / 2, 0.14, 0.59);
-
-  oval(bed, "#EDE1CD", 0, 0.23, 0,
-       width / 2 - 0.14, 0.09, 0.45);
-
-  return bed;
-}
-
-dogBed(-3.45, 1.55, "#C49D82", 1.55);
-dogBed(3.55, -2.62, "#A5B299", 1.62);
-
-// Water bowls.
-
+// Bird corner: slatted cabinet, blue-base white-wire cage, little lamps.
+const buffet=group(house,-3.60,FLOOR_Y,-2.03);
+box(buffet,2.20,.70,.46,"#BE986F",0,.41,0,.045);
+for(let i=0;i<19;i++)box(buffet,.045,.60,.035,"#D4B18B",-1.02+i*.113,.41,-.245,.008);
+box(buffet,2.24,.08,.50,"#D3B28B",0,.80,0,.025);
+const cage=group(buffet,0,.85,0);
+box(cage,.98,.16,.44,"#5385AC",0,.08,0,.035);
+for(let i=0;i<=12;i++){const x=-.46+i*.077;for(const z of [-.20,.20])box(cage,.018,.59,.018,"#F4F2E9",x,.40,z,.003);}
+for(const x of [-.46,.46])for(let i=0;i<6;i++)box(cage,.018,.59,.018,"#F4F2E9",x,.40,-.20+i*.08,.003);
+for(const z of [-.2,.2])for(const y of [.14,.67])box(cage,.96,.025,.025,"#F4F2E9",0,y,z,.005);
+box(cage,.46,.035,.45,"#F5F1E8",-.25,.70,0,.01);box(cage,.035,.52,.45,"#F5F1E8",-.49,.43,0,.01);
+oval(cage,"#E8C74C",.17,.34,0,.095,.12,.08);oval(cage,"#E8C74C",.22,.44,0,.07,.07,.06);
+for(const x of [-.83,.83]){cylinder(buffet,.15,.17,.04,"#D2B18A",x,.86,0);oval(buffet,"#F6E7C9",x,1.02,0,.15,.15,.15);}
+// Place bird furniture along the low cutaway wall, facing into salon.
+// Two modest decorative prints on the left wall.
+for(let i=0;i<3;i++){box(house,.045,.55,.37,"#E7D6BE",-4.79,2.07,-3.5+i*.53,.015);box(house,.02,.40,.25,["#9DAF90","#B8A58C","#D5B980"][i],-4.76,2.07,-3.5+i*.53,.01);}
+box(house,.22,.35,1.15,"#F1F1EA",-4.74,2.62,-7.05,.055);
+// Bench behind the sofa, against the side of the seating zone.
+const bench=group(house,.55,FLOOR_Y,-5.55);box(bench,.36,.14,1.45,"#9C9D99",0,.43,0,.07);
+for(const z of [-.57,.57])box(bench,.25,.36,.075,"#D7D1C5",0,.19,z,.02);
+box(bench,.24,.15,.42,"#D6B68B",0,.58,-.35,.03);for(const z of [-.48,-.22])oval(bench,"#484C49",-.13,.58,z,.025,.058,.058);
+// Hall mirror and shelf on the high rear wall.
+const hallShelf=group(house,2.85,FLOOR_Y,-1.40);
+box(hallShelf,1.35,.10,.43,P.timber,0,1.30,.10,.035);
+const mirrorFrame=mesh(hallShelf,new THREE.TorusGeometry(.44,.025,12,40),"#D7D0C3",0,2.28,.02);
+const mirrorGlass=mesh(hallShelf,new THREE.CircleGeometry(.425,40),"#C8D7DA",0,2.28,.025);
+box(hallShelf,.19,.25,.035,"#EDE0C9",-.49,1.49,.14,.02);
+cylinder(hallShelf,.055,.075,.25,"#D9C2A4",.48,1.48,.10);cylinder(hallShelf,.12,.19,.23,"#F3E3BD",.48,1.71,.10);
+const hallLamp=new THREE.PointLight(0xFFD39B,0,4.5,2);hallLamp.position.set(3.33,1.95,-1.12);scene.add(hallLamp);
+// Dining room: round dark wooden table, compact chairs, clear doorway.
+const dining=group(house,.13,FLOOR_Y,1.18);
+cylinder(dining,.66,.66,.10,"#79523B",0,.72,0);cylinder(dining,.13,.24,.63,"#694832",0,.34,0);
+for(const [x,z,r] of [[-.93,0,Math.PI/2],[.93,0,-Math.PI/2],[0,.83,Math.PI]]){const c=group(dining,x,0,z);c.rotation.y=r;box(c,.40,.10,.40,"#74503A",0,.38,0,.035);box(c,.42,.55,.08,"#694832",0,.68,-.19,.025);for(const xx of [-.15,.15])for(const zz of [-.15,.15])box(c,.06,.34,.06,"#694832",xx,.17,zz,.012);}
+const diningWindow=group(house,-1.20,FLOOR_Y+.94,1.19);diningWindow.rotation.y=Math.PI/2;
+box(diningWindow,1.35,1.12,.075,"#BFD3D9",0,.45,0,.02);for(const x of [-.68,.68])box(diningWindow,.07,1.20,.13,"#FAF7EE",x,.45,.03,.01);for(const y of [-.14,1.04])box(diningWindow,1.42,.07,.13,"#FAF7EE",0,y,.03,.01);for(let i=-2;i<=2;i++)box(diningWindow,.025,1.12,.03,"#626763",i*.25,.45,.08,.005);
 function bowl(x, z, color) {
   const g = group(house, x, FLOOR_Y, z);
 
@@ -1177,41 +1099,8 @@ function bowl(x, z, color) {
   return g;
 }
 
-box(house, 1.25, 0.04, 0.77,
-    "#A8A18F", 3.52, FLOOR_Y + 0.015, 1.65, 0.12);
 
-bowl(3.22, 1.65, "#EAE5DA");
-bowl(3.82, 1.65, "#C9D4CA");
-
-// Hall shelf and round mirror.
-
-const hallShelf = group(house, 3.50, FLOOR_Y, -3.62);
-box(hallShelf, 1.55, 0.10, 0.34, P.timber, 0, 1.46, 0.08, 0.06);
-box(hallShelf, 0.58, 0.08, 0.22, "#ECE4D5", -0.32, 1.56, 0.02, 0.05);
-box(hallShelf, 0.10, 0.32, 0.10, "#F2D5A8", 0.44, 1.63, 0.07, 0.03);
-const mirrorFrame = mesh(hallShelf, new THREE.TorusGeometry(0.45, 0.055, 14, 48), "#C4A98A", 0.06, 2.22, 0.08);
-mirrorFrame.rotation.x = Math.PI / 2;
-const mirrorGlass = cylinder(hallShelf, 0.39, 0.39, 0.02, "#D6E0E4", 0.06, 2.22, 0.075);
-mirrorGlass.rotation.x = Math.PI / 2;
-const hallLamp = new THREE.PointLight(0xFFD39B, 0, 4.5, 2);
-hallLamp.position.set(3.22, 1.95, -3.20);
-scene.add(hallLamp);
-
-// Small toys scattered on rug.
-
-oval(house, "#C67C55", -0.33, FLOOR_Y + 0.18, 0.12,
-     0.14, 0.14, 0.14);
-
-const chew = group(house, -1.72, FLOOR_Y + 0.10, 1.10);
-box(chew, 0.36, 0.13, 0.12, "#E8D5B1", 0, 0, 0);
-for (const x of [-0.18, 0.18]) {
-  oval(chew, "#E8D5B1", x, 0, 0.06, 0.09, 0.09, 0.09);
-  oval(chew, "#E8D5B1", x, 0, -0.06, 0.09, 0.09, 0.09);
-}
-chew.rotation.y = 0.7;
-
-// Plants.
-
+bowl(4.35,-.72,"#EAE5DA");
 function plant(x, z, scale = 1, outdoor = false) {
   const g = group(house, x, FLOOR_Y, z);
   g.scale.setScalar(scale);
@@ -1242,23 +1131,26 @@ function plant(x, z, scale = 1, outdoor = false) {
   return g;
 }
 
-plant(-4.28, -3.50, 1.08);
-plant(4.35, -3.32, 0.85);
 
+plant(-4.43,-2.20,.65);plant(-4.45,-3.05,.60);
 /* =====================================================
    06 — LITTLE GARDEN
 ===================================================== */
 
+// Attached garden, compact across the front of the dining room and entry.
+const garden = group(house,1.10,0,-.58);
+garden.scale.x=.60;
+box(garden,11.6,.42,2.36,"#D8CCBA",0,-.02,3.87,.13);
 // A strip of garden in front of the open house.
 
-box(house, 10.45, 0.12, 1.88,
+box(garden, 10.45, 0.12, 1.88,
     P.grass, 0, 0.18, 3.78, 0.12);
 
 // Walking path.
 
 for (let i = 0; i < 4; i++) {
   box(
-    house,
+    garden,
     0.68, 0.055, 0.35,
     "#DBD4C3",
     2.75, 0.27, 2.98 + i * 0.44, 0.08
@@ -1272,14 +1164,14 @@ for (let i = 0; i < 13; i++) {
 
   if (x > 2.1 && x < 3.5) continue;
 
-  box(house, 0.12, 0.48, 0.12,
+  box(garden, 0.12, 0.48, 0.12,
       P.timber, x, 0.43, 4.63, 0.025);
 }
 
-box(house, 7.0, 0.09, 0.08,
+box(garden, 7.0, 0.09, 0.08,
     P.timber, -1.56, 0.52, 4.63);
 
-box(house, 1.34, 0.09, 0.08,
+box(garden, 1.34, 0.09, 0.08,
     P.timber, 4.3, 0.52, 4.63);
 
 // Shrubs.
@@ -1290,10 +1182,10 @@ for (const [x, z, size] of [
   [4.57, 3.62, 0.50],
   [3.85, 4.22, 0.35]
 ]) {
-  oval(house, "#7C9C69", x, 0.48, z,
+  oval(garden, "#7C9C69", x, 0.48, z,
        size, size * 0.72, size * 0.83);
 
-  oval(house, "#97B483",
+  oval(garden, "#97B483",
        x + size * 0.28, 0.56, z - 0.12,
        size * 0.66, size * 0.60, size * 0.65);
 }
@@ -1304,16 +1196,16 @@ for (let i = 0; i < 7; i++) {
   const x = -3.3 + i * 0.36;
   const z = 4.18 + Math.sin(i * 2) * 0.12;
 
-  cylinder(house, 0.018, 0.018, 0.23,
+  cylinder(garden, 0.018, 0.018, 0.23,
            "#648858", x, 0.36, z);
 
-  oval(house, i % 2 ? "#D9A37F" : "#E5D58C",
+  oval(garden, i % 2 ? "#D9A37F" : "#E5D58C",
        x, 0.49, z, 0.085, 0.07, 0.085);
 }
 
 // A visible open entrance gate.
 
-const gate = group(house, 2.18, FLOOR_Y, 2.76);
+const gate = group(garden, 2.18, FLOOR_Y, 2.76);
 
 box(gate, 0.12, 0.7, 0.12,
     P.timber, 0, 0.35, 0);
@@ -1365,12 +1257,13 @@ for(let i=0;i<36;i++){
 const mistMat=new THREE.MeshBasicMaterial({color:0xE4E8E8,transparent:true,opacity:.13,depthWrite:false});
 for(let i=0;i<5;i++){const m=new THREE.Mesh(new THREE.SphereGeometry(1,12,8),mistMat);m.scale.set(2,.22,.6);m.position.set(-4+i*2,1.0,5.4);entryFog.add(m);}
 const weatherGroup = group(scene, 0, 0, 0);
-const cloudGroup = group(weatherGroup, -0.3, 0, -0.8);
+const cloudGroup = group(weatherGroup, -0.8, 2.8, -8.5);
+cloudGroup.scale.setScalar(.60);
 const rainDrops = [];
 const snowFlakes = [];
 const fogPuffs = [];
-const sunDisc = oval(weatherGroup, "#F6E58B", -3.8, 4.9, -1.8, 0.42, 0.42, 0.05);
-const moonDisc = oval(weatherGroup, "#F5F4ED", -3.8, 4.9, -1.8, 0.34, 0.34, 0.05);
+const sunDisc = oval(weatherGroup, "#F6E58B", -3.8, 5.8, -9.3, 0.27, 0.27, 0.035);
+const moonDisc = oval(weatherGroup, "#F5F4ED", -3.8, 5.8, -9.3, 0.23, 0.23, 0.035);
 for (const [x,y,z,s] of [[-2.5,4.45,-1.3,0.6],[-2.0,4.62,-1.1,0.48],[-1.6,4.42,-1.35,0.42],[0.0,4.75,-0.9,0.58],[0.42,4.55,-0.82,0.42]]) {
   const c = group(cloudGroup, x, y, z);
   oval(c, "#F5F5F1", 0, 0, 0, s, s * 0.55, s * 0.40);
@@ -1392,6 +1285,15 @@ for (let i = 0; i < 10; i++) {
   fogPuffs.push({ mesh: p, seed: Math.random() * 10, x0: p.position.x, z0: p.position.z });
 }
 
+// Match the outdoor effects to the attached garden footprint.
+for(const p of [...rainDrops,...snowFlakes,...fogPuffs]){
+  p.x0=1.10+.60*p.x0;
+  p.z0=THREE.MathUtils.clamp(p.z0-.58,2.48,4.05);
+  p.mesh.position.x=p.x0;p.mesh.position.z=p.z0;
+}
+// Sky ornaments should not cast shadows into the miniature.
+for(const obj of [sunDisc,moonDisc,cloudGroup])obj.traverse(o=>{if(o.isMesh){o.castShadow=false;o.receiveShadow=false;}});
+
 /* =====================================================
    07 — SENSORS
 ===================================================== */
@@ -1402,7 +1304,7 @@ const sensorObjects = [];
 // Floor-level temperature sensor.
 
 const floorSensor = group(
-  house, -4.70, FLOOR_Y + 0.45 - 0.125, 0.35
+  house, -4.70, FLOOR_Y + 0.45 - 0.125, -3.95
 );
 
 box(floorSensor, 0.44, 0.25, 0.29,
@@ -1419,7 +1321,7 @@ floorSensor.userData.sensorId = "floor";
 
 sensors.floor = {
   object: floorSensor,
-  anchor: new THREE.Vector3(-4.42, FLOOR_Y+0.88, 0.35)
+  anchor: new THREE.Vector3(-4.42, FLOOR_Y+0.88, -3.95)
 };
 
 sensorObjects.push(floorSensor);
@@ -1428,7 +1330,7 @@ sensorObjects.push(floorSensor);
 // Attached to the rear wall of the hallway.
 
 const airSensor = group(
-  house, 3.28, 1.98, -3.58
+  house, 2.85, 2.04, -1.16
 );
 
 box(airSensor, 0.68, 0.92, 0.22,
@@ -1447,20 +1349,20 @@ airSensor.userData.sensorId = "air";
 
 sensors.air = {
   object: airSensor,
-  anchor: new THREE.Vector3(3.28, 2.66, -3.42)
+  anchor: new THREE.Vector3(2.85, 2.72, -1.03)
 };
 
 sensorObjects.push(airSensor);
 // Wall microphone, with a small grille and mounting plate.
-const soundSensor=group(house,0.40,1.92,-3.79);
+const soundSensor=group(house,0.12,1.92,-7.79);
 box(soundSensor,.33,.42,.15,"#EAE7DF",0,0,0,.045);
 box(soundSensor,.24,.31,.12,"#383A36",0,0,.095,.045);
 for(let i=0;i<5;i++) box(soundSensor,.16,.018,.018,"#9A9B91",0,-.09+i*.045,.161,.005);
 soundSensor.userData.sensorId="sound";
-sensors.sound={object:soundSensor,anchor:new THREE.Vector3(.40,2.45,-3.38)};
+sensors.sound={object:soundSensor,anchor:new THREE.Vector3(.12,2.45,-7.38)};
 sensorObjects.push(soundSensor);
 salonWindow.userData.sensorId="window";
-sensors.window={object:salonWindow,anchor:new THREE.Vector3(-2.91,2.75,-3.70)};
+sensors.window={object:salonWindow,anchor:new THREE.Vector3(-3.05,2.75,-7.70)};
 sensorObjects.push(salonWindow);
 
 // Actual sensor screen digits, generated locally.
@@ -1668,25 +1570,19 @@ function createDog(data, index) {
 // Clear furniture-free walking circuit.
 
 const WALK_PATH = [
-  new THREE.Vector3(-2.55, 0, 0.15),
-  new THREE.Vector3(-2.10, 0, 1.00),
-  new THREE.Vector3(-0.6, 0, 1.10),
-  new THREE.Vector3(2.75, 0, 0.45),
-  new THREE.Vector3(2.75, 0, -0.75),
-  new THREE.Vector3(0.65, 0, 0.20)
+  new THREE.Vector3(-2.85,0,-3.55),new THREE.Vector3(-1.45,0,-3.45),
+  new THREE.Vector3(.95,0,-3.45),new THREE.Vector3(.95,0,-2.35),
+  new THREE.Vector3(-1.65,0,-2.85),new THREE.Vector3(-2.85,0,-3.55)
 ];
-
 const REST_SPOTS = [
-  { x: -0.84, z: -2.05, yaw: -Math.PI / 2, y: FLOOR_Y + 0.66 },
-  { x: -1.05, z: 0.48, yaw: -0.8, y: FLOOR_Y + 0.07 },
-  { x: -3.45, z: 1.55, yaw: 0.3, y: FLOOR_Y + 0.32 },
-  { x: 3.55, z: -2.62, yaw: -1.2, y: FLOOR_Y + 0.32 },
-  { x: 0.65, z: -0.25, yaw: 1.3, y: FLOOR_Y + 0.07 },
-  { x: 3.55, z: -0.70, yaw: 0.8, y: FLOOR_Y + 0.04 },
-  { x: -2.50, z: 0.45, yaw: -0.3, y: FLOOR_Y + 0.07 },
-  { x: 0.15, z: 1.70, yaw: 2.0, y: FLOOR_Y + 0.04 },
-  { x: 3.6, z: 0.40, yaw: 2.7, y: FLOOR_Y + 0.04 },
-  { x: -3.75, z: -0.25, yaw: 0.7, y: FLOOR_Y + 0.07 }
+ {x:-.65,z:-5.55,yaw:Math.PI/2,y:FLOOR_Y+.66},
+ {x:-2.85,z:-3.5,yaw:.3,y:FLOOR_Y+.06},
+ {x:.85,z:-2.55,yaw:1.2,y:FLOOR_Y+.06},
+ {x:-1.5,z:-2.85,yaw:-.5,y:FLOOR_Y+.06},
+ {x:.90,z:-4.2,yaw:1.3,y:FLOOR_Y+.06},
+ {x:-2.7,z:-7.35,yaw:0,y:FLOOR_Y+.06},
+ {x:-.20,z:-3.1,yaw:.3,y:FLOOR_Y+.06},
+ {x:3.05,z:-.55,yaw:2,y:FLOOR_Y+.06}
 ];
 
 function getRestSpot(index) {
@@ -1699,8 +1595,8 @@ function getRestSpot(index) {
   const i = index - REST_SPOTS.length;
 
   return {
-    x: -3.6 + (i % 6) * 1.2,
-    z: 2.04 - Math.floor(i / 6) * 0.85,
+    x: -3.2 + (i % 4) * 1.05,
+    z: -3.25 + (Math.floor(i / 4)%2)*.65,
     yaw: Math.PI * 0.2,
     y: FLOOR_Y + 0.05
   };
@@ -1864,7 +1760,7 @@ function updateAtmosphere(dt, elapsed) {
   hallLamp.intensity = THREE.MathUtils.lerp(hallLamp.intensity, night ? 0.95 : 0.0, 1 - Math.exp(-dt * 3.5));
   emberGlow.visible = fireLight.intensity > 0.05;
 
-  sunDisc.visible = s.durum !== "sis" && s.isik !== "gece";
+  sunDisc.visible = ["acik","parcali"].includes(s.durum) && s.isik !== "gece";
   moonDisc.visible = s.isik === "gece";
   cloudGroup.visible = ["parcali","bulutlu","yagmur","kar","sis"].includes(s.durum);
   const cloudOpacity = s.durum === "bulutlu" ? 1 : s.durum === "parcali" ? 0.72 : s.durum === "sis" ? 0.55 : 0.8;
@@ -1958,10 +1854,10 @@ function entryUpdate(){
 $('entryReplay').addEventListener('click',entryStart);
 $('entrySkip').addEventListener('click',()=>{entryFinish();renderer.domElement.style.opacity='1';});
 const VISITS={
-  floor:{eye:V(-2.98,1.02,.40),look:V(-4.53,.70,.35),entry:V(-.7,1.75,3.15),inside:V(-1.7,1.55,.85),fov:43},
-  air:{eye:V(3.38,1.97,-2.05),look:V(3.36,1.98,-3.65),entry:V(2.85,1.75,3.15),inside:V(2.85,1.65,.15),fov:44},
-  sound:{eye:V(.35,1.94,-2.30),look:V(.40,1.92,-3.65),entry:V(.35,1.75,3.15),inside:V(.35,1.70,.10),fov:38},
-  window:{eye:V(-2.91,2.05,-.65),look:V(-2.91,1.84,-3.80),entry:V(-.70,1.85,3.15),inside:V(-1.50,1.90,-.15),fov:56}
+ floor:{eye:V(-3.0,.95,-3.95),look:V(-4.53,.70,-3.95),entry:V(.9,1.75,-1.0),inside:V(-1.9,1.55,-3.35),fov:43},
+ air:{eye:V(2.85,1.98,.48),look:V(2.85,2.04,-1.06),entry:V(2.77,1.75,2.45),inside:V(2.77,1.65,.25),fov:44},
+ sound:{eye:V(.15,1.94,-6.45),look:V(.12,1.92,-7.65),entry:V(.95,1.75,-1.0),inside:V(1.15,1.70,-4.45),fov:38},
+ window:{eye:V(-2.95,2.05,-6.15),look:V(-3.05,1.84,-7.80),entry:V(.95,1.85,-1.0),inside:V(-2.45,2.15,-4.0),fov:56}
 };
 function overviewView(){
   const aspect=state.width/state.height;
@@ -1969,23 +1865,38 @@ function overviewView(){
   bounds.setFromObject(house);
   const center=bounds.getCenter(V(0,0,0));
   // In portrait the long side recedes into the screen rather than spanning its width.
-  const dir=aspect<.85?V(1.25,1.85,.19).normalize():V(.93,1.08,1.22).normalize();
+  const dir=aspect<.85?V(.48,2.65,1.05).normalize():V(.93,1.08,1.22).normalize();
   const eye=center.clone().addScaledVector(dir,55);
   const test=new THREE.PerspectiveCamera(35,aspect,.04,180);
   test.position.copy(eye);test.lookAt(center);test.updateMatrixWorld(true);
   // Fit the actual geometry, not the corners of an empty bounding box.
-  let half=0;
-  house.updateMatrixWorld(true);
-  const corner=V(0,0,0);
+  const corners=[];
   house.traverse(obj=>{
     if(!obj.isMesh || !obj.geometry || !obj.visible) return;
     if(!obj.geometry.boundingBox)obj.geometry.computeBoundingBox();
     const b=obj.geometry.boundingBox;
-    for(const x of [b.min.x,b.max.x])for(const y of [b.min.y,b.max.y])for(const z of [b.min.z,b.max.z]){
-      corner.set(x,y,z).applyMatrix4(obj.matrixWorld).applyMatrix4(test.matrixWorldInverse);
-      if(corner.z<0)half=Math.max(half,Math.abs(corner.y/corner.z)/.87,Math.abs(corner.x/corner.z)/aspect/.94);
-    }
+    for(const x of [b.min.x,b.max.x])for(const y of [b.min.y,b.max.y])for(const z of [b.min.z,b.max.z])
+      corners.push(V(x,y,z).applyMatrix4(obj.matrixWorld));
   });
+  const corner=V(0,0,0);
+  // The irregular plan has empty corners: center the projected silhouette on phones.
+  if(aspect<.85){
+    for(let pass=0;pass<2;pass++){
+      let xmin=Infinity,xmax=-Infinity,ymin=Infinity,ymax=-Infinity;
+      for(const p of corners){corner.copy(p).applyMatrix4(test.matrixWorldInverse);if(corner.z>=0)continue;
+        const x=corner.x/-corner.z,y=corner.y/-corner.z;
+        xmin=Math.min(xmin,x);xmax=Math.max(xmax,x);ymin=Math.min(ymin,y);ymax=Math.max(ymax,y);
+      }
+      if(!Number.isFinite(xmin))break;
+      const right=V(1,0,0).applyQuaternion(test.quaternion),up=V(0,1,0).applyQuaternion(test.quaternion);
+      const shift=right.multiplyScalar((xmin+xmax)*27.5).addScaledVector(up,(ymin+ymax)*27.5);
+      eye.add(shift);center.add(shift);test.position.copy(eye);test.lookAt(center);test.updateMatrixWorld(true);
+    }
+  }
+  let half=0;
+  for(const p of corners){corner.copy(p).applyMatrix4(test.matrixWorldInverse);
+    if(corner.z<0)half=Math.max(half,Math.abs(corner.y/corner.z)/(aspect<.85?.92:.87),Math.abs(corner.x/corner.z)/aspect/(aspect<.85?.96:.94));
+  }
   return {eye,look:center,fov:THREE.MathUtils.radToDeg(2*Math.atan(half))};
 }
 function finalView(id){
@@ -2021,11 +1932,11 @@ function startFlight(id,from){
     const b=VISITS[id];
     if(!from){
       // Approach the doorway from above, then descend into the room.
-      nodes.push(node(worldPoint(V(b.entry.x,5.0,4.9)),worldPoint(b.inside),56));
+      nodes.push(node(worldPoint(V(b.entry.x,5.0,b.entry.z+1.2)),worldPoint(b.inside),56));
     }
     nodes.push(node(worldPoint(b.entry),worldPoint(b.inside),58),node(worldPoint(b.inside),worldPoint(b.look),54));
   }else if(from && !flight){
-    const a=VISITS[from];nodes.push(node(worldPoint(V(a.entry.x,5,5)),dest.look,54));
+    const a=VISITS[from];nodes.push(node(worldPoint(V(a.entry.x,5,a.entry.z+1.2)),dest.look,54));
   }
   nodes.push(dest);
   const durations=nodes.slice(1).map((n,i)=>{
@@ -2039,7 +1950,7 @@ function resize(){
   camera.aspect=state.width/state.height;
   // Lock the layout to the viewport orientation, not the shrinking stage.
   const portrait=window.innerWidth/window.innerHeight<.85;
-  const newScale=portrait?V(1.42,1,.72):V(1,1,1);
+  const newScale=portrait?V(.94,1,1.06):V(1,1,1);
   const changed=!layoutScale.equals(newScale);
   layoutScale.copy(newScale);house.scale.copy(layoutScale);weatherGroup.scale.copy(layoutScale);
   house.updateMatrixWorld(true);
