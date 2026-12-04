@@ -87,6 +87,8 @@ body{background:var(--paper);color:var(--ink);font-family:var(--serif);margin:0}
   var ESKI = 15 * 60000;
   var $ = function (id) { return document.getElementById(id); };
   var sayi = function (v) { return (typeof v === 'number' && isFinite(v)) ? v : null; };
+  // Akla yatkın aralığın dışındaki değer gösterilmez; "ölçüm yok" sayılır.
+  var aralik = function (v, alt, ust) { var n = sayi(v); return (n !== null && n >= alt && n <= ust) ? n : null; };
   var zmn = function (v) { var t = Date.parse(v); return isFinite(t) ? t : null; };
   var tazeMi = function (t) { if (t === null) return false; var f = Date.now() - t; return f >= -60000 && f <= ESKI; };
 
@@ -95,7 +97,7 @@ body{background:var(--paper);color:var(--ink);font-family:var(--serif);margin:0}
     $('tarih').textContent = simdi.getDate() + ' ' + AYLAR[simdi.getMonth()] + ', ' + GUNLER[simdi.getDay()];
     var alindi = o ? zmn(o.alindi) : null;
     var servisTaze = tazeMi(alindi);
-    var t = o ? sayi(o.sicaklik) : null, n = o ? sayi(o.nem) : null, d = o ? sayi(o.disari) : null, hv = o ? sayi(o.havalandirma_dk) : null;
+    var t = o ? aralik(o.sicaklik, -10, 45) : null, n = o ? aralik(o.nem, 0, 100) : null, d = o ? aralik(o.disari, -30, 50) : null, hv = o ? aralik(o.havalandirma_dk, 0, 1440) : null;
     var tT = servisTaze && t !== null && tazeMi(zmn(o.sicaklik_zaman));
     var tN = servisTaze && n !== null && tazeMi(zmn(o.nem_zaman));
     var yas = alindi === null ? null : Math.floor((simdi - alindi) / 60000);
@@ -121,7 +123,7 @@ body{background:var(--paper);color:var(--ink);font-family:var(--serif);margin:0}
   function grafik(o, tT) {
     var el = $('sicaklik-grafigi');
     var son = Date.now(), bas = son - 24 * 3600000;
-    var iz = (o && Array.isArray(o.iz) ? o.iz : []).map(function (p) { return { z: zmn(p.z), v: sayi(p.t) }; })
+    var iz = (o && Array.isArray(o.iz) ? o.iz : []).map(function (p) { return { z: zmn(p.z), v: aralik(p.t, -10, 45) }; })
       .filter(function (p) { return p.z !== null && p.z >= bas; });
     var gecerli = iz.filter(function (p) { return p.v !== null; });
     if (gecerli.length < 2) { el.textContent = 'Grafik için henüz yeterli ölçüm yok; birkaç ölçümden sonra belirir.'; return; }
