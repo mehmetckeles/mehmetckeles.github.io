@@ -1247,7 +1247,7 @@ box(house,11.20,.18,.32,'#D8CCBA',.70,.10,-10.60,.025);
 const entryScene = group(scene);
 entryScene.visible=false;
 const brick='#A65E43', grey='#BAC1C4', trim='#F5F2E9';
-box(entryScene,11.6,.34,9.4,'#D8CCBA',0,-.06,.55,.15);
+box(entryScene,12.6,.34,9.4,'#D8CCBA',-.45,-.06,.55,.15);
 box(entryScene,10.4,.12,2.9,'#A8BC92',0,.18,3.55,.10);
 box(entryScene,9.8,5.6,6.8,grey,-.05,3.03,-.65,.06);
 box(entryScene,10.05,.18,7.05,'#898D8C',-.05,5.92,-.65,.05);
@@ -1264,14 +1264,26 @@ for(const y of [1.85,4.55]){
     if(bay)box(entryScene,w+.18,.60,.42,brick,x,y-1.03,z,.03);
   }
 }
-// Open gap aligned with the existing garden path.
-for(const [x,w] of [[-1.9,7.8],[4.65,1.35]]){
- box(entryScene,w,.91,.30,brick,x,.69,4.63,.04);
- box(entryScene,w,.60,.24,'#418052',x,1.44,4.63,.04);
+// Sokak duvarı: kemerden garaj kapısına kadar basamaklı tuğla ve üstünde yeşil çit (Mehmet'in fotoğrafı).
+for(const [l,r,h] of [[-4.97,-1.6,.95],[-1.6,1.4,.80],[1.4,3.9,.66]]){
+ box(entryScene,r-l,h,.30,brick,(l+r)/2,.23+h/2,4.63,.04);
+ box(entryScene,r-l,.58,.24,'#418052',(l+r)/2,.23+h+.29,4.63,.04);
 }
-const entryGate=group(entryScene,3.85,.23,4.63);
-box(entryGate,1.8,1.3,.09,'#39413E',-.9,.65,0,.03);
-for(const x of [1.98,3.85])box(entryScene,.22,1.78,.35,brick,x,1.04,4.63,.03);
+// Sağ uçta kapalı garaj kapısı (giriş değil).
+for(const x of [3.95,5.75])box(entryScene,.26,1.85,.34,brick,x,1.15,4.63,.03);
+box(entryScene,1.55,1.25,.08,'#39413E',4.85,.88,4.66,.02);
+// Sol uçta tuğla kemerli giriş; kanadı yeşil panelli, açılır.
+const archX=-5.45;
+for(const x of [-5.95,-4.95])box(entryScene,.24,1.95,.40,brick,x,1.2,4.63,.03);
+const entryArch=mesh(entryScene,new THREE.TorusGeometry(.50,.13,10,28,Math.PI),brick,archX,2.17,4.63);
+const entryGate=group(entryScene,-5.83,.23,4.70);
+box(entryGate,.76,1.55,.06,'#4E7F52',.38,.80,0,.02);
+// Kemerden evin yanı boyunca inen basamaklı dış koridor.
+const entryPath=[[4.63,3.2,.24],[3.2,2.75,.12],[2.75,2.3,0],[2.3,1.85,-.12],[1.85,-4.3,-.24]];
+for(const [z1,z2,y] of entryPath){
+ box(entryScene,.96,.30,z1-z2,'#E5D8BF',archX,y+.06,(z1+z2)/2,.02);
+ box(entryScene,.10,.75,z1-z2,'#C9C2B6',-5.97,y+.55,(z1+z2)/2,.01);
+}
 box(entryScene,12,.09,1.15,'#D5D0C6',0,.02,5.5,.04);
 box(entryScene,12,.08,3.4,'#51565C',0,-.03,7.75,.04);
 for(let i=0;i<4;i++)box(entryScene,.65,.055,.36,'#E0D7C6',2.75,.27,3.0+i*.44,.04);
@@ -1861,22 +1873,25 @@ function entryStart(){
  entryUpdate();
 }
 function entryUpdate(){
- const t=THREE.MathUtils.clamp((performance.now()-entry.start)/3600,0,1);
+ const t=THREE.MathUtils.clamp((performance.now()-entry.start)/4400,0,1);
  const aspect=state.width/state.height;
  const smooth=x=>{x=THREE.MathUtils.clamp(x,0,1);return x*x*(3-2*x);};
- // Keep the street facade in its own unscaled coordinate system.
- const start=node(V(1.1,3.5,Math.max(17,10.5/Math.max(.35,aspect))),V(0,3.15,1.1),40);
- const door=node(V(2.75,1.75,5.15),V(2.75,1.5,2.1),52);
- const inside=node(worldPoint(V(2.75,2.0,3.55)),worldPoint(V(-.6,1.0,-.5)),60);
+ // Yol (Mehmet'in planı): sokak → soldaki kemerli giriş → evin yanından inen dış koridor → dış kapı → antre → ev.
+ const sx=aspect<.8?-3.3:-1.0; // dik ekranda kemer de ilk karede görünsün
+ const start=node(V(sx,3.3,Math.max(16,11.5/Math.max(.35,aspect))),V(sx,2.7,1.0),40);
+ const arch=node(V(-5.45,1.75,7.4),V(-5.45,1.55,3.2),50);
+ const pass=node(V(-5.45,1.55,2.2),V(-5.45,1.1,-3.6),58);
+ const inside=node(worldPoint(V(5.62,1.65,-2.55)),worldPoint(V(4.6,1.05,-.25)),62);
  const end=finalView(null);
- entryGate.rotation.y=-Math.PI*.48*smooth((t-.15)/.35);
- const outside=t<.48;
+ const lerpNode=(a,b,q)=>{rig.position.lerpVectors(a.eye,b.eye,q);rig.look.lerpVectors(a.look,b.look,q);rig.fov=THREE.MathUtils.lerp(a.fov,b.fov,q);};
+ entryGate.rotation.y=-Math.PI*.55*smooth((t-.14)/.22);
+ const outside=t<.56;
  entryScene.visible=outside;house.visible=!outside;weatherGroup.visible=!outside;
- if(outside){const q=smooth((t-.13)/.35);rig.position.lerpVectors(start.eye,door.eye,q);rig.look.lerpVectors(start.look,door.look,q);rig.fov=THREE.MathUtils.lerp(start.fov,door.fov,q);}
- else{const q=smooth((t-.48)/.52);rig.position.lerpVectors(inside.eye,end.eye,q);rig.look.lerpVectors(inside.look,end.look,q);rig.fov=Math.exp(THREE.MathUtils.lerp(Math.log(inside.fov),Math.log(end.fov),q));}
- // A brief paper-colored dissolve conceals the cutaway transition.
- const fade=Math.max(0,1-Math.abs(t-.48)/.065);renderer.domElement.style.opacity=String(1-fade);
- $('entryWelcome').hidden=t>.35;
+ if(outside){ if(t<.36) lerpNode(start,arch,smooth((t-.08)/.28)); else lerpNode(arch,pass,smooth((t-.36)/.20)); }
+ else{const q=smooth((t-.56)/.44);rig.position.lerpVectors(inside.eye,end.eye,q);rig.look.lerpVectors(inside.look,end.look,q);rig.fov=Math.exp(THREE.MathUtils.lerp(Math.log(inside.fov),Math.log(end.fov),q));}
+ // Kısa bir kâğıt renginde geçiş, dış koridordan antreye geçişi örter.
+ const fade=Math.max(0,1-Math.abs(t-.56)/.06);renderer.domElement.style.opacity=String(1-fade);
+ $('entryWelcome').hidden=t>.32;
  const sky=skyData();entryRain.visible=sky.durum==='yagmur';entrySnow.visible=sky.durum==='kar';entryFog.visible=sky.durum==='sis';
  for(let i=0;i<entryDrops.length;i++){entryDrops[i].position.y=5.8-((t*28+i*.83)%5.6);entryFlakes[i].position.y=5.8-((t*5+i*.83)%5.6);}
  if(t>=1)entryFinish();
@@ -1884,7 +1899,7 @@ function entryUpdate(){
 $('entryReplay').addEventListener('click',entryStart);
 $('entrySkip').addEventListener('click',()=>{entryFinish();renderer.domElement.style.opacity='1';});
 const VISITS={
- floor:{eye:V(-3.55,.88,-3.92),look:V(-4.55,.74,-3.95),entry:V(2.55,1.75,1.75),inside:V(.85,1.65,-2.35),fov:24},
+ floor:{eye:V(-2.75,.82,-3.85),look:V(-4.60,.66,-3.95),entry:V(2.55,1.75,1.75),inside:V(.85,1.65,-2.35),fov:40,yakin:true},
  air:{eye:V(2.15,1.80,-1.22),look:V(2.18,1.72,-.08),entry:V(4.10,1.75,2.40),inside:V(4.10,1.70,-.80),fov:44},
  sound:{eye:V(-0.35,1.95,-6.20),look:V(.12,1.92,-7.65),entry:V(2.55,1.75,1.75),inside:V(.95,1.72,-4.35),fov:38},
  window:{eye:V(-2.95,2.05,-6.15),look:V(-3.05,1.84,-7.80),entry:V(.95,1.85,-1.0),inside:V(-2.45,2.15,-4.0),fov:56}
@@ -1934,7 +1949,8 @@ function finalView(id){
   const v=VISITS[id], aspect=state.width/state.height;
   // Wider vertical field on narrow screens so the device remains fully visible.
   const eye=worldPoint(v.eye),look=worldPoint(v.look);
-  let fov=aspect<.8?Math.min(78,v.fov+(.8-aspect)*45):v.fov;
+  // 'yakin' ziyaretlerde dik ekran genişletmesi yapılmaz; sensörün sığması aşağıdaki kontrolle sağlanır.
+  let fov=aspect<.8&&!v.yakin?Math.min(78,v.fov+(.8-aspect)*45):v.fov;
   // Ensure the whole selected object fits even when the portrait room is elongated.
   const test=new THREE.PerspectiveCamera(fov,aspect,.04,180);
   test.position.copy(eye);test.lookAt(look);test.updateMatrixWorld(true);
@@ -2233,7 +2249,11 @@ function renderDetail(){
     const m=createMeasure("Durum",null,"");m.querySelector(".measure-value").textContent=data.durum==="acik"?"Açık":data.durum==="kapali"?"Kapalı":"—";c.prepend(m);
   }
   if(id==="sound")c.append(soundChart(data.son30));
-  $("detailTime").textContent=id==="window"?"":data.zaman?"Son ölçüm · "+String(data.zaman):"Ölçüm zamanı bilinmiyor.";
+  // Ölçüm yoksa bunu açıkça söyle: değer yokluğu sessizlik ya da kapalılık değildir.
+  const bilinmiyor=id==="window"?!(data.durum==="acik"||data.durum==="kapali"):entries.every(e=>e[1]===null||e[1]===undefined);
+  $("detailTime").textContent=bilinmiyor
+    ?(data.zaman&&data.zaman!=="—"?"Şu an bilmiyoruz · son ölçüm "+String(data.zaman):"Şu an bilmiyoruz.")
+    :id==="window"?"":data.zaman?"Son ölçüm · "+String(data.zaman):"Ölçüm zamanı bilinmiyor.";
 }
 
 function renderUI() {
@@ -2390,7 +2410,7 @@ console.log("window.evGuncelle(EV) ile güncellenebilir.");
     var dk = (o && Array.isArray(o.ses) ? o.ses : []).map(function (d) { return { t: zmn(d.z), v: sayi(d.v) }; })
       .filter(function (d) { return d.t !== null && d.v !== null; });
     var son = dk.filter(function (d) { return Date.now() - d.t <= 10 * 60000; });
-    if (son.length < 3 || dk.length < 30) return 'sessiz';
+    if (son.length < 3 || dk.length < 30) return null; // yeterli ses ölçümü yoksa: bilmiyoruz
     var sirali = dk.map(function (d) { return d.v; }).sort(function (a, b) { return a - b; });
     var zemin = sirali[Math.floor(sirali.length * 0.2)];
     var enerji = son.reduce(function (s, d) { return s + Math.pow(10, d.v / 10); }, 0) / son.length;
@@ -2445,7 +2465,7 @@ console.log("window.evGuncelle(EV) ile güncellenebilir.");
     var z = zmn(s.sicaklik_zaman), h = zmn(s.hava_zaman);
     return {
       kopekler: kopekler(m),
-      ev: canli ? sesHali(o) : 'sessiz',
+      ev: canli ? sesHali(o) : null, // veri kesildiyse ev 'sessiz' sayılmaz
       zemin: { sicaklik: canli && taze(z) ? sayi(s.sicaklik) : null, nem: canli ? sayi(s.nem) : null, zaman: z ? saat(z) : '—' },
       hava: { pm25: canli && taze(h) ? sayi(s.pm25) : null, pm10: canli && taze(h) ? sayi(s.pm10) : null, sicaklik: null, nem: null, zaman: h ? saat(h) : '—' },
       disari: canli ? sayi(s.disari) : null,
