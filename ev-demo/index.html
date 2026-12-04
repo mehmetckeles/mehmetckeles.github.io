@@ -2304,13 +2304,18 @@ console.log("window.evGuncelle(EV) ile güncellenebilir.");
   }
 
   var son = { o: null, m: null };
+  // Sensörler gelir gelmez gösterilir; misafir listesi (daha yavaş) gelince köpekler de güncellenir.
+  function goster() {
+    if (typeof window.evGuncelle !== 'function') return;
+    var e = ev(son.o, son.m);
+    if (!son.m && !son.hata && window.EV && window.EV.kopekler) e.kopekler = window.EV.kopekler;
+    window.evGuncelle(e);
+  }
   function yukle() {
-    var a = fetch(KAYNAK, { cache: 'no-store' }).then(function (r) { return r.json(); }).catch(function () { return null; });
-    var b = son.m ? Promise.resolve(son.m) : fetch(MISAFIR).then(function (r) { return r.json(); }).catch(function () { return null; });
-    Promise.all([a, b]).then(function (v) {
-      son.o = v[0]; son.m = v[1];
-      if (typeof window.evGuncelle === 'function') window.evGuncelle(ev(son.o, son.m));
-    });
+    fetch(KAYNAK, { cache: 'no-store' }).then(function (r) { return r.json(); }).catch(function () { return null; })
+      .then(function (o) { son.o = o; goster(); });
+    if (!son.m) fetch(MISAFIR).then(function (r) { return r.json(); }).catch(function () { return null; })
+      .then(function (m) { if (m) son.m = m; else son.hata = true; if (son.o) goster(); });
   }
   // Canlı sayfada örnek veri düğmesi yalnızca ?deneme ile görünür
   var dugme = document.getElementById('exampleBtn');
