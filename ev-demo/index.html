@@ -558,7 +558,8 @@ const EXAMPLE = {
   },
   disari: 6.1,
   pencere: {durum:"acik", bugun_dk:24},
-  ses: {son:-39, zaman:"12.58", son30:[-46,-45,-45,-44,-46,-45,-44,-43,-45,-39,-38,-34,-40,-42,-44,-46,-45,-44,-43,-40,-37,-41,-44,-45,-46,-42,-39,-36,-40,-39]}
+  ses: {son:-39, zaman:"12.58", son30:[-46,-45,-45,-44,-46,-45,-44,-43,-45,-39,-38,-34,-40,-42,-44,-46,-45,-44,-43,-40,-37,-41,-44,-45,-46,-42,-39,-36,-40,-39]},
+  gok: {durum:"parcali", gunduz:true, isik:"gunduz"}
 };
 
 const initialDemo = !window.EV;
@@ -615,15 +616,19 @@ const P = {
   plaster: "#F1EADF",
   plasterEdge: "#D7C8B6",
   timber: "#B9946B",
-  oak: "#DEC4A1",
-  stone: "#CDC9BE",
-  sofa: "#9CA88F",
+  oak: "#D4A777",
+  stone: "#857B71",
+  stoneLight: "#B8AEA1",
+  sofa: "#C6A942",
+  sofaDark: "#A8862F",
+  armchair: "#2E6A6C",
   cushion: "#F2E5CF",
   rug: "#DCC8AE",
   green: "#7E9B69",
   grass: "#ADC397",
   blue: "#B7D5DB",
-  terracotta: "#C98A69"
+  terracotta: "#C98A69",
+  ember: "#F5B25F"
 };
 
 let renderer;
@@ -695,6 +700,29 @@ scene.add(sun);
 const fill = new THREE.DirectionalLight(0xffffff, 0.65);
 fill.position.set(-6, 5, -3);
 scene.add(fill);
+
+const atmosphere = {
+  stageKey: ""
+};
+
+function skyData() {
+  const gok = window.EV?.gok || {};
+  const time = gok.isik || (gok.gunduz ? "gunduz" : "gece");
+  const palettes = {
+    sabah: { top: "#DDEAF4", bottom: "#FAF3E6", sun: 2.2, hemi: 1.9, fill: 0.55 },
+    gunduz: { top: "#DCE8F3", bottom: "#F9F8F2", sun: 2.6, hemi: 2.15, fill: 0.65 },
+    aksam: { top: "#D9D4E2", bottom: "#F3E3D1", sun: 1.6, hemi: 1.65, fill: 0.42 },
+    gece: { top: "#313846", bottom: "#667189", sun: 0.18, hemi: 0.85, fill: 0.2 }
+  };
+  return { ...(palettes[time] || palettes.gunduz), durum: gok.durum || "acik", gunduz: gok.gunduz !== false, isik: time };
+}
+
+function setStageBackground(top, bottom) {
+  const key = top + bottom;
+  if (atmosphere.stageKey === key) return;
+  atmosphere.stageKey = key;
+  stage.style.background = `radial-gradient(ellipse at 50% 42%, ${bottom} 0%, ${top} 78%)`;
+}
 
 /* =====================================================
    03 — GEOMETRY HELPERS
@@ -852,7 +880,7 @@ for (let i = 0; i < 16; i++) {
   box(
     house,
     0.012, 0.008, 6.63,
-    "#C7AA87",
+    "#BE8757",
     -4.6 + i * 0.42,
     FLOOR_Y + 0.004,
     -0.65,
@@ -986,11 +1014,20 @@ for(const side of [-1,1]) {
 }
 // An outdoor view behind the opening (no fake readings).
 box(salonWindow,ww-.12,wh-.12,.025,"#B9CDAA",0,0,-.19,.01);
+const curtainRail = group(salonWindow, 0, wh/2 + 0.08, 0.10);
+box(curtainRail, ww + 0.24, 0.05, 0.05, "#E7DDCB", 0, 0, 0, 0.02);
+const curtainLeft = group(curtainRail, -0.52, -0.66, 0.03);
+const curtainRight = group(curtainRail, 0.52, -0.66, 0.03);
+box(curtainLeft, 0.40, 1.28, 0.03, "#F4EEE1", 0, 0, 0, 0.02);
+box(curtainRight, 0.40, 1.28, 0.03, "#F4EEE1", 0, 0, 0, 0.02);
 let windowAngle=0;
-function animateWindow(dt) {
+function animateWindow(dt, elapsed=0) {
   const goal=window.EV.pencere?.durum==='acik' ? Math.PI*.43 : 0;
   windowAngle=THREE.MathUtils.lerp(windowAngle,goal,reducedMotion?1:1-Math.exp(-dt*5));
   for(const {hinge,side} of sashes) hinge.rotation.y=side*windowAngle;
+  const sway = (window.EV.pencere?.durum==='acik' ? 0.12 : 0.03) * Math.sin(elapsed * 1.8);
+  curtainLeft.rotation.z = -0.05 + sway;
+  curtainRight.rotation.z = 0.05 + sway * 0.85;
   salonWindow.visible=true;
 }
 windowFrame(-0.43, 0.8);
@@ -1021,7 +1058,7 @@ box(house, 4.30, 0.015, 2.95,
 const sofa = group(house, -2.76, FLOOR_Y, -2.78);
 
 box(sofa, 3.0, 0.32, 1.3,
-    "#7E8B71", 0, 0.28, 0, 0.13);
+    P.sofaDark, 0, 0.28, 0, 0.13);
 
 box(sofa, 2.9, 0.80, 0.32,
     P.sofa, 0, 0.77, -0.54, 0.12);
@@ -1033,10 +1070,10 @@ for (const x of [-1.29, 1.29]) {
 
 for (const x of [-0.57, 0.57]) {
   box(sofa, 1.10, 0.22, 0.94,
-      "#B1BBA5", x, 0.53, 0.12, 0.11);
+      "#DFC96E", x, 0.53, 0.12, 0.11);
 
   box(sofa, 1.10, 0.57, 0.26,
-      "#A9B49D", x, 0.90, -0.36, 0.12);
+      "#D1B95B", x, 0.90, -0.36, 0.12);
 }
 
 const pillow1 = box(
@@ -1050,6 +1087,39 @@ const pillow2 = box(
   P.terracotta, 1.03, 0.85, -0.16, 0.10
 );
 pillow2.rotation.z = 0.17;
+
+function armchair(x, z, rot = 0) {
+  const c = group(house, x, FLOOR_Y, z);
+  c.rotation.y = rot;
+  box(c, 0.92, 0.24, 0.92, "#28585B", 0, 0.27, 0, 0.13);
+  box(c, 0.82, 0.86, 0.26, P.armchair, 0, 0.80, -0.30, 0.12);
+  box(c, 0.25, 0.62, 0.86, P.armchair, -0.34, 0.55, 0, 0.12);
+  box(c, 0.25, 0.62, 0.86, P.armchair, 0.34, 0.55, 0, 0.12);
+  box(c, 0.52, 0.18, 0.45, "#D5B8A0", 0, 0.50, 0.06, 0.10);
+  for (const sx of [-0.25, 0.25]) for (const sz of [-0.25, 0.25]) box(c, 0.07, 0.35, 0.07, P.timber, sx, 0.14, sz, 0.02);
+  return c;
+}
+armchair(-3.95, -2.45, 0.18);
+armchair(-3.10, -1.95, -0.12);
+
+const fireplace = group(house, 1.00, FLOOR_Y, -2.38);
+box(fireplace, 1.14, 1.78, 0.46, P.stone, 0, 0.89, 0, 0.05);
+box(fireplace, 1.30, 0.12, 0.60, P.stoneLight, 0, 1.54, 0.05, 0.03);
+box(fireplace, 0.72, 0.88, 0.23, "#2A2522", 0, 0.58, 0.12, 0.02);
+box(fireplace, 1.22, 0.18, 0.18, "#6E665E", 0, 0.09, 0.14, 0.02);
+const emberGlow = box(fireplace, 0.48, 0.12, 0.10, P.ember, 0, 0.22, 0.22, 0.02);
+const fireLight = new THREE.PointLight(0xF6C17A, 0, 6, 2);
+fireLight.position.set(1.00, 0.74, -2.10);
+scene.add(fireLight);
+
+const sideLamp = group(house, 2.20, FLOOR_Y, -1.80);
+for (const [dx, dz] of [[-0.18,-0.18],[0.18,-0.18],[-0.18,0.18],[0.18,0.18]]) box(sideLamp, 0.05, 0.34, 0.05, P.timber, dx, 0.17, dz, 0.01);
+box(sideLamp, 0.52, 0.05, 0.52, P.timber, 0, 0.36, 0, 0.05);
+box(sideLamp, 0.14, 0.46, 0.14, "#C8B396", 0, 0.62, 0, 0.05);
+box(sideLamp, 0.30, 0.32, 0.30, "#F2E7D0", 0, 0.96, 0, 0.08);
+const lampLight = new THREE.PointLight(0xFFD39B, 0, 7, 2);
+lampLight.position.set(2.20, 1.25, -1.80);
+scene.add(lampLight);
 
 // Low side table rather than large central furniture.
 
@@ -1115,19 +1185,19 @@ box(house, 1.25, 0.04, 0.77,
 bowl(3.22, 1.65, "#EAE5DA");
 bowl(3.82, 1.65, "#C9D4CA");
 
-// Hall console.
+// Hall shelf and round mirror.
 
-const consoleTable = group(house, 3.0, FLOOR_Y, -3.58);
-
-box(consoleTable, 1.35, 0.10, 0.48,
-    P.timber, 0, 0.94, 0);
-
-for (const x of [-0.53, 0.53]) {
-  for (const z of [-0.17, 0.17]) {
-    box(consoleTable, 0.09, 0.90, 0.09,
-        P.timber, x, 0.45, z);
-  }
-}
+const hallShelf = group(house, 3.50, FLOOR_Y, -3.62);
+box(hallShelf, 1.55, 0.10, 0.34, P.timber, 0, 1.46, 0.08, 0.06);
+box(hallShelf, 0.58, 0.08, 0.22, "#ECE4D5", -0.32, 1.56, 0.02, 0.05);
+box(hallShelf, 0.10, 0.32, 0.10, "#F2D5A8", 0.44, 1.63, 0.07, 0.03);
+const mirrorFrame = mesh(hallShelf, new THREE.TorusGeometry(0.45, 0.055, 14, 48), "#C4A98A", 0.06, 2.22, 0.08);
+mirrorFrame.rotation.x = Math.PI / 2;
+const mirrorGlass = cylinder(hallShelf, 0.39, 0.39, 0.02, "#D6E0E4", 0.06, 2.22, 0.075);
+mirrorGlass.rotation.x = Math.PI / 2;
+const hallLamp = new THREE.PointLight(0xFFD39B, 0, 4.5, 2);
+hallLamp.position.set(3.22, 1.95, -3.20);
+scene.add(hallLamp);
 
 // Small toys scattered on rug.
 
@@ -1255,6 +1325,34 @@ box(gate, 0.84, 0.08, 0.08,
 
 gate.rotation.y = -0.65;
 
+const weatherGroup = group(scene, 0, 0, 0);
+const cloudGroup = group(weatherGroup, -0.3, 0, -0.8);
+const rainDrops = [];
+const snowFlakes = [];
+const fogPuffs = [];
+const sunDisc = oval(weatherGroup, "#F6E58B", -3.8, 4.9, -1.8, 0.42, 0.42, 0.05);
+const moonDisc = oval(weatherGroup, "#F5F4ED", -3.8, 4.9, -1.8, 0.34, 0.34, 0.05);
+for (const [x,y,z,s] of [[-2.5,4.45,-1.3,0.6],[-2.0,4.62,-1.1,0.48],[-1.6,4.42,-1.35,0.42],[0.0,4.75,-0.9,0.58],[0.42,4.55,-0.82,0.42]]) {
+  const c = group(cloudGroup, x, y, z);
+  oval(c, "#F5F5F1", 0, 0, 0, s, s * 0.55, s * 0.40);
+  oval(c, "#F5F5F1", s * 0.42, 0.07, 0, s * 0.55, s * 0.48, s * 0.35);
+  oval(c, "#F5F5F1", -s * 0.42, 0.02, 0, s * 0.45, s * 0.42, s * 0.30);
+}
+for (let i = 0; i < 42; i++) {
+  const d = box(weatherGroup, 0.03, 0.25, 0.03, "#A7C6E8", (Math.random() - 0.5) * 8, 1.4 + Math.random() * 4, 2.3 + Math.random() * 2.3, 0.01);
+  rainDrops.push({ mesh: d, seed: Math.random() * 10, x0: d.position.x, z0: d.position.z });
+}
+for (let i = 0; i < 28; i++) {
+  const f = oval(weatherGroup, "#FFFFFF", (Math.random() - 0.5) * 8, 1.6 + Math.random() * 4, 2.2 + Math.random() * 2.4, 0.06, 0.06, 0.06);
+  snowFlakes.push({ mesh: f, seed: Math.random() * 10, x0: f.position.x, z0: f.position.z });
+}
+for (let i = 0; i < 10; i++) {
+  const p = oval(weatherGroup, "#EAEDEB", -2 + Math.random() * 7, 1.0 + Math.random() * 1.2, 1.8 + Math.random() * 2.2, 0.55, 0.16, 0.28);
+  p.material.transparent = true;
+  p.material.opacity = 0.0;
+  fogPuffs.push({ mesh: p, seed: Math.random() * 10, x0: p.position.x, z0: p.position.z });
+}
+
 /* =====================================================
    07 — SENSORS
 ===================================================== */
@@ -1291,7 +1389,7 @@ sensorObjects.push(floorSensor);
 // Attached to the rear wall of the hallway.
 
 const airSensor = group(
-  house, 3.36, 1.98, -3.80
+  house, 3.28, 1.98, -3.58
 );
 
 box(airSensor, 0.68, 0.92, 0.22,
@@ -1310,7 +1408,7 @@ airSensor.userData.sensorId = "air";
 
 sensors.air = {
   object: airSensor,
-  anchor: new THREE.Vector3(3.36, 2.71, -3.68)
+  anchor: new THREE.Vector3(3.28, 2.66, -3.42)
 };
 
 sensorObjects.push(airSensor);
@@ -1521,7 +1619,10 @@ function createDog(data, index) {
     pathIndex: index % 6,
     pause: 0,
     floorHeight: FLOOR_Y + 0.06,
-    targetHeight: FLOOR_Y + 0.06
+    targetHeight: FLOOR_Y + 0.06,
+    activityBias: 0.34 + (index % 3) * 0.18,
+    activeMode: false,
+    microTilt: (Math.random() - 0.5) * 0.3
   };
 }
 
@@ -1637,134 +1738,123 @@ function rotateTowards(current, target, factor) {
 }
 
 function animateDogs(dt, elapsed) {
-  const active =
-    window.EV.ev === "hareketli" && !reducedMotion;
-
-  const mood = active ? "hareketli" : "sessiz";
-
-  // Reposition only on actual state changes, not data refresh.
-
-  if (state.lastMood !== mood) {
-    for (const dog of state.dogs) {
-      if (active) {
-        placeOnPath(dog);
-      } else {
-        placeAtRest(dog);
-      }
-    }
-
-    state.lastMood = mood;
-  }
+  const houseActive = window.EV.ev === "hareketli" && !reducedMotion;
+  state.lastMood = houseActive ? "hareketli" : "sessiz";
 
   for (const dog of state.dogs) {
-    const t = elapsed + dog.phase;
+    const pulse = Math.sin(elapsed * (0.22 + dog.activityBias * 0.18) + dog.phase);
+    const wantsWalk = houseActive && pulse > (0.12 + (0.55 - dog.activityBias));
 
+    if (dog.activeMode !== wantsWalk) {
+      dog.activeMode = wantsWalk;
+      if (wantsWalk) placeOnPath(dog); else placeAtRest(dog);
+    }
+
+    const t = elapsed + dog.phase;
     let moving = false;
 
-    if (active) {
-      dog.pause = Math.max(0, dog.pause - dt);
-
+    if (dog.activeMode) {
+      dog.pause = Math.max(0, (dog.pause || 0) - dt);
       if (dog.pause === 0) {
         const target = WALK_PATH[dog.pathIndex];
-
         const dx = target.x - dog.root.position.x;
         const dz = target.z - dog.root.position.z;
         const distance = Math.hypot(dx, dz);
 
         if (distance < 0.09) {
-          dog.pathIndex =
-            (dog.pathIndex + 1) % WALK_PATH.length;
-
-          dog.pause = 0.5 + Math.random() * 1.7;
+          dog.pathIndex = (dog.pathIndex + 1) % WALK_PATH.length;
+          dog.pause = 0.25 + Math.random() * 1.2 * (1.15 - dog.activityBias);
         } else {
           moving = true;
-
-          const speed =
-            (0.52 + (dog.index % 3) * 0.07) * dog.scale;
-
+          const speed = (0.36 + dog.activityBias * 0.48) * dog.scale;
           const step = Math.min(distance, speed * dt);
-
           dog.root.position.x += dx / distance * step;
           dog.root.position.z += dz / distance * step;
-
           const yaw = Math.atan2(-dz, dx);
-
-          dog.root.rotation.y = rotateTowards(
-            dog.root.rotation.y,
-            yaw,
-            1 - Math.exp(-dt * 7)
-          );
+          dog.root.rotation.y = rotateTowards(dog.root.rotation.y, yaw, 1 - Math.exp(-dt * 6.5));
         }
       }
     }
 
-    const restTarget = active ? 0 : 1;
-
-    dog.restBlend = THREE.MathUtils.lerp(
-      dog.restBlend,
-      restTarget,
-      1 - Math.exp(-dt * 5)
-    );
-
+    const restTarget = dog.activeMode ? 0 : 1;
+    dog.restBlend = THREE.MathUtils.lerp(dog.restBlend, restTarget, 1 - Math.exp(-dt * 4.2));
     const r = dog.restBlend;
     const motionTime = reducedMotion ? 0 : t;
-
-    // Breathing while lying down.
-
-    const breathing =
-      Math.sin(motionTime * 1.45) * 0.012 * r;
-
-    dog.body.position.y =
-      THREE.MathUtils.lerp(0.44, 0.19, r)
-      + breathing;
-
+    const breathing = Math.sin(motionTime * (1.1 + dog.activityBias)) * 0.012 * r;
+    dog.body.position.y = THREE.MathUtils.lerp(0.44, 0.19, r) + breathing;
     dog.body.scale.y = 1 + breathing * 0.35;
-
-    dog.head.position.y =
-      THREE.MathUtils.lerp(0.25, 0.045, r);
-
-    dog.head.rotation.z =
-      -0.14 * r
-      + Math.sin(motionTime * 1.2) * 0.025;
-
-    dog.tail.rotation.y =
-      Math.sin(motionTime * (active ? 8 : 1.5))
-      * (active ? 0.65 : 0.05);
-
-    const walkPhase = motionTime * 8;
+    const headBob = Math.sin(motionTime * (0.7 + dog.activityBias * 0.7)) * 0.03 * (0.35 + r);
+    dog.head.position.y = THREE.MathUtils.lerp(0.25, 0.045, r) + headBob * 0.12;
+    dog.head.rotation.z = -0.14 * r + dog.microTilt * 0.22 + Math.sin(motionTime * 0.9) * 0.03;
+    dog.head.rotation.x = r * 0.12 + Math.sin(motionTime * (0.45 + dog.activityBias * 0.4)) * 0.05;
+    dog.tail.rotation.y = Math.sin(motionTime * (dog.activeMode ? (5.5 + dog.activityBias * 4) : (1.0 + dog.activityBias))) * (dog.activeMode ? 0.55 : 0.09);
+    const walkPhase = motionTime * (6.5 + dog.activityBias * 3.5);
 
     dog.legs.forEach((leg, i) => {
-      const diagonal =
-        i === 0 || i === 3 ? 1 : -1;
-
-      const walkAngle =
-        moving ? Math.sin(walkPhase) * 0.48 * diagonal : 0;
-
-      leg.position.y =
-        THREE.MathUtils.lerp(0.38, 0.115, r);
-
-      leg.rotation.z =
-        THREE.MathUtils.lerp(
-          walkAngle,
-          i < 2 ? 1.10 : -1.10,
-          r
-        );
+      const diagonal = i === 0 || i === 3 ? 1 : -1;
+      const walkAngle = moving ? Math.sin(walkPhase) * (0.38 + dog.activityBias * 0.22) * diagonal : 0;
+      leg.position.y = THREE.MathUtils.lerp(0.38, 0.115, r);
+      leg.rotation.z = THREE.MathUtils.lerp(walkAngle, i < 2 ? 1.10 : -1.10, r);
     });
 
     for (const eye of dog.eyes) {
-      eye.scale.y =
-        THREE.MathUtils.lerp(0.032, 0.006, r);
+      eye.scale.y = THREE.MathUtils.lerp(0.032, 0.006, r);
     }
 
-    dog.root.position.y =
-      dog.floorHeight +
-      (moving ? Math.abs(Math.sin(walkPhase)) * 0.025 : 0);
-    // Keep the dog figurines undistorted in the portrait floor plan.
+    dog.root.position.y = dog.floorHeight + (moving ? Math.abs(Math.sin(walkPhase)) * 0.025 : 0);
     dog.root.matrix.compose(dog.root.position,dog.root.quaternion,dog.root.scale);
     dog.root.matrix.premultiply(new THREE.Matrix4().makeScale(1/layoutScale.x,1,1/layoutScale.z));
     dog.root.matrix.setPosition(dog.root.position);
     dog.root.matrixWorldNeedsUpdate=true;
   }
+}
+
+function updateAtmosphere(dt, elapsed) {
+  const s = skyData();
+  setStageBackground(s.top, s.bottom);
+  sun.intensity = THREE.MathUtils.lerp(sun.intensity, s.sun, 1 - Math.exp(-dt * 2.2));
+  hemi.intensity = THREE.MathUtils.lerp(hemi.intensity, s.hemi, 1 - Math.exp(-dt * 2.2));
+  fill.intensity = THREE.MathUtils.lerp(fill.intensity, s.fill, 1 - Math.exp(-dt * 2.2));
+  sun.color.set(s.isik === "gece" ? "#A6B8D8" : s.isik === "aksam" ? "#FFDAB2" : "#FFF5E4");
+  hemi.color.set(s.isik === "gece" ? "#93A5C6" : "#FFFFFF");
+  hemi.groundColor.set(s.isik === "gece" ? "#7D6E5E" : "#B9A994");
+
+  const night = s.isik === "gece";
+  lampLight.intensity = THREE.MathUtils.lerp(lampLight.intensity, night ? 1.15 : 0.0, 1 - Math.exp(-dt * 3.5));
+  fireLight.intensity = THREE.MathUtils.lerp(fireLight.intensity, night ? 1.35 : 0.15, 1 - Math.exp(-dt * 3.5));
+  hallLamp.intensity = THREE.MathUtils.lerp(hallLamp.intensity, night ? 0.95 : 0.0, 1 - Math.exp(-dt * 3.5));
+  emberGlow.visible = fireLight.intensity > 0.05;
+
+  sunDisc.visible = s.durum !== "sis" && s.isik !== "gece";
+  moonDisc.visible = s.isik === "gece";
+  cloudGroup.visible = ["parcali","bulutlu","yagmur","kar","sis"].includes(s.durum);
+  const cloudOpacity = s.durum === "bulutlu" ? 1 : s.durum === "parcali" ? 0.72 : s.durum === "sis" ? 0.55 : 0.8;
+  cloudGroup.traverse(o => { if (o.isMesh) { o.material.opacity = cloudOpacity; o.material.transparent = cloudOpacity < 1; } });
+
+  rainDrops.forEach((d, i) => {
+    d.mesh.visible = s.durum === "yagmur";
+    if (d.mesh.visible) {
+      const speed = 2.2 + (i % 5) * 0.25;
+      d.mesh.position.y = 4.8 - ((elapsed * speed + d.seed * 7) % 4.9);
+      d.mesh.position.x = d.x0 + Math.sin(elapsed * 0.3 + d.seed) * 0.08;
+    }
+  });
+
+  snowFlakes.forEach((f, i) => {
+    f.mesh.visible = s.durum === "kar";
+    if (f.mesh.visible) {
+      f.mesh.position.y = 4.6 - ((elapsed * (0.45 + (i % 4) * 0.08) + f.seed * 5) % 4.8);
+      f.mesh.position.x = f.x0 + Math.sin(elapsed * 0.6 + f.seed) * 0.12;
+      f.mesh.position.z = f.z0 + Math.cos(elapsed * 0.4 + f.seed) * 0.08;
+    }
+  });
+
+  fogPuffs.forEach((p) => {
+    const vis = s.durum === "sis";
+    p.mesh.material.opacity = THREE.MathUtils.lerp(p.mesh.material.opacity, vis ? 0.26 : 0, 1 - Math.exp(-dt * 2.5));
+    p.mesh.position.x = p.x0 + Math.sin(elapsed * 0.18 + p.seed) * 0.12;
+    p.mesh.position.z = p.z0 + Math.cos(elapsed * 0.12 + p.seed) * 0.08;
+  });
 }
 
 /* =====================================================
@@ -1866,7 +1956,7 @@ function resize(){
   const portrait=window.innerWidth/window.innerHeight<.85;
   const newScale=portrait?V(1.42,1,.72):V(1,1,1);
   const changed=!layoutScale.equals(newScale);
-  layoutScale.copy(newScale);house.scale.copy(layoutScale);
+  layoutScale.copy(newScale);house.scale.copy(layoutScale);weatherGroup.scale.copy(layoutScale);
   house.updateMatrixWorld(true);
   if(changed && flight){flight=null;snap(finalView(state.selected));}
   renderer.setSize(state.width,state.height,false);
@@ -2106,7 +2196,6 @@ function renderDetail(){
   $("detailTitle").textContent=({floor:"Köpek hizasında",air:"Evin havası",sound:"Evin sesi",window:"Salon penceresi"})[id];
   const c=$("detailValues");c.style.gridTemplateColumns=id==="air"?"":"repeat(2,minmax(0,1fr))";
   const entries=id==="floor"?[["Sıcaklık",data.sicaklik,"°C"],["Nem",data.nem,"%"]]:id==="air"?[["PM2.5",data.pm25,"µg/m³"],["PM10",data.pm10,"µg/m³"],["Sıcaklık",data.sicaklik,"°C"],["Nem",data.nem,"%"]]:id==="sound"?[["Son dakika",data.son,"dBFS"]]:[["Bugün açık",data.bugun_dk,"dk"]];
-  // AirGuard'ın kendi sıcaklık/nem verisi henüz gönderilmiyor: boş kutu göstermeyelim
   c.replaceChildren(...entries.filter(e=>id!=="air"||e[0].startsWith("PM")||(e[1]!==null&&e[1]!==undefined)).map(e=>createMeasure(...e)));
   if(id==="window"){
     const m=createMeasure("Durum",null,"");m.querySelector(".measure-value").textContent=data.durum==="acik"?"Açık":data.durum==="kapali"?"Kapalı":"—";c.prepend(m);
@@ -2162,7 +2251,8 @@ function applyEV(ev, demo = false) {
     hava: ev.hava || {},
     disari: ev.disari,
     pencere: ev.pencere || {},
-    ses: ev.ses || {}
+    ses: ev.ses || {},
+    gok: ev.gok || window.EV?.gok || { durum: "parcali", gunduz: true, isik: "gunduz" }
   };
 
   state.demo = demo;
@@ -2203,7 +2293,8 @@ $("exampleBtn").addEventListener("click", () => {
     },
     disari: active ? 6.1 : 5.8,
     pencere:{durum:active?"acik":"kapali",bugun_dk:active?24:32},
-    ses:{son:active?-30:-46,zaman:active?"13.09":"13.15",son30:EXAMPLE.ses.son30.map(v=>active?Math.min(-15,v+8):v-3)}
+    ses:{son:active?-30:-46,zaman:active?"13.09":"13.15",son30:EXAMPLE.ses.son30.map(v=>active?Math.min(-15,v+8):v-3)},
+    gok: active ? { durum:"parcali", gunduz:true, isik:"gunduz" } : { durum:"bulutlu", gunduz:false, isik:"gece" }
   };
 
   applyEV(demo, true);
@@ -2227,7 +2318,8 @@ function animate() {
   if (document.hidden) return;
 
   animateDogs(dt, elapsed);
-  animateWindow(dt);
+  animateWindow(dt, elapsed);
+  updateAtmosphere(dt, elapsed);
   updateCamera(dt);
   updateMarkers();
 
@@ -2236,7 +2328,7 @@ function animate() {
 
 animate();
 
-console.log("Ev Hâli V0.2 · dört sensör hazır.");
+console.log("Ev Hâli V0.2+ · hava, ışık ve bireysel tempo hazır.");
 console.log("window.evGuncelle(EV) ile güncellenebilir.");
 
 </script>
@@ -2281,6 +2373,32 @@ console.log("window.evGuncelle(EV) ile güncellenebilir.");
     return { son: sn.v, zaman: saat(sn.t), son30: dk.map(function (d) { return d.v; }) };
   }
 
+  // Gökyüzü: İstanbul (Ataşehir civarı) için açık hava servisi; gün doğumu/batımı oradan.
+  var GOK = 'https://api.open-meteo.com/v1/forecast?latitude=40.99&longitude=29.12&current=weather_code,is_day&daily=sunrise,sunset&timezone=Europe%2FIstanbul&forecast_days=1';
+  function gokDurum(k) {
+    if (k === 0 || k === 1) return 'acik';
+    if (k === 2) return 'parcali';
+    if (k === 3) return 'bulutlu';
+    if (k === 45 || k === 48) return 'sis';
+    if ((k >= 71 && k <= 77) || k === 85 || k === 86) return 'kar';
+    if ((k >= 51 && k <= 67) || (k >= 80 && k <= 82) || k >= 95) return 'yagmur';
+    return null;
+  }
+  function istDakika(t) { // İstanbul saatiyle günün dakikası
+    var p = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Istanbul', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(t).split(':');
+    return +p[0] * 60 + +p[1];
+  }
+  function gokVeri(g) {
+    var simdi = istDakika(new Date()), dog = 7 * 60 + 15, bat = 16 * 60 + 40; // veri yoksa kaba kış saatleri
+    var d = g && g.daily;
+    if (d && d.sunrise && d.sunset) { var a = String(d.sunrise[0]).slice(11, 16).split(':'), b = String(d.sunset[0]).slice(11, 16).split(':');
+      if (a.length === 2 && b.length === 2) { dog = +a[0] * 60 + +a[1]; bat = +b[0] * 60 + +b[1]; } }
+    var gunduz = simdi >= dog && simdi < bat;
+    var isik = !gunduz ? 'gece' : simdi < dog + 75 ? 'sabah' : simdi >= bat - 75 ? 'aksam' : 'gunduz';
+    var c = g && g.current;
+    return { durum: c ? gokDurum(c.weather_code) : null, gunduz: gunduz, isik: isik };
+  }
+
   function kopekler(m) {
     return ((m && m.misafirler) || []).map(function (x) {
       var t = TABLO[String(x.ad || '').toLocaleLowerCase('tr-TR')] || {};
@@ -2299,11 +2417,12 @@ console.log("window.evGuncelle(EV) ile güncellenebilir.");
       disari: canli ? sayi(s.disari) : null,
       pencere: { durum: canli && (s.pencere === 'acik' || s.pencere === 'kapali') ? s.pencere : null, bugun_dk: canli ? sayi(s.havalandirma_dk) : null },
       ses: sesVeri(o, canli),
+      gok: gokVeri(son.g),
       canli: canli
     };
   }
 
-  var son = { o: null, m: null };
+  var son = { o: null, m: null, g: null, gz: 0 };
   // Sensörler gelir gelmez gösterilir; misafir listesi (daha yavaş) gelince köpekler de güncellenir.
   function goster() {
     if (typeof window.evGuncelle !== 'function') return;
@@ -2314,6 +2433,9 @@ console.log("window.evGuncelle(EV) ile güncellenebilir.");
   function yukle() {
     fetch(KAYNAK, { cache: 'no-store' }).then(function (r) { return r.json(); }).catch(function () { return null; })
       .then(function (o) { son.o = o; goster(); });
+    if (Date.now() - son.gz > 15 * 60000) { son.gz = Date.now();
+      fetch(GOK).then(function (r) { return r.json(); }).catch(function () { return null; })
+        .then(function (g) { if (g) { son.g = g; if (son.o) goster(); } }); }
     if (!son.m) fetch(MISAFIR).then(function (r) { return r.json(); }).catch(function () { return null; })
       .then(function (m) { if (m) son.m = m; else son.hata = true; if (son.o) goster(); });
   }
