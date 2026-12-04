@@ -2389,7 +2389,7 @@ console.log("window.evGuncelle(EV) ile güncellenebilir.");
     return +p[0] * 60 + +p[1];
   }
   function gokVeri(g) {
-    var simdi = istDakika(new Date()), dog = 7 * 60 + 15, bat = 16 * 60 + 40; // veri yoksa kaba kış saatleri
+    var simdi = istDakika(new Date()), dog = 8 * 60 + 10, bat = 17 * 60 + 35; // veri yoksa kaba kış saatleri (İstanbul, UTC+3)
     var d = g && g.daily;
     if (d && d.sunrise && d.sunset) { var a = String(d.sunrise[0]).slice(11, 16).split(':'), b = String(d.sunset[0]).slice(11, 16).split(':');
       if (a.length === 2 && b.length === 2) { dog = +a[0] * 60 + +a[1]; bat = +b[0] * 60 + +b[1]; } }
