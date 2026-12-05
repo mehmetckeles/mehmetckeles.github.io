@@ -1061,73 +1061,134 @@ const secondSalonWindow = createSalonWindow(SALON_WINDOW_XS[1], false).group;
 // Radiator kept in the salon, shifted beneath the front garden-facing window line.
 box(house,1.32,.62,.17,"#F4F2EB",-.85,FLOOR_Y+.39,-7.79,.025);
 for(let i=0;i<10;i++)box(house,.055,.51,.04,"#E1DED7",-1.42+i*.125,FLOOR_Y+.39,-7.68,.01);
-const sofa = group(house, -1.00, FLOOR_Y, -5.20);
-sofa.rotation.y = -Math.PI / 2;
+/* =====================================================
+   05 — SALON: EŞYA KATALOĞU VE YERLEŞİM
+   Her eşya kendi başına kurulur: merkezi yerde, önü +z yönünde.
+   Yerini değiştirmek için yalnızca SALON_YERLESIM listesindeki satır değişir.
+   yon: eşyanın önünün baktığı yön, derece. 0 = koridor tarafı (+z),
+        90 = şömine tarafı (+x), 180 = pencere tarafı (−z), 270 = sol duvar (−x).
+===================================================== */
+const ESYA_OLCEK = 0.85;   // oyuncak ölçeği: eşyalar odaya göre biraz küçük, salon ferah okunur
+const SALON_ODA = { x1: -4.84, x2: 1.80, z1: -7.92, z2: -1.66 }; // duvarların iç yüzü
 
-box(sofa, 3.08, 0.32, 1.34, P.sofaDark, 0, 0.28, 0, 0.13);
-box(sofa, 2.98, 0.82, 0.32, P.sofa, 0, 0.78, -0.55, 0.12);
-for (const x of [-1.31, 1.31]) box(sofa, 0.35, 0.64, 1.34, P.sofa, x, 0.49, 0, 0.12);
-for (const x of [-0.58, 0.58]) {
-  box(sofa, 1.12, 0.22, 0.96, "#E1C754", x, 0.54, 0.13, 0.11);
-  box(sofa, 1.12, 0.59, 0.26, "#D2B34B", x, 0.91, -0.36, 0.12);
+const KATALOG = {
+  berjer: { en: .94, der: .94, kur(g) {
+    box(g, .94, .24, .94, "#215B60", 0, .28, 0, .13);
+    box(g, .82, .90, .26, P.armchair, 0, .82, -.31, .12);
+    for (const sx of [-.34, .34]) box(g, .26, .64, .88, P.armchair, sx, .56, 0, .12);
+    box(g, .49, .18, .42, "#E5C7C8", 0, .50, .07, .10);
+    for (const sx of [-.25, .25]) for (const sz of [-.25, .25]) box(g, .07, .35, .07, P.timber, sx, .14, sz, .02);
+  }},
+  ortaSehpa: { en: 1.20, der: .66, kur(g) {
+    box(g, 1.20, .07, .66, "#C9A27A", 0, .48, 0, .03);
+    for (const sx of [-.53, .53]) for (const sz of [-.27, .27]) box(g, .07, .44, .07, "#F1EADF", sx, .23, sz, .02);
+    box(g, 1.08, .04, .56, "#F1EADF", 0, .14, 0, .02);
+  }},
+  ikiliKoltuk: { en: 2.10, der: .98, kur(g) {
+    box(g, 2.10, .30, .98, P.sofaDark, 0, .27, 0, .12);
+    box(g, 2.00, .78, .28, P.sofa, 0, .74, -.36, .11);
+    for (const sx of [-.92, .92]) box(g, .26, .58, .98, P.sofa, sx, .47, 0, .11);
+    for (const sx of [-.40, .40]) {
+      box(g, .78, .20, .70, "#E1C754", sx, .51, .10, .10);
+      box(g, .78, .52, .22, "#D2B34B", sx, .86, -.24, .10);
+    }
+  }},
+  somine: { en: 1.30, der: .50, kur(g) {
+    box(g, 1.14, 2.60, .46, P.stone, 0, 1.30, -.02, .05);
+    box(g, 1.30, .12, .54, P.stoneLight, 0, 1.52, .02, .03);
+    box(g, .70, .84, .10, "#2A2522", 0, .56, .19, .02);
+    box(g, 1.22, .16, .16, "#6E665E", 0, .08, .17, .02);
+    box(g, .46, .10, .08, P.ember, 0, .20, .21, .02);
+  }},
+  bank: { en: 1.10, der: .40, kur(g) {
+    box(g, 1.10, .14, .40, "#B6B3AE", 0, .46, 0, .07);
+    box(g, 1.00, .10, .32, "#D7D4CF", 0, .52, 0, .06);
+    for (const sx of [-.45, .45]) for (const sz of [-.14, .14]) box(g, .05, .40, .05, "#E7E3DB", sx, .20, sz, .015);
+    box(g, .96, .03, .30, "#E7E3DB", 0, .12, 0, .01);
+  }},
+  cicek: { en: .40, der: .40, kur(g) {
+    cylinder(g, .20, .20, .03, "#F2F0EB", 0, .46, 0);
+    for (const a of [0, 2.1, 4.2]) { const l = box(g, .03, .46, .03, "#D9BE95", Math.cos(a) * .13, .23, Math.sin(a) * .13, .01); l.rotation.z = Math.cos(a) * .12; l.rotation.x = -Math.sin(a) * .12; }
+    cylinder(g, .15, .12, .24, "#B9BDB8", 0, .59, 0);
+    for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3; const leaf = oval(g, i % 2 ? "#5F8F55" : "#6E9A5F", Math.cos(a) * .10, .86 + (i % 2) * .08, Math.sin(a) * .10, .09, .24, .06); leaf.rotation.z = Math.cos(a) * .5; leaf.rotation.x = Math.sin(a) * .5; }
+  }},
+  tabure: { en: .36, der: .36, kur(g) {
+    cylinder(g, .20, .22, .03, "#ECE7DE", 0, .015, 0);
+    cylinder(g, .05, .05, .58, "#ECE7DE", 0, .31, 0);
+    oval(g, "#2F6E5C", 0, .64, 0, .18, .06, .18);
+  }},
+  keson: { en: 1.60, der: .45, kur(g) {
+    box(g, 1.60, .70, .45, "#C39A71", 0, .43, 0, .04);
+    for (let i = 0; i < 14; i++) box(g, .045, .60, .03, "#D6B189", -.72 + i * .11, .43, .23, .008);
+    box(g, 1.64, .06, .48, "#D9B791", 0, .81, 0, .02);
+    for (const sx of [-.70, .70]) for (const sz of [-.16, .16]) box(g, .04, .08, .04, "#9C7652", sx, .04, sz, .01);
+    for (const sx of [-.62, .62]) { const l = group(g, sx, .84, 0); cylinder(l, .12, .13, .03, "#262B2E", 0, 0, 0); oval(l, sx < 0 ? "#B55DDB" : "#F7F4D8", 0, .02, 0, .12, .09, .09); }
+  }}
+};
+
+// Salonun eşyaları: Mehmet'in onayladığı yerleşim (5 Aralık). Yalnızca bu liste değişir.
+const SALON_YERLESIM = [
+  { id: "berjer1",    tip: "berjer",      x: -4.30, z: -6.30, yon: 90 },
+  { id: "berjer2",    tip: "berjer",      x: -4.30, z: -5.05, yon: 90 },
+  { id: "ortaSehpa",  tip: "ortaSehpa",   x: -3.05, z: -5.65, yon: 90 },
+  { id: "koltuk",     tip: "ikiliKoltuk", x: -1.40, z: -5.65, yon: 270 },
+  { id: "bank1",      tip: "bank",        x: -0.55, z: -5.65, yon: 270 },
+  { id: "somine",     tip: "somine",      x:  1.58, z: -5.30, yon: 270 },
+  { id: "tabure",     tip: "tabure",      x: -4.58, z: -3.30, yon: 0 },
+  { id: "keson",      tip: "keson",       x: -4.18, z: -2.34, yon: 135 },
+  { id: "bank2",      tip: "bank",        x: -3.52, z: -3.00, yon: 135 },
+  { id: "cicek1",     tip: "cicek",       x: -3.20, z: -1.95, yon: 0 },
+  { id: "cicek2",     tip: "cicek",       x: -2.70, z: -1.95, yon: 0 }
+];
+
+const ESYA = {};
+for (const s of SALON_YERLESIM) {
+  const k = KATALOG[s.tip];
+  const g = group(house, s.x, FLOOR_Y, s.z);
+  g.rotation.y = s.yon * Math.PI / 180;
+  const ic = group(g, 0, 0, 0);
+  ic.scale.setScalar(ESYA_OLCEK);
+  k.kur(ic);
+  g.userData.esya = s.id;
+  ESYA[s.id] = g;
 }
-const sofaPillow = box(sofa, 0.48, 0.44, 0.20, "#DAB8B7", -1.02, 0.85, -0.14, 0.10);
-sofaPillow.rotation.z = -0.18;
 
-function armchair(x, z, rot = 0) {
-  const c = group(house, x, FLOOR_Y, z);
-  c.rotation.y = rot;
-  box(c, 0.94, 0.24, 0.94, "#215B60", 0, 0.28, 0, 0.13);
-  box(c, 0.82, 0.90, 0.26, P.armchair, 0, 0.82, -0.31, 0.12);
-  box(c, 0.26, 0.64, 0.88, P.armchair, -0.34, 0.56, 0, 0.12);
-  box(c, 0.26, 0.64, 0.88, P.armchair, 0.34, 0.56, 0, 0.12);
-  box(c, 0.49, 0.18, 0.42, "#E5C7C8", 0, 0.50, 0.07, 0.10);
-  for (const sx of [-0.25, 0.25]) for (const sz of [-0.25, 0.25]) box(c, 0.07, 0.35, 0.07, P.timber, sx, 0.14, sz, 0.02);
-  return c;
+// Kendi kendini kontrol: her eşya duvarların içinde mi, başka bir eşyayla çakışıyor mu?
+function esyaKosesi(s) {
+  const k = KATALOG[s.tip], a = s.yon * Math.PI / 180, hw = k.en * ESYA_OLCEK / 2, hd = k.der * ESYA_OLCEK / 2;
+  return [[-hw, -hd], [hw, -hd], [hw, hd], [-hw, hd]].map(([lx, lz]) => [s.x + lx * Math.cos(a) + lz * Math.sin(a), s.z - lx * Math.sin(a) + lz * Math.cos(a)]);
 }
-const leftChair = armchair(-4.25, -6.15, Math.PI / 2);
-const rightChair = armchair(-4.25, -4.75, Math.PI / 2);
-const chairSide = group(house, -4.55, FLOOR_Y, -3.95);
-cylinder(chairSide, 0.22, 0.24, 0.05, "#EFE9DD", 0, 0.52, 0);
-cylinder(chairSide, 0.07, 0.09, 0.52, "#F4F0E8", 0, 0.26, 0);
+function cakisir(A, B) {
+  for (const P0 of [A, B]) for (let i = 0; i < 4; i++) {
+    const p = P0[i], q = P0[(i + 1) % 4], nx = q[1] - p[1], nz = p[0] - q[0];
+    const pa = A.map(c => c[0] * nx + c[1] * nz), pb = B.map(c => c[0] * nx + c[1] * nz);
+    if (Math.max(...pa) <= Math.min(...pb) + 1e-6 || Math.max(...pb) <= Math.min(...pa) + 1e-6) return false;
+  }
+  return true;
+}
+function yerlesimKontrol() {
+  const sorunlar = [], koseler = SALON_YERLESIM.map(esyaKosesi);
+  SALON_YERLESIM.forEach((s, i) => {
+    for (const [x, z] of koseler[i]) if (x < SALON_ODA.x1 - .01 || x > SALON_ODA.x2 + .01 || z < SALON_ODA.z1 - .01 || z > SALON_ODA.z2 + .01) { sorunlar.push(s.id + " duvara taşıyor"); break; }
+    for (let j = i + 1; j < SALON_YERLESIM.length; j++) if (cakisir(koseler[i], koseler[j])) sorunlar.push(s.id + " ile " + SALON_YERLESIM[j].id + " çakışıyor");
+  });
+  if (sorunlar.length) console.warn("[yerleşim] " + sorunlar.join(" · ")); else console.info("[yerleşim] tamam: " + SALON_YERLESIM.length + " eşya");
+  return sorunlar;
+}
+window.yerlesimKontrol = yerlesimKontrol;
+yerlesimKontrol();
 
-const fireplace = group(house, 1.62, FLOOR_Y, -5.10);
-fireplace.rotation.y = -Math.PI / 2;
-box(fireplace, 1.14, 2.65, 0.46, P.stone, 0, 1.325, 0, 0.05);
-box(fireplace, 1.30, 0.12, 0.60, P.stoneLight, 0, 1.54, 0.05, 0.03);
-box(fireplace, 0.72, 0.88, 0.23, "#2A2522", 0, 0.58, 0.12, 0.02);
-box(fireplace, 1.22, 0.18, 0.18, "#6E665E", 0, 0.09, 0.14, 0.02);
-const emberGlow = box(fireplace, 0.48, 0.12, 0.10, P.ember, 0, 0.22, 0.22, 0.02);
+// Eski adlar: duraklar, kamera ve ışıklar bu adlarla çalışıyor.
+const sofa = ESYA.koltuk, fireplace = ESYA.somine, buffet = ESYA.keson, bench = ESYA.bank2, sideLamp = ESYA.bank1;
+const emberGlow = { visible: true };
 const fireLight = new THREE.PointLight(0xF6C17A, 0, 6, 2);
-fireLight.position.set(1.30, 0.74, -5.10);
-scene.add(fireLight);
-
-const sideLamp = group(house, -0.10, FLOOR_Y, -5.12);
-box(sideLamp, 0.34, 0.28, 1.06, "#A5A4A0", 0, 0.26, 0, 0.05);
-box(sideLamp, 0.28, 0.06, 0.96, "#CECBC6", 0, 0.43, 0, 0.03);
-for (const [dx, dz] of [[-0.11,-0.36],[0.11,-0.36],[-0.11,0.36],[0.11,0.36]]) box(sideLamp, 0.05, 0.28, 0.05, "#D9D5CF", dx, 0.14, dz, 0.01);
-const radio = group(sideLamp, 0, 0.48, 0.06);
-box(radio, 0.44, 0.20, 0.18, "#2D3236", 0, 0, 0, 0.04);
-box(radio, 0.16, 0.09, 0.02, "#BFD2DE", -0.10, 0.02, 0.10, 0.008);
-for (const x of [0.05, 0.14]) cylinder(radio, 0.038, 0.038, 0.02, "#D8DBDD", x, 0.01, 0.10);
-box(radio, 0.05, 0.09, 0.02, "#7D878C", -0.18, 0.00, 0.10, 0.008);
+fireLight.position.set(1.25, .74, -5.30); scene.add(fireLight);
 const lampLight = new THREE.PointLight(0xFFD39B, 0, 7, 2);
-lampLight.position.set(-0.10, 1.05, -5.12);
-scene.add(lampLight);
+lampLight.position.set(-.55, 1.05, -5.65); scene.add(lampLight);
 
-const table = group(house, -3.00, FLOOR_Y, -5.45);
-box(table, 1.10, 0.12, 2.35, "#C09167", 0, 0.50, 0, 0.055);
-for (const x of [-0.42, 0.42]) for (const z of [-1.02, 1.02]) box(table, 0.10, 0.45, 0.10, "#F1EADF", x, 0.23, z, 0.025);
-box(table, 0.95, 0.07, 2.12, "#F1EADF", 0, 0.16, 0, 0.035);
-
-// Bird corner: corrugated wooden cabinet, blue-base white-wire cage, two round lamps, two paintings and a grey bench.
-const buffet=group(house,-4.22,FLOOR_Y,-2.12);
-buffet.rotation.y=-Math.PI/4;
-box(buffet,2.26,.72,.48,"#C39A71",0,.42,0,.045);
-for(let i=0;i<20;i++)box(buffet,.045,.61,.036,"#D6B189",-1.05+i*.11,.42,-.245,.008);
-box(buffet,2.30,.08,.52,"#D9B791",0,.81,0,.025);
-for(const x of [-.48,.48]) box(buffet,.018,.60,.022,"#B48D63",x,.40,.245,.003);
-const cage=group(buffet,0,.87,0);
+// Kafes ve kanarya kesonun üstünde.
+const cage = group(buffet.children[0], 0, .84, 0);
+cage.scale.setScalar(.82);
 box(cage,.98,.16,.44,"#5F90BD",0,.08,0,.035);
 for(let i=0;i<=12;i++){const x=-.46+i*.077;for(const z of [-.20,.20])box(cage,.018,.59,.018,"#F7F5EF",x,.40,z,.003);}
 for(const x of [-.46,.46])for(let i=0;i<6;i++)box(cage,.018,.59,.018,"#F7F5EF",x,.40,-.20+i*.08,.003);
@@ -1136,6 +1197,7 @@ box(cage,.96,.035,.025,"#F7F5EF",0,.42,.20,.005);
 box(cage,.46,.035,.45,"#F7F5EF",-.25,.70,0,.01);
 box(cage,.035,.52,.45,"#F7F5EF",-.49,.43,0,.01);
 for(const z of [-.09,.09]) box(cage,.55,.03,.03,"#C8A777",0,.44,z,.008);
+
 const canary = group(cage,-.10,.49,-.09);
 oval(canary,"#F5E39A",0,.02,0,.09,.055,.055);
 oval(canary,"#F7E9B9",.08,.05,0,.045,.045,.045);
@@ -1169,14 +1231,8 @@ function animateCanary(dt, elapsed){
   canaryWing.position.y = .03 + Math.sin(elapsed * 13) * .004;
   canaryTail.rotation.y = Math.sin(elapsed * 7) * .16;
 }
-const birdLampLeft = group(buffet,-.91,.87,0);
-cylinder(birdLampLeft,.16,.18,.04,"#262B2E",0,0,0);
-oval(birdLampLeft,"#B55DDB",0,.02,0,.16,.12,.12);
-const birdLampRight = group(buffet,.91,.87,0);
-cylinder(birdLampRight,.16,.18,.04,"#262B2E",0,0,0);
-oval(birdLampRight,"#F7F4D8",0,.02,0,.16,.12,.12);
-const birdPurple = new THREE.PointLight(0xD35EF3,.55,2.4,2); birdPurple.position.set(-4.78,1.92,-2.20); scene.add(birdPurple);
-const birdWarm = new THREE.PointLight(0xFFF0C7,.40,2.0,2); birdWarm.position.set(-3.58,1.92,-2.00); scene.add(birdWarm);
+const birdPurple = new THREE.PointLight(0xD35EF3,.55,2.4,2); birdPurple.position.set(-3.81,1.75,-1.97); scene.add(birdPurple);
+const birdWarm = new THREE.PointLight(0xFFF0C7,.40,2.0,2); birdWarm.position.set(-4.55,1.75,-2.71); scene.add(birdWarm);
 // Original abstract landscapes, attached to the inside face of the south wall.
 for(const [i,x] of [[0,-4.18],[1,-3.24]]){
   const art=group(house,x,2.40,-1.69); art.rotation.y=Math.PI;
@@ -1193,13 +1249,7 @@ for(const [i,x] of [[0,-4.18],[1,-3.24]]){
   // Hidden in cutaway view: this wall is deliberately low in the miniature.
   art.userData.birdWallArt=true;art.visible=false;
 }
-// Grey upholstered bench in front of the bird corner.
-const bench=group(house,-3.76,FLOOR_Y,-3.08);
-bench.rotation.y=-Math.PI/4;
-box(bench,1.22,.16,.54,"#B6B3AE",0,.50,0,.08);
-box(bench,1.10,.12,.42,"#D7D4CF",0,.56,0,.07);
-for(const x of [-.43,.43])for(const z of [-.14,.14])box(bench,.06,.42,.06,"#E7E3DB",x,.22,z,.018);
-for(const x of [-.24,.24])oval(bench,"#90908B",x,.58,0,.035,.02,.035);
+
 // Ayna ve raf: koridorun yemek odası tarafındaki duvarda, koridora bakar.
 const hallShelf=group(house,2.10,FLOOR_Y,.04); hallShelf.rotation.y=Math.PI;
 box(hallShelf,1.35,.10,.43,P.timber,0,1.30,.10,.035);
@@ -1278,7 +1328,7 @@ function plant(x, z, scale = 1, outdoor = false) {
 }
 
 
-plant(-3.38,-1.92,.65);plant(-2.96,-1.90,.60);
+
 /* =====================================================
    06 — LITTLE GARDEN
 ===================================================== */
@@ -1610,8 +1660,8 @@ function stopGlow(x, z, rx, rz) {
   glowGroup.add(mesh);
   glowMats.push(mesh.material);
 }
-stopGlow(-0.18, -5.18, 1.16, 0.80);
-stopGlow(-3.95, -2.70, 1.08, 0.62);
+stopGlow(-1.40, -5.65, 0.62, 1.15);
+stopGlow(-3.85, -2.65, 0.95, 0.95);
 
 // Actual sensor screen digits, generated locally.
 
@@ -1686,6 +1736,7 @@ const dogColors = {
   "kızıl": "#C17A50"
 };
 
+const KOPEK_OLCEK = 0.82; // köpekler eşyalarla aynı oyuncak ölçeğinde
 const dogSizes = {
   kucuk: 0.76,
   orta: 1.0,
@@ -1696,7 +1747,7 @@ const dogGroup = group(house);
 
 function createDog(data, index) {
   const color = dogColors[data.renk] || "#BEA17B";
-  const scale = dogSizes[data.boy] || 1;
+  const scale = (dogSizes[data.boy] || 1) * KOPEK_OLCEK;
 
   const darkDog = data.renk === "siyah";
 
@@ -1825,7 +1876,8 @@ const visitKeepouts={
  air:[[1.55,2.85,-1.85,.55]],
  sound:[[-1.00,.85,-7.95,-5.55]],
  window:[[-3.95,-2.00,-8.05,-5.60]],
- sofa:[[-3.20,1.10,-6.65,-4.20]],
+ sofa:[[-3.70,-.70,-6.40,-4.90]],
+ salon:[[-1.60,1.85,-3.70,-1.60]],
  bird:[[-4.95,-2.55,-3.95,-1.55]]
 };
 function inBox2(x,z,b,pad=0){return x>=b[0]-pad&&x<=b[1]+pad&&z>=b[2]-pad&&z<=b[3]+pad;}
@@ -2030,12 +2082,13 @@ function finishWall(parent,x,z,w,d,bottom,top){
  return box(parent,w,top-bottom,d,wallColor,x,FLOOR_Y+(top+bottom)/2,z,.001);
 }
 // Ceiling and the cut-away sides of the salon; leave the actual entrance open.
-finishWall(salonFinish,-1.52,-4.80,6.75,6.45,2.75,2.87);
+function finishCeiling(parent,x,z,w,d){const c=box(parent,w,.12,d,"#F4F1EB",x,FLOOR_Y+2.81,z,.001);c.material=c.material.clone();c.material.emissive=new THREE.Color("#CFCAC2");c.material.emissiveIntensity=.55;return c;}
+finishCeiling(salonFinish,-1.52,-4.80,6.75,6.45);
 finishWall(salonFinish,1.87,-4.80,.18,6.45,.30,2.75);
 finishWall(salonFinish,-3.12,-1.57,3.62,.18,.30,2.75);
 // Hall: ceiling plus real door lintels, wall backing and closed wall sections.
-finishWall(hallFinish,1.85,-.72,6.05,1.70,2.75,2.87);
-finishWall(hallFinish,5.96,-.585,2.08,1.97,2.75,2.87);
+finishCeiling(hallFinish,1.85,-.72,6.05,1.70);
+finishCeiling(hallFinish,5.96,-.585,2.08,1.97);
 finishWall(hallFinish,3.78,-1.57,2.28,.18,.30,2.75);
 finishWall(hallFinish,2.50,-1.57,1.10,.18,2.05,2.75);
 finishWall(hallFinish,-.16,.13,2.12,.18,.30,2.75);
@@ -2096,18 +2149,19 @@ let entry=null;
 const entryKey='evhali-entry-v022';
 function entrySeen(){try{return localStorage.getItem(entryKey)==='1';}catch{return false;}}
 function rememberEntry(){try{localStorage.setItem(entryKey,'1');}catch{}}
-function syncEntryButton(){ $('entryReplay').hidden=!!entry||!!state.selected||!!state.stopId; }
+function syncEntryButton(){ $('entryReplay').hidden=!!entry||!!state.selected||(!!state.stopId&&state.stopId!=='salon'); }
 function entryFinish(){
  if(!entry)return;
  entry=null;renderer.domElement.style.opacity="1";entryScene.visible=false;house.visible=true;weatherGroup.visible=true;
  $('entryWelcome').hidden=true;$('entrySkip').hidden=true;
  $('stageLabel').hidden=false;$('footerHint').textContent='Sensörlere dokunun.';
- rememberEntry();snap(finalView(null));syncEntryButton();
+ rememberEntry();snap(stopBaseView('salon'));setSalonUi();
 }
 function entryStart(){
- if(entry||state.selected||state.stopId)return;
+ if(entry||state.selected||(state.stopId&&state.stopId!=='salon'))return;
+ state.stopId=null;
  if(reducedMotion){rememberEntry();return;}
- flight=null;entry={start:performance.now(),end:finalView(null)};
+ flight=null;entry={start:performance.now(),end:stopBaseView('salon')};
  entryScene.visible=true;house.visible=false;weatherGroup.visible=false;
  $('stageLabel').hidden=true;$('entryWelcome').hidden=false;$('entrySkip').hidden=false;
  $('footerHint').textContent='';syncEntryButton();
@@ -2129,7 +2183,7 @@ function entryUpdate(){
  const hall=node(worldPoint(V(4.15,FLOOR_Y+1.40,-.72)),worldPoint(V(-.7,FLOOR_Y+1.25,-3.3)),62);
  const rise=node(worldPoint(V(4.15,5.8,-.72)),worldPoint(V(-.7,1.0,-4.0)),49);
  const end=entry.end;
- const segments=t<.65?[[0,start],[.22,arch],[.38,path],[.55,stairs],[.65,threshold]]:[[.65,inside],[.72,turn],[.80,hall],[.89,rise],[1,end]];
+ const segments=t<.65?[[0,start],[.22,arch],[.38,path],[.55,stairs],[.65,threshold]]:[[.65,inside],[.73,turn],[.84,hall],[1,end]];
  let i=0;while(i<segments.length-2&&t>segments[i+1][0])i++;
  const [ta,a]=segments[i],[tb,b]=segments[i+1];
  const q=smooth((t-ta)/(tb-ta));
@@ -2156,7 +2210,8 @@ const VISITS={
  window:{eye:V(-2.95,2.05,-6.15),look:V(-3.05,1.84,-7.80),entry:V(.95,1.85,-1.0),inside:V(-2.45,2.15,-4.0),fov:56}
 };
 const STOPS={
- sofa:{eye:V(-0.70,1.55,-5.18),look:V(-4.45,1.10,-5.32),entry:V(.95,1.85,-1.0),inside:V(-1.05,1.58,-4.90),fov:62,yaw:.42,pitch:.16,room:"Salon"},
+ salon:{eye:V(1.25,2.10,-1.85),look:V(-3.40,.80,-5.10),entry:V(.95,1.85,-1.0),inside:V(.80,1.80,-1.90),fov:62,yaw:.75,pitch:.18,room:"Salon"},
+ sofa:{eye:V(-1.05,1.48,-5.65),look:V(-4.60,1.05,-5.40),entry:V(.95,1.85,-1.0),inside:V(-.60,1.60,-4.40),fov:72,yaw:.55,pitch:.16,room:"Salon"},
  bird:{eye:V(-2.15,1.95,-4.05),look:V(-4.15,1.40,-2.15),entry:V(.95,1.85,-1.0),inside:V(-2.35,1.72,-3.00),fov:58,yaw:.34,pitch:.15,room:"Salon"}
 };
 function stopBaseView(id){
@@ -2178,7 +2233,7 @@ function stopView(id){
 function armStopUi(){
   app.classList.remove('stop-idle');
   if(state.stopUiTimer) clearTimeout(state.stopUiTimer);
-  if(state.stopId) state.stopUiTimer = setTimeout(()=>app.classList.add('stop-idle'), 2800);
+  if(state.stopId && state.stopId!=='salon') state.stopUiTimer = setTimeout(()=>app.classList.add('stop-idle'), 2800);
 }
 function clearStopUi(){
   if(state.stopUiTimer) clearTimeout(state.stopUiTimer);
@@ -2325,7 +2380,7 @@ function resize(){
   if(changed && flight){flight=null;snap(state.stopId?stopBaseView(state.stopId):finalView(state.selected));}
   renderer.setSize(state.width,state.height,false);
   if(!state.cameraReady){snap(state.stopId?stopBaseView(state.stopId):finalView(state.selected));state.cameraReady=true;}
-  else if(entry){entry.end=finalView(null);}
+  else if(entry){entry.end=stopBaseView('salon');}
   else if(flight){flight.nodes[flight.nodes.length-1]=state.stopId?stopBaseView(state.stopId):finalView(state.selected);}
   else snap(state.stopId?stopBaseView(state.stopId):finalView(state.selected));
   camera.updateProjectionMatrix();
@@ -2369,7 +2424,7 @@ function updateMarkers() {
   const placed=[];
   for (const [id, element] of markers) {
 
-    if (entry || flight || state.stopId || (state.selected && state.selected !== id)) {
+    if (entry || flight || (state.stopId && state.stopId!=='salon') || (state.selected && state.selected !== id)) {
       element.hidden = true;
       continue;
     }
@@ -2412,7 +2467,7 @@ function updateMarkers() {
 function showSensor(id) {
   if(entry)return;
   if (state.selected === id && !state.stopId) {
-    goHome();
+    goSalon();
     return;
   }
   clearStopUi();
@@ -2429,8 +2484,8 @@ function showSensor(id) {
 
   $("stageLabel").textContent =
     id === "air" ? "Hol" : "Salon";
-
-  $("footerHint").textContent = "Eve dönmek için ×";
+  $("homeButton").textContent = "← Salona dön";
+  $("footerHint").textContent = "Salona dönmek için ×";
 
   renderDetail();
   startFlight(id,fromSensor || (fromStop && VISITS[fromStop] ? fromStop : null));
@@ -2440,7 +2495,8 @@ function showSensor(id) {
 function showStop(id) {
   if(entry)return;
   if (state.stopId === id) {
-    goHome();
+    if (id === 'salon') return;
+    goSalon();
     return;
   }
   const fromSensor = state.selected;
@@ -2452,8 +2508,9 @@ function showStop(id) {
   state.stopPitch = 0;
   syncEntryButton();
   $("homeButton").hidden = false;
+  $("homeButton").textContent = id === 'salon' ? "Evin tamamı" : "← Salona dön";
   $("stageLabel").textContent = STOPS[id].room;
-  $("footerHint").textContent = "Eve dönmek için ×";
+  $("footerHint").textContent = id === 'salon' ? "Bir yere ya da sensöre dokunun." : "Salona dönmek için ×";
   startStopFlight(id, fromSensor, fromStop);
   armStopUi();
   requestAnimationFrame(resize);
@@ -2471,9 +2528,9 @@ function goHome() {
   clearStopUi();
 
   $("detail").hidden = true;
-  $("homeButton").hidden = true;
-
-  $("stageLabel").textContent = "Evin temsili görünümü";
+  $("homeButton").hidden = false;
+  $("homeButton").textContent = "← Salona dön";
+  $("stageLabel").textContent = "Evin tamamı";
   $("footerHint").textContent = "Sensörlere dokunun.";
 
   if(fromStop) startReturnFromStop(fromStop);
@@ -2481,7 +2538,14 @@ function goHome() {
   requestAnimationFrame(resize);
 }
 
-function closeSensor(){ goHome(); }
+function closeSensor(){ goSalon(); }
+function goSalon(){ if(entry)return; if(state.stopId==='salon'&&!state.selected)return; showStop('salon'); }
+function setSalonUi(){
+  state.selected=null; state.stopId='salon'; state.stopYaw=0; state.stopPitch=0;
+  $("detail").hidden=true; $("homeButton").hidden=false; $("homeButton").textContent="Evin tamamı";
+  $("stageLabel").textContent="Salon"; $("footerHint").textContent="Bir yere ya da sensöre dokunun.";
+  clearStopUi(); syncEntryButton();
+}
 
 $("floorMarker").addEventListener(
   "click", () => showSensor("floor")
@@ -2494,7 +2558,7 @@ $("airMarker").addEventListener(
 $("soundMarker").addEventListener("click",()=>showSensor("sound"));
 $("windowMarker").addEventListener("click",()=>showSensor("window"));
 $("closeDetail").addEventListener("click", closeSensor);
-$("homeButton").addEventListener("click", goHome);
+$("homeButton").addEventListener("click", () => { if (state.stopId === 'salon' && !state.selected) goHome(); else goSalon(); });
 
 document.addEventListener("keydown", event => {
   if (event.key === "Escape") {if(entry){entryFinish();renderer.domElement.style.opacity="1";}else closeSensor();}
@@ -2542,7 +2606,7 @@ renderer.domElement.addEventListener("pointerup", event => {
 
   if (movement > 9 || wasStopDrag) return;
   if(entry){entryFinish();renderer.domElement.style.opacity="1";return;}
-  if(state.stopId){ armStopUi(); return; }
+  if(state.stopId && state.stopId!=='salon'){ armStopUi(); return; }
 
   const rect = renderer.domElement.getBoundingClientRect();
 
@@ -2760,6 +2824,7 @@ applyEV(window.EV, initialDemo);
 resize();
 syncEntryButton();
 if(!entrySeen()&&!reducedMotion)entryStart();
+else { setSalonUi(); snap(stopBaseView('salon')); }
 
 let elapsed = 0;
 
