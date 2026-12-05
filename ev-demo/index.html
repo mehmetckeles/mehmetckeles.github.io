@@ -463,6 +463,19 @@ footer {
 #entryReplay,#entrySkip{position:absolute;bottom:12px;left:14px;z-index:8;background:var(--paper);border:1px solid var(--rule);border-radius:8px;padding:9px 12px;min-height:40px;font:10px var(--mono)}
 #entryWelcome{position:absolute;top:12%;left:50%;transform:translateX(-50%);z-index:7;background:var(--paper);color:var(--ink);padding:8px 16px;border-radius:8px;font-size:clamp(22px,5vw,34px);letter-spacing:-.04em;white-space:nowrap;pointer-events:none;box-shadow:0 4px 20px #15151518}
 #entryWelcome strong{background:var(--yellow);font-weight:500}
+
+/* V0.2.20: physical indicators, invisible touch targets. */
+#stage .marker { width:44px; height:44px; background:transparent; box-shadow:none; }
+#stage .marker-dot, #stage .marker-caption { display:none; }
+#stage .marker:focus-visible { outline:2px solid var(--yellow); border-radius:50%; }
+#stage canvas { touch-action:none; }
+#loadingLine { position:absolute; left:50%; top:50%; width:76px; height:3px; transform:translate(-50%,-50%); background:var(--rule); border-radius:4px; overflow:hidden; z-index:9; pointer-events:none; }
+#loadingLine::after { content:""; display:block; width:34px; height:100%; background:var(--yellow); animation:loadingSweep 1.2s ease-in-out infinite alternate; }
+@keyframes loadingSweep { from { transform:translateX(0); } to { transform:translateX(42px); } }
+@media(max-width:600px){
+ footer { font-size:13px; flex-wrap:wrap; gap:5px 8px; padding-top:7px; padding-bottom:max(7px,env(safe-area-inset-bottom)); }
+ #footerHint { font-size:13px; } .stage-label,.live,.detail-kicker,.detail-time,.measure-label,.demo-button,#entryReplay,#entrySkip,#homeButton { font-size:13px; }
+}
 </style>
 </head>
 
@@ -484,6 +497,7 @@ footer {
   </header>
 
   <main id="stage">
+<div id="loadingLine" aria-hidden="true"></div>
 <button id="entryReplay" hidden>Kapıdan gir</button>
 <button id="entrySkip" hidden>Geç →</button>
 <div id="entryWelcome" hidden>Hoş <strong>geldiniz</strong>.</div>
@@ -498,7 +512,7 @@ footer {
 
     <button
       class="marker"
-      id="floorMarker"
+      id="floorMarker" hidden
       aria-label="Köpek hizasındaki sıcaklık sensörünü aç"
     >
       <span class="marker-dot">1</span>
@@ -507,15 +521,15 @@ footer {
 
     <button
       class="marker"
-      id="airMarker"
+      id="airMarker" hidden
       aria-label="Holdeki hava sensörünü aç"
     >
       <span class="marker-dot">2</span>
       <span class="marker-caption">Hava</span>
     </button>
 
-    <button class="marker" id="soundMarker" aria-label="Salon mikrofonu"><span class="marker-dot">3</span><span class="marker-caption">Ses</span></button>
-    <button class="marker" id="windowMarker" aria-label="Salon penceresi"><span class="marker-dot">4</span><span class="marker-caption">Pencere</span></button>
+    <button class="marker" id="soundMarker" hidden aria-label="Salon mikrofonu"><span class="marker-dot">3</span><span class="marker-caption">Ses</span></button>
+    <button class="marker" id="windowMarker" hidden aria-label="Salon penceresi"><span class="marker-dot">4</span><span class="marker-caption">Pencere</span></button>
     <div id="errorMessage" hidden>
       Bu cihazda 3B görünüm başlatılamadı.
     </div>
@@ -673,6 +687,7 @@ try {
   });
 } catch (error) {
   $("errorMessage").hidden = false;
+  $("loadingLine").hidden = true;
   $("floorMarker").hidden = true;
   $("airMarker").hidden = true;
   $("soundMarker").hidden = true;
@@ -1645,6 +1660,26 @@ sensorObjects.push(soundSensor);
 salonWindow.userData.sensorId="window";
 sensors.window={object:salonWindow,anchor:new THREE.Vector3(SALON_WINDOW_XS[0], 2.75, -7.70)};
 sensorObjects.push(salonWindow);
+const deviceLEDs={};
+function deviceLED(id,parent,x,y,z,r){
+  const mat=new THREE.MeshBasicMaterial({color:0x53564e});
+  const led=new THREE.Mesh(new THREE.SphereGeometry(r,12,8),mat);
+  led.position.set(x,y,z);parent.add(led);led.userData.noNav=true;
+  deviceLEDs[id]=led;
+}
+deviceLED('floor',floorSensor,.15,.225,.158,.026);
+deviceLED('air',airSensor,.25,.36,.13,.056);
+deviceLED('sound',soundSensor,.105,.175,.085,.026);
+deviceLED('window',salonWindow,.86,.54,.12,.027);
+const ledOff=new THREE.Color(0x53564e),ledOn=new THREE.Color(0xf3ff53);
+function updateDeviceLEDs(elapsed){
+  const e=window.EV;
+  const num=v=>v!==null&&v!==undefined&&v!==''&&Number.isFinite(Number(v));
+  const valid={floor:num(e.zemin?.sicaklik),air:num(e.hava?.pm25)||num(e.hava?.pm10)||num(e.hava?.sicaklik)||num(e.hava?.nem),sound:num(e.ses?.son),window:['acik','kapali'].includes(e.pencere?.durum)};
+  const pulse=reducedMotion?.85:.55+.45*(.5+.5*Math.sin(elapsed*2.1));
+  for(const id in deviceLEDs){const lit=!state.demo&&e.canli!==false&&valid[id];deviceLEDs[id].material.color.copy(ledOff).lerp(ledOn,lit?pulse:0);}
+}
+
 
 const stopObjects = [];
 function markStop(root, id) {
@@ -1884,7 +1919,7 @@ const visitKeepouts={
  sound:[[-1.00,.85,-7.95,-5.55]],
  window:[[-3.95,-2.00,-8.05,-5.60]],
  sofa:[[-3.70,-.70,-6.40,-4.90]],
- salon:[[.78,1.85,-2.65,-1.60]],
+ salon:[[.40,1.85,-3.05,-1.60]],
  bird:[[-4.95,-2.55,-3.95,-1.55]]
 };
 function inBox2(x,z,b,pad=0){return x>=b[0]-pad&&x<=b[1]+pad&&z>=b[2]-pad&&z<=b[3]+pad;}
@@ -1896,7 +1931,7 @@ function canRestAt(d,x,z){const pad=Math.max(.05,radius(d)*.35);return !inAnyVis
 house.updateMatrixWorld(true);
 const navBox=new THREE.Box3();
 house.traverse(o=>{
- if(!o.isMesh||!o.visible||!o.geometry)return;
+ if(!o.isMesh||!o.visible||!o.geometry||o.userData.noNav)return;
  if(!o.geometry.boundingBox)o.geometry.computeBoundingBox();
  navBox.copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld);
  if(navBox.max.y<=FLOOR_Y+.045||navBox.min.y>FLOOR_Y+1.05)return;
@@ -1923,7 +1958,7 @@ function reachableNodes(d){
   for(const [di,dj] of [[1,0],[-1,0],[0,1],[0,-1]]){
    const b=g.get((a.i+di)+','+(a.j+dj));
    if(!b||seen.has(key(b))||!segmentFree(d,a,b,false))continue;
-   if(state.stopId==='salon'&&!inVisitKeepout('salon',a.x,a.z,Math.max(.08,radius(d)*.18))&&inVisitKeepout('salon',b.x,b.z,Math.max(.08,radius(d)*.18)))continue;
+   if(state.stopId==='salon'&&!inVisitKeepout('salon',a.x,a.z,Math.max(.12,radius(d)*.70))&&inVisitKeepout('salon',b.x,b.z,Math.max(.12,radius(d)*.70)))continue;
    seen.set(key(b),a);q.push(b);
   }
  }
@@ -1973,11 +2008,12 @@ function animateDogs(dt,elapsed){
  spawnClock+=dt;if(spawnClock>3){spawnClock=0;if(state.dogs.length<desiredDogs.length)spawnPending();}
  for(const dog of state.dogs){
  const t=elapsed+dog.phase;let moving=false;const p=dog.root.position;
- const visitBlocked=activeVisit&&inVisitKeepout(activeVisit,p.x,p.z,Math.max(.08,radius(dog)*.18));
+ const visitPad=Math.max(.08,radius(dog)*(activeVisit==='salon'?.70:.18));
+ const visitBlocked=activeVisit&&inVisitKeepout(activeVisit,p.x,p.z,visitPad);
  if(visitBlocked){
-  const reroute=(!dog.route.length||dog.clearingFor!==activeVisit||dog.mode!=='walk')?pathTo(dog,n=>!inVisitKeepout(activeVisit,n.x,n.z,Math.max(.08,radius(dog)*.18))&&canRestAt(dog,n.x,n.z)):null;
+  const reroute=(!dog.route.length||dog.clearingFor!==activeVisit||dog.mode!=='walk')?pathTo(dog,n=>!inVisitKeepout(activeVisit,n.x,n.z,visitPad)&&canRestAt(dog,n.x,n.z)):null;
   if(reroute&&reroute.length){dog.route=reroute;dog.mode='walk';dog.blocked=0;dog.wait=.25;dog.clearingFor=activeVisit;}
- }else if(dog.clearingFor&&(!activeVisit||!inVisitKeepout(dog.clearingFor,p.x,p.z,Math.max(.08,radius(dog)*.18)))){
+ }else if(dog.clearingFor&&(!activeVisit||!inVisitKeepout(dog.clearingFor,p.x,p.z,visitPad))){
   dog.clearingFor='';
  }
  dog.wait-=dt;
@@ -1995,8 +2031,8 @@ function animateDogs(dt,elapsed){
     const turn=Math.abs(Math.atan2(Math.sin(yaw-dog.root.rotation.y),Math.cos(yaw-dog.root.rotation.y)));
     const step=Math.min(dist,(houseActive?.48:.28)*dt);
     const next={x:p.x+dx/dist*step,z:p.z+dz/dist*step};
-    if(turn<.35&&freeFor(dog,next.x,next.z)&&!(activeVisit==='salon'&&!visitBlocked&&inVisitKeepout('salon',next.x,next.z,Math.max(.08,radius(dog)*.18)))){p.x=next.x;p.z=next.z;moving=true;dog.blocked=0;}
-    else if(turn<.35){dog.blocked+=dt;if(dog.blocked>1.8){dog.route=chooseRoute(dog);dog.blocked=0;}}
+    if(turn<.35&&freeFor(dog,next.x,next.z)&&!(activeVisit==='salon'&&!visitBlocked&&inVisitKeepout('salon',next.x,next.z,visitPad))){p.x=next.x;p.z=next.z;moving=true;dog.blocked=0;}
+    else if(turn<.35){dog.blocked+=dt;if(dog.blocked>1.8){dog.route=visitBlocked?pathTo(dog,n=>!inVisitKeepout(activeVisit,n.x,n.z,visitPad)&&canRestAt(dog,n.x,n.z)):chooseRoute(dog);dog.blocked=0;}}
    }
   }
  }
@@ -2157,7 +2193,7 @@ let entry=null;
 const entryKey='evhali-entry-v022';
 function entrySeen(){try{return localStorage.getItem(entryKey)==='1';}catch{return false;}}
 function rememberEntry(){try{localStorage.setItem(entryKey,'1');}catch{}}
-function syncEntryButton(){ $('entryReplay').hidden=!!entry||!!state.selected||(!!state.stopId&&state.stopId!=='salon'); }
+function syncEntryButton(){ $('entryReplay').hidden=!!entry||!!state.selected||!!state.stopId||!!flight; }
 function entryFinish(){
  if(!entry)return;
  entry=null;renderer.domElement.style.opacity="1";entryScene.visible=false;house.visible=true;weatherGroup.visible=true;
@@ -2218,14 +2254,14 @@ const VISITS={
  window:{eye:V(-2.95,2.05,-6.15),look:V(-3.05,1.84,-7.80),entry:V(.95,1.85,-1.0),inside:V(-2.45,2.15,-4.0),fov:56}
 };
 const STOPS={
- salon:{eye:V(1.48,2.24,-1.85),look:V(-2.35,1.25,-5.45),entry:V(.95,1.85,-1.0),inside:V(.80,2.05,-1.95),fov:67,yaw:.75,pitch:.18,room:"Salon"},
+ salon:{eye:V(1.48,2.30,-1.85),look:V(-2.35,1.05,-5.05),entry:V(.95,1.85,-1.0),inside:V(.80,2.05,-1.95),fov:67,yaw:.75,pitch:.18,room:"Salon"},
  sofa:{eye:V(-1.05,1.48,-5.65),look:V(-4.60,1.05,-5.40),entry:V(.95,1.85,-1.0),inside:V(-.60,1.60,-4.40),fov:72,yaw:.55,pitch:.16,room:"Salon"},
  bird:{eye:V(-2.15,1.95,-4.05),look:V(-4.15,1.40,-2.15),entry:V(.95,1.85,-1.0),inside:V(-2.35,1.72,-3.00),fov:58,yaw:.34,pitch:.15,room:"Salon"}
 };
 function stopBaseView(id){
   const s=STOPS[id];
   const aspect=state.width/state.height;
-  const fov=id==="bird"?Math.max(s.fov,THREE.MathUtils.radToDeg(2*Math.atan(1.35/(2.0*Math.max(.30,aspect))))):id==='salon'?s.fov+Math.max(0,.85-aspect)*32:s.fov;
+  const fov=id==="bird"?Math.max(s.fov,THREE.MathUtils.radToDeg(2*Math.atan(1.35/(2.0*Math.max(.30,aspect))))):id==='salon'?Math.max(s.fov,THREE.MathUtils.radToDeg(2*Math.atan(Math.tan(THREE.MathUtils.degToRad(29))/Math.max(.30,aspect)))):s.fov;
   return {eye:worldPoint(s.eye),look:worldPoint(s.look),fov:Math.min(150,fov)};
 }
 function stopView(id){
@@ -2424,56 +2460,27 @@ function updateCamera(dt){
 
 const projection = new THREE.Vector3();
 
-function updateMarkers() {
-  const markers = [
-    ["floor", $("floorMarker")],
-    ["air", $("airMarker")], ["sound", $("soundMarker")], ["window", $("windowMarker")]
-  ];
-
-  const placed=[];
-  for (const [id, element] of markers) {
-
-    if (entry || flight || (state.stopId && state.stopId!=='salon') || (state.selected && state.selected !== id)) {
-      element.hidden = true;
-      continue;
-    }
-
-    projection.copy(worldPoint(sensors[id].anchor));
-    const cameraSpace=projection.clone().applyMatrix4(camera.matrixWorldInverse);
-    projection.project(camera);
-    if(cameraSpace.z>=0||Math.abs(projection.x)>1||Math.abs(projection.y)>1){element.hidden=true;continue;}
-    if(state.stopId==='salon'&&id==='air'){element.hidden=true;continue;}
-
-    let px = (projection.x * 0.5 + 0.5) * state.width;
-
-    let py = (-projection.y * 0.5 + 0.5) * state.height;
-    if(!state.selected){
-      px=THREE.MathUtils.clamp(px,42,Math.max(42,state.width-42));
-      for(const prev of placed){if(Math.abs(px-prev.x)<65&&Math.abs(py-prev.y)<52)py=prev.y+53;}
-      py=THREE.MathUtils.clamp(py,25,Math.max(25,state.height-45));
-      placed.push({x:px,y:py});
-    }
-
-    const visible =
-      projection.z >= -1 &&
-      projection.z <= 1 &&
-      px >= 22 &&
-      px <= state.width - 22 &&
-      py >= 18 &&
-      py <= state.height - 25;
-
-    element.hidden = !visible;
-
-    if (visible) {
-      element.style.left = px + "px";
-      element.style.top = py + "px";
-
-      element.classList.toggle(
-        "selected",
-        state.selected === id
-      );
-    }
-  }
+const deviceHitRay=new THREE.Raycaster();
+function updateMarkers(){
+ const available=!entry&&!flight&&!state.selected&&(!state.stopId||state.stopId==='salon');
+ house.updateMatrixWorld(true); interiorFinish.updateMatrixWorld(true);
+ for(const id of ['floor','air','sound','window']){
+  const button=$(id+'Marker');button.hidden=true;
+  if(!available||(state.stopId==='salon'&&id==='air'))continue;
+  const led=deviceLEDs[id],pos=led.getWorldPosition(new THREE.Vector3());
+  const local=pos.clone().applyMatrix4(camera.matrixWorldInverse);
+  projection.copy(pos).project(camera);
+  if(local.z>=0||Math.abs(projection.x)>1||Math.abs(projection.y)>1||Math.abs(projection.z)>1)continue;
+  const delta=pos.clone().sub(camera.position);const distance=delta.length();
+  deviceHitRay.set(camera.position,delta.normalize());deviceHitRay.far=Math.max(0,distance-.035);
+  const blocked=deviceHitRay.intersectObjects([house,interiorFinish],true).some(h=>{
+   let o=h.object;while(o){if(!o.visible||o===sensors[id].object)return false;o=o.parent;}
+   return !h.object.material?.transparent||h.object.material.opacity>=.85;
+  });
+  if(blocked)continue;
+  button.style.left=((projection.x*.5+.5)*state.width)+'px';
+  button.style.top=((-projection.y*.5+.5)*state.height)+'px';button.hidden=false;
+ }
 }
 
 function showSensor(id) {
@@ -2756,6 +2763,7 @@ function applyEV(ev, demo = false) {
       ? ev.kopekler.filter(d => d && typeof d === "object")
       : [],
     ev: ev.ev,
+    canli: ev.canli,
     zemin: ev.zemin || {},
     hava: ev.hava || {},
     disari: ev.disari,
@@ -2854,18 +2862,21 @@ function animate() {
   const cueVisible=!entry&&!flight&&!state.selected&&(!state.stopId||state.stopId==='salon');
   if(cueVisible)cueElapsed+=dt;
   const pulse=reducedMotion?0:Math.max(0,Math.sin(Math.PI*Math.min(1,cueElapsed/3.2)));
-  for(const mat of glowMats)mat.opacity=cueVisible?pulse*.18:0;
+  for(const mat of glowMats)mat.opacity=cueVisible?pulse*.24:0;
+  updateDeviceLEDs(elapsed);
   animateWindow(dt, elapsed);
   updateAtmosphere(dt, elapsed);
   updateCamera(dt);
   updateMarkers();
+  syncEntryButton();
 
   renderer.render(scene, camera);
+  $("loadingLine").hidden=true;
 }
 
 animate();
 
-console.log("Ev Hâli V0.2.19 · salon kadrajı ve yerleşim kontrolleri.");
+console.log("Ev Hâli V0.2.20 · cihaz ışıkları ve mobil görünüm.");
 console.log("window.evGuncelle(EV) ile güncellenebilir.");
 
 </script>
