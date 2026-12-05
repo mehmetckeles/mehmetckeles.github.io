@@ -882,8 +882,8 @@ slab(5.96,-.585,2.08,1.97,"#D8D1C5"); // antre (haritada "Oda"): dış kapı bur
 const wallColor="#C3CCD0";
 function wallX(x,z,w,h=2.75){box(house,w,h,.18,wallColor,x,FLOOR_Y+h/2,z,.025);box(house,w,.07,.22,"#F5F0E8",x,FLOOR_Y+h,z,.012);}
 function wallZ(x,z,d,h=2.75){box(house,.18,h,d,wallColor,x,FLOOR_Y+h/2,z,.025);box(house,.22,.07,d,"#F5F0E8",x,FLOOR_Y+h,z,.012);}
-function backWallPart(x,w,bottom,height){box(house,w,height,.22,wallColor,x,FLOOR_Y+bottom+height/2,backZ,.025);}
-for(const [x,w] of [[-4.46,.85],[-1.83,.52],[.95,1.9]])backWallPart(x,w,0,wallHeight);
+function backWallPart(x,w,bottom,height){box(house,w+.008,height+.008,.22,wallColor,x,FLOOR_Y+bottom+height/2,backZ,.001);}
+for(const [left,right] of [[-5.02,-3.99],[-2.11,-1.575],[-.125,1.96]])backWallPart((left+right)/2,right-left+.012,0,wallHeight);
 for(const [x,w] of [[-3.05,1.88],[-.85,1.45]]){backWallPart(x,w,0,.93);backWallPart(x,w,2.28,.47);}
 wallZ(-4.93,-4.80,6.45); wallZ(1.87,-4.80,6.45,.30);
 wallX(-3.12,-1.57,3.62,.30); // open salon-to-hall passage at right
@@ -893,7 +893,7 @@ wallZ(-1.22,-.72,1.70,.30);wallZ(4.92,-1.43,.28,.30);wallZ(4.92,-.03,.28,.30);
 // Koridorun yemek odası tarafı: solda kapalı alan, ortada aynalı duvar, sağda yemek odasına açıklık.
 wallX(-.16,.13,2.12,.30); wallX(1.175,.13,.55,.30); wallX(2.10,.13,1.30,1.16);
 const mirrorBacking=box(house,1.30,1.59,.18,wallColor,2.10,FLOOR_Y+1.16+1.59/2,.13,.025);
-mirrorBacking.visible=false; wallX(3.025,.13,.55,.30);
+mirrorBacking.visible=true; wallX(3.025,.13,.55,.30);
 wallZ(2.08,3.36,6.44,.30);wallZ(4.92,3.36,6.44,.30);
 wallX(3.50,6.58,2.84,.80);
 // Antre: dış kapı kuzey duvarında, dış koridorun bittiği yerde; iç kapı koridorun ucunda.
@@ -985,10 +985,10 @@ function createSalonWindow(x, openable = false) {
     }
     const rail = group(g, 0, localWH / 2 + 0.08, 0.10);
     box(rail, localWW + 0.24, 0.05, 0.05, '#E7DDCB', 0, 0, 0, 0.02);
-    const leftCurtain = group(rail, -0.52, -0.66, 0.03);
-    const rightCurtain = group(rail, 0.52, -0.66, 0.03);
-    box(leftCurtain, 0.40, 1.28, 0.03, '#F4EEE1', 0, 0, 0, 0.02);
-    box(rightCurtain, 0.40, 1.28, 0.03, '#F4EEE1', 0, 0, 0, 0.02);
+    const leftCurtain = group(rail, -0.78, -0.66, 0.03);
+    const rightCurtain = group(rail, 0.78, -0.66, 0.03);
+    box(leftCurtain, 0.24, 1.28, 0.03, '#F4EEE1', 0, 0, 0, 0.02);
+    box(rightCurtain, 0.24, 1.28, 0.03, '#F4EEE1', 0, 0, 0, 0.02);
 
     windowData = {
       group: g,
@@ -1141,7 +1141,8 @@ const mirrorFrame=mesh(hallShelf,new THREE.TorusGeometry(.44,.025,12,40),"#D7D0C
 const mirrorGlass=mesh(hallShelf,new THREE.CircleGeometry(.425,40),"#C8D7DA",0,2.28,.025);
 mirrorGlass.material=mirrorGlass.material.clone();mirrorGlass.material.side=THREE.DoubleSide;
 // Narrow support keeps the mirror readable in the cutaway without hiding the hall.
-box(hallShelf,.10,.62,.045,"#D7D0C3",0,1.56,-.02,.012);
+// Shelf brackets attach directly to the wall.
+for(const x of [-.44,.44])box(hallShelf,.055,.20,.25,"#B6A18A",x,1.19,.06,.012);
 box(hallShelf,.19,.25,.035,"#EDE0C9",-.49,1.49,.14,.02);
 cylinder(hallShelf,.055,.075,.25,"#D9C2A4",.48,1.48,.10);cylinder(hallShelf,.12,.19,.23,"#F3E3BD",.48,1.71,.10);
 const hallLamp=new THREE.PointLight(0xFFD39B,0,4.5,2);hallLamp.position.set(1.62,1.95,-.20);scene.add(hallLamp);
@@ -1303,12 +1304,22 @@ for(const x of [-1.36,-.68,0,.68,1.36])box(balcony,.065,1.48,.09,'#FAF7EE',x,1.2
 for(const y of [.54,1.22,1.95])box(balcony,2.80,.065,.09,'#FAF7EE',0,y,-.53,.01);
 for(const x of [-1.36,1.36]){box(balcony,.09,.62,1.02,'#E5E5DF',x,.31,0,.02);for(const z of [-.48,.48])box(balcony,.085,1.48,.085,'#FAF7EE',x,1.23,z,.01);box(balcony,.08,.06,1.02,'#FAF7EE',x,1.95,0,.01);}
 // Transparent glazing, no roof to retain the cutaway.
-for(const x of [-1.02,-.34,.34,1.02]){const pane=box(balcony,.62,1.34,.024,'#BFD3D9',x,1.24,-.53,.008);pane.material=pane.material.clone();pane.material.transparent=true;pane.material.opacity=.24;pane.material.depthWrite=false;pane.castShadow=false;}
+for(const x of [-1.02,-.34,.34,1.02]){const pane=box(balcony,.62,1.34,.024,'#BFD3D9',x,1.24,-.53,.008);pane.material=pane.material.clone();pane.material.transparent=true;pane.material.opacity=.58;pane.material.depthWrite=false;pane.castShadow=false;}
+for(const x of [-1.36,1.36]){
+ const pane=box(balcony,.024,1.33,.92,'#BFD3D9',x,1.24,0,.004);
+ pane.material=pane.material.clone();pane.material.transparent=true;pane.material.opacity=.58;pane.material.depthWrite=false;pane.castShadow=false;
+ box(balcony,.075,.065,1.02,'#FAF7EE',x,1.22,0,.005);
+}
+box(balcony,2.82,.075,.12,'#FAF7EE',0,1.99,-.53,.008);
 box(balcony,.64,.56,.36,'#F3F1E9',-.82,.28,-.24,.025);
 // Kitchen-facing window, open doorway at left.
 for(const x of [3.18,4.78])box(house,.065,1.54,.08,'#FAF7EE',x,FLOOR_Y+1.11,-7.20,.01);
 for(const y of [.38,1.86])box(house,1.60,.065,.08,'#FAF7EE',3.98,FLOOR_Y+y,-7.20,.01);
 for(let x=3.38;x<4.75;x+=.28)box(house,.025,1.42,.03,'#626763',x,FLOOR_Y+1.11,-7.20,.005);
+const kitchenPane=box(house,1.49,1.40,.025,'#BFD3D9',3.98,FLOOR_Y+1.11,-7.24,.004);
+kitchenPane.material=kitchenPane.material.clone();kitchenPane.material.transparent=true;kitchenPane.material.opacity=.46;kitchenPane.material.depthWrite=false;kitchenPane.castShadow=false;
+for(const x of [2.03,3.10])box(house,.075,2.02,.12,'#FAF7EE',x,FLOOR_Y+1.01,-7.20,.008);
+box(house,1.14,.075,.12,'#FAF7EE',2.565,FLOOR_Y+2.02,-7.20,.008);
 // Small base joins the garden and entrance along the street edge.
 box(house,11.20,.18,.32,'#D8CCBA',.70,.10,-10.60,.025);
 
@@ -1465,10 +1476,10 @@ sensorObjects.push(floorSensor);
 // Attached to the rear wall of the hallway.
 
 const airSensor = group(
-  house, 2.20, FLOOR_Y + 1.35 + 0.275, -0.10
+  house, 2.20, FLOOR_Y + 1.35 + 0.92 * .40 / 2, -0.10
 );
 airSensor.rotation.y = Math.PI;
-airSensor.scale.setScalar(0.6);
+airSensor.scale.setScalar(.40);
 
 box(airSensor, 0.68, 0.92, 0.22,
     "#FFFFFF", 0, 0, 0, 0.085);
@@ -1486,7 +1497,7 @@ airSensor.userData.sensorId = "air";
 
 sensors.air = {
   object: airSensor,
-  anchor: new THREE.Vector3(2.20, FLOOR_Y + 2.15, -0.25)
+  anchor: new THREE.Vector3(2.20, FLOOR_Y + 1.85, -0.25)
 };
 
 sensorObjects.push(airSensor);
@@ -1869,6 +1880,44 @@ function updateAtmosphere(dt, elapsed) {
   });
 }
 
+// Architectural completion for eye-level views. Separate from the cutaway and navigation.
+const interiorFinish=group(scene);
+const salonFinish=group(interiorFinish), hallFinish=group(interiorFinish);
+function finishWall(parent,x,z,w,d,bottom,top){
+ return box(parent,w,top-bottom,d,wallColor,x,FLOOR_Y+(top+bottom)/2,z,.001);
+}
+// Ceiling and the cut-away sides of the salon; leave the actual entrance open.
+finishWall(salonFinish,-1.52,-4.80,6.75,6.45,2.75,2.87);
+finishWall(salonFinish,1.87,-4.80,.18,6.45,.30,2.75);
+finishWall(salonFinish,-3.12,-1.57,3.62,.18,.30,2.75);
+// Hall: ceiling plus real door lintels, wall backing and closed wall sections.
+finishWall(hallFinish,1.85,-.72,6.05,1.70,2.75,2.87);
+finishWall(hallFinish,5.96,-.585,2.08,1.97,2.75,2.87);
+finishWall(hallFinish,3.78,-1.57,2.28,.18,.30,2.75);
+finishWall(hallFinish,2.50,-1.57,1.10,.18,2.05,2.75);
+finishWall(hallFinish,-.16,.13,2.12,.18,.30,2.75);
+finishWall(hallFinish,1.175,.13,.55,.18,.30,2.75);
+finishWall(hallFinish,3.025,.13,.55,.18,.30,2.75);
+finishWall(hallFinish,4.10,.13,1.60,.18,2.05,2.75);
+finishWall(hallFinish,4.92,-.75,.18,1.70,2.05,2.75);
+finishWall(hallFinish,7.0,-.585,.18,1.97,.30,2.75);
+finishWall(hallFinish,5.96,.40,2.08,.18,.30,2.75);
+// No new lights or shadows: the existing miniature lighting stays unchanged.
+interiorFinish.traverse(o=>{if(o.isMesh)o.castShadow=false;});
+interiorFinish.visible=false;
+function syncInteriorFinish(){
+ interiorFinish.scale.copy(layoutScale);
+ const p=rig.position.clone().divide(layoutScale);
+ // Only switch the cutaway off when the camera is physically inside and below ceiling.
+ const low=p.y<FLOOR_Y+2.53;
+ const inSalon=p.x>-4.86&&p.x<1.80&&p.z>-7.94&&p.z<-1.64;
+ const inHall=p.x>-1.15&&p.x<6.92&&p.z>-1.49&&p.z<.10;
+ const visiting=!!state.selected||!!flight||!!entry;
+ interiorFinish.visible=house.visible&&visiting&&low&&(inSalon||inHall);
+ salonFinish.visible=interiorFinish.visible&&inSalon;
+ hallFinish.visible=interiorFinish.visible&&inHall;
+}
+
 /* =====================================================
    09 — RESPONSIVE ORTHOGRAPHIC CAMERA
 
@@ -1943,8 +1992,8 @@ function entryUpdate(){
 $('entryReplay').addEventListener('click',entryStart);
 $('entrySkip').addEventListener('click',()=>{entryFinish();renderer.domElement.style.opacity='1';});
 const VISITS={
- floor:{eye:V(-3.42,.74,-3.95),look:V(-4.56,.69,-3.95),entry:V(2.55,1.75,1.75),inside:V(.85,1.65,-2.35),fov:38,yakin:true},
- air:{eye:V(2.15,1.80,-1.22),look:V(2.18,1.72,-.08),entry:V(4.10,1.75,2.40),inside:V(4.10,1.70,-.80),fov:44},
+ floor:{eye:V(-3.98,.78,-3.95),look:V(-4.56,.69,-3.95),entry:V(2.55,1.75,1.75),inside:V(.85,1.65,-2.35),fov:42,yakin:true},
+ air:{eye:V(2.16,1.86,-1.13),look:V(2.20,1.82,-.16),entry:V(4.10,1.75,2.40),inside:V(4.10,1.70,-.80),fov:48},
  sound:{eye:V(-0.35,1.95,-6.20),look:V(.12,1.92,-7.65),entry:V(2.55,1.75,1.75),inside:V(.95,1.72,-4.35),fov:38},
  window:{eye:V(-2.95,2.05,-6.15),look:V(-3.05,1.84,-7.80),entry:V(.95,1.85,-1.0),inside:V(-2.45,2.15,-4.0),fov:56}
 };
@@ -2070,7 +2119,7 @@ function updateCamera(dt){
       rig.fov=Math.exp(THREE.MathUtils.lerp(Math.log(a.fov),Math.log(b.fov),q));
     }
   }
-  mirrorBacking.visible=state.selected==='air' && !entry && !flight;
+  syncInteriorFinish();
   camera.position.copy(rig.position);camera.lookAt(rig.look);camera.fov=rig.fov;
   camera.updateProjectionMatrix();camera.updateMatrixWorld(true);
 }
@@ -2223,7 +2272,7 @@ renderer.domElement.addEventListener("pointerup", event => {
   raycaster.setFromCamera(pointer, camera);
 
   if(flight)return;
-  const hits = raycaster.intersectObject(house,true).filter(h=>{
+  const hits = raycaster.intersectObjects([house,interiorFinish],true).filter(h=>{
     let o=h.object;while(o){if(!o.visible)return false;o=o.parent;}
     return !h.object.material?.transparent || h.object.material.opacity>=.85;
   });
@@ -2448,7 +2497,7 @@ function animate() {
 
 animate();
 
-console.log("Ev Hâli V0.2.10 · kesintisiz köpek hareketleri.");
+console.log("Ev Hâli V0.2.11 · mimari ve oran düzeltmeleri.");
 console.log("window.evGuncelle(EV) ile güncellenebilir.");
 
 </script>
