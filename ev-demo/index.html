@@ -192,6 +192,23 @@ h1 strong {
   min-height: 44px;
 }
 
+header, footer, .stage-label, #homeButton {
+  transition: opacity .32s ease, transform .32s ease;
+}
+
+#app.stop-idle header,
+#app.stop-idle footer,
+#app.stop-idle .stage-label {
+  opacity: 0;
+  pointer-events: none;
+}
+
+#app.stop-idle #homeButton {
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(-6px);
+}
+
 /* Screen-space sensor markers */
 
 .marker {
@@ -578,6 +595,7 @@ window.EV = window.EV || EXAMPLE;
 
 const $ = id => document.getElementById(id);
 
+const app = $("app");
 const stage = $("stage");
 
 const reducedMotion = window.matchMedia(
@@ -586,13 +604,17 @@ const reducedMotion = window.matchMedia(
 
 const state = {
   selected: null,
+  stopId: null,
+  stopYaw: 0,
+  stopPitch: 0,
   demo: initialDemo,
   dogs: [],
   dogSignature: "",
   lastMood: null,
   width: 1,
   height: 1,
-  cameraReady: false
+  cameraReady: false,
+  stopUiTimer: null
 };
 
 const nf = new Intl.NumberFormat("tr-TR", {
@@ -1039,53 +1061,35 @@ const secondSalonWindow = createSalonWindow(SALON_WINDOW_XS[1], false).group;
 // Radiator kept in the salon, shifted beneath the front garden-facing window line.
 box(house,1.32,.62,.17,"#F4F2EB",-.85,FLOOR_Y+.39,-7.79,.025);
 for(let i=0;i<10;i++)box(house,.055,.51,.04,"#E1DED7",-1.42+i*.125,FLOOR_Y+.39,-7.68,.01);
-const sofa = group(house, -0.65, FLOOR_Y, -5.55);
+const sofa = group(house, 0.05, FLOOR_Y, -5.78);
 sofa.rotation.y = -Math.PI / 2;
 
-box(sofa, 3.0, 0.32, 1.3,
-    P.sofaDark, 0, 0.28, 0, 0.13);
-
-box(sofa, 2.9, 0.80, 0.32,
-    P.sofa, 0, 0.77, -0.54, 0.12);
-
-for (const x of [-1.29, 1.29]) {
-  box(sofa, 0.35, 0.63, 1.30,
-      P.sofa, x, 0.49, 0, 0.12);
+box(sofa, 3.08, 0.32, 1.34, P.sofaDark, 0, 0.28, 0, 0.13);
+box(sofa, 2.98, 0.82, 0.32, P.sofa, 0, 0.78, -0.55, 0.12);
+for (const x of [-1.31, 1.31]) box(sofa, 0.35, 0.64, 1.34, P.sofa, x, 0.49, 0, 0.12);
+for (const x of [-0.58, 0.58]) {
+  box(sofa, 1.12, 0.22, 0.96, "#E1C754", x, 0.54, 0.13, 0.11);
+  box(sofa, 1.12, 0.59, 0.26, "#D2B34B", x, 0.91, -0.36, 0.12);
 }
-
-for (const x of [-0.57, 0.57]) {
-  box(sofa, 1.10, 0.22, 0.94,
-      "#DFC96E", x, 0.53, 0.12, 0.11);
-
-  box(sofa, 1.10, 0.57, 0.26,
-      "#D1B95B", x, 0.90, -0.36, 0.12);
-}
-
-const pillow1 = box(
-  sofa, 0.48, 0.46, 0.22,
-  P.cushion, -1.03, 0.85, -0.16, 0.10
-);
-pillow1.rotation.z = -0.2;
-
-const pillow2 = box(
-  sofa, 0.48, 0.46, 0.22,
-  P.terracotta, 1.03, 0.85, -0.16, 0.10
-);
-pillow2.rotation.z = 0.17;
+const sofaPillow = box(sofa, 0.48, 0.44, 0.20, "#DAB8B7", -1.02, 0.85, -0.14, 0.10);
+sofaPillow.rotation.z = -0.18;
 
 function armchair(x, z, rot = 0) {
   const c = group(house, x, FLOOR_Y, z);
   c.rotation.y = rot;
-  box(c, 0.92, 0.24, 0.92, "#28585B", 0, 0.27, 0, 0.13);
-  box(c, 0.82, 0.86, 0.26, P.armchair, 0, 0.80, -0.30, 0.12);
-  box(c, 0.25, 0.62, 0.86, P.armchair, -0.34, 0.55, 0, 0.12);
-  box(c, 0.25, 0.62, 0.86, P.armchair, 0.34, 0.55, 0, 0.12);
-  box(c, 0.52, 0.18, 0.45, "#D5B8A0", 0, 0.50, 0.06, 0.10);
+  box(c, 0.94, 0.24, 0.94, "#215B60", 0, 0.28, 0, 0.13);
+  box(c, 0.82, 0.90, 0.26, P.armchair, 0, 0.82, -0.31, 0.12);
+  box(c, 0.26, 0.64, 0.88, P.armchair, -0.34, 0.56, 0, 0.12);
+  box(c, 0.26, 0.64, 0.88, P.armchair, 0.34, 0.56, 0, 0.12);
+  box(c, 0.49, 0.18, 0.42, "#E5C7C8", 0, 0.50, 0.07, 0.10);
   for (const sx of [-0.25, 0.25]) for (const sz of [-0.25, 0.25]) box(c, 0.07, 0.35, 0.07, P.timber, sx, 0.14, sz, 0.02);
   return c;
 }
-armchair(-4.15, -6.30, Math.PI / 2);
-armchair(-4.15, -4.85, Math.PI / 2);
+const leftChair = armchair(-4.18, -5.32, Math.PI / 2);
+const rightChair = armchair(-4.18, -3.88, Math.PI / 2);
+const chairSide = group(house, -4.18, FLOOR_Y, -4.60);
+cylinder(chairSide, 0.22, 0.24, 0.05, "#EFE9DD", 0, 0.52, 0);
+cylinder(chairSide, 0.07, 0.09, 0.52, "#F4F0E8", 0, 0.26, 0);
 
 const fireplace = group(house, 1.18, FLOOR_Y, -7.46);
 box(fireplace, 1.14, 2.65, 0.46, P.stone, 0, 1.325, 0, 0.05);
@@ -1106,38 +1110,89 @@ const lampLight = new THREE.PointLight(0xFFD39B, 0, 7, 2);
 lampLight.position.set(1.25, 1.25, -6.35);
 scene.add(lampLight);
 
-// Low wooden coffee table between the facing seats.
-const table = group(house, -2.45, FLOOR_Y, -5.55);
-box(table, 0.76, 0.12, 1.68, "#B98A5D", 0, 0.48, 0, 0.055);
-for (const x of [-0.28, 0.28]) {
-  for (const z of [-0.69, 0.69]) {
-    box(table, 0.09, 0.43, 0.09, "#F1EADF", x, 0.22, z, 0.025);
+const table = group(house, -2.05, FLOOR_Y, -5.10);
+box(table, 1.10, 0.12, 2.35, "#C09167", 0, 0.50, 0, 0.055);
+for (const x of [-0.42, 0.42]) for (const z of [-1.02, 1.02]) box(table, 0.10, 0.45, 0.10, "#F1EADF", x, 0.23, z, 0.025);
+box(table, 0.95, 0.07, 2.12, "#F1EADF", 0, 0.16, 0, 0.035);
+
+// Bird corner: corrugated wooden cabinet, blue-base white-wire cage, two round lamps, two paintings and a grey bench.
+const buffet=group(house,-3.70,FLOOR_Y,-2.10);
+box(buffet,2.26,.72,.48,"#C39A71",0,.42,0,.045);
+for(let i=0;i<20;i++)box(buffet,.045,.61,.036,"#D6B189",-1.05+i*.11,.42,-.245,.008);
+box(buffet,2.30,.08,.52,"#D9B791",0,.81,0,.025);
+for(const x of [-.48,.48]) box(buffet,.018,.60,.022,"#B48D63",x,.40,.245,.003);
+const cage=group(buffet,0,.87,0);
+box(cage,.98,.16,.44,"#5F90BD",0,.08,0,.035);
+for(let i=0;i<=12;i++){const x=-.46+i*.077;for(const z of [-.20,.20])box(cage,.018,.59,.018,"#F7F5EF",x,.40,z,.003);}
+for(const x of [-.46,.46])for(let i=0;i<6;i++)box(cage,.018,.59,.018,"#F7F5EF",x,.40,-.20+i*.08,.003);
+for(const z of [-.20,.20])for(const y of [.14,.67])box(cage,.96,.025,.025,"#F7F5EF",0,y,z,.005);
+box(cage,.96,.035,.025,"#F7F5EF",0,.42,.20,.005);
+box(cage,.46,.035,.45,"#F7F5EF",-.25,.70,0,.01);
+box(cage,.035,.52,.45,"#F7F5EF",-.49,.43,0,.01);
+for(const z of [-.09,.09]) box(cage,.55,.03,.03,"#C8A777",0,.44,z,.008);
+const canary = group(cage,-.10,.49,-.09);
+oval(canary,"#F5E39A",0,.02,0,.09,.055,.055);
+oval(canary,"#F7E9B9",.08,.05,0,.045,.045,.045);
+oval(canary,"#C18A35",.13,.05,0,.014,.014,.028);
+const canaryWing = oval(canary,"#EFD477",-.01,.03,-.02,.05,.04,.02);
+const canaryTail = oval(canary,"#E2C45A",-.10,.02,0,.05,.02,.02);
+canary.rotation.y = .35;
+const canaryPerches = [new THREE.Vector3(-.12,.49,-.09), new THREE.Vector3(.12,.49,.09), new THREE.Vector3(.10,.31,-.09)];
+let canaryFrom = canaryPerches[0].clone(), canaryTo = canaryPerches[0].clone(), canaryClock = 0, canaryPause = 2.2;
+function animateCanary(dt, elapsed){
+  if (reducedMotion) return;
+  canaryPause -= dt;
+  if (canaryPause <= 0){
+    canaryPause = 2.8 + Math.random() * 3.6;
+    canaryClock = 0;
+    canaryFrom = canary.position.clone();
+    let ni = Math.floor(Math.random() * canaryPerches.length);
+    if (canaryPerches[ni].distanceTo(canaryFrom) < .04) ni = (ni+1)%canaryPerches.length;
+    const next = canaryPerches[ni].clone();
+    canaryTo = next;
   }
+  if (canary.position.distanceTo(canaryTo) > .005){
+    canaryClock = Math.min(1, canaryClock + dt * 2.6);
+    const u = canaryClock * canaryClock * (3 - 2 * canaryClock);
+    canary.position.lerpVectors(canaryFrom, canaryTo, u);
+    const dx = canaryTo.x - canaryFrom.x, dz = canaryTo.z - canaryFrom.z;
+    if (Math.hypot(dx,dz) > .001) canary.rotation.y = Math.atan2(dx, dz) + Math.PI * .5;
+  }
+  canary.position.y += Math.sin(elapsed * 12) * .0025;
+  canary.rotation.z = Math.sin(elapsed * 6.5) * .06;
+  canaryWing.position.y = .03 + Math.sin(elapsed * 13) * .004;
+  canaryTail.rotation.y = Math.sin(elapsed * 7) * .16;
 }
-box(table, 0.63, 0.07, 1.44, "#F1EADF", 0, 0.15, 0, 0.035);
-
-
-// Bird corner: slatted cabinet, blue-base white-wire cage, little lamps.
-const buffet=group(house,-3.60,FLOOR_Y,-2.03);
-box(buffet,2.20,.70,.46,"#BE986F",0,.41,0,.045);
-for(let i=0;i<19;i++)box(buffet,.045,.60,.035,"#D4B18B",-1.02+i*.113,.41,-.245,.008);
-box(buffet,2.24,.08,.50,"#D3B28B",0,.80,0,.025);
-const cage=group(buffet,0,.85,0);
-box(cage,.98,.16,.44,"#5385AC",0,.08,0,.035);
-for(let i=0;i<=12;i++){const x=-.46+i*.077;for(const z of [-.20,.20])box(cage,.018,.59,.018,"#F4F2E9",x,.40,z,.003);}
-for(const x of [-.46,.46])for(let i=0;i<6;i++)box(cage,.018,.59,.018,"#F4F2E9",x,.40,-.20+i*.08,.003);
-for(const z of [-.2,.2])for(const y of [.14,.67])box(cage,.96,.025,.025,"#F4F2E9",0,y,z,.005);
-box(cage,.46,.035,.45,"#F5F1E8",-.25,.70,0,.01);box(cage,.035,.52,.45,"#F5F1E8",-.49,.43,0,.01);
-oval(cage,"#E8C74C",.17,.34,0,.095,.12,.08);oval(cage,"#E8C74C",.22,.44,0,.07,.07,.06);
-for(const x of [-.83,.83]){cylinder(buffet,.15,.17,.04,"#D2B18A",x,.86,0);oval(buffet,"#F6E7C9",x,1.02,0,.15,.15,.15);}
-// Place bird furniture along the low cutaway wall, facing into salon.
-// Two modest decorative prints on the left wall.
-for(let i=0;i<3;i++){box(house,.045,.55,.37,"#E7D6BE",-4.79,2.07,-3.5+i*.53,.015);box(house,.02,.40,.25,["#9DAF90","#B8A58C","#D5B980"][i],-4.76,2.07,-3.5+i*.53,.01);}
-box(house,.22,.35,1.15,"#F1F1EA",-4.74,2.62,-7.05,.055);
-// Bench behind the sofa, against the side of the seating zone.
-const bench=group(house,.55,FLOOR_Y,-5.55);box(bench,.36,.14,1.45,"#9C9D99",0,.43,0,.07);
-for(const z of [-.57,.57])box(bench,.25,.36,.075,"#D7D1C5",0,.19,z,.02);
-box(bench,.24,.15,.42,"#D6B68B",0,.58,-.35,.03);for(const z of [-.48,-.22])oval(bench,"#484C49",-.13,.58,z,.025,.058,.058);
+const birdLampLeft = group(buffet,-.91,.87,0);
+cylinder(birdLampLeft,.16,.18,.04,"#262B2E",0,0,0);
+oval(birdLampLeft,"#B55DDB",0,.02,0,.16,.12,.12);
+const birdLampRight = group(buffet,.91,.87,0);
+cylinder(birdLampRight,.16,.18,.04,"#262B2E",0,0,0);
+oval(birdLampRight,"#F7F4D8",0,.02,0,.16,.12,.12);
+const birdPurple = new THREE.PointLight(0xD35EF3,.55,2.4,2); birdPurple.position.set(-4.61,1.92,-2.10); scene.add(birdPurple);
+const birdWarm = new THREE.PointLight(0xFFF0C7,.40,2.0,2); birdWarm.position.set(-2.79,1.92,-2.10); scene.add(birdWarm);
+// Original abstract landscapes, attached to the inside face of the south wall.
+for(const [i,x] of [[0,-4.18],[1,-3.24]]){
+  const art=group(house,x,2.40,-1.69); art.rotation.y=Math.PI;
+  box(art,.70,.76,.035,"#A88C70",0,0,0,.012);
+  const canvas=document.createElement('canvas');canvas.width=180;canvas.height=200;
+  const ctx=canvas.getContext('2d');
+  ctx.fillStyle=i?'#D8D9C0':'#E6CDB4';ctx.fillRect(0,0,180,200);
+  ctx.fillStyle=i?'#EBD7A1':'#F3E4CD';ctx.beginPath();ctx.arc(i?125:53,47,23,0,Math.PI*2);ctx.fill();
+  for(const [col,pts] of (i?[["#91A5A0",[0,105,50,65,105,115,180,68]],["#647E68",[0,139,65,95,120,130,180,108]],["#B3A77B",[0,165,75,130,180,160]]]:[["#A0A98A",[0,96,50,78,105,111,180,80]],["#B78066",[0,140,70,104,120,137,180,103]],["#718A78",[0,166,84,142,180,163]]])){
+    ctx.fillStyle=col;ctx.beginPath();ctx.moveTo(pts[0],pts[1]);for(let k=2;k<pts.length;k+=2)ctx.lineTo(pts[k],pts[k+1]);ctx.lineTo(180,200);ctx.lineTo(0,200);ctx.closePath();ctx.fill();
+  }
+  const tex=new THREE.CanvasTexture(canvas);tex.colorSpace=THREE.SRGBColorSpace;
+  const panel=new THREE.Mesh(new THREE.PlaneGeometry(.64,.70),new THREE.MeshStandardMaterial({map:tex,roughness:1}));panel.position.z=.020;art.add(panel);
+  // Hidden in cutaway view: this wall is deliberately low in the miniature.
+  art.userData.birdWallArt=true;art.visible=false;
+}
+// Grey upholstered bench in front of the bird corner.
+const bench=group(house,-3.70,FLOOR_Y,-3.36);
+box(bench,1.22,.16,.54,"#B6B3AE",0,.50,0,.08);
+box(bench,1.10,.12,.42,"#D7D4CF",0,.56,0,.07);
+for(const x of [-.43,.43])for(const z of [-.14,.14])box(bench,.06,.42,.06,"#E7E3DB",x,.22,z,.018);
+for(const x of [-.24,.24])oval(bench,"#90908B",x,.58,0,.035,.02,.035);
 // Ayna ve raf: koridorun yemek odası tarafındaki duvarda, koridora bakar.
 const hallShelf=group(house,2.10,FLOOR_Y,.04); hallShelf.rotation.y=Math.PI;
 box(hallShelf,1.35,.10,.43,P.timber,0,1.30,.10,.035);
@@ -1527,6 +1582,30 @@ salonWindow.userData.sensorId="window";
 sensors.window={object:salonWindow,anchor:new THREE.Vector3(SALON_WINDOW_XS[0], 2.75, -7.70)};
 sensorObjects.push(salonWindow);
 
+const stopObjects = [];
+function markStop(root, id) {
+  root.userData.stopId = id;
+  root.traverse(o => { if (o.isMesh) o.userData.stopId = id; });
+  stopObjects.push(root);
+}
+markStop(sofa, "sofa");
+markStop(buffet, "bird");
+markStop(bench, "bird");
+
+const glowGroup = new THREE.Group();
+house.add(glowGroup);
+const glowMats = [];
+function stopGlow(x, z, rx, rz) {
+  const mesh = new THREE.Mesh(new THREE.CircleGeometry(1, 30), new THREE.MeshBasicMaterial({ color: 0xF3FF53, transparent: true, opacity: 0, depthWrite: false }));
+  mesh.rotation.x = -Math.PI / 2;
+  mesh.position.set(x, FLOOR_Y + 0.02, z);
+  mesh.scale.set(rx, rz, 1);
+  glowGroup.add(mesh);
+  glowMats.push(mesh.material);
+}
+stopGlow(-0.20, -5.70, 1.18, 0.80);
+stopGlow(-3.70, -2.88, 1.12, 0.62);
+
 // Actual sensor screen digits, generated locally.
 
 function makeSensorScreen(parent, w, h, x, y, z) {
@@ -1738,7 +1817,9 @@ const visitKeepouts={
  floor:[[-4.95,-1.65,-4.95,-2.95]],
  air:[[1.55,2.85,-1.85,.55]],
  sound:[[-1.00,.85,-7.95,-5.55]],
- window:[[-3.95,-2.00,-8.05,-5.60]]
+ window:[[-3.95,-2.00,-8.05,-5.60]],
+ sofa:[[-3.95,1.10,-6.55,-4.35]],
+ bird:[[-4.95,-2.05,-4.35,-1.45]]
 };
 function inBox2(x,z,b,pad=0){return x>=b[0]-pad&&x<=b[1]+pad&&z>=b[2]-pad&&z<=b[3]+pad;}
 function inVisitKeepout(id,x,z,pad=0){const zones=visitKeepouts[id]||[];return zones.some(b=>inBox2(x,z,b,pad));}
@@ -1821,7 +1902,7 @@ let spawnClock=0;
 function animateDogs(dt,elapsed){
  if(['hareketli','sessiz'].includes(window.EV.ev))state.lastMood=window.EV.ev;
  const houseActive=state.lastMood==='hareketli';
- const activeVisit=state.selected&&VISITS[state.selected]?state.selected:null;
+ const activeVisit=state.selected&&VISITS[state.selected]?state.selected:(state.stopId&&STOPS[state.stopId]?state.stopId:null);
  spawnClock+=dt;if(spawnClock>3){spawnClock=0;if(state.dogs.length<desiredDogs.length)spawnPending();}
  for(const dog of state.dogs){
  const t=elapsed+dog.phase;let moving=false;const p=dog.root.position;
@@ -1981,9 +2062,10 @@ function syncInteriorFinish(){
  const low=p.y<FLOOR_Y+2.53;
  const inSalon=p.x>-4.86&&p.x<1.80&&p.z>-7.94&&p.z<-1.64;
  const inHall=(p.x>-1.22&&p.x<4.92&&p.z>-1.57&&p.z<.13)||(p.x>=4.92&&p.x<7.0&&p.z>-1.57&&p.z<.40);
- const visiting=!!state.selected||!!flight||!!entry;
+ const visiting=!!state.selected||!!state.stopId||!!flight||!!entry;
  interiorFinish.visible=house.visible&&visiting&&low&&(inSalon||inHall);
  salonFinish.visible=interiorFinish.visible&&inSalon;
+ for(const child of house.children)if(child.userData.birdWallArt)child.visible=salonFinish.visible;
  hallFinish.visible=interiorFinish.visible&&inHall;
 }
 
@@ -2007,7 +2089,7 @@ let entry=null;
 const entryKey='evhali-entry-v022';
 function entrySeen(){try{return localStorage.getItem(entryKey)==='1';}catch{return false;}}
 function rememberEntry(){try{localStorage.setItem(entryKey,'1');}catch{}}
-function syncEntryButton(){ $('entryReplay').hidden=!!entry||!!state.selected; }
+function syncEntryButton(){ $('entryReplay').hidden=!!entry||!!state.selected||!!state.stopId; }
 function entryFinish(){
  if(!entry)return;
  entry=null;renderer.domElement.style.opacity="1";entryScene.visible=false;house.visible=true;weatherGroup.visible=true;
@@ -2016,7 +2098,7 @@ function entryFinish(){
  rememberEntry();snap(finalView(null));syncEntryButton();
 }
 function entryStart(){
- if(entry||state.selected)return;
+ if(entry||state.selected||state.stopId)return;
  if(reducedMotion){rememberEntry();return;}
  flight=null;entry={start:performance.now(),end:finalView(null)};
  entryScene.visible=true;house.visible=false;weatherGroup.visible=false;
@@ -2066,6 +2148,36 @@ const VISITS={
  sound:{eye:V(-0.35,1.95,-6.20),look:V(.12,1.92,-7.65),entry:V(2.55,1.75,1.75),inside:V(.95,1.72,-4.35),fov:38},
  window:{eye:V(-2.95,2.05,-6.15),look:V(-3.05,1.84,-7.80),entry:V(.95,1.85,-1.0),inside:V(-2.45,2.15,-4.0),fov:56}
 };
+const STOPS={
+ sofa:{eye:V(0.48,1.52,-5.78),look:V(-3.35,1.32,-4.75),entry:V(.95,1.85,-1.0),inside:V(-.05,1.58,-4.95),fov:55,yaw:.42,pitch:.16,room:"Salon"},
+ bird:{eye:V(-3.70,1.88,-4.10),look:V(-3.70,1.55,-2.10),entry:V(.95,1.85,-1.0),inside:V(-2.20,1.70,-2.90),fov:58,yaw:.30,pitch:.14,room:"Salon"}
+};
+function stopBaseView(id){
+  const s=STOPS[id];
+  const aspect=state.width/state.height;
+  const fov=id==="bird"?Math.max(s.fov,THREE.MathUtils.radToDeg(2*Math.atan(1.35/(2.0*Math.max(.30,aspect))))):s.fov;
+  return {eye:worldPoint(s.eye),look:worldPoint(s.look),fov:Math.min(150,fov)};
+}
+function stopView(id){
+  const base=stopBaseView(id);
+  if(!id||state.stopId!==id)return base;
+  const dir=base.look.clone().sub(base.eye);
+  const dist=dir.length();
+  dir.normalize().applyAxisAngle(new THREE.Vector3(0,1,0), state.stopYaw);
+  const right=new THREE.Vector3().crossVectors(new THREE.Vector3(0,1,0), dir).normalize();
+  dir.applyAxisAngle(right, state.stopPitch);
+  return {eye:base.eye,look:base.eye.clone().addScaledVector(dir,dist),fov:base.fov};
+}
+function armStopUi(){
+  app.classList.remove('stop-idle');
+  if(state.stopUiTimer) clearTimeout(state.stopUiTimer);
+  if(state.stopId) state.stopUiTimer = setTimeout(()=>app.classList.add('stop-idle'), 2800);
+}
+function clearStopUi(){
+  if(state.stopUiTimer) clearTimeout(state.stopUiTimer);
+  state.stopUiTimer = null;
+  app.classList.remove('stop-idle');
+}
 function overviewView(){
   const aspect=state.width/state.height;
   house.updateMatrixWorld(true);
@@ -2128,6 +2240,13 @@ function finalView(id){
 }
 function snap(v){rig.position.copy(v.eye);rig.look.copy(v.look);rig.fov=v.fov;}
 function node(eye,look,fov){return {eye:eye.clone(),look:look.clone(),fov};}
+function launchFlight(nodes){
+  const durations=nodes.slice(1).map((n,i)=>{
+    const d=n.eye.distanceTo(nodes[i].eye);
+    return Math.max(.34,Math.min(1.05,d*.30));
+  });
+  flight={nodes,durations,i:0,t:0};
+}
 function startFlight(id,from){
   const dest=finalView(id);
   if(reducedMotion){flight=null;snap(dest);return;}
@@ -2158,11 +2277,34 @@ function startFlight(id,from){
     const a=VISITS[from];nodes.push(node(worldPoint(V(a.entry.x,5,a.entry.z+1.2)),dest.look,54));
   }
   nodes.push(dest);
-  const durations=nodes.slice(1).map((n,i)=>{
-    const d=n.eye.distanceTo(nodes[i].eye);
-    return Math.max(.34,Math.min(1.05,d*.30));
-  });
-  flight={nodes,durations,i:0,t:0};
+  launchFlight(nodes);
+}
+function startStopFlight(id, fromSensor = null, fromStop = null){
+  const dest = stopBaseView(id);
+  if(reducedMotion){flight=null;snap(dest);return;}
+  const nodes=[node(rig.position,rig.look,rig.fov)];
+  if(fromSensor && VISITS[fromSensor]){
+    const a=VISITS[fromSensor];
+    nodes.push(node(worldPoint(a.inside),worldPoint(a.look),54), node(worldPoint(V(a.entry.x,3.8,a.entry.z+.9)), worldPoint(STOPS[id].inside), 56));
+  } else if(fromStop && STOPS[fromStop]){
+    const a=STOPS[fromStop];
+    nodes.push(node(worldPoint(a.inside),worldPoint(a.look),52));
+  } else {
+    nodes.push(node(worldPoint(V(STOPS[id].entry.x,4.4,STOPS[id].entry.z+1.0)), worldPoint(STOPS[id].inside), 56));
+  }
+  nodes.push(node(worldPoint(STOPS[id].entry), worldPoint(STOPS[id].inside), 56), node(worldPoint(STOPS[id].inside), worldPoint(STOPS[id].look), 52), dest);
+  launchFlight(nodes);
+}
+function startReturnFromStop(id){
+  const dest = overviewView();
+  if(reducedMotion){flight=null;snap(dest);return;}
+  const a=STOPS[id];
+  launchFlight([
+    node(rig.position,rig.look,rig.fov),
+    node(worldPoint(a.inside), worldPoint(a.look), 52),
+    node(worldPoint(V(a.entry.x,4.6,a.entry.z+1.1)), dest.look, 54),
+    dest
+  ]);
 }
 function resize(){
   state.width=Math.max(1,stage.clientWidth);state.height=Math.max(1,stage.clientHeight);
@@ -2173,12 +2315,12 @@ function resize(){
   const changed=!layoutScale.equals(newScale);
   layoutScale.copy(newScale);house.scale.copy(layoutScale);weatherGroup.scale.copy(layoutScale);
   house.updateMatrixWorld(true);
-  if(changed && flight){flight=null;snap(finalView(state.selected));}
+  if(changed && flight){flight=null;snap(state.stopId?stopBaseView(state.stopId):finalView(state.selected));}
   renderer.setSize(state.width,state.height,false);
-  if(!state.cameraReady){snap(finalView(state.selected));state.cameraReady=true;}
+  if(!state.cameraReady){snap(state.stopId?stopBaseView(state.stopId):finalView(state.selected));state.cameraReady=true;}
   else if(entry){entry.end=finalView(null);}
-  else if(flight){flight.nodes[flight.nodes.length-1]=finalView(state.selected);}
-  else snap(finalView(state.selected));
+  else if(flight){flight.nodes[flight.nodes.length-1]=state.stopId?stopBaseView(state.stopId):finalView(state.selected);}
+  else snap(state.stopId?stopBaseView(state.stopId):finalView(state.selected));
   camera.updateProjectionMatrix();
 }
 const observer=new ResizeObserver(resize);observer.observe(stage);
@@ -2200,7 +2342,10 @@ function updateCamera(dt){
     }
   }
   syncInteriorFinish();
-  camera.position.copy(rig.position);camera.lookAt(rig.look);camera.fov=rig.fov;
+  const activeStopView = state.stopId && !flight && !entry ? stopView(state.stopId) : null;
+  camera.position.copy(activeStopView ? activeStopView.eye : rig.position);
+  camera.lookAt(activeStopView ? activeStopView.look : rig.look);
+  camera.fov = activeStopView ? activeStopView.fov : rig.fov;
   camera.updateProjectionMatrix();camera.updateMatrixWorld(true);
 }
 
@@ -2217,7 +2362,7 @@ function updateMarkers() {
   const placed=[];
   for (const [id, element] of markers) {
 
-    if (entry || flight || (state.selected && state.selected !== id)) {
+    if (entry || flight || state.stopId || (state.selected && state.selected !== id)) {
       element.hidden = true;
       continue;
     }
@@ -2259,12 +2404,16 @@ function updateMarkers() {
 
 function showSensor(id) {
   if(entry)return;
-  if (state.selected === id) {
-    closeSensor();
+  if (state.selected === id && !state.stopId) {
+    goHome();
     return;
   }
-
-  const from=state.selected;
+  clearStopUi();
+  const fromSensor=state.selected;
+  const fromStop=state.stopId;
+  state.stopId = null;
+  state.stopYaw = 0;
+  state.stopPitch = 0;
   state.selected = id;
   syncEntryButton();
 
@@ -2277,18 +2426,42 @@ function showSensor(id) {
   $("footerHint").textContent = "Eve dönmek için ×";
 
   renderDetail();
-
-  // Recalculate the camera after the layout changes.
-
-  startFlight(id,from);
+  startFlight(id,fromSensor || (fromStop && VISITS[fromStop] ? fromStop : null));
   requestAnimationFrame(resize);
 }
 
-function closeSensor() {
-  if(!state.selected)return;
-  const from=state.selected;
+function showStop(id) {
+  if(entry)return;
+  if (state.stopId === id) {
+    goHome();
+    return;
+  }
+  const fromSensor = state.selected;
+  const fromStop = state.stopId;
   state.selected = null;
+  $("detail").hidden = true;
+  state.stopId = id;
+  state.stopYaw = 0;
+  state.stopPitch = 0;
   syncEntryButton();
+  $("homeButton").hidden = false;
+  $("stageLabel").textContent = STOPS[id].room;
+  $("footerHint").textContent = "Eve dönmek için ×";
+  startStopFlight(id, fromSensor, fromStop);
+  armStopUi();
+  requestAnimationFrame(resize);
+}
+
+function goHome() {
+  const fromSensor = state.selected;
+  const fromStop = state.stopId;
+  if(!fromSensor && !fromStop) return;
+  state.selected = null;
+  state.stopId = null;
+  state.stopYaw = 0;
+  state.stopPitch = 0;
+  syncEntryButton();
+  clearStopUi();
 
   $("detail").hidden = true;
   $("homeButton").hidden = true;
@@ -2296,9 +2469,12 @@ function closeSensor() {
   $("stageLabel").textContent = "Evin temsili görünümü";
   $("footerHint").textContent = "Sensörlere dokunun.";
 
-  startFlight(null,from);
+  if(fromStop) startReturnFromStop(fromStop);
+  else startFlight(null,fromSensor);
   requestAnimationFrame(resize);
 }
+
+function closeSensor(){ goHome(); }
 
 $("floorMarker").addEventListener(
   "click", () => showSensor("floor")
@@ -2311,7 +2487,7 @@ $("airMarker").addEventListener(
 $("soundMarker").addEventListener("click",()=>showSensor("sound"));
 $("windowMarker").addEventListener("click",()=>showSensor("window"));
 $("closeDetail").addEventListener("click", closeSensor);
-$("homeButton").addEventListener("click", closeSensor);
+$("homeButton").addEventListener("click", goHome);
 
 document.addEventListener("keydown", event => {
   if (event.key === "Escape") {if(entry){entryFinish();renderer.domElement.style.opacity="1";}else closeSensor();}
@@ -2323,12 +2499,31 @@ const raycaster = new THREE.Raycaster();
 const pointer = new THREE.Vector2();
 
 let down = null;
+let stopDrag = null;
 
 renderer.domElement.addEventListener("pointerdown", event => {
   down = { x: event.clientX, y: event.clientY };
+  if(state.stopId && !flight && !entry){
+    stopDrag = { id: event.pointerId, x: event.clientX, y: event.clientY, yaw: state.stopYaw, pitch: state.stopPitch, moved: false };
+    armStopUi();
+    if (renderer.domElement.setPointerCapture) renderer.domElement.setPointerCapture(event.pointerId);
+  }
+});
+
+renderer.domElement.addEventListener("pointermove", event => {
+  if(!stopDrag || stopDrag.id !== event.pointerId || !state.stopId || flight || entry) return;
+  const def = STOPS[state.stopId];
+  const dx = event.clientX - stopDrag.x;
+  const dy = event.clientY - stopDrag.y;
+  if (Math.hypot(dx,dy) > 4) stopDrag.moved = true;
+  state.stopYaw = THREE.MathUtils.clamp(stopDrag.yaw - dx * 0.0042, -def.yaw, def.yaw);
+  state.stopPitch = THREE.MathUtils.clamp(stopDrag.pitch - dy * 0.0030, -def.pitch, def.pitch);
+  armStopUi();
 });
 
 renderer.domElement.addEventListener("pointerup", event => {
+  const wasStopDrag = !!(stopDrag && stopDrag.id === event.pointerId && stopDrag.moved);
+  if (stopDrag && stopDrag.id === event.pointerId) stopDrag = null;
   if (!down) return;
 
   const movement = Math.hypot(
@@ -2338,8 +2533,9 @@ renderer.domElement.addEventListener("pointerup", event => {
 
   down = null;
 
-  if (movement > 9) return;
+  if (movement > 9 || wasStopDrag) return;
   if(entry){entryFinish();renderer.domElement.style.opacity="1";return;}
+  if(state.stopId){ armStopUi(); return; }
 
   const rect = renderer.domElement.getBoundingClientRect();
 
@@ -2361,17 +2557,19 @@ renderer.domElement.addEventListener("pointerup", event => {
 
   let object = hits[0].object;
 
-  while (object && !object.userData.sensorId) {
+  while (object && !object.userData.sensorId && !object.userData.stopId) {
     object = object.parent;
   }
 
   if (object) {
-    showSensor(object.userData.sensorId);
+    if (object.userData.sensorId) showSensor(object.userData.sensorId);
+    else if (object.userData.stopId) showStop(object.userData.stopId);
   }
 });
 
 renderer.domElement.addEventListener("pointercancel", () => {
   down = null;
+  stopDrag = null;
 });
 
 /* =====================================================
@@ -2567,6 +2765,12 @@ function animate() {
   if (document.hidden) return;
 
   animateDogs(dt, elapsed);
+  animateCanary(dt, elapsed);
+  if(!entry){
+    const pulse = Math.max(0, 1 - elapsed / 3.2);
+    const wave = .45 + .55 * Math.sin(elapsed * 4.8);
+    for (const mat of glowMats) mat.opacity = !state.selected && !state.stopId && pulse > 0 ? pulse * .18 * wave : 0;
+  }
   animateWindow(dt, elapsed);
   updateAtmosphere(dt, elapsed);
   updateCamera(dt);
@@ -2577,7 +2781,7 @@ function animate() {
 
 animate();
 
-console.log("Ev Hâli V0.2.14 · köpek hizası geniş kadraj ve güvenli kamera yolu.");
+console.log("Ev Hâli V0.2.16 · durak kadrajı ve iç mekân düzeltmeleri.");
 console.log("window.evGuncelle(EV) ile güncellenebilir.");
 
 </script>
