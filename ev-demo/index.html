@@ -1732,7 +1732,19 @@ function createDog(data, index) {
 // Floor-only navigation. Positions are never reset when the sound changes.
 const NAV_STEP=.25;
 const navRooms=[[-4.895,1.855,-8.025,-1.575],[-1.175,4.875,-1.57,.13],[2.08,4.92,.14,6.58],[1.90,4.90,-7.20,-1.60],[4.92,7,.40-1.97,.40]];
-const navObstacles=[[-4.72,-4.00,-4.30,-3.60]]; // clear floor-sensor sightline
+const navObstacles=[[-4.72,-4.00,-4.30,-3.60],
+ [-4.76,-1.65,-4.10,-3.80]]; // Floor visit: full sightline and camera landing; staticFree adds each dog's body radius.
+const visitKeepouts={
+ floor:[[-4.95,-1.65,-4.95,-2.95]],
+ air:[[1.55,2.85,-1.85,.55]],
+ sound:[[-1.00,.85,-7.95,-5.55]],
+ window:[[-3.95,-2.00,-8.05,-5.60]]
+};
+function inBox2(x,z,b,pad=0){return x>=b[0]-pad&&x<=b[1]+pad&&z>=b[2]-pad&&z<=b[3]+pad;}
+function inVisitKeepout(id,x,z,pad=0){const zones=visitKeepouts[id]||[];return zones.some(b=>inBox2(x,z,b,pad));}
+function inAnyVisitKeepout(x,z,pad=0){for(const id in visitKeepouts)if(inVisitKeepout(id,x,z,pad))return true;return false;}
+// Dogs may cross these lines while walking, but should not settle there and block a visit.
+function canRestAt(d,x,z){return !inAnyVisitKeepout(x,z,Math.max(.05,radius(d)*.35));}
 // Capture the actual static furniture, walls and fittings before adding figures.
 house.updateMatrixWorld(true);
 const navBox=new THREE.Box3();
@@ -1754,21 +1766,42 @@ function freeFor(d,x,z){return staticFree(x,z,radius(d))&&!state.dogs.some(o=>o!
 const grids=new Map();
 function gridFor(d){const r=radius(d);if(grids.has(r))return grids.get(r);const g=new Map();for(let i=-20;i<=28;i++)for(let j=-32;j<=26;j++){const x=i*NAV_STEP,z=j*NAV_STEP;if(staticFree(x,z,r))g.set(i+','+j,{i,j,x,z});}grids.set(r,g);return g;}
 function segmentFree(d,a,b,dynamic=false){const n=Math.max(1,Math.ceil(Math.hypot(b.x-a.x,b.z-a.z)/.08));for(let i=1;i<=n;i++){const x=a.x+(b.x-a.x)*i/n,z=a.z+(b.z-a.z)*i/n;if(!(dynamic?freeFor(d,x,z):staticFree(x,z,radius(d))))return false;}return true;}
-function chooseRoute(d){
+function reachableNodes(d){
  const g=gridFor(d),p=d.root.position;
  const starts=[...g.values()].filter(n=>Math.hypot(n.x-p.x,n.z-p.z)<.65&&segmentFree(d,p,n,true)).sort((a,b)=>Math.hypot(a.x-p.x,a.z-p.z)-Math.hypot(b.x-p.x,b.z-p.z));
- if(!starts.length)return [];
+ if(!starts.length)return null;
  const first=starts[0],key=n=>n.i+','+n.j,seen=new Map([[key(first),null]]),q=[first];
- for(let i=0;i<q.length;i++){const a=q[i];for(const [di,dj] of [[1,0],[-1,0],[0,1],[0,-1]]){const b=g.get((a.i+di)+','+(a.j+dj));if(!b||seen.has(key(b))||!freeFor(d,b.x,b.z)||!segmentFree(d,a,b,true))continue;seen.set(key(b),a);q.push(b);}}
- const candidates=q.filter(n=>Math.hypot(n.x-p.x,n.z-p.z)>.9);if(!candidates.length)return [];
- let dest=candidates[Math.floor(Math.random()*candidates.length)],path=[];while(dest){path.unshift(dest);dest=seen.get(key(dest));}
- return path;
+ for(let i=0;i<q.length;i++){
+  const a=q[i];
+  for(const [di,dj] of [[1,0],[-1,0],[0,1],[0,-1]]){
+   const b=g.get((a.i+di)+','+(a.j+dj));
+   if(!b||seen.has(key(b))||!freeFor(d,b.x,b.z)||!segmentFree(d,a,b,true))continue;
+   seen.set(key(b),a);q.push(b);
+  }
+ }
+ return {q,seen,key};
+}
+function rebuildPath(data,dest){const path=[];while(dest){path.unshift(dest);dest=data.seen.get(data.key(dest));}return path;}
+function pathTo(d,predicate){
+ const data=reachableNodes(d),p=d.root.position;
+ if(!data)return [];
+ const candidates=data.q.filter(predicate).sort((a,b)=>Math.hypot(a.x-p.x,a.z-p.z)-Math.hypot(b.x-p.x,b.z-p.z));
+ if(!candidates.length)return [];
+ return rebuildPath(data,candidates[0]);
+}
+function chooseRoute(d){
+ const p=d.root.position,data=reachableNodes(d);
+ if(!data)return [];
+ const candidates=data.q.filter(n=>Math.hypot(n.x-p.x,n.z-p.z)>.9&&canRestAt(d,n.x,n.z));
+ if(!candidates.length)return [];
+ let dest=candidates[Math.floor(Math.random()*candidates.length)];
+ return rebuildPath(data,dest);
 }
 let dogSerial=0;let desiredDogs=[];
 function dogKey(data){return String(data.id??data.ad??'').trim().toLocaleLowerCase('tr-TR');}
 function spawnPending(){
  for(const data of desiredDogs){const key=dogKey(data);if(state.dogs.some(d=>d.key===key))continue;
- const d=createDog(data,dogSerial++);d.key=key;const points=[...gridFor(d).values()].filter(n=>freeFor(d,n.x,n.z));
+ const d=createDog(data,dogSerial++);d.key=key;const points=[...gridFor(d).values()].filter(n=>freeFor(d,n.x,n.z)&&canRestAt(d,n.x,n.z));
  // Prefer the salon, but never force a figure into occupied space.
  points.sort((a,b)=>(a.z>-1.6)-(b.z>-1.6)||Math.hypot(a.x+1,a.z+3.2)-Math.hypot(b.x+1,b.z+3.2));
  if(!points.length){dogGroup.remove(d.root);continue;}
@@ -1788,11 +1821,19 @@ let spawnClock=0;
 function animateDogs(dt,elapsed){
  if(['hareketli','sessiz'].includes(window.EV.ev))state.lastMood=window.EV.ev;
  const houseActive=state.lastMood==='hareketli';
+ const activeVisit=state.selected&&VISITS[state.selected]?state.selected:null;
  spawnClock+=dt;if(spawnClock>3){spawnClock=0;if(state.dogs.length<desiredDogs.length)spawnPending();}
  for(const dog of state.dogs){
  const t=elapsed+dog.phase;let moving=false;const p=dog.root.position;
+ const visitBlocked=activeVisit&&inVisitKeepout(activeVisit,p.x,p.z,Math.max(.08,radius(dog)*.18));
+ if(visitBlocked){
+  const reroute=(!dog.route.length||dog.clearingFor!==activeVisit||dog.mode!=='walk')?pathTo(dog,n=>!inVisitKeepout(activeVisit,n.x,n.z,Math.max(.08,radius(dog)*.18))&&canRestAt(dog,n.x,n.z)):null;
+  if(reroute&&reroute.length){dog.route=reroute;dog.mode='walk';dog.blocked=0;dog.wait=.25;dog.clearingFor=activeVisit;}
+ }else if(dog.clearingFor&&(!activeVisit||!inVisitKeepout(dog.clearingFor,p.x,p.z,Math.max(.08,radius(dog)*.18)))){
+  dog.clearingFor='';
+ }
  dog.wait-=dt;
- if(!reducedMotion&&dog.mode==='rest'&&dog.wait<=0){
+ if(!visitBlocked&&!reducedMotion&&dog.mode==='rest'&&dog.wait<=0){
   if(Math.random()<(houseActive?.8:.22)){dog.route=chooseRoute(dog);if(dog.route.length){dog.mode='walk';dog.blocked=0;}}
   dog.wait=(houseActive?4:12)+Math.random()*14;
  }
@@ -2020,7 +2061,7 @@ function entryUpdate(){
 $('entryReplay').addEventListener('click',entryStart);
 $('entrySkip').addEventListener('click',()=>{entryFinish();renderer.domElement.style.opacity='1';});
 const VISITS={
- floor:{eye:V(-3.98,.78,-3.95),look:V(-4.56,.69,-3.95),entry:V(2.55,1.75,1.75),inside:V(.85,1.65,-2.35),fov:42,yakin:true},
+ floor:{eye:V(-1.90,1.13,-3.95),look:V(-4.56,.90,-3.95),entry:V(2.55,1.75,1.75),inside:V(.85,1.65,-2.35),fov:66,yakin:true},
  air:{eye:V(2.10,1.98,-1.42),look:V(2.10,2.08,.04),entry:V(4.10,1.75,2.40),inside:V(4.10,1.70,-.80),fov:68},
  sound:{eye:V(-0.35,1.95,-6.20),look:V(.12,1.92,-7.65),entry:V(2.55,1.75,1.75),inside:V(.95,1.72,-4.35),fov:38},
  window:{eye:V(-2.95,2.05,-6.15),look:V(-3.05,1.84,-7.80),entry:V(.95,1.85,-1.0),inside:V(-2.45,2.15,-4.0),fov:56}
@@ -2093,7 +2134,11 @@ function startFlight(id,from){
   const nodes=[node(rig.position,rig.look,rig.fov)];
   if(from && VISITS[from] && !flight){
     const a=VISITS[from];
-    nodes.push(node(worldPoint(a.inside),worldPoint(a.look),55),node(worldPoint(a.entry),worldPoint(a.inside),60));
+    if(from==='floor'){
+      nodes.push(node(worldPoint(V(a.eye.x,2.35,a.eye.z)),worldPoint(a.look),a.fov),
+                 node(worldPoint(V(a.inside.x,2.35,a.inside.z)),worldPoint(a.look),60),
+                 node(worldPoint(V(a.entry.x,2.35,a.entry.z)),worldPoint(a.inside),60));
+    }else nodes.push(node(worldPoint(a.inside),worldPoint(a.look),55),node(worldPoint(a.entry),worldPoint(a.inside),60));
   }
   if(id){
     const b=VISITS[id];
@@ -2101,7 +2146,14 @@ function startFlight(id,from){
       // Approach the doorway from above, then descend into the room.
       nodes.push(node(worldPoint(V(b.entry.x,5.0,b.entry.z+1.2)),worldPoint(b.inside),56));
     }
-    nodes.push(node(worldPoint(b.entry),worldPoint(b.inside),58),node(worldPoint(b.inside),worldPoint(b.look),54));
+    if(id==='floor'){
+      // Remain above the figures until directly over the reserved landing strip.
+      nodes.push(node(worldPoint(V(b.entry.x,2.35,b.entry.z)),worldPoint(b.inside),58),
+                 node(worldPoint(V(b.inside.x,2.35,b.inside.z)),worldPoint(b.look),60),
+                 node(worldPoint(V(b.eye.x,2.35,b.eye.z)),worldPoint(b.look),b.fov));
+    }else{
+      nodes.push(node(worldPoint(b.entry),worldPoint(b.inside),58),node(worldPoint(b.inside),worldPoint(b.look),54));
+    }
   }else if(from && !flight){
     const a=VISITS[from];nodes.push(node(worldPoint(V(a.entry.x,5,a.entry.z+1.2)),dest.look,54));
   }
@@ -2525,7 +2577,7 @@ function animate() {
 
 animate();
 
-console.log("Ev Hâli V0.2.12 · balkon, kadraj ve iç mekân düzeltmeleri.");
+console.log("Ev Hâli V0.2.14 · köpek hizası geniş kadraj ve güvenli kamera yolu.");
 console.log("window.evGuncelle(EV) ile güncellenebilir.");
 
 </script>
