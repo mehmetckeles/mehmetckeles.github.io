@@ -890,7 +890,9 @@ wallX(-3.12,-1.57,3.62,.30); // open salon-to-hall passage at right
 wallX(3.28,-1.57,2.95,2.75); // koridorun mutfak tarafındaki duvarı
 wallZ(-1.22,-.72,1.70,.30);wallZ(4.92,-1.43,.28,.30);wallZ(4.92,-.03,.28,.30);
 // Koridorun yemek odası tarafı: solda kapalı alan, ortada aynalı duvar, sağda yemek odasına açıklık.
-wallX(-.16,.13,2.12,.30); wallX(1.175,.13,.55,.30); wallX(2.10,.13,1.30,2.75); wallX(3.025,.13,.55,.30);
+wallX(-.16,.13,2.12,.30); wallX(1.175,.13,.55,.30); wallX(2.10,.13,1.30,1.16);
+const mirrorBacking=box(house,1.30,1.59,.18,wallColor,2.10,FLOOR_Y+1.16+1.59/2,.13,.025);
+mirrorBacking.visible=false; wallX(3.025,.13,.55,.30);
 wallZ(.90,1.19,2.10,.30);wallZ(4.92,1.19,2.10,.30);
 wallX(2.91,2.27,4.04,.30);
 // Antre: dış kapı kuzey duvarında, dış koridorun bittiği yerde; iç kapı koridorun ucunda.
@@ -939,6 +941,8 @@ function windowFrame(x, width, height = 1.35) {
 const SALON_WINDOW_Z = backZ + .13;
 const SALON_WINDOW_XS = [-3.05, -.85];
 
+// Açılır pencerenin camları: pencere bilgisi yokken buğulu görünürler ("bilmiyoruz").
+const salonPanes = [];
 function createSalonWindow(x, openable = false) {
   const g = group(house, x, FLOOR_Y + 0.93 + 1.35 / 2, SALON_WINDOW_Z);
   const localWW = openable ? 1.88 : 1.45;
@@ -967,7 +971,8 @@ function createSalonWindow(x, openable = false) {
       const hinge = group(g, side * (localWW / 2 - 0.07), 0, 0.06);
       const cx = -side * (localWW / 4 - 0.035);
       const sw = localWW / 2 - 0.08;
-      box(hinge, sw - 0.08, localWH - 0.15, 0.035, P.blue, cx, 0, 0, 0.012);
+      const pane = box(hinge, sw - 0.08, localWH - 0.15, 0.035, P.blue, cx, 0, 0, 0.012);
+      pane.material = pane.material.clone(); salonPanes.push(pane);
       for (const xx of [cx - sw / 2, cx + sw / 2]) {
         box(hinge, 0.065, localWH - 0.08, 0.10, '#FAF7EE', xx, 0, 0.02);
       }
@@ -1009,12 +1014,18 @@ const curtainLeft = salonWindowInfo.curtainLeft;
 const curtainRight = salonWindowInfo.curtainRight;
 // Pencere: açıkken kanatlar açılır, perde kıpırdar (V0.2.5'teki davranış).
 let windowAngle = 0;
+const PANE_CLEAR = new THREE.Color(P.blue), PANE_MIST = new THREE.Color('#E4E6E5');
 function animateWindow(dt, elapsed = 0) {
-  const acik = window.EV.pencere?.durum === 'acik';
-  const goal = acik ? Math.PI * .43 : 0;
+  const durum = window.EV.pencere?.durum;
+  const acik = durum === 'acik';
+  const bilinmiyor = durum !== 'acik' && durum !== 'kapali';
+  const goal = bilinmiyor ? windowAngle : acik ? Math.PI * .43 : 0;
+  // Bilgi yokken pencere "kapalı" iddiasında bulunmaz: camlar buğulanır, perde durur.
+  const camRengi = bilinmiyor ? PANE_MIST : PANE_CLEAR;
+  for (const pane of salonPanes) pane.material.color.lerp(camRengi, reducedMotion ? 1 : 1 - Math.exp(-dt * 3));
   windowAngle = THREE.MathUtils.lerp(windowAngle, goal, reducedMotion ? 1 : 1 - Math.exp(-dt * 5));
   for (const { hinge, side } of sashes) hinge.rotation.y = side * windowAngle;
-  const sway = (acik ? 0.12 : 0.03) * Math.sin(elapsed * 1.8);
+  const sway = reducedMotion || !acik ? 0 : .12 * Math.sin(elapsed * 1.8);
   if (curtainLeft) curtainLeft.rotation.z = -0.05 + sway;
   if (curtainRight) curtainRight.rotation.z = 0.05 + sway * 0.85;
 }
@@ -1127,9 +1138,12 @@ const hallShelf=group(house,2.10,FLOOR_Y,.04); hallShelf.rotation.y=Math.PI;
 box(hallShelf,1.35,.10,.43,P.timber,0,1.30,.10,.035);
 const mirrorFrame=mesh(hallShelf,new THREE.TorusGeometry(.44,.025,12,40),"#D7D0C3",0,2.28,.02);
 const mirrorGlass=mesh(hallShelf,new THREE.CircleGeometry(.425,40),"#C8D7DA",0,2.28,.025);
+mirrorGlass.material=mirrorGlass.material.clone();mirrorGlass.material.side=THREE.DoubleSide;
+// Narrow support keeps the mirror readable in the cutaway without hiding the hall.
+box(hallShelf,.10,.62,.045,"#D7D0C3",0,1.56,-.02,.012);
 box(hallShelf,.19,.25,.035,"#EDE0C9",-.49,1.49,.14,.02);
 cylinder(hallShelf,.055,.075,.25,"#D9C2A4",.48,1.48,.10);cylinder(hallShelf,.12,.19,.23,"#F3E3BD",.48,1.71,.10);
-const hallLamp=new THREE.PointLight(0xFFD39B,0,4.5,2);hallLamp.position.set(3.33,1.95,-1.12);scene.add(hallLamp);
+const hallLamp=new THREE.PointLight(0xFFD39B,0,4.5,2);hallLamp.position.set(1.62,1.95,-.20);scene.add(hallLamp);
 // Dining room: round dark wooden table, compact chairs, clear doorway.
 const dining=group(house,2.91,FLOOR_Y,1.22);
 cylinder(dining,.66,.66,.10,"#79523B",0,.72,0);cylinder(dining,.13,.24,.63,"#694832",0,.34,0);
@@ -1218,12 +1232,14 @@ for(const [left,right,h] of [[-4.9,-2.45,.66],[-2.45,.0,.80],[0,2.45,.94],[2.45,
 const sideWalk=group(house,5.625,0,0);
 box(sideWalk,1.35,.40,8.98,'#D8CCBA',0,-.02,-6.11,.06);
 // Sokaktan düz bir yol, sonda dış kapıya ÇIKAN basamaklar (Mehmet'in fotoğrafı).
-const descent=[[-10.60,-4.40,.05],[-4.40,-4.00,.09],[-4.00,-3.60,.13],[-3.60,-3.20,.17],[-3.20,-2.80,.21],[-2.80,-1.66,.25]];
+const descent=[[-10.60,-4.40,.05],[-4.40,-4.08,.075],[-4.08,-3.76,.10],[-3.76,-3.44,.125],[-3.44,-3.12,.15],[-3.12,-2.80,.175],[-2.80,-2.48,.20],[-2.48,-2.16,.225],[-2.16,-1.57,.23]];
 for(const [z1,z2,y] of descent){
  const h=y+.18;
- box(sideWalk,1.35,h,z2-z1,'#E5D8BF',0,y-h/2,(z1+z2)/2,.025);
+ box(sideWalk,1.35,h,z2-z1,'#E7E6E0',0,y-h/2,(z1+z2)/2,.025);
+ for(const x of [-.43,.43])box(sideWalk,.045,.009,z2-z1,'#777B7D',x,y+.005,(z1+z2)/2,.002);
+ if(z1>=-4.4)box(sideWalk,1.30,.012,.035,'#858887',0,y+.006,z1+.025,.002);
 }
-for(const [z1,z2,y] of descent)box(sideWalk,.12,.26,z2-z1,'#C5C0B7',.61,y+.13,(z1+z2)/2,.018);
+for(const [z1,z2,y] of descent)for(const x of [-.64,.64]){box(sideWalk,.12,.38,z2-z1,gardenBrick,x,y+.19,(z1+z2)/2,.018);box(sideWalk,.16,.045,z2-z1,'#B57555',x,y+.39,(z1+z2)/2,.01);}
 // Arch lies in the XY plane, its open passage points along +z.
 const arch=group(house,5.625,.05,-10.60);
 for(const x of [-.54,.54])box(arch,.24,1.25,.38,gardenBrick,x,.625,0,.025);
@@ -1299,10 +1315,15 @@ for(const x of [-5.99,-4.91]){
  box(entryScene,.16,landing-pathTop+.95,stairStart-doorZ,brick,x,pathTop+(landing-pathTop+.95)/2,(stairStart+doorZ)/2,.02);
 }
 // Kapının olduğu cephe, kapı, lamba ve saksı.
-box(entryScene,1.20,4.2,.30,'#9FA7AC',archX,landing+2.0,doorZ-.15,.03);
+for(const x of [-.49,.49])box(entryScene,.22,2.10,.30,'#9FA7AC',archX+x,landing+1.05,doorZ-.15,.025);
+box(entryScene,1.20,2.10,.30,'#9FA7AC',archX,landing+3.15,doorZ-.15,.03);
+box(entryScene,1.05,2.0,.08,'#554A41',archX,landing+1.0,doorZ-.68,.02);
 box(entryScene,.92,.10,.70,'#8E969B',archX,landing+2.25,doorZ+.32,.02);
-box(entryScene,.70,1.95,.06,'#7A5A3C',archX,landing+.98,doorZ+.02,.015);
-box(entryScene,.56,1.86,.05,'#3B2A1F',archX,landing+.95,doorZ+.06,.012);
+for(const x of [-.38,.38])box(entryScene,.08,1.98,.12,'#7A5A3C',archX+x,landing+.99,doorZ+.02,.015);
+box(entryScene,.84,.09,.12,'#7A5A3C',archX,landing+1.98,doorZ+.02,.015);
+const entryDoor=group(entryScene,archX-.34,landing,doorZ+.03);
+box(entryDoor,.68,1.92,.07,'#3B2A1F',.34,.96,0,.012);
+oval(entryDoor,'#B5A17C',.59,.95,.05,.025,.025,.025);
 const entryLamp=box(entryScene,.24,.07,.18,'#FFE2A3',archX,landing+2.17,doorZ+.30,.02);
 entryLamp.material=new THREE.MeshBasicMaterial({color:0xFFE2A3});
 const porchLight=new THREE.PointLight(0xFFC874,.9,3.2,1.6); porchLight.position.set(archX,landing+1.9,doorZ+.55); entryScene.add(porchLight);
@@ -1737,8 +1758,8 @@ function rotateTowards(current, target, factor) {
 }
 
 function animateDogs(dt, elapsed) {
-  const houseActive = window.EV.ev === "hareketli" && !reducedMotion;
-  state.lastMood = houseActive ? "hareketli" : "sessiz";
+  if (["hareketli","sessiz"].includes(window.EV.ev)) state.lastMood=window.EV.ev;
+  const houseActive = (state.lastMood === "hareketli" || state.lastMood===null) && !reducedMotion;
 
   for (const dog of state.dogs) {
     const pulse = Math.sin(elapsed * (0.22 + dog.activityBias * 0.18) + dog.phase);
@@ -1887,7 +1908,7 @@ function entryFinish(){
 function entryStart(){
  if(entry||state.selected)return;
  if(reducedMotion){rememberEntry();return;}
- flight=null;entry={start:performance.now()};
+ flight=null;entry={start:performance.now(),end:finalView(null)};
  entryScene.visible=true;house.visible=false;weatherGroup.visible=false;
  $('stageLabel').hidden=true;$('entryWelcome').hidden=false;$('entrySkip').hidden=false;
  $('footerHint').textContent='';syncEntryButton();
@@ -1895,25 +1916,34 @@ function entryStart(){
  entryUpdate();
 }
 function entryUpdate(){
- const t=THREE.MathUtils.clamp((performance.now()-entry.start)/4400,0,1);
+ const t=THREE.MathUtils.clamp((performance.now()-entry.start)/5200,0,1);
  const aspect=state.width/state.height;
  const smooth=x=>{x=THREE.MathUtils.clamp(x,0,1);return x*x*(3-2*x);};
- // Yol (Mehmet'in planı ve fotoğrafı): sokak → soldaki kemerli giriş → mermer yol → kapıya çıkan merdiven → dış kapı → antre → ev.
- const sx=aspect<.8?-3.3:-1.0; // dik ekranda kemer de ilk karede görünsün
- const start=node(V(sx,3.3,Math.max(16,11.5/Math.max(.35,aspect))),V(sx,2.7,1.0),40);
- const arch=node(V(-5.45,1.75,7.4),V(-5.45,1.55,3.2),50);
- const pass=node(V(-5.45,1.55,3.0),V(-5.45,1.85,-2.6),56); // merdivenin dibinden yukarıdaki kapıya bakış
- const inside=node(worldPoint(V(5.62,1.65,-2.55)),worldPoint(V(4.6,1.05,-.25)),62);
- const end=finalView(null);
- const lerpNode=(a,b,q)=>{rig.position.lerpVectors(a.eye,b.eye,q);rig.look.lerpVectors(a.look,b.look,q);rig.fov=THREE.MathUtils.lerp(a.fov,b.fov,q);};
- entryGate.rotation.y=-Math.PI*.55*smooth((t-.14)/.22);
- const outside=t<.56;
+ const sx=aspect<.8?-2.6:-.7;
+ const start=node(V(sx,3.35,Math.max(16,11.5/Math.max(.35,aspect))),V(sx,2.75,1),40);
+ const arch=node(V(archX,1.78,6.15),V(archX,1.65,1.5),52);
+ const path=node(V(archX,1.84,2.55),V(archX,2.30,doorZ),56);
+ const stairs=node(V(archX,landing+1.34,-1.45),V(archX,landing+1.28,doorZ-.20),58);
+ const threshold=node(V(archX,landing+1.34,doorZ+.08),V(archX,landing+1.28,doorZ-.80),60);
+ const inside=node(worldPoint(V(5.625,FLOOR_Y+1.34,-1.43)),worldPoint(V(5.625,FLOOR_Y+1.28,-.35)),60);
+ const turn=node(worldPoint(V(5.60,FLOOR_Y+1.34,-.72)),worldPoint(V(2.85,FLOOR_Y+1.25,-.72)),62);
+ const hall=node(worldPoint(V(4.15,FLOOR_Y+1.40,-.72)),worldPoint(V(-.7,FLOOR_Y+1.25,-3.3)),62);
+ const rise=node(worldPoint(V(4.15,5.8,-.72)),worldPoint(V(-.7,1.0,-4.0)),49);
+ const end=entry.end;
+ const segments=t<.65?[[0,start],[.22,arch],[.38,path],[.55,stairs],[.65,threshold]]:[[.65,inside],[.72,turn],[.80,hall],[.89,rise],[1,end]];
+ let i=0;while(i<segments.length-2&&t>segments[i+1][0])i++;
+ const [ta,a]=segments[i],[tb,b]=segments[i+1];
+ const q=smooth((t-ta)/(tb-ta));
+ rig.position.lerpVectors(a.eye,b.eye,q);rig.look.lerpVectors(a.look,b.look,q);
+ rig.fov=Math.exp(THREE.MathUtils.lerp(Math.log(a.fov),Math.log(b.fov),q));
+ entryGate.rotation.y=-Math.PI*.55*smooth((t-.08)/.15);
+ entryDoor.rotation.y=-Math.PI*.53*smooth((t-.47)/.13);
+ const outside=t<.65;
  entryScene.visible=outside;house.visible=!outside;weatherGroup.visible=!outside;
- if(outside){ if(t<.36) lerpNode(start,arch,smooth((t-.08)/.28)); else lerpNode(arch,pass,smooth((t-.36)/.20)); }
- else{const q=smooth((t-.56)/.44);rig.position.lerpVectors(inside.eye,end.eye,q);rig.look.lerpVectors(inside.look,end.look,q);rig.fov=Math.exp(THREE.MathUtils.lerp(Math.log(inside.fov),Math.log(end.fov),q));}
- // Kısa bir kâğıt renginde geçiş, dış koridordan antreye geçişi örter.
- const fade=Math.max(0,1-Math.abs(t-.56)/.06);renderer.domElement.style.opacity=String(1-fade);
- $('entryWelcome').hidden=t>.32;
+ // Match the threshold views; a brief dissolve conceals the independent exterior set.
+ const fade=smooth(Math.max(0,1-Math.abs(t-.65)/.035));
+ renderer.domElement.style.opacity=String(1-fade);
+ $('entryWelcome').hidden=t>.28;
  const sky=skyData();entryRain.visible=sky.durum==='yagmur';entrySnow.visible=sky.durum==='kar';entryFog.visible=sky.durum==='sis';
  for(let i=0;i<entryDrops.length;i++){entryDrops[i].position.y=5.8-((t*28+i*.83)%5.6);entryFlakes[i].position.y=5.8-((t*5+i*.83)%5.6);}
  if(t>=1)entryFinish();
@@ -1921,7 +1951,7 @@ function entryUpdate(){
 $('entryReplay').addEventListener('click',entryStart);
 $('entrySkip').addEventListener('click',()=>{entryFinish();renderer.domElement.style.opacity='1';});
 const VISITS={
- floor:{eye:V(-2.75,.82,-3.85),look:V(-4.60,.66,-3.95),entry:V(2.55,1.75,1.75),inside:V(.85,1.65,-2.35),fov:40,yakin:true},
+ floor:{eye:V(-3.42,.74,-3.95),look:V(-4.56,.69,-3.95),entry:V(2.55,1.75,1.75),inside:V(.85,1.65,-2.35),fov:38,yakin:true},
  air:{eye:V(2.15,1.80,-1.22),look:V(2.18,1.72,-.08),entry:V(4.10,1.75,2.40),inside:V(4.10,1.70,-.80),fov:44},
  sound:{eye:V(-0.35,1.95,-6.20),look:V(.12,1.92,-7.65),entry:V(2.55,1.75,1.75),inside:V(.95,1.72,-4.35),fov:38},
  window:{eye:V(-2.95,2.05,-6.15),look:V(-3.05,1.84,-7.80),entry:V(.95,1.85,-1.0),inside:V(-2.45,2.15,-4.0),fov:56}
@@ -2025,7 +2055,7 @@ function resize(){
   if(changed && flight){flight=null;snap(finalView(state.selected));}
   renderer.setSize(state.width,state.height,false);
   if(!state.cameraReady){snap(finalView(state.selected));state.cameraReady=true;}
-  else if(entry){}
+  else if(entry){entry.end=finalView(null);}
   else if(flight){flight.nodes[flight.nodes.length-1]=finalView(state.selected);}
   else snap(finalView(state.selected));
   camera.updateProjectionMatrix();
@@ -2048,6 +2078,7 @@ function updateCamera(dt){
       rig.fov=Math.exp(THREE.MathUtils.lerp(Math.log(a.fov),Math.log(b.fov),q));
     }
   }
+  mirrorBacking.visible=state.selected==='air' && !entry && !flight;
   camera.position.copy(rig.position);camera.lookAt(rig.look);camera.fov=rig.fov;
   camera.updateProjectionMatrix();camera.updateMatrixWorld(true);
 }
@@ -2404,7 +2435,7 @@ function animate() {
 
 animate();
 
-console.log("Ev Hâli V0.2+ · hava, ışık ve bireysel tempo hazır.");
+console.log("Ev Hâli V0.2.8 · giriş ve hol düzeni.");
 console.log("window.evGuncelle(EV) ile güncellenebilir.");
 
 </script>
@@ -2489,7 +2520,7 @@ console.log("window.evGuncelle(EV) ile güncellenebilir.");
       kopekler: kopekler(m),
       ev: canli ? sesHali(o) : null, // veri kesildiyse ev 'sessiz' sayılmaz
       zemin: { sicaklik: canli && taze(z) ? sayi(s.sicaklik) : null, nem: canli ? sayi(s.nem) : null, zaman: z ? saat(z) : '—' },
-      hava: { pm25: canli && taze(h) ? sayi(s.pm25) : null, pm10: canli && taze(h) ? sayi(s.pm10) : null, sicaklik: null, nem: null, zaman: h ? saat(h) : '—' },
+      hava: { pm25: canli && taze(h) ? sayi(s.pm25) : null, pm10: canli && taze(h) ? sayi(s.pm10) : null, sicaklik: canli && taze(h) ? sayi(s.hava_sicaklik) : null, nem: canli && taze(h) ? sayi(s.hava_nem) : null, zaman: h ? saat(h) : '—' },
       disari: canli ? sayi(s.disari) : null,
       pencere: { durum: canli && (s.pencere === 'acik' || s.pencere === 'kapali') ? s.pencere : null, bugun_dk: canli ? sayi(s.havalandirma_dk) : null },
       ses: sesVeri(o, canli),
