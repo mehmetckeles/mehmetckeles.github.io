@@ -966,13 +966,13 @@ function windowFrame(x, width, height = 1.35) {
 
 // Salon windows now face the attached front garden / street side.
 const SALON_WINDOW_Z = backZ + .13;
-const SALON_WINDOW_XS = [-3.05, -.85];
+const SALON_WINDOW_XS = [-3.15, -.65];
 
 // Açılır pencerenin camları: pencere bilgisi yokken buğulu görünürler ("bilmiyoruz").
 const salonPanes = [];
 function createSalonWindow(x, openable = false) {
   const g = group(house, x, FLOOR_Y + 0.93 + 1.35 / 2, SALON_WINDOW_Z);
-  const localWW = openable ? 1.88 : 1.45;
+  const localWW = openable ? 2.06 : 1.62;
   const localWH = 1.35;
 
   for (const x of [-localWW / 2, localWW / 2]) {
@@ -1061,7 +1061,7 @@ const secondSalonWindow = createSalonWindow(SALON_WINDOW_XS[1], false).group;
 // Radiator kept in the salon, shifted beneath the front garden-facing window line.
 box(house,1.32,.62,.17,"#F4F2EB",-.85,FLOOR_Y+.39,-7.79,.025);
 for(let i=0;i<10;i++)box(house,.055,.51,.04,"#E1DED7",-1.42+i*.125,FLOOR_Y+.39,-7.68,.01);
-const sofa = group(house, 0.05, FLOOR_Y, -5.78);
+const sofa = group(house, -1.00, FLOOR_Y, -5.20);
 sofa.rotation.y = -Math.PI / 2;
 
 box(sofa, 3.08, 0.32, 1.34, P.sofaDark, 0, 0.28, 0, 0.13);
@@ -1085,38 +1085,44 @@ function armchair(x, z, rot = 0) {
   for (const sx of [-0.25, 0.25]) for (const sz of [-0.25, 0.25]) box(c, 0.07, 0.35, 0.07, P.timber, sx, 0.14, sz, 0.02);
   return c;
 }
-const leftChair = armchair(-4.18, -5.32, Math.PI / 2);
-const rightChair = armchair(-4.18, -3.88, Math.PI / 2);
-const chairSide = group(house, -4.18, FLOOR_Y, -4.60);
+const leftChair = armchair(-4.25, -6.15, Math.PI / 2);
+const rightChair = armchair(-4.25, -4.75, Math.PI / 2);
+const chairSide = group(house, -4.55, FLOOR_Y, -3.95);
 cylinder(chairSide, 0.22, 0.24, 0.05, "#EFE9DD", 0, 0.52, 0);
 cylinder(chairSide, 0.07, 0.09, 0.52, "#F4F0E8", 0, 0.26, 0);
 
-const fireplace = group(house, 1.18, FLOOR_Y, -7.46);
+const fireplace = group(house, 1.62, FLOOR_Y, -5.10);
+fireplace.rotation.y = -Math.PI / 2;
 box(fireplace, 1.14, 2.65, 0.46, P.stone, 0, 1.325, 0, 0.05);
 box(fireplace, 1.30, 0.12, 0.60, P.stoneLight, 0, 1.54, 0.05, 0.03);
 box(fireplace, 0.72, 0.88, 0.23, "#2A2522", 0, 0.58, 0.12, 0.02);
 box(fireplace, 1.22, 0.18, 0.18, "#6E665E", 0, 0.09, 0.14, 0.02);
 const emberGlow = box(fireplace, 0.48, 0.12, 0.10, P.ember, 0, 0.22, 0.22, 0.02);
 const fireLight = new THREE.PointLight(0xF6C17A, 0, 6, 2);
-fireLight.position.set(1.18, 0.74, -7.18);
+fireLight.position.set(1.30, 0.74, -5.10);
 scene.add(fireLight);
 
-const sideLamp = group(house, 1.25, FLOOR_Y, -6.35);
-for (const [dx, dz] of [[-0.18,-0.18],[0.18,-0.18],[-0.18,0.18],[0.18,0.18]]) box(sideLamp, 0.05, 0.34, 0.05, P.timber, dx, 0.17, dz, 0.01);
-box(sideLamp, 0.52, 0.05, 0.52, P.timber, 0, 0.36, 0, 0.05);
-box(sideLamp, 0.14, 0.46, 0.14, "#C8B396", 0, 0.62, 0, 0.05);
-box(sideLamp, 0.30, 0.32, 0.30, "#F2E7D0", 0, 0.96, 0, 0.08);
+const sideLamp = group(house, -0.10, FLOOR_Y, -5.12);
+box(sideLamp, 0.34, 0.28, 1.06, "#A5A4A0", 0, 0.26, 0, 0.05);
+box(sideLamp, 0.28, 0.06, 0.96, "#CECBC6", 0, 0.43, 0, 0.03);
+for (const [dx, dz] of [[-0.11,-0.36],[0.11,-0.36],[-0.11,0.36],[0.11,0.36]]) box(sideLamp, 0.05, 0.28, 0.05, "#D9D5CF", dx, 0.14, dz, 0.01);
+const radio = group(sideLamp, 0, 0.48, 0.06);
+box(radio, 0.44, 0.20, 0.18, "#2D3236", 0, 0, 0, 0.04);
+box(radio, 0.16, 0.09, 0.02, "#BFD2DE", -0.10, 0.02, 0.10, 0.008);
+for (const x of [0.05, 0.14]) cylinder(radio, 0.038, 0.038, 0.02, "#D8DBDD", x, 0.01, 0.10);
+box(radio, 0.05, 0.09, 0.02, "#7D878C", -0.18, 0.00, 0.10, 0.008);
 const lampLight = new THREE.PointLight(0xFFD39B, 0, 7, 2);
-lampLight.position.set(1.25, 1.25, -6.35);
+lampLight.position.set(-0.10, 1.05, -5.12);
 scene.add(lampLight);
 
-const table = group(house, -2.05, FLOOR_Y, -5.10);
+const table = group(house, -3.00, FLOOR_Y, -5.45);
 box(table, 1.10, 0.12, 2.35, "#C09167", 0, 0.50, 0, 0.055);
 for (const x of [-0.42, 0.42]) for (const z of [-1.02, 1.02]) box(table, 0.10, 0.45, 0.10, "#F1EADF", x, 0.23, z, 0.025);
 box(table, 0.95, 0.07, 2.12, "#F1EADF", 0, 0.16, 0, 0.035);
 
 // Bird corner: corrugated wooden cabinet, blue-base white-wire cage, two round lamps, two paintings and a grey bench.
-const buffet=group(house,-3.70,FLOOR_Y,-2.10);
+const buffet=group(house,-4.22,FLOOR_Y,-2.12);
+buffet.rotation.y=-Math.PI/4;
 box(buffet,2.26,.72,.48,"#C39A71",0,.42,0,.045);
 for(let i=0;i<20;i++)box(buffet,.045,.61,.036,"#D6B189",-1.05+i*.11,.42,-.245,.008);
 box(buffet,2.30,.08,.52,"#D9B791",0,.81,0,.025);
@@ -1169,8 +1175,8 @@ oval(birdLampLeft,"#B55DDB",0,.02,0,.16,.12,.12);
 const birdLampRight = group(buffet,.91,.87,0);
 cylinder(birdLampRight,.16,.18,.04,"#262B2E",0,0,0);
 oval(birdLampRight,"#F7F4D8",0,.02,0,.16,.12,.12);
-const birdPurple = new THREE.PointLight(0xD35EF3,.55,2.4,2); birdPurple.position.set(-4.61,1.92,-2.10); scene.add(birdPurple);
-const birdWarm = new THREE.PointLight(0xFFF0C7,.40,2.0,2); birdWarm.position.set(-2.79,1.92,-2.10); scene.add(birdWarm);
+const birdPurple = new THREE.PointLight(0xD35EF3,.55,2.4,2); birdPurple.position.set(-4.78,1.92,-2.20); scene.add(birdPurple);
+const birdWarm = new THREE.PointLight(0xFFF0C7,.40,2.0,2); birdWarm.position.set(-3.58,1.92,-2.00); scene.add(birdWarm);
 // Original abstract landscapes, attached to the inside face of the south wall.
 for(const [i,x] of [[0,-4.18],[1,-3.24]]){
   const art=group(house,x,2.40,-1.69); art.rotation.y=Math.PI;
@@ -1188,7 +1194,8 @@ for(const [i,x] of [[0,-4.18],[1,-3.24]]){
   art.userData.birdWallArt=true;art.visible=false;
 }
 // Grey upholstered bench in front of the bird corner.
-const bench=group(house,-3.70,FLOOR_Y,-3.36);
+const bench=group(house,-3.76,FLOOR_Y,-3.08);
+bench.rotation.y=-Math.PI/4;
 box(bench,1.22,.16,.54,"#B6B3AE",0,.50,0,.08);
 box(bench,1.10,.12,.42,"#D7D4CF",0,.56,0,.07);
 for(const x of [-.43,.43])for(const z of [-.14,.14])box(bench,.06,.42,.06,"#E7E3DB",x,.22,z,.018);
@@ -1271,7 +1278,7 @@ function plant(x, z, scale = 1, outdoor = false) {
 }
 
 
-plant(-4.43,-2.20,.65);plant(-4.45,-3.05,.60);
+plant(-3.38,-1.92,.65);plant(-2.96,-1.90,.60);
 /* =====================================================
    06 — LITTLE GARDEN
 ===================================================== */
@@ -1603,8 +1610,8 @@ function stopGlow(x, z, rx, rz) {
   glowGroup.add(mesh);
   glowMats.push(mesh.material);
 }
-stopGlow(-0.20, -5.70, 1.18, 0.80);
-stopGlow(-3.70, -2.88, 1.12, 0.62);
+stopGlow(-0.18, -5.18, 1.16, 0.80);
+stopGlow(-3.95, -2.70, 1.08, 0.62);
 
 // Actual sensor screen digits, generated locally.
 
@@ -1818,8 +1825,8 @@ const visitKeepouts={
  air:[[1.55,2.85,-1.85,.55]],
  sound:[[-1.00,.85,-7.95,-5.55]],
  window:[[-3.95,-2.00,-8.05,-5.60]],
- sofa:[[-3.95,1.10,-6.55,-4.35]],
- bird:[[-4.95,-2.05,-4.35,-1.45]]
+ sofa:[[-3.20,1.10,-6.65,-4.20]],
+ bird:[[-4.95,-2.55,-3.95,-1.55]]
 };
 function inBox2(x,z,b,pad=0){return x>=b[0]-pad&&x<=b[1]+pad&&z>=b[2]-pad&&z<=b[3]+pad;}
 function inVisitKeepout(id,x,z,pad=0){const zones=visitKeepouts[id]||[];return zones.some(b=>inBox2(x,z,b,pad));}
@@ -1836,27 +1843,27 @@ house.traverse(o=>{
  if(navBox.max.y<=FLOOR_Y+.045||navBox.min.y>FLOOR_Y+1.05)return;
  navObstacles.push([navBox.min.x,navBox.max.x,navBox.min.z,navBox.max.z]);
 });
-function radius(d){return .82*d.scale/.94;}
+function radius(d){return .50*d.scale/.94;}
 function onFloor(x,z){return navRooms.some(r=>x>=r[0]&&x<=r[1]&&z>=r[2]&&z<=r[3]);}
 function staticFree(x,z,r){
  if(!onFloor(x,z))return false;
  for(let i=0;i<16;i++){const a=i*Math.PI/8;if(!onFloor(x+Math.cos(a)*r,z+Math.sin(a)*r))return false;}
  return !navObstacles.some(b=>Math.hypot(x-Math.max(b[0],Math.min(b[1],x)),z-Math.max(b[2],Math.min(b[3],z)))<r);
 }
-function freeFor(d,x,z){return staticFree(x,z,radius(d))&&!state.dogs.some(o=>o!==d&&Math.hypot(o.root.position.x-x,o.root.position.z-z)<radius(d)+radius(o)+.035);}
+function freeFor(d,x,z){return staticFree(x,z,radius(d))&&!state.dogs.some(o=>o!==d&&Math.hypot(o.root.position.x-x,o.root.position.z-z)<(radius(d)+radius(o))*.7+.035);}
 const grids=new Map();
 function gridFor(d){const r=radius(d);if(grids.has(r))return grids.get(r);const g=new Map();for(let i=-20;i<=28;i++)for(let j=-32;j<=26;j++){const x=i*NAV_STEP,z=j*NAV_STEP;if(staticFree(x,z,r))g.set(i+','+j,{i,j,x,z});}grids.set(r,g);return g;}
 function segmentFree(d,a,b,dynamic=false){const n=Math.max(1,Math.ceil(Math.hypot(b.x-a.x,b.z-a.z)/.08));for(let i=1;i<=n;i++){const x=a.x+(b.x-a.x)*i/n,z=a.z+(b.z-a.z)*i/n;if(!(dynamic?freeFor(d,x,z):staticFree(x,z,radius(d))))return false;}return true;}
 function reachableNodes(d){
  const g=gridFor(d),p=d.root.position;
- const starts=[...g.values()].filter(n=>Math.hypot(n.x-p.x,n.z-p.z)<.65&&segmentFree(d,p,n,true)).sort((a,b)=>Math.hypot(a.x-p.x,a.z-p.z)-Math.hypot(b.x-p.x,b.z-p.z));
+ const starts=[...g.values()].filter(n=>Math.hypot(n.x-p.x,n.z-p.z)<.65&&segmentFree(d,p,n,false)).sort((a,b)=>Math.hypot(a.x-p.x,a.z-p.z)-Math.hypot(b.x-p.x,b.z-p.z));
  if(!starts.length)return null;
  const first=starts[0],key=n=>n.i+','+n.j,seen=new Map([[key(first),null]]),q=[first];
  for(let i=0;i<q.length;i++){
   const a=q[i];
   for(const [di,dj] of [[1,0],[-1,0],[0,1],[0,-1]]){
    const b=g.get((a.i+di)+','+(a.j+dj));
-   if(!b||seen.has(key(b))||!freeFor(d,b.x,b.z)||!segmentFree(d,a,b,true))continue;
+   if(!b||seen.has(key(b))||!segmentFree(d,a,b,false))continue;
    seen.set(key(b),a);q.push(b);
   }
  }
@@ -1873,7 +1880,7 @@ function pathTo(d,predicate){
 function chooseRoute(d){
  const p=d.root.position,data=reachableNodes(d);
  if(!data)return [];
- const candidates=data.q.filter(n=>Math.hypot(n.x-p.x,n.z-p.z)>.9&&canRestAt(d,n.x,n.z));
+ const candidates=data.q.filter(n=>Math.hypot(n.x-p.x,n.z-p.z)>.9&&canRestAt(d,n.x,n.z)&&freeFor(d,n.x,n.z));
  if(!candidates.length)return [];
  let dest=candidates[Math.floor(Math.random()*candidates.length)];
  return rebuildPath(data,dest);
@@ -2149,8 +2156,8 @@ const VISITS={
  window:{eye:V(-2.95,2.05,-6.15),look:V(-3.05,1.84,-7.80),entry:V(.95,1.85,-1.0),inside:V(-2.45,2.15,-4.0),fov:56}
 };
 const STOPS={
- sofa:{eye:V(0.48,1.52,-5.78),look:V(-3.35,1.32,-4.75),entry:V(.95,1.85,-1.0),inside:V(-.05,1.58,-4.95),fov:55,yaw:.42,pitch:.16,room:"Salon"},
- bird:{eye:V(-3.70,1.88,-4.10),look:V(-3.70,1.55,-2.10),entry:V(.95,1.85,-1.0),inside:V(-2.20,1.70,-2.90),fov:58,yaw:.30,pitch:.14,room:"Salon"}
+ sofa:{eye:V(-0.70,1.55,-5.18),look:V(-4.45,1.10,-5.32),entry:V(.95,1.85,-1.0),inside:V(-1.05,1.58,-4.90),fov:62,yaw:.42,pitch:.16,room:"Salon"},
+ bird:{eye:V(-2.15,1.95,-4.05),look:V(-4.15,1.40,-2.15),entry:V(.95,1.85,-1.0),inside:V(-2.35,1.72,-3.00),fov:58,yaw:.34,pitch:.15,room:"Salon"}
 };
 function stopBaseView(id){
   const s=STOPS[id];
