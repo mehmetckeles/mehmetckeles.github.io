@@ -171,6 +171,10 @@ h1 strong {
   color: var(--muted);
   font: 400 10px var(--mono);
   letter-spacing: .04em;
+  color: #343430;
+  background: rgba(246,246,242,.94);
+  padding: 5px 8px;
+  border-radius: 5px;
   pointer-events: none;
   z-index: 2;
 }
@@ -1298,20 +1302,30 @@ box(house,.035,.035,.72,'#202628',4.085,FLOOR_Y+.61,-2.12,.008);
 // Door and white framed glazing to the enclosed balcony.
 wallX(3.4,-7.20,3.0,.30);
 const balcony=group(house,3.40,FLOOR_Y,-7.68);
-box(balcony,2.94,.12,1.10,'#D6D2C9',0,-.06,0,.025);
-box(balcony,2.82,.62,.12,'#E5E5DF',0,.31,-.53,.02);
-for(const x of [-1.36,-.68,0,.68,1.36])box(balcony,.065,1.48,.09,'#FAF7EE',x,1.23,-.53,.01);
-for(const y of [.54,1.22,1.95])box(balcony,2.80,.065,.09,'#FAF7EE',0,y,-.53,.01);
-for(const x of [-1.36,1.36]){box(balcony,.09,.62,1.02,'#E5E5DF',x,.31,0,.02);for(const z of [-.48,.48])box(balcony,.085,1.48,.085,'#FAF7EE',x,1.23,z,.01);box(balcony,.08,.06,1.02,'#FAF7EE',x,1.95,0,.01);}
-// Transparent glazing, no roof to retain the cutaway.
-for(const x of [-1.02,-.34,.34,1.02]){const pane=box(balcony,.62,1.34,.024,'#BFD3D9',x,1.24,-.53,.008);pane.material=pane.material.clone();pane.material.transparent=true;pane.material.opacity=.58;pane.material.depthWrite=false;pane.castShadow=false;}
-for(const x of [-1.36,1.36]){
- const pane=box(balcony,.024,1.33,.92,'#BFD3D9',x,1.24,0,.004);
- pane.material=pane.material.clone();pane.material.transparent=true;pane.material.opacity=.58;pane.material.depthWrite=false;pane.castShadow=false;
- box(balcony,.075,.065,1.02,'#FAF7EE',x,1.22,0,.005);
+// Enclosed bay: continuous opaque knee walls, a broad sill and blue-grey glazing.
+box(balcony,2.94,.12,1.10,'#D8C8AF',0,-.06,0,.025);
+for(const x of [-.98,-.49,0,.49,.98])box(balcony,.012,.006,1.04,'#B5A795',x,.004,0,0);
+for(const z of [-.27,.27])box(balcony,2.88,.006,.012,'#B5A795',0,.004,z,0);
+const lower=.85, upper=2.26;
+box(balcony,2.90,lower,.18,'#E6E4DE',0,lower/2,-.49,.015);
+for(const x of [-1.40,1.40])box(balcony,.16,lower,1.10,'#E6E4DE',x,lower/2,0,.015);
+box(balcony,2.98,.085,.25,'#FAF7EE',0,lower,-.49,.012);
+for(const x of [-1.40,1.40])box(balcony,.24,.085,1.10,'#FAF7EE',x,lower,0,.012);
+function bayGlass(w,h,x,z,rot=0){
+ const pane=box(balcony,w,h,.034,'#82AEBB',x,(lower+upper)/2,z,.004);
+ pane.rotation.y=rot;pane.material=pane.material.clone();pane.material.transparent=true;pane.material.opacity=.86;pane.material.depthWrite=true;pane.castShadow=false;pane.receiveShadow=false;
 }
-box(balcony,2.82,.075,.12,'#FAF7EE',0,1.99,-.53,.008);
-box(balcony,.64,.56,.36,'#F3F1E9',-.82,.28,-.24,.025);
+for(const x of [-1.02,-.34,.34,1.02])bayGlass(.62,upper-lower,x,-.49);
+for(const x of [-1.36,-.68,0,.68,1.36])box(balcony,.075,upper-lower,.11,'#FAF7EE',x,(upper+lower)/2,-.49,.008);
+for(const y of [1.91,upper])box(balcony,2.90,.075,.12,'#FAF7EE',0,y,-.49,.008);
+for(const x of [-1.40,1.40]){
+ bayGlass(.96,upper-lower,x,0,Math.PI/2);
+ for(const z of [-.49,0,.49])box(balcony,.10,upper-lower,.065,'#FAF7EE',x,(lower+upper)/2,z,.008);
+ for(const y of [1.91,upper])box(balcony,.11,.075,1.10,'#FAF7EE',x,y,0,.008);
+}
+// Small white two-door cabinet, sitting on the tiled floor.
+box(balcony,.68,.58,.35,'#F4F2EB',-.78,.29,-.20,.025);
+for(const x of [-.94,-.62]){box(balcony,.30,.48,.025,'#FAF8F2',x,.30,-.012,.008);oval(balcony,'#555955',x+(x<-.78?.10:-.10),.31,.012,.018,.018,.012);}
 // Kitchen-facing window, open doorway at left.
 for(const x of [3.18,4.78])box(house,.065,1.54,.08,'#FAF7EE',x,FLOOR_Y+1.11,-7.20,.01);
 for(const y of [.38,1.86])box(house,1.60,.065,.08,'#FAF7EE',3.98,FLOOR_Y+y,-7.20,.01);
@@ -1718,7 +1732,7 @@ function createDog(data, index) {
 // Floor-only navigation. Positions are never reset when the sound changes.
 const NAV_STEP=.25;
 const navRooms=[[-4.895,1.855,-8.025,-1.575],[-1.175,4.875,-1.57,.13],[2.08,4.92,.14,6.58],[1.90,4.90,-7.20,-1.60],[4.92,7,.40-1.97,.40]];
-const navObstacles=[];
+const navObstacles=[[-4.72,-4.00,-4.30,-3.60]]; // clear floor-sensor sightline
 // Capture the actual static furniture, walls and fittings before adding figures.
 house.updateMatrixWorld(true);
 const navBox=new THREE.Box3();
@@ -1902,6 +1916,20 @@ finishWall(hallFinish,4.10,.13,1.60,.18,2.05,2.75);
 finishWall(hallFinish,4.92,-.75,.18,1.70,2.05,2.75);
 finishWall(hallFinish,7.0,-.585,.18,1.97,.30,2.75);
 finishWall(hallFinish,5.96,.40,2.08,.18,.30,2.75);
+// Close the blind end of the corridor and the cutaway walls seen through its openings.
+finishWall(hallFinish,-1.22,-.72,.18,1.70,.30,2.75);
+finishWall(hallFinish,4.92,-1.43,.18,.28,.30,2.05);
+finishWall(hallFinish,4.92,-.03,.18,.28,.30,2.05);
+finishWall(hallFinish,1.96,-1.57,.14,.18,.30,2.75);
+// Dining room remains open at its doorway; close its far end and sides at eye level.
+finishWall(hallFinish,2.08,3.36,.18,6.44,.30,2.75);
+finishWall(hallFinish,4.92,3.36,.18,6.44,.30,2.75);
+finishWall(hallFinish,3.50,6.58,2.84,.18,2.35,2.75);
+finishWall(hallFinish,3.50,3.36,2.84,6.44,2.75,2.87);
+// Kitchen cutaway walls beyond its door, without blocking the passage.
+finishWall(hallFinish,1.90,-4.40,.18,5.60,.40,2.75);
+finishWall(hallFinish,4.90,-4.40,.18,5.60,.36,2.75);
+finishWall(hallFinish,3.40,-4.40,3.0,5.60,2.75,2.87);
 // No new lights or shadows: the existing miniature lighting stays unchanged.
 interiorFinish.traverse(o=>{if(o.isMesh)o.castShadow=false;});
 interiorFinish.visible=false;
@@ -1911,7 +1939,7 @@ function syncInteriorFinish(){
  // Only switch the cutaway off when the camera is physically inside and below ceiling.
  const low=p.y<FLOOR_Y+2.53;
  const inSalon=p.x>-4.86&&p.x<1.80&&p.z>-7.94&&p.z<-1.64;
- const inHall=p.x>-1.15&&p.x<6.92&&p.z>-1.49&&p.z<.10;
+ const inHall=(p.x>-1.22&&p.x<4.92&&p.z>-1.57&&p.z<.13)||(p.x>=4.92&&p.x<7.0&&p.z>-1.57&&p.z<.40);
  const visiting=!!state.selected||!!flight||!!entry;
  interiorFinish.visible=house.visible&&visiting&&low&&(inSalon||inHall);
  salonFinish.visible=interiorFinish.visible&&inSalon;
@@ -1993,7 +2021,7 @@ $('entryReplay').addEventListener('click',entryStart);
 $('entrySkip').addEventListener('click',()=>{entryFinish();renderer.domElement.style.opacity='1';});
 const VISITS={
  floor:{eye:V(-3.98,.78,-3.95),look:V(-4.56,.69,-3.95),entry:V(2.55,1.75,1.75),inside:V(.85,1.65,-2.35),fov:42,yakin:true},
- air:{eye:V(2.16,1.86,-1.13),look:V(2.20,1.82,-.16),entry:V(4.10,1.75,2.40),inside:V(4.10,1.70,-.80),fov:48},
+ air:{eye:V(2.10,1.98,-1.42),look:V(2.10,2.08,.04),entry:V(4.10,1.75,2.40),inside:V(4.10,1.70,-.80),fov:68},
  sound:{eye:V(-0.35,1.95,-6.20),look:V(.12,1.92,-7.65),entry:V(2.55,1.75,1.75),inside:V(.95,1.72,-4.35),fov:38},
  window:{eye:V(-2.95,2.05,-6.15),look:V(-3.05,1.84,-7.80),entry:V(.95,1.85,-1.0),inside:V(-2.45,2.15,-4.0),fov:56}
 };
@@ -2497,7 +2525,7 @@ function animate() {
 
 animate();
 
-console.log("Ev Hâli V0.2.11 · mimari ve oran düzeltmeleri.");
+console.log("Ev Hâli V0.2.12 · balkon, kadraj ve iç mekân düzeltmeleri.");
 console.log("window.evGuncelle(EV) ile güncellenebilir.");
 
 </script>
