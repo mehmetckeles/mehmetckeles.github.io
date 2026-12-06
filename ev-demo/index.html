@@ -593,7 +593,8 @@ function bugunSicaklik(b){
   return "Bugün dışarıda "+dereceMetni(b.dis[0])+" ile "+dereceMetni(b.dis[1])+" arası. İçeride, köpeklerin bulunduğu yükseklikte, "+dereceMetni(b.ic[0],true)+" ile "+dereceMetni(b.ic[1],true)+" arası.";
 }
 function bugunHavalandirma(dk){
-  if(typeof dk!=="number"||!Number.isFinite(dk)||dk<1)return "";
+  if(typeof dk!=="number"||!Number.isFinite(dk)||dk<0)return "";
+  if(dk<1)return "Ev bugün henüz havalandırılmadı.";
   const s=Math.floor(Math.round(dk)/60),d=Math.round(dk)%60;
   const sure=s&&d?s+" saat "+d+" dakika":s?s+" saat":d+" dakika";
   return "Ev bugün toplam "+sure+" havalandırıldı.";
@@ -2946,7 +2947,7 @@ function animate() {
 
 animate();
 
-console.log("Ev Hâli V0.2.21 · ses etiketi yerine öğrenme dönemi; panellerde bugün.");
+console.log("Ev Hâli V0.2.22 · ses etiketi yerine öğrenme dönemi; panellerde bugün.");
 console.log("window.evGuncelle(EV) ile güncellenebilir.");
 
 </script>
