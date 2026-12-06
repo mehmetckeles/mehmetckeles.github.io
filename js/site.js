@@ -19,3 +19,32 @@
   var top=document.getElementById('top');
   addEventListener('scroll',function(){top.classList.toggle('scrolled',scrollY>8)},{passive:true});
 })();
+
+/* Ev hâli: sitenin üstünde küçük bir alan. Dokununca evin canlı sayfası açılır.
+   Nokta evin hâlini değil kaydın güncel olduğunu gösterir: son ölçüm 15 dakikadan eskiyse gri. */
+(function(){
+  var top=document.getElementById('top'); if(!top) return;
+  var css=document.createElement('style');
+  css.textContent='.top .wrap.ev-serit{display:flex;align-items:center;height:34px;border-top:1px solid var(--rule)}'+
+    '.ev-git{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:var(--t-etiket);letter-spacing:.08em;text-transform:uppercase;color:var(--ink)}'+
+    '.ev-nokta{width:8px;height:8px;border-radius:50%;background:#2E9E4F;display:inline-block;animation:ev-nabiz 2.4s ease-in-out infinite}'+
+    '.ev-nokta.eski{background:var(--rule);animation:none}'+
+    '@keyframes ev-nabiz{0%,100%{opacity:1}50%{opacity:.3}}'+
+    '@media(prefers-reduced-motion:reduce){.ev-nokta{animation:none}}'+
+    'nav.main .ev-git{font-family:var(--display);font-size:var(--t-kucuk);letter-spacing:0;text-transform:none;color:var(--ink-2)}'+
+    '@media(min-width:860px){.top .wrap.ev-serit{display:none}}';
+  document.head.appendChild(css);
+  var yol=location.pathname.replace(/index\.html$/,'');
+  var burada=yol==='/ev-hali/';
+  function bag(sinif){var a=document.createElement('a');a.className='ev-git '+(sinif||'');a.href='/ev-hali/';
+    if(burada)a.setAttribute('aria-current','page');
+    a.innerHTML='<i class="ev-nokta" aria-hidden="true"></i><span>Ev hâli</span>';return a}
+  if(!burada){var serit=document.createElement('div');serit.className='wrap ev-serit';serit.appendChild(bag());top.appendChild(serit);}
+  var nav=top.querySelector('nav.main'),tema=nav&&nav.querySelector('.theme');
+  if(nav)nav.insertBefore(bag(),tema||null);
+  fetch('https://evhali.cihatk.workers.dev/gunler?n=1',{cache:'no-store'}).then(function(r){return r.json()}).then(function(g){
+    var son=g&&g.gunler&&g.gunler[0]&&Date.parse(g.gunler[0].son);
+    var taze=son&&Date.now()-son<=15*60000;
+    document.querySelectorAll('.ev-nokta').forEach(function(n){n.classList.toggle('eski',!taze)});
+  }).catch(function(){document.querySelectorAll('.ev-nokta').forEach(function(n){n.classList.add('eski')})});
+})();
