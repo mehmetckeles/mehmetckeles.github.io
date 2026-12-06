@@ -352,6 +352,13 @@ header, footer, .stage-label, #homeButton {
   margin-left: 3px;
 }
 
+.detail-note {
+  margin: 12px 0 0;
+  font-size: 15px;
+  line-height: 1.45;
+  color: var(--ink);
+}
+
 .detail-time {
   font: 400 10px var(--mono);
   color: var(--muted);
@@ -386,11 +393,18 @@ footer {
   border-radius: 3px;
 }
 
+#yedekListe { margin-top: 14px; text-align: left; display: grid; gap: 14px; }
+.yedek-satir h3 { margin: 0; font-size: 13px; font-weight: 500; color: var(--muted); }
+.yedek-satir .yedek-deger { font-size: 21px; font-weight: 500; font-variant-numeric: tabular-nums; }
+.yedek-satir p { margin: 4px 0 0; font-size: 15px; line-height: 1.45; }
+
 #errorMessage {
   position: absolute;
   inset: 0;
   display: grid;
   place-items: center;
+  align-content: center;
+  overflow: auto;
   padding: 24px;
   text-align: center;
   font-size: 14px;
@@ -553,6 +567,7 @@ footer {
       </div>
 
       <div id="detailValues" class="detail-values"></div>
+      <p id="detailNote" class="detail-note" hidden></p>
       <div id="detailTime" class="detail-time"></div>
 
     </div>
@@ -568,6 +583,55 @@ footer {
 
 </div>
 
+<script>
+/* Ev Hâli · 3B'den bağımsız parçalar: "bugün" cümleleri ve 3B açılmazsa düz liste.
+   3B (WebGL ya da Three.js) hiç açılmazsa da ölçümler görünür. */
+// "Bugün" satırları: yalnızca ölçülmüş değerlerden; yetmiyorsa satır yok.
+function dereceMetni(v,ondalik){return (ondalik?v.toFixed(1):String(Math.round(v))).replace(".",",").replace("-","−")+"°";}
+function bugunSicaklik(b){
+  if(!b||!Array.isArray(b.ic)||!Array.isArray(b.dis))return "";
+  return "Bugün dışarıda "+dereceMetni(b.dis[0])+" ile "+dereceMetni(b.dis[1])+" arası. İçeride, köpeklerin bulunduğu yükseklikte, "+dereceMetni(b.ic[0],true)+" ile "+dereceMetni(b.ic[1],true)+" arası.";
+}
+function bugunHavalandirma(dk){
+  if(typeof dk!=="number"||!Number.isFinite(dk)||dk<1)return "";
+  const s=Math.floor(Math.round(dk)/60),d=Math.round(dk)%60;
+  const sure=s&&d?s+" saat "+d+" dakika":s?s+" saat":d+" dakika";
+  return "Ev bugün toplam "+sure+" havalandırıldı.";
+}
+function evYedekAc() {
+  if (document.getElementById("yedekListe")) return;
+  const hata = document.getElementById("errorMessage");
+  hata.hidden = false;
+  for (const id of ["loadingLine", "floorMarker", "airMarker", "soundMarker", "windowMarker"]) { const e = document.getElementById(id); if (e) e.hidden = true; }
+  // 3B açılmazsa ölçümler yine görünür: aynı başlıklar, aynı "bugün" cümleleri, düz bir liste.
+  const yedek = document.createElement("div");
+  yedek.id = "yedekListe";
+  document.getElementById("errorMessage").append(yedek);
+  const deger = (v, birim, ondalik) => typeof v === "number" && Number.isFinite(v) ? (ondalik ? v.toFixed(1).replace(".", ",") : String(Math.round(v))) + birim : "—";
+  window.evGuncelle = function (ev) {
+    if (!ev || typeof ev !== "object") return;
+    const z = ev.zemin || {}, h = ev.hava || {}, p = ev.pencere || {}, sn = ev.ses || {};
+    document.getElementById("liveText").textContent = "Gözlem";
+    document.getElementById("moodText").textContent = typeof sn.son === "number" ? "Evin sesini öğreniyoruz" : "Ses · şu an ölçüm yok";
+    document.getElementById("outsideText").textContent = "Dışarıda " + deger(ev.disari, "°", true);
+    document.getElementById("footerHint").hidden = true;
+    const satirlar = [
+      ["Köpek hizasında", deger(z.sicaklik, "°C", true) + " · nem " + deger(z.nem, "%"), bugunSicaklik(z.bugun)],
+      ["Evin havası", "PM2.5 " + deger(h.pm25, " µg/m³", true), ""],
+      ["Evin sesi", typeof sn.son === "number" ? "Evin sesini öğreniyoruz" : "Ses · şu an ölçüm yok", "Evin sesini bir süredir ölçüyoruz. Henüz olağan ritmini öğreniyoruz."],
+      ["Salon penceresi", p.durum === "acik" ? "Açık" : p.durum === "kapali" ? "Kapalı" : "—", bugunHavalandirma(p.bugun_dk)]
+    ];
+    yedek.replaceChildren(...satirlar.map(([baslik, simdi, bugun]) => {
+      const d = document.createElement("section"); d.className = "yedek-satir";
+      const t = document.createElement("h3"); t.textContent = baslik;
+      const v = document.createElement("div"); v.className = "yedek-deger"; v.textContent = simdi;
+      d.append(t, v);
+      if (bugun) { const n = document.createElement("p"); n.textContent = bugun; d.append(n); }
+      return d;
+    }));
+  };
+}
+</script>
 <script type="module">
 
 import * as THREE from "three";
@@ -692,8 +756,11 @@ try {
   $("airMarker").hidden = true;
   $("soundMarker").hidden = true;
   $("windowMarker").hidden = true;
+  window.evYedekAc();
   throw error;
 }
+// 3B geç de olsa açıldıysa, beklerken açılmış düz liste kalkar.
+if (document.getElementById("yedekListe")) { document.getElementById("yedekListe").remove(); $("errorMessage").hidden = true; $("footerHint").hidden = false; }
 
 renderer.setPixelRatio(
   Math.min(window.devicePixelRatio || 1, 1.7)
@@ -2707,7 +2774,11 @@ function renderDetail(){
   $("detailKicker").textContent=({floor:"01 · Salon",air:"02 · Hol",sound:"03 · Salon",window:"04 · Salon"})[id];
   $("detailTitle").textContent=({floor:"Köpek hizasında",air:"Evin havası",sound:"Evin sesi",window:"Salon penceresi"})[id];
   const c=$("detailValues");c.style.gridTemplateColumns=id==="air"?"":"repeat(2,minmax(0,1fr))";
-  const entries=id==="floor"?[["Sıcaklık",data.sicaklik,"°C"],["Nem",data.nem,"%"]]:id==="air"?[["PM2.5",data.pm25,"µg/m³"],["PM10",data.pm10,"µg/m³"],["Sıcaklık",data.sicaklik,"°C"],["Nem",data.nem,"%"]]:id==="sound"?[["Son dakika",data.son,"dBFS"]]:[["Bugün açık",data.bugun_dk,"dk"]];
+  const note=$("detailNote");
+  const cumle=id==="sound"?"Evin sesini bir süredir ölçüyoruz. Henüz olağan ritmini öğreniyoruz."
+    :id==="floor"?bugunSicaklik(data.bugun):id==="window"?bugunHavalandirma(data.bugun_dk):"";
+  note.textContent=cumle||"";note.hidden=!cumle;
+  const entries=id==="floor"?[["Sıcaklık",data.sicaklik,"°C"],["Nem",data.nem,"%"]]:id==="air"?[["PM2.5",data.pm25,"µg/m³"],["PM10",data.pm10,"µg/m³"],["Sıcaklık",data.sicaklik,"°C"],["Nem",data.nem,"%"]]:id==="sound"?[["Son dakika",data.son,"dBFS"]]:(bugunHavalandirma(data.bugun_dk)?[]:[["Bugün açık",data.bugun_dk,"dk"]]);
   c.replaceChildren(...entries.filter(e=>id!=="air"||e[0].startsWith("PM")||(e[1]!==null&&e[1]!==undefined)).map(e=>createMeasure(...e)));
   if(id==="window"){
     const m=createMeasure("Durum",null,"");m.querySelector(".measure-value").textContent=data.durum==="acik"?"Açık":data.durum==="kapali"?"Kapalı":"—";c.prepend(m);
@@ -2727,9 +2798,8 @@ function renderUI() {
     state.demo ? "Demo" : "Gözlem";
 
   $("moodText").textContent =
-    ev.ev === "hareketli" ? "Ev hareketli" :
-    ev.ev === "sessiz" ? "Ev sessiz" :
-    "Ev hâli bilinmiyor";
+    // Evin olağan sesi henüz öğreniliyor: sesten "hareketli/sessiz" sınıfı yayınlanmaz (6 Aralık kararı).
+    typeof ev.ses?.son === "number" ? "Evin sesini öğreniyoruz" : "Ses · şu an ölçüm yok";
 
   $("outsideText").textContent =
     "Dışarıda " + displayValue(ev.disari, "°");
@@ -2876,7 +2946,7 @@ function animate() {
 
 animate();
 
-console.log("Ev Hâli V0.2.20 · cihaz ışıkları ve mobil görünüm.");
+console.log("Ev Hâli V0.2.21 · ses etiketi yerine öğrenme dönemi; panellerde bugün.");
 console.log("window.evGuncelle(EV) ile güncellenebilir.");
 
 </script>
@@ -2922,7 +2992,7 @@ console.log("window.evGuncelle(EV) ile güncellenebilir.");
   }
 
   // Gökyüzü: İstanbul (Ataşehir civarı) için açık hava servisi; gün doğumu/batımı oradan.
-  var GOK = 'https://api.open-meteo.com/v1/forecast?latitude=40.99&longitude=29.12&current=weather_code,is_day&daily=sunrise,sunset&timezone=Europe%2FIstanbul&forecast_days=1';
+  var GOK = 'https://api.open-meteo.com/v1/forecast?latitude=40.99&longitude=29.12&current=weather_code,is_day&hourly=temperature_2m&daily=sunrise,sunset&timezone=Europe%2FIstanbul&forecast_days=1';
   function gokDurum(k) {
     if (k === 0 || k === 1) return 'acik';
     if (k === 2) return 'parcali';
@@ -2947,6 +3017,24 @@ console.log("window.evGuncelle(EV) ile güncellenebilir.");
     return { durum: c ? gokDurum(c.weather_code) : null, gunduz: gunduz, isik: isik };
   }
 
+  // Bugünün (İstanbul) içerisi: köpek hizası satırları; dışarısı: açık hava servisinin şimdiye kadarki saatleri.
+  function istGun(t) { return new Intl.DateTimeFormat('sv', { timeZone: 'Europe/Istanbul' }).format(t); }
+  function aralik(a) { return a.length ? [Math.min.apply(null, a), Math.max.apply(null, a)] : null; }
+  function bugunAralik(o, g) {
+    var gun = istGun(Date.now());
+    var ic = ((o && o.satirlar) || []).filter(function (r) { var t = zmn(r.z); return t !== null && istGun(t) === gun; })
+      .map(function (r) { return sayi(r.t); }).filter(function (v) { return v !== null; });
+    var h = g && g.hourly, dis = [];
+    if (h && Array.isArray(h.time) && Array.isArray(h.temperature_2m)) {
+      var simdi = new Intl.DateTimeFormat('sv', { timeZone: 'Europe/Istanbul', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', hourCycle: 'h23' }).format(Date.now()).replace(' ', 'T');
+      h.time.forEach(function (t, i) { var v = sayi(h.temperature_2m[i]); if (v !== null && String(t).slice(0, 10) === gun && String(t).slice(0, 13) <= simdi) dis.push(v); });
+    }
+    // Günün en az %80'i ölçülmüş olmalı; uzun bir kesinti varsa günlük aralık yazılmaz.
+    var dk = istDakika(new Date());
+    if (ic.length < Math.max(6, 0.8 * Math.floor(dk / 5)) || dis.length < Math.max(3, 0.8 * (Math.floor(dk / 60) + 1))) return null;
+    return { ic: aralik(ic), dis: aralik(dis) };
+  }
+
   function kopekler(m) {
     return ((m && m.misafirler) || []).map(function (x) {
       var t = TABLO[String(x.ad || '').toLocaleLowerCase('tr-TR')] || {};
@@ -2960,7 +3048,7 @@ console.log("window.evGuncelle(EV) ile güncellenebilir.");
     return {
       kopekler: kopekler(m),
       ev: canli ? sesHali(o) : null, // veri kesildiyse ev 'sessiz' sayılmaz
-      zemin: { sicaklik: canli && taze(z) ? sayi(s.sicaklik) : null, nem: canli ? sayi(s.nem) : null, zaman: z ? saat(z) : '—' },
+      zemin: { sicaklik: canli && taze(z) ? sayi(s.sicaklik) : null, nem: canli ? sayi(s.nem) : null, zaman: z ? saat(z) : '—', bugun: canli ? bugunAralik(o, son.g) : null },
       hava: { pm25: canli && taze(h) ? sayi(s.pm25) : null, pm10: canli && taze(h) ? sayi(s.pm10) : null, sicaklik: canli && taze(h) ? sayi(s.hava_sicaklik) : null, nem: canli && taze(h) ? sayi(s.hava_nem) : null, zaman: h ? saat(h) : '—' },
       disari: canli ? sayi(s.disari) : null,
       pencere: { durum: canli && (s.pencere === 'acik' || s.pencere === 'kapali') ? s.pencere : null, bugun_dk: canli ? sayi(s.havalandirma_dk) : null },
@@ -2990,7 +3078,13 @@ console.log("window.evGuncelle(EV) ile güncellenebilir.");
   // Canlı sayfada örnek veri düğmesi yalnızca ?deneme ile görünür
   var dugme = document.getElementById('exampleBtn');
   if (dugme && location.search.indexOf('deneme') < 0) dugme.hidden = true;
-  function bekle() { if (typeof window.evGuncelle === 'function') { yukle(); setInterval(yukle, 60000); } else setTimeout(bekle, 200); }
+  // 3B hiç gelmezse (Three.js yüklenemedi vb.) 20 saniye sonra düz listeyle devam edilir.
+  var basla = Date.now();
+  function bekle() {
+    if (typeof window.evGuncelle === 'function') { yukle(); setInterval(yukle, 60000); return; }
+    if (Date.now() - basla > 20000 && typeof window.evYedekAc === 'function') { window.evYedekAc(); bekle(); return; }
+    setTimeout(bekle, 200);
+  }
   bekle();
 })();
 </script>
