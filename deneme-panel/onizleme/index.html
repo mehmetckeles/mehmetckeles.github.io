@@ -63,12 +63,13 @@ h2{font-family:var(--display);font-weight:300;font-size:clamp(1.7rem,7.5vw,2.2re
   <p class="simdi" id="simdi">—</p>
 
   <h2>Bugün bu evde.</h2>
+  <p class="simdi" id="ozet"></p>
   <ul class="akis" id="akis"></ul>
 
   <div class="serit-k" id="serit"></div>
   <p class="dun" id="dun"></p>
 
-  <div class="not">ÖNİZLEME · sitede yayında değil. Satırlar şu anki gerçek veriden kendiliğinden yazılıyor. Ses satırları gözlem dönemi bitince eklenecek; çizelgeler bu sayfanın en altına gelecek. Akşam cümlesi onay bekliyor.</div>
+  <div class="not">ÖNİZLEME · sitede yayında değil. Satırlar şu anki gerçek veriden kendiliğinden yazılıyor. Temizlik ve sessizlik satırları robot süpürge bağlanınca ve ses gözlemi bitince eklenecek. Akşam cümlesi onay bekliyor.</div>
 </main>
 
 <script>
@@ -112,62 +113,40 @@ h2{font-family:var(--display);font-weight:300;font-size:clamp(1.7rem,7.5vw,2.2re
     if (canli && sayi(s.disari) !== null) parca.push('Dışarıda, hava servisine göre ' + derece(s.disari) + '.');
     $('simdi').textContent = canli ? parca.filter(Boolean).join(' ') : 'Şu an evden ölçüm gelmiyor.';
 
-    // Bugün bu evde: olaylar
-    var olay = [];
+    // Bugün bu evde (6 Aralık, ikinci dil): önce özen ve süreklilik. Her değerlendirme kelimesinin önceden belirlenmiş ölçütü var.
+    var olay = [], ozet = [];
     if (simdi < bas) olay.push({ t: simdi, z: '', m: 'Bugünün satırları sabah ' + saat(bas) + ' itibarıyla yazılır.' });
 
-    // Havalandırma: p = o 5 dakikada pencerenin açık kaldığı saniye
-    var acik = null;
+    // Sıcaklık: aralık 3 dereceden darsa "dengeli"
+    var ts = bugun.filter(function (x) { return x.t !== null; }).map(function (x) { return x.t; });
+    if (ts.length >= 6) {
+      var lo = Math.min.apply(null, ts), hi = Math.max.apply(null, ts), dengeli = hi - lo < 3;
+      var alt = Math.floor(lo), ust = Math.ceil(hi) === Math.floor(lo) ? Math.floor(lo) + 1 : Math.ceil(hi);
+      olay.push({ t: bas, z: saat(bas) + ' – ' + saat(Math.min(simdi, alindi || simdi)),
+        m: 'Köpeklerin bulunduğu yükseklikte sıcaklık sabahtan beri ' + (dengeli ? 'dengeli, ' : '') + alt + '–' + ust + ' derece arasında.' });
+      if (dengeli) ozet.push('dengeli bir sıcaklık');
+    }
+
+    // Havalandırma: salon penceresinin açık kaldığı dönemler (bakım eylemi)
+    var acik = null, donem = [];
     bugun.forEach(function (x, i) {
       if (x.p > 0) { if (!acik) acik = { bas: x.z - x.p * 1000, sn: 0 }; acik.sn += x.p; acik.son = x.z; }
-      var bitti = acik && (!(x.p > 0) || i === bugun.length - 1);
-      if (bitti) {
-        var suruyor = x.p > 0 && i === bugun.length - 1 && s.pencere === 'acik';
-        if (acik.sn >= 300 || suruyor) olay.push({ t: acik.bas, s: acik.son, z: saat(acik.bas) + (suruyor ? '' : '–' + saat(acik.son)),
-          m: suruyor ? 'Salon penceresi açık; ev havalandırılıyor.' : 'Ev ' + sure(acik.sn / 60) + ' havalandırıldı.' });
-        acik = null;
-      }
+      if (acik && (!(x.p > 0) || i === bugun.length - 1)) { if (acik.sn >= 300) donem.push(acik); acik = null; }
     });
-    var hv = sayi(s.havalandirma_dk);
-    if (simdi >= gunBasi(simdi) + 12 * 3600000 && hv === 0 && canli) olay.push({ t: gunBasi(simdi) + 12 * 3600000, z: '12.00', m: 'Ev bugün henüz havalandırılmadı.' });
-
-    // Sıcaklık: 30 dakikada 1°'yi aşan ve sonraki iki ölçümde de süren değişim
-    var ts = bugun.filter(function (x) { return x.t !== null; });
-    for (var i = 6; i < ts.length - 2; i++) {
-      var a = ts[i - 6], b = ts[i], fark = b.t - a.t;
-      if (Math.abs(fark) > 1 && Math.abs(ts[i + 2].t - a.t) > 1 && b.z - a.z <= 35 * DK) {
-        olay.push({ t: a.z, s: b.z, z: saat(a.z) + '–' + saat(b.z), m: 'Köpek hizasında sıcaklık ' + derece(a.t, true) + ' iken ' + derece(b.t, true) + ' oldu.' });
-        i += 6;
-      }
+    var topDk = donem.reduce(function (t, d) { return t + d.sn / 60; }, 0);
+    var kez = ['', 'bir', 'iki', 'üç', 'dört', 'beş', 'altı'];
+    if (donem.length) {
+      olay.push({ t: donem[0].bas, z: donem.map(function (d) { return saat(d.bas); }).join(' · '),
+        m: (s.pencere === 'acik' ? 'Salon penceresi şu an açık; ev havalandırılıyor. ' : '') +
+           'Evin havasını tazelemek için salon penceresi bugün ' + (kez[donem.length] || donem.length) + ' kez açıldı; toplam ' + sure(topDk) + '.' });
+      ozet.push('tazelenen hava');
+    } else if (simdi >= gunBasi(simdi) + 12 * 3600000 && canli) {
+      olay.push({ t: gunBasi(simdi) + 12 * 3600000, z: '12.00', m: 'Ev bugün henüz havalandırılmadı.' });
     }
 
-    // İnce toz (holde): öncesindeki istikrarlı düzeye göre belirgin artış ve dönüş
-    var pm = r.filter(function (x) { return x.pm !== null; }), tozOlay = null;
-    for (var k = 6; k < pm.length; k++) {
-      if (pm[k].z < bas) continue;
-      var once = pm.slice(k - 6, k).map(function (x) { return x.pm; }).sort(function (a, b) { return a - b; })[3];
-      if (!tozOlay && pm[k].pm >= Math.max(once * 2, once + 10)) tozOlay = { bas: pm[k].z, taban: once, tepe: pm[k].pm };
-      else if (tozOlay && pm[k].pm > tozOlay.tepe) tozOlay.tepe = pm[k].pm;
-      else if (tozOlay && pm[k].pm <= tozOlay.taban + 3) {
-        if (tozOlay.tepe - tozOlay.taban >= TOZ_BELIRGIN) olay.push({ t: tozOlay.bas, s: pm[k].z, z: saat(tozOlay.bas), m: 'Holde havadaki ince toz arttı; ' + sure((pm[k].z - tozOlay.bas) / DK) + ' sonra önceki düzeyine indi.' });
-        tozOlay = null;
-      }
-    }
-    if (tozOlay && tozOlay.tepe - tozOlay.taban >= TOZ_BELIRGIN) olay.push({ t: tozOlay.bas, s: simdi, z: saat(tozOlay.bas), m: 'Holde havadaki ince toz arttı; henüz önceki düzeyine inmedi.' });
+    // Kesintiler (sakin bir dille, saatiyle)
+    bosluklar.forEach(function (b) { olay.push({ t: b[0], z: saat(b[0]) + ' – ' + saat(b[1]), m: 'Bu saatlerde evden ölçüm gelmedi.', kesinti: true }); });
 
-    // Kesintiler
-    bosluklar.forEach(function (b) { olay.push({ t: b[0], s: b[1], z: saat(b[0]) + '–' + saat(b[1]), m: 'Ölçüm yok; o saatlerde evin koşullarını bilmiyoruz.', kesinti: true }); });
-
-    // Değişmeyen uzun dönemler: olaylar arasındaki 2 saatten uzun, ölçümü tam aralıklar
-    var araliklar = olay.filter(function (e) { return e.z && e.s; }).map(function (e) { return [e.t, e.s]; }).sort(function (a, b) { return a[0] - b[0]; });
-    var imlec = bas, bitis = Math.min(simdi, alindi || simdi);
-    araliklar.concat([[bitis, bitis]]).forEach(function (ar) {
-      var u0 = imlec, u1 = Math.min(ar[0], bitis);
-      var olcum = bugun.filter(function (x) { return x.z > u0 && x.z <= u1; }).length;
-      if (u1 - u0 >= 2 * 3600000 && olcum >= (u1 - u0) / (5 * DK) * 0.9)
-        olay.push({ t: u0, s: u1, z: saat(u0) + '–' + saat(u1), m: 'Köpek hizasındaki sıcaklıkta, salon penceresinde ve holün havasında belirgin bir değişiklik olmadı.' });
-      imlec = Math.max(imlec, ar[1]);
-    });
     olay.sort(function (a, b) { return a.t - b.t; });
     // Akşam: hava kararınca köpekler üst kata çıkar; ölçümler alt katta (cümle Mehmet'in onayını bekliyor)
     var aksam = gb && Date.parse(gb + ':00+03:00');
@@ -175,6 +154,7 @@ h2{font-family:var(--display);font-weight:300;font-size:clamp(1.7rem,7.5vw,2.2re
       olay = olay.filter(function (e) { return e.t < aksam; });
       olay.push({ t: aksam, z: saat(aksam), m: 'Hava karardı. Akşamları köpekler üst katta uyur; ölçümler alt kattandır.' });
     }
+    $('ozet').textContent = ozet.length ? ozet[0].charAt(0).toUpperCase() + ozet[0].slice(1) + (ozet[1] ? ', ' + ozet.slice(1).join(', ') : '') + '.' : '';
 
     $('akis').replaceChildren.apply($('akis'), olay.map(function (e) {
       var li = document.createElement('li'); if (e.kesinti) li.className = 'kesinti';
