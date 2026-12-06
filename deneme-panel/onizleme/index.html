@@ -69,7 +69,7 @@ h2{font-family:var(--display);font-weight:300;font-size:clamp(1.7rem,7.5vw,2.2re
   <div class="serit-k" id="serit"></div>
   <p class="dun" id="dun"></p>
 
-  <div class="not">ÖNİZLEME · sitede yayında değil. Satırlar şu anki gerçek veriden kendiliğinden yazılıyor. Temizlik ve sessizlik satırları robot süpürge bağlanınca ve ses gözlemi bitince eklenecek. Akşam cümlesi onay bekliyor.</div>
+  <div class="not">ÖNİZLEME · sitede yayında değil. Satırlar şu anki gerçek veriden kendiliğinden yazılıyor. Temizlik ve sessizlik satırları robot süpürge bağlanınca ve ses gözlemi bitince eklenecek.</div>
 </main>
 
 <script>
@@ -148,11 +148,11 @@ h2{font-family:var(--display);font-weight:300;font-size:clamp(1.7rem,7.5vw,2.2re
     bosluklar.forEach(function (b) { olay.push({ t: b[0], z: saat(b[0]) + ' – ' + saat(b[1]), m: 'Bu saatlerde evden ölçüm gelmedi.', kesinti: true }); });
 
     olay.sort(function (a, b) { return a.t - b.t; });
-    // Akşam: hava kararınca köpekler üst kata çıkar; ölçümler alt katta (cümle Mehmet'in onayını bekliyor)
+    // Akşam: hava kararınca köpekler üst kata çıkar; ölçümler alt katta
     var aksam = gb && Date.parse(gb + ':00+03:00');
     if (aksam && simdi >= aksam) {
       olay = olay.filter(function (e) { return e.t < aksam; });
-      olay.push({ t: aksam, z: saat(aksam), m: 'Hava karardı. Akşamları köpekler üst katta uyur; ölçümler alt kattandır.' });
+      olay.push({ t: aksam, z: saat(aksam), m: 'Akşamları köpekler üst katta uyur. Bu saatten sonraki ölçümler alt kattandır.' });
     }
     $('ozet').textContent = ozet.length ? ozet[0].charAt(0).toUpperCase() + ozet[0].slice(1) + (ozet[1] ? ', ' + ozet.slice(1).join(', ') : '') + '.' : '';
 
