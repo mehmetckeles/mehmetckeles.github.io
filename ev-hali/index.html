@@ -176,8 +176,8 @@ h1{font-family:var(--display);font-weight:500;font-size:1.75rem;line-height:1.08
     $('saat').replaceChildren(saatCiz(r, bas, simdi, aksam, true, GUNSEC ? (AN ? [saatDk(simdi), GUNSEC.ad.toLocaleLowerCase('tr')] : [GUNSEC.ad, '']) : null, SES));
     var uc = hepsi.filter(function (q) { return q.t !== null && q.z >= simdi - 3 * SA && q.z <= simdi; }).map(function (q) { return q.t; });
     var sat = [];
-    if (GUNSEC && !AN) { var gt = r.filter(function (q) { return q.t !== null && q.z < aksam; }).map(function (q) { return q.t; }); if (gt.length) sat.push(['sic', 'Sıcaklık', 'gün boyu ' + Math.round(Math.min.apply(null, gt)) + '–' + Math.round(Math.max.apply(null, gt)) + '°', 'Tapo sensörü · salonda, köpeklerin bulunduğu yükseklikte']); }
-    else if (uc.length) sat.push(['sic', 'Sıcaklık', '3 saattir ' + Math.round(Math.min.apply(null, uc)) + '–' + Math.round(Math.max.apply(null, uc)) + '°', 'Tapo sensörü · salonda, köpeklerin bulunduğu yükseklikte']);
+    if (GUNSEC && !AN) { var gt = r.filter(function (q) { return q.t !== null && q.z < aksam; }).map(function (q) { return q.t; }); if (gt.length) sat.push(['sic', 'Sıcaklık', (function (a, b) { return a === b ? 'gün boyu ' + a + '°' : 'gün boyu ' + a + '–' + b + '°'; })(Math.round(Math.min.apply(null, gt)), Math.round(Math.max.apply(null, gt))), 'Tapo sensörü · salonda, köpeklerin bulunduğu yükseklikte']); }
+    else if (uc.length) sat.push(['sic', 'Sıcaklık', (function (a, b) { return a === b ? '3 saattir ' + a + '°' : '3 saattir ' + a + '–' + b + '°'; })(Math.round(Math.min.apply(null, uc)), Math.round(Math.max.apply(null, uc))), 'Tapo sensörü · salonda, köpeklerin bulunduğu yükseklikte']);
     var top = pen.reduce(function (x, y) { return x + y.ms; }, 0);
     sat.push(['hava', 'Hava', top ? (GUNSEC ? '' : 'bugün ') + kisa(top) + ' havalandırıldı' : 'henüz havalandırılmadı', 'Tapo pencere sensörü · SONOFF AirGuard (hol)']);
     if (SES) {
