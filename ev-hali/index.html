@@ -86,7 +86,7 @@ h1{font-family:var(--display);font-weight:500;font-size:1.75rem;line-height:1.08
   'use strict';
   var KAYNAK = 'https://evhali.cihatk.workers.dev';
   var TZ = 3 * 3600000, DK = 60000, SA = 3600000, NS = 'http://www.w3.org/2000/svg';
-  var R = { sic: '#CA9162', hava: '#599B89', muz: '#8380BE', tem: '#B49A39', ses: '#6D8CA6' };
+  var R = { sic: '#CA9162', hava: '#599B89', bah: '#7E9F4E', muz: '#8380BE', tem: '#B49A39', ses: '#6D8CA6' };
   var SES = null; // { ilk, son, donem: [{bas, son}] } — bugün /ozet'ten, geçmiş günler /gun'dan
   var $ = function (id) { return document.getElementById(id); };
   var zmn = function (v) { var t = Date.parse(v); return isFinite(t) ? t : null; };
@@ -116,28 +116,31 @@ h1{font-family:var(--display);font-weight:500;font-size:1.75rem;line-height:1.08
     return d;
   }
   // Bir günün saati (büyük ya da küçük)
-  function saatCiz(r, bas, simdi, aksam, buyuk, etiket, sesB) {
+  function saatCiz(r, bas, simdi, aksam, buyuk, etiket, sesB, bahB) {
     var W = 300, cx = 150, cy = 150, g = document.createElementNS(NS, 'svg'); g.setAttribute('viewBox', '-14 -8 328 316');
-    var son = Math.min(simdi, bas + 24 * SA), halka = { sic: 130, hava: 112, muz: 94, tem: 76, ses: 58 }, k = 12;
+    var son = Math.min(simdi, bas + 24 * SA), halka = { sic: 130, hava: 115, bah: 100, muz: 85, tem: 70, ses: 55 }, k = 10;
     // gece bölgesi: gün batımından ertesi 07.00'ye, arka planda sakin ton
     el(g, 'path', { d: 'M' + cx + ',' + cy + ' L' + (cx + 142 * Math.cos(aci(aksam, bas))) + ',' + (cy + 142 * Math.sin(aci(aksam, bas))) + ' A142,142 0 ' + ((bas + 24 * SA - aksam) > 12 * SA ? 1 : 0) + ' 1 ' + cx + ',' + (cy - 142) + ' Z', fill: 'var(--ink)', opacity: .035 });
     // zemin halkaları (henüz yaşanmamış / sakin)
     Object.keys(halka).forEach(function (h) { el(g, 'circle', { cx: cx, cy: cy, r: halka[h], fill: 'none', stroke: 'var(--rule)', 'stroke-width': k, opacity: .55 }); });
     // ölçülen zaman: sakin zemin
-    if (r.length) Object.keys(halka).forEach(function (h) { if (h === 'sic' || h === 'ses') return; el(g, 'path', { d: yay(cx, cy, halka[h], aci(r[0].z - 5 * DK, bas), aci(Math.min(son, r[r.length - 1].z), bas)), stroke: R[h], 'stroke-width': k, opacity: .16, fill: 'none' }); });
+    if (r.length) Object.keys(halka).forEach(function (h) { if (h === 'sic' || h === 'ses' || h === 'bah') return; el(g, 'path', { d: yay(cx, cy, halka[h], aci(r[0].z - 5 * DK, bas), aci(Math.min(son, r[r.length - 1].z), bas)), stroke: R[h], 'stroke-width': k, opacity: .16, fill: 'none' }); });
     // sıcaklık: tek bant, tonu sıcaklığa göre hafif değişir
     r.forEach(function (q) { if (q.t === null) return; var o = Math.max(.35, Math.min(1, .35 + (q.t - 17) / 8)); el(g, 'path', { d: yay(cx, cy, halka.sic, aci(q.z - 5 * DK, bas), aci(q.z, bas)), stroke: R.sic, 'stroke-width': k, opacity: o.toFixed(2), fill: 'none' }); });
     donemler(r, function (q) { return q.p > 0; }, function (q) { return q.z - q.p * 1000; }).forEach(function (d) { el(g, 'path', { d: yay(cx, cy, halka.hava, aci(d.bas, bas), aci(d.son, bas)), stroke: R.hava, 'stroke-width': k, fill: 'none' }); });
     donemler(r, function (q) { return q.m === 1; }).forEach(function (d) { el(g, 'path', { d: yay(cx, cy, halka.muz, aci(d.bas, bas), aci(d.son, bas)), stroke: R.muz, 'stroke-width': k, fill: 'none' }); });
     donemler(r, function (q) { return q.c === 1; }).forEach(function (d) { var a = aci((d.bas + d.son) / 2, bas); el(g, 'circle', { cx: cx + halka.tem * Math.cos(a), cy: cy + halka.tem * Math.sin(a), r: 6.5, fill: R.tem }); });
+    // bahçe: kapının açıldığı her bahçe partisi kısa, yuvarlak uçlu bir iz (en az ~12 dakikalık boyda görünür)
+    if (bahB && r.length) el(g, 'path', { d: yay(cx, cy, halka.bah, aci(r[0].z - 5 * DK, bas), aci(Math.min(son, r[r.length - 1].z), bas)), stroke: R.bah, 'stroke-width': k, opacity: .16, fill: 'none' });
+    (bahB || []).forEach(function (d) { if (d.bas > son) return; var o = (d.bas + Math.min(son, d.son)) / 2, y = Math.max(12 * DK, Math.min(son, d.son) - d.bas) / 2; el(g, 'path', { d: yay(cx, cy, halka.bah, aci(o - y + 4 * DK, bas), aci(o + y - 4 * DK, bas)), stroke: R.bah, 'stroke-width': k, 'stroke-linecap': 'round', fill: 'none' }); });
     // ses: sakin zemin + hareketlendiği zamanlar
     if (sesB) { el(g, 'path', { d: yay(cx, cy, halka.ses, aci(sesB.ilk, bas), aci(Math.min(son, sesB.son), bas)), stroke: R.ses, 'stroke-width': k, opacity: .16, fill: 'none' }); sesB.donem.forEach(function (d) { if (d.bas > son) return; el(g, 'path', { d: yay(cx, cy, halka.ses, aci(d.bas, bas), aci(Math.min(son, d.son), bas)), stroke: R.ses, 'stroke-width': k, fill: 'none' }); }); }
     // 07.00 işareti ve şimdi ibresi
-    el(g, 'line', { x1: cx, y1: cy - 140, x2: cx, y2: cy - 52, stroke: 'var(--ink)', 'stroke-width': 1, opacity: .35 });
+    el(g, 'line', { x1: cx, y1: cy - 140, x2: cx, y2: cy - 48, stroke: 'var(--ink)', 'stroke-width': 1, opacity: .35 });
     if (buyuk) {
       [['07', bas], ['13', bas + 6 * SA], ['19', bas + 12 * SA], ['01', bas + 18 * SA]].forEach(function (s) { var a = aci(s[1], bas); el(g, 'text', { x: cx + 146 * Math.cos(a), y: cy + 146 * Math.sin(a) + 3, 'text-anchor': 'middle', 'font-size': 9 }, s[0]); });
-      [['sıcaklık', 'sic'], ['hava', 'hava'], ['müzik', 'muz'], ['temizlik', 'tem'], ['ses', 'ses']].forEach(function (s) { el(g, 'text', { x: cx - 6, y: cy - halka[s[1]] + 3, 'text-anchor': 'end', 'font-size': 8, style: 'fill:var(--ink);opacity:.62' }, s[0]); });
-      if (simdi < bas + 24 * SA && !(etiket && !etiket[1])) { var a = aci(simdi, bas); el(g, 'line', { x1: cx + 60 * Math.cos(a), y1: cy + 60 * Math.sin(a), x2: cx + 140 * Math.cos(a), y2: cy + 140 * Math.sin(a), stroke: 'var(--ink)', 'stroke-width': 1.4, 'stroke-linecap': 'round' }); el(g, 'circle', { cx: cx + 140 * Math.cos(a), cy: cy + 140 * Math.sin(a), r: 3, fill: 'var(--ink)' }); }
+      [['sıcaklık', 'sic'], ['hava', 'hava'], ['bahçe', 'bah'], ['müzik', 'muz'], ['temizlik', 'tem'], ['ses', 'ses']].forEach(function (s) { el(g, 'text', { x: cx - 6, y: cy - halka[s[1]] + 3, 'text-anchor': 'end', 'font-size': 8, style: 'fill:var(--ink);opacity:.62' }, s[0]); });
+      if (simdi < bas + 24 * SA && !(etiket && !etiket[1])) { var a = aci(simdi, bas); el(g, 'line', { x1: cx + 48 * Math.cos(a), y1: cy + 48 * Math.sin(a), x2: cx + 140 * Math.cos(a), y2: cy + 140 * Math.sin(a), stroke: 'var(--ink)', 'stroke-width': 1.4, 'stroke-linecap': 'round' }); el(g, 'circle', { cx: cx + 140 * Math.cos(a), cy: cy + 140 * Math.sin(a), r: 3, fill: 'var(--ink)' }); }
       el(g, 'text', { x: cx, y: cy + 7, 'text-anchor': 'middle', 'font-size': 24, style: 'fill:var(--ink);font-family:var(--display)' }, etiket && etiket[0] ? etiket[0] : saatDk(simdi));
       el(g, 'text', { x: cx, y: cy + 22, 'text-anchor': 'middle', 'font-size': 8 }, etiket ? etiket[1] : 'bugün');
     }
@@ -163,6 +166,16 @@ h1{font-family:var(--display);font-weight:500;font-size:1.75rem;line-height:1.08
     donem = donem.filter(function (d) { return d.son - d.bas >= 4 * DK; });
     return { ilk: dkS[0][0] - DK, son: dkS[dkS.length - 1][0], donem: donem, taban: taban };
   }
+  // Bahçe partisi: bahçe kapısı açıkken parti sürer, kapanınca biter (Mehmet çıkarken açar, dönünce kapatır).
+  // Birkaç dakika arayla art arda açılışlar tek parti sayılır.
+  function bahceHesap(olaylar, bas, son) {
+    var o = (olaylar || []).map(function (x) { return [zmn(x.z), x.s]; }).filter(function (x) { return x[0] !== null; }).sort(function (a, b) { return a[0] - b[0]; });
+    var acik = [], b = null;
+    o.forEach(function (x) { if (x[1] === 1 && b === null) b = x[0]; else if (x[1] === 0 && b !== null) { acik.push([b, x[0]]); b = null; } });
+    if (b !== null) acik.push([b, Math.max(b + 2 * DK, Math.min(son, Date.now()))]);
+    var p = []; acik.filter(function (a) { return a[1] > bas && a[0] <= son; }).forEach(function (a) { var d = p[p.length - 1]; if (d && a[0] - d.son <= 5 * DK) d.son = Math.max(d.son, a[1]); else p.push({ bas: a[0], son: a[1] }); });
+    return p;
+  }
   var VERI = null, AN = null, GUNSEC = null;
   function yaz(o) {
     if (o !== undefined) VERI = o; o = VERI;
@@ -176,14 +189,17 @@ h1{font-family:var(--display);font-weight:500;font-size:1.75rem;line-height:1.08
     var pen = donemler(r, function (q) { return q.p > 0; }, function (q) { return q.z - q.p * 1000; }), muz = donemler(r, function (q) { return q.m === 1; }), tem = donemler(r, function (q) { return q.c === 1; });
     var sonM = muz.length ? muz[muz.length - 1] : null;
     SES = sesHesap(GUNSEC ? GUNSEC.ses : (o && o.ses), hepsi, bas, simdi);
-    $('lede').textContent = (AN || GUNSEC) ? (GUNSEC && !AN ? GUNSEC.ad + ' evde böyle geçti.' : saatDk(simdi) + ' itibarıyla ev böyleydi.') : !canli ? 'Şu an evden ölçüm gelmiyor.' : s.klima_yatak === 'acik' ? 'Ev uykuya geçti.' : s.tv_ust === 'acik' ? 'Üst katta film saati; köpekler de orada.' : s.klima_ust === 'acik' ? 'Ev üst katta toplandı.' : s.projektor === 'acik' ? 'Alt katta sinema saati.' : simdi >= aksam ? (hepsi.some(function (q) { return q.z >= aksam && (q.tv === 1 || q.ku === 1 || q.ky === 1); }) ? 'Ev uykuya geçti.' : 'Akşam oldu, köpekler üst katta.') : s.pencere === 'acik' ? 'Ev şu an havalandırılıyor.' : s.muzik === 'caliyor' ? 'Evde müzik çalıyor.' : (SES && SES.donem.some(function (d) { return gercek - d.son <= 5 * DK; })) ? 'Ev şu an hareketli.' : (sonM && simdi - sonM.son > 30 * DK ? 'Evde sessiz saat.' : 'Evde gün sakin ilerliyor.');
-    $('saat').replaceChildren(saatCiz(r, bas, simdi, aksam, true, GUNSEC ? (AN ? [saatDk(simdi), GUNSEC.ad.toLocaleLowerCase('tr')] : [GUNSEC.ad, '']) : null, SES));
+    var BAH = bahceHesap(GUNSEC ? GUNSEC.bahce : (o && o.bahce), bas, simdi);
+    $('lede').textContent = (AN || GUNSEC) ? (GUNSEC && !AN ? GUNSEC.ad + ' evde böyle geçti.' : saatDk(simdi) + ' itibarıyla ev böyleydi.') : !canli ? 'Şu an evden ölçüm gelmiyor.' : s.klima_yatak === 'acik' ? 'Ev uykuya geçti.' : s.tv_ust === 'acik' ? 'Üst katta film saati; köpekler de orada.' : s.klima_ust === 'acik' ? 'Ev üst katta toplandı.' : s.projektor === 'acik' ? 'Alt katta sinema saati.' : BAH.some(function (d) { return gercek - d.son <= 10 * DK; }) ? 'Bahçe partisi zamanı.' : simdi >= aksam ? (hepsi.some(function (q) { return q.z >= aksam && (q.tv === 1 || q.ku === 1 || q.ky === 1); }) ? 'Ev uykuya geçti.' : 'Akşam oldu, köpekler üst katta.') : s.pencere === 'acik' ? 'Ev şu an havalandırılıyor.' : s.muzik === 'caliyor' ? 'Evde müzik çalıyor.' : (SES && SES.donem.some(function (d) { return gercek - d.son <= 5 * DK; })) ? 'Ev şu an hareketli.' : (sonM && simdi - sonM.son > 30 * DK ? 'Evde sessiz saat.' : 'Evde gün sakin ilerliyor.');
+    $('saat').replaceChildren(saatCiz(r, bas, simdi, aksam, true, GUNSEC ? (AN ? [saatDk(simdi), GUNSEC.ad.toLocaleLowerCase('tr')] : [GUNSEC.ad, '']) : null, SES, BAH));
     var uc = hepsi.filter(function (q) { return q.t !== null && q.z >= simdi - 3 * SA && q.z <= simdi; }).map(function (q) { return q.t; });
     var sat = [];
     if (GUNSEC && !AN) { var gt = r.filter(function (q) { return q.t !== null && q.z < aksam; }).map(function (q) { return q.t; }); if (gt.length) sat.push(['sic', 'Sıcaklık', (function (a, b) { return a === b ? 'gün boyu ' + a + '°' : 'gün boyu ' + a + '–' + b + '°'; })(Math.round(Math.min.apply(null, gt)), Math.round(Math.max.apply(null, gt))), 'Tapo sensörü · salonda, köpeklerin bulunduğu yükseklikte']); }
     else if (uc.length) sat.push(['sic', 'Sıcaklık', (function (a, b) { return a === b ? '3 saattir ' + a + '°' : '3 saattir ' + a + '–' + b + '°'; })(Math.round(Math.min.apply(null, uc)), Math.round(Math.max.apply(null, uc))), 'Tapo sensörü · salonda, köpeklerin bulunduğu yükseklikte']);
     var top = pen.reduce(function (x, y) { return x + y.ms; }, 0);
     sat.push(['hava', 'Hava', top ? (GUNSEC ? '' : 'bugün ') + kisa(top) + ' havalandırıldı' : 'henüz havalandırılmadı', 'Tapo pencere sensörü · SONOFF AirGuard (hol)']);
+    var bKac = BAH.filter(function (d) { return d.bas <= simdi; }).length, bSay = ['', 'bir', 'iki', 'üç', 'dört', 'beş', 'altı', 'yedi', 'sekiz', 'dokuz', 'on'];
+    if (bKac) sat.push(['bah', 'Bahçe', (GUNSEC ? '' : 'bugün ') + (bSay[bKac] || bKac) + ' kez bahçe partisi', 'Tapo kapı sensörü · bahçe kapısı; kapı açıkken parti sürer, kapanınca biter']);
     if (SES) {
       var simdiHar = SES.donem.some(function (d) { return simdi >= d.bas && simdi <= d.son + 5 * DK; }), kac = SES.donem.filter(function (d) { return d.bas <= simdi; }).length;
       var sayilar = ['', 'bir', 'iki', 'üç', 'dört', 'beş', 'altı'];
@@ -210,17 +226,17 @@ h1{font-family:var(--display);font-weight:500;font-size:1.75rem;line-height:1.08
       var btn = document.createElement('button'); btn.className = 'gun' + (b === seciliBas ? ' secili' : '');
       var rr = (i === 0 ? ((VERI && VERI.satirlar) || []) : v).map(function (x) { return { z: zmn(x.z), t: sayi(x.t), p: sayi(x.p) || 0, m: sayi(x.m), c: sayi(x.c) }; }).filter(function (q) { return q.z > b && q.z <= b + 24 * SA; });
       var son = i === 0 ? Date.now() : b + 24 * SA;
-      btn.appendChild(saatCiz(rr, b, son, gunBatimi(b + 12 * SA), false, null, sesHesap(i === 0 ? (VERI && VERI.ses) : gk.ses, rr, b, son)));
+      btn.appendChild(saatCiz(rr, b, son, gunBatimi(b + 12 * SA), false, null, sesHesap(i === 0 ? (VERI && VERI.ses) : gk.ses, rr, b, son), bahceHesap(i === 0 ? (VERI && VERI.bahce) : gk.bahce, b, son)));
       var d = new Date(b + TZ), ad = i === 0 ? 'Bugün' : i === 1 ? 'Dün' : gunAdlari[d.getUTCDay()];
       btn.insertAdjacentHTML('beforeend', '<span>' + ad.toLocaleUpperCase('tr') + '</span>');
-      btn.onclick = function () { AN = null; GUNSEC = i === 0 ? null : { bas: b, satirlar: v, ses: gk.ses, ad: ad }; yaz(); };
+      btn.onclick = function () { AN = null; GUNSEC = i === 0 ? null : { bas: b, satirlar: v, ses: gk.ses, bahce: gk.bahce, ad: ad }; yaz(); };
       gc.appendChild(btn);
     })(i);
   }
   function gecmisYukle() {
     var bugunBas = gunBasi(Date.now());
     for (var i = 1; i < 7; i++) (function (k) {
-      fetch(KAYNAK + '/gun?g=' + k, { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) { GUNLER[k] = { satirlar: (j && j.satirlar) || [], ses: (j && j.ses) || [] }; gecmisCiz(GUNSEC ? GUNSEC.bas : bugunBas); }).catch(function () {});
+      fetch(KAYNAK + '/gun?g=' + k, { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) { GUNLER[k] = { satirlar: (j && j.satirlar) || [], ses: (j && j.ses) || [], bahce: (j && j.bahce) || [] }; gecmisCiz(GUNSEC ? GUNSEC.bas : bugunBas); }).catch(function () {});
     })(gunAnahtar(bugunBas - i * 24 * SA + 2 * SA));
   }
   // İbreyi parmakla geriye çekmek (kap bir kez dinlenir; saat her çizimde yenilenir)
