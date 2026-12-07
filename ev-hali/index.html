@@ -86,7 +86,8 @@ h1{font-family:var(--display);font-weight:500;font-size:1.75rem;line-height:1.08
   'use strict';
   var KAYNAK = 'https://evhali.cihatk.workers.dev';
   var TZ = 3 * 3600000, DK = 60000, SA = 3600000, NS = 'http://www.w3.org/2000/svg';
-  var R = { sic: '#CA9162', hava: '#599B89', muz: '#8380BE', tem: '#B49A39' };
+  var R = { sic: '#CA9162', hava: '#599B89', muz: '#8380BE', tem: '#B49A39', ses: '#6D8CA6' };
+  var SES = null; // { ilk, son, donem: [{bas, son}] } — yalnızca bugün (dakikalık seviye son 24 saatte)
   var $ = function (id) { return document.getElementById(id); };
   var zmn = function (v) { var t = Date.parse(v); return isFinite(t) ? t : null; };
   var sayi = function (v) { return typeof v === 'number' && isFinite(v) ? v : null; };
@@ -115,28 +116,30 @@ h1{font-family:var(--display);font-weight:500;font-size:1.75rem;line-height:1.08
     return d;
   }
   // Bir günün saati (büyük ya da küçük)
-  function saatCiz(r, bas, simdi, aksam, buyuk, etiket) {
+  function saatCiz(r, bas, simdi, aksam, buyuk, etiket, sesB) {
     var W = 300, cx = 150, cy = 150, g = document.createElementNS(NS, 'svg'); g.setAttribute('viewBox', '-14 -8 328 316');
-    var son = Math.min(simdi, bas + 24 * SA), halka = { sic: 130, hava: 112, muz: 94, tem: 76 }, k = 12;
+    var son = Math.min(simdi, bas + 24 * SA), halka = { sic: 130, hava: 112, muz: 94, tem: 76, ses: 58 }, k = 12;
     // gece bölgesi: gün batımından ertesi 07.00'ye, arka planda sakin ton
     el(g, 'path', { d: 'M' + cx + ',' + cy + ' L' + (cx + 142 * Math.cos(aci(aksam, bas))) + ',' + (cy + 142 * Math.sin(aci(aksam, bas))) + ' A142,142 0 ' + ((bas + 24 * SA - aksam) > 12 * SA ? 1 : 0) + ' 1 ' + cx + ',' + (cy - 142) + ' Z', fill: 'var(--ink)', opacity: .035 });
     // zemin halkaları (henüz yaşanmamış / sakin)
     Object.keys(halka).forEach(function (h) { el(g, 'circle', { cx: cx, cy: cy, r: halka[h], fill: 'none', stroke: 'var(--rule)', 'stroke-width': k, opacity: .55 }); });
     // ölçülen zaman: sakin zemin
-    if (r.length) Object.keys(halka).forEach(function (h) { if (h === 'sic') return; el(g, 'path', { d: yay(cx, cy, halka[h], aci(r[0].z - 5 * DK, bas), aci(Math.min(son, r[r.length - 1].z), bas)), stroke: R[h], 'stroke-width': k, opacity: .16, fill: 'none' }); });
+    if (r.length) Object.keys(halka).forEach(function (h) { if (h === 'sic' || h === 'ses') return; el(g, 'path', { d: yay(cx, cy, halka[h], aci(r[0].z - 5 * DK, bas), aci(Math.min(son, r[r.length - 1].z), bas)), stroke: R[h], 'stroke-width': k, opacity: .16, fill: 'none' }); });
     // sıcaklık: tek bant, tonu sıcaklığa göre hafif değişir
     r.forEach(function (q) { if (q.t === null) return; var o = Math.max(.35, Math.min(1, .35 + (q.t - 17) / 8)); el(g, 'path', { d: yay(cx, cy, halka.sic, aci(q.z - 5 * DK, bas), aci(q.z, bas)), stroke: R.sic, 'stroke-width': k, opacity: o.toFixed(2), fill: 'none' }); });
     donemler(r, function (q) { return q.p > 0; }, function (q) { return q.z - q.p * 1000; }).forEach(function (d) { el(g, 'path', { d: yay(cx, cy, halka.hava, aci(d.bas, bas), aci(d.son, bas)), stroke: R.hava, 'stroke-width': k, fill: 'none' }); });
     donemler(r, function (q) { return q.m === 1; }).forEach(function (d) { el(g, 'path', { d: yay(cx, cy, halka.muz, aci(d.bas, bas), aci(d.son, bas)), stroke: R.muz, 'stroke-width': k, fill: 'none' }); });
     donemler(r, function (q) { return q.c === 1; }).forEach(function (d) { var a = aci((d.bas + d.son) / 2, bas); el(g, 'circle', { cx: cx + halka.tem * Math.cos(a), cy: cy + halka.tem * Math.sin(a), r: 6.5, fill: R.tem }); });
+    // ses: sakin zemin + hareketlendiği zamanlar
+    if (sesB) { el(g, 'path', { d: yay(cx, cy, halka.ses, aci(sesB.ilk, bas), aci(Math.min(son, sesB.son), bas)), stroke: R.ses, 'stroke-width': k, opacity: .16, fill: 'none' }); sesB.donem.forEach(function (d) { if (d.bas > son) return; el(g, 'path', { d: yay(cx, cy, halka.ses, aci(d.bas, bas), aci(Math.min(son, d.son), bas)), stroke: R.ses, 'stroke-width': k, fill: 'none' }); }); }
     // 07.00 işareti ve şimdi ibresi
-    el(g, 'line', { x1: cx, y1: cy - 140, x2: cx, y2: cy - 70, stroke: 'var(--ink)', 'stroke-width': 1, opacity: .35 });
+    el(g, 'line', { x1: cx, y1: cy - 140, x2: cx, y2: cy - 52, stroke: 'var(--ink)', 'stroke-width': 1, opacity: .35 });
     if (buyuk) {
       [['07', bas], ['13', bas + 6 * SA], ['19', bas + 12 * SA], ['01', bas + 18 * SA]].forEach(function (s) { var a = aci(s[1], bas); el(g, 'text', { x: cx + 146 * Math.cos(a), y: cy + 146 * Math.sin(a) + 3, 'text-anchor': 'middle', 'font-size': 9 }, s[0]); });
-      [['sıcaklık', 'sic'], ['hava', 'hava'], ['müzik', 'muz'], ['temizlik', 'tem']].forEach(function (s) { el(g, 'text', { x: cx - 6, y: cy - halka[s[1]] + 3, 'text-anchor': 'end', 'font-size': 8, style: 'fill:var(--ink);opacity:.62' }, s[0]); });
+      [['sıcaklık', 'sic'], ['hava', 'hava'], ['müzik', 'muz'], ['temizlik', 'tem'], ['ses', 'ses']].forEach(function (s) { el(g, 'text', { x: cx - 6, y: cy - halka[s[1]] + 3, 'text-anchor': 'end', 'font-size': 8, style: 'fill:var(--ink);opacity:.62' }, s[0]); });
       if (simdi < bas + 24 * SA && !(etiket && !etiket[1])) { var a = aci(simdi, bas); el(g, 'line', { x1: cx + 60 * Math.cos(a), y1: cy + 60 * Math.sin(a), x2: cx + 140 * Math.cos(a), y2: cy + 140 * Math.sin(a), stroke: 'var(--ink)', 'stroke-width': 1.4, 'stroke-linecap': 'round' }); el(g, 'circle', { cx: cx + 140 * Math.cos(a), cy: cy + 140 * Math.sin(a), r: 3, fill: 'var(--ink)' }); }
-      el(g, 'text', { x: cx, y: cy + 8, 'text-anchor': 'middle', 'font-size': 30, style: 'fill:var(--ink);font-family:var(--display)' }, etiket && etiket[0] ? etiket[0] : saatDk(simdi));
-      el(g, 'text', { x: cx, y: cy + 26, 'text-anchor': 'middle', 'font-size': 9 }, etiket ? etiket[1] : 'bugün');
+      el(g, 'text', { x: cx, y: cy + 7, 'text-anchor': 'middle', 'font-size': 24, style: 'fill:var(--ink);font-family:var(--display)' }, etiket && etiket[0] ? etiket[0] : saatDk(simdi));
+      el(g, 'text', { x: cx, y: cy + 22, 'text-anchor': 'middle', 'font-size': 8 }, etiket ? etiket[1] : 'bugün');
     }
     return g;
   }
@@ -154,14 +157,34 @@ h1{font-family:var(--display);font-weight:500;font-size:1.75rem;line-height:1.08
     $('ust').textContent = canli ? 'Canlı · son ölçüm ' + saatDk(alindi) : 'Şu an ölçüm gelmiyor';
     var pen = donemler(r, function (q) { return q.p > 0; }, function (q) { return q.z - q.p * 1000; }), muz = donemler(r, function (q) { return q.m === 1; }), tem = donemler(r, function (q) { return q.c === 1; });
     var sonM = muz.length ? muz[muz.length - 1] : null;
-    $('lede').textContent = (AN || GUNSEC) ? (GUNSEC && !AN ? GUNSEC.ad + ' evde böyle geçti.' : saatDk(simdi) + ' itibarıyla ev böyleydi.') : !canli ? 'Şu an evden ölçüm gelmiyor.' : simdi >= aksam ? 'Akşam oldu, köpekler üst katta.' : s.pencere === 'acik' ? 'Ev şu an havalandırılıyor.' : s.muzik === 'caliyor' ? 'Evde müzik çalıyor.' : (sonM && simdi - sonM.son > 30 * DK ? 'Evde sessiz saat.' : 'Evde gün sakin ilerliyor.');
-    $('saat').replaceChildren(saatCiz(r, bas, simdi, aksam, true, GUNSEC ? (AN ? [saatDk(simdi), GUNSEC.ad.toLocaleLowerCase('tr')] : [GUNSEC.ad, '']) : null));
+    // Ses: dakikalık seviyeden 'hareketli' dönemler (müzik çalarken sayılmaz). Taban = günün sessiz %10'u.
+    SES = null;
+    if (!GUNSEC) {
+      var dkS = ((o && o.ses) || []).map(function (d) { return [zmn(d.z), sayi(d.v)]; }).filter(function (d) { return d[0] !== null && d[1] !== null && d[0] > bas && d[0] <= simdi; });
+      var muzikte = function (t) { return hepsi.some(function (q) { return q.m === 1 && t <= q.z && t > q.z - 5 * DK; }); };
+      var temiz = dkS.filter(function (d) { return !muzikte(d[0]); });
+      if (temiz.length >= 20) {
+        var sirali = temiz.map(function (d) { return d[1]; }).sort(function (a, b) { return a - b; }), taban = sirali[Math.floor(sirali.length * .1)];
+        var yuk = temiz.filter(function (d) { return d[1] >= taban + 7; }).map(function (d) { return d[0]; });
+        var isaret = yuk.filter(function (t) { return yuk.filter(function (u) { return Math.abs(u - t) <= 3 * DK; }).length >= 3; });
+        var donem = []; isaret.forEach(function (t) { var d = donem[donem.length - 1]; if (d && t - d.son <= 6 * DK) d.son = t; else donem.push({ bas: t - DK, son: t }); });
+        donem = donem.filter(function (d) { return d.son - d.bas >= 4 * DK; });
+        SES = { ilk: dkS[0][0] - DK, son: dkS[dkS.length - 1][0], donem: donem, taban: taban };
+      }
+    }
+    $('lede').textContent = (AN || GUNSEC) ? (GUNSEC && !AN ? GUNSEC.ad + ' evde böyle geçti.' : saatDk(simdi) + ' itibarıyla ev böyleydi.') : !canli ? 'Şu an evden ölçüm gelmiyor.' : simdi >= aksam ? 'Akşam oldu, köpekler üst katta.' : s.pencere === 'acik' ? 'Ev şu an havalandırılıyor.' : s.muzik === 'caliyor' ? 'Evde müzik çalıyor.' : (SES && SES.donem.some(function (d) { return gercek - d.son <= 5 * DK; })) ? 'Ev şu an hareketli.' : (sonM && simdi - sonM.son > 30 * DK ? 'Evde sessiz saat.' : 'Evde gün sakin ilerliyor.');
+    $('saat').replaceChildren(saatCiz(r, bas, simdi, aksam, true, GUNSEC ? (AN ? [saatDk(simdi), GUNSEC.ad.toLocaleLowerCase('tr')] : [GUNSEC.ad, '']) : null, SES));
     var uc = hepsi.filter(function (q) { return q.t !== null && q.z >= simdi - 3 * SA && q.z <= simdi; }).map(function (q) { return q.t; });
     var sat = [];
     if (GUNSEC && !AN) { var gt = r.filter(function (q) { return q.t !== null && q.z < aksam; }).map(function (q) { return q.t; }); if (gt.length) sat.push(['sic', 'Sıcaklık', 'gün boyu ' + Math.round(Math.min.apply(null, gt)) + '–' + Math.round(Math.max.apply(null, gt)) + '°', 'Tapo sensörü · salonda, köpeklerin bulunduğu yükseklikte']); }
     else if (uc.length) sat.push(['sic', 'Sıcaklık', '3 saattir ' + Math.round(Math.min.apply(null, uc)) + '–' + Math.round(Math.max.apply(null, uc)) + '°', 'Tapo sensörü · salonda, köpeklerin bulunduğu yükseklikte']);
     var top = pen.reduce(function (x, y) { return x + y.ms; }, 0);
     sat.push(['hava', 'Hava', top ? (GUNSEC ? '' : 'bugün ') + kisa(top) + ' havalandırıldı' : 'henüz havalandırılmadı', 'Tapo pencere sensörü · SONOFF AirGuard (hol)']);
+    if (SES) {
+      var simdiHar = SES.donem.some(function (d) { return simdi >= d.bas && simdi <= d.son + 5 * DK; }), kac = SES.donem.filter(function (d) { return d.bas <= simdi; }).length;
+      var sayilar = ['', 'bir', 'iki', 'üç', 'dört', 'beş', 'altı'];
+      sat.push(['ses', 'Ses', (simdiHar ? (AN ? 'hareketliydi' : 'şu an hareketli') : (AN ? 'sakindi' : 'şu an sakin')) + (kac ? ' · bugün ' + (sayilar[kac] || kac) + ' kez hareketlendi' : ''), 'Salondaki mikrofon sesin seviyesini ölçer; ses kaydedilmez. Evin sessiz hâlinin belirgin üstüne çıkıp birkaç dakika süren sesler “hareketli” sayılır; müzik çalarken sayılmaz.']);
+    }
     var anS = (AN || GUNSEC) ? (r.length ? { muzik: r[r.length - 1].m === 1 ? 'caliyor' : 'durdu' } : {}) : s;
     if (anS.muzik === 'caliyor' || anS.muzik === 'durdu') sat.push(['muz', 'Müzik', anS.muzik === 'caliyor' ? ((AN || GUNSEC) ? 'çalıyordu' : 'şu an çalıyor') : 'sessiz saat', (anS.muzik === 'caliyor' && !(AN || GUNSEC) && s.parca ? s.parca + ' · ' : '') + 'Spotify']);
     var tt = tem.reduce(function (x, y) { return x + y.ms; }, 0);
