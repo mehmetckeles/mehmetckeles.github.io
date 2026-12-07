@@ -145,10 +145,11 @@ h1{font-family:var(--display);font-weight:500;font-size:1.75rem;line-height:1.08
   }
   function gunBasi(t) { var d = new Date(t + TZ); d.setUTCHours(7, 0, 0, 0); var b = d.getTime() - TZ; return b > t ? b - 24 * SA : b; }
 
-  // Ses: dakikalık seviyeden 'hareketli' dönemler. Müzik çalarken sayılmaz.
+  // Ses: dakikalık seviyeden 'hareketli' dönemler. Müzik çalarken seviye değil, ani tepeler sayılır
+  // (en yüksek saniye arka planın 20 dB üstü: koşturma, oyun; müzik böyle tepe bırakmaz).
   // Taban = gündüzün (07.00–gün batımı) en sessiz %10'u; gece tabana katılmaz, yoksa gün boyu 'hareketli' görünür.
   function sesHesap(liste, hepsi, bas, simdi) {
-    var dkS = (liste || []).map(function (d) { return [zmn(d.z), sayi(d.v)]; }).filter(function (d) { return d[0] !== null && d[1] !== null && d[0] > bas && d[0] <= simdi; });
+    var dkS = (liste || []).map(function (d) { return [zmn(d.z), sayi(d.v), sayi(d.e), sayi(d.a)]; }).filter(function (d) { return d[0] !== null && d[1] !== null && d[0] > bas && d[0] <= simdi; });
     if (!dkS.length) return null;
     var disari = function (t) { return hepsi.some(function (q) { return q.m === 1 && t <= q.z && t > q.z - 5 * DK; }); };
     var temiz = dkS.filter(function (d) { return !disari(d[0]); });
@@ -156,7 +157,7 @@ h1{font-family:var(--display);font-weight:500;font-size:1.75rem;line-height:1.08
     var orn = gunduz.length >= 20 ? gunduz : temiz;
     if (orn.length < 20) return null;
     var sirali = orn.map(function (d) { return d[1]; }).sort(function (a, b) { return a - b; }), taban = sirali[Math.floor(sirali.length * .1)];
-    var yuk = temiz.filter(function (d) { return d[1] >= taban + 7; }).map(function (d) { return d[0]; });
+    var yuk = dkS.filter(function (d) { return disari(d[0]) ? (d[2] !== null && d[3] !== null && d[2] - d[3] >= 20) : d[1] >= taban + 7; }).map(function (d) { return d[0]; });
     var isaret = yuk.filter(function (t) { return yuk.filter(function (u) { return Math.abs(u - t) <= 3 * DK; }).length >= 3; });
     var donem = []; isaret.forEach(function (t) { var d = donem[donem.length - 1]; if (d && t - d.son <= 6 * DK) d.son = t; else donem.push({ bas: t - DK, son: t }); });
     donem = donem.filter(function (d) { return d.son - d.bas >= 4 * DK; });
@@ -174,7 +175,6 @@ h1{font-family:var(--display);font-weight:500;font-size:1.75rem;line-height:1.08
     $('ust').textContent = canli ? 'Canlı · son ölçüm ' + saatDk(alindi) : 'Şu an ölçüm gelmiyor';
     var pen = donemler(r, function (q) { return q.p > 0; }, function (q) { return q.z - q.p * 1000; }), muz = donemler(r, function (q) { return q.m === 1; }), tem = donemler(r, function (q) { return q.c === 1; });
     var sonM = muz.length ? muz[muz.length - 1] : null;
-    // Ses: dakikalık seviyeden 'hareketli' dönemler (müzik çalarken sayılmaz). Taban = günün sessiz %10'u.
     SES = sesHesap(GUNSEC ? GUNSEC.ses : (o && o.ses), hepsi, bas, simdi);
     $('lede').textContent = (AN || GUNSEC) ? (GUNSEC && !AN ? GUNSEC.ad + ' evde böyle geçti.' : saatDk(simdi) + ' itibarıyla ev böyleydi.') : !canli ? 'Şu an evden ölçüm gelmiyor.' : simdi >= aksam ? 'Akşam oldu, köpekler üst katta.' : s.pencere === 'acik' ? 'Ev şu an havalandırılıyor.' : s.muzik === 'caliyor' ? 'Evde müzik çalıyor.' : (SES && SES.donem.some(function (d) { return gercek - d.son <= 5 * DK; })) ? 'Ev şu an hareketli.' : (sonM && simdi - sonM.son > 30 * DK ? 'Evde sessiz saat.' : 'Evde gün sakin ilerliyor.');
     $('saat').replaceChildren(saatCiz(r, bas, simdi, aksam, true, GUNSEC ? (AN ? [saatDk(simdi), GUNSEC.ad.toLocaleLowerCase('tr')] : [GUNSEC.ad, '']) : null, SES));
@@ -188,7 +188,7 @@ h1{font-family:var(--display);font-weight:500;font-size:1.75rem;line-height:1.08
       var simdiHar = SES.donem.some(function (d) { return simdi >= d.bas && simdi <= d.son + 5 * DK; }), kac = SES.donem.filter(function (d) { return d.bas <= simdi; }).length;
       var sayilar = ['', 'bir', 'iki', 'üç', 'dört', 'beş', 'altı'];
       var kez = kac ? (sayilar[kac] || kac) + ' kez hareketlendi' : '';
-      sat.push(['ses', 'Ses', (GUNSEC && !AN) ? (kez ? 'gün içinde ' + kez : 'gün boyu sakin') : (simdiHar ? (AN ? 'hareketliydi' : 'şu an hareketli') : (AN ? 'sakindi' : 'şu an sakin')) + (kez ? ' · ' + (GUNSEC ? '' : 'bugün ') + kez : ''), 'Salondaki mikrofon sesin seviyesini ölçer; ses kaydedilmez. Evin gündüzkü sessiz hâlinin belirgin üstüne çıkıp birkaç dakika süren sesler “hareketli” sayılır; müzik çalarken sayılmaz.']);
+      sat.push(['ses', 'Ses', (GUNSEC && !AN) ? (kez ? 'gün içinde ' + kez : 'gün boyu sakin') : (simdiHar ? (AN ? 'hareketliydi' : 'şu an hareketli') : (AN ? 'sakindi' : 'şu an sakin')) + (kez ? ' · ' + (GUNSEC ? '' : 'bugün ') + kez : ''), 'Salondaki mikrofon sesin seviyesini ölçer; ses kaydedilmez. Evin gündüzkü sessiz hâlinin belirgin üstüne çıkıp birkaç dakika süren sesler “hareketli” sayılır; müzik çalarken yalnızca ani, belirgin sesler sayılır.']);
     }
     var anS = (AN || GUNSEC) ? (r.length ? { muzik: r[r.length - 1].m === 1 ? 'caliyor' : 'durdu' } : {}) : s;
     if (anS.muzik === 'caliyor' || anS.muzik === 'durdu') sat.push(['muz', 'Müzik', anS.muzik === 'caliyor' ? ((AN || GUNSEC) ? 'çalıyordu' : 'şu an çalıyor') : 'sessiz saat', (anS.muzik === 'caliyor' && !(AN || GUNSEC) && s.parca ? s.parca + ' · ' : '') + 'Spotify']);
