@@ -27,9 +27,9 @@
   var css=document.createElement('style');
   css.textContent='.top .wrap.ev-serit{display:flex;align-items:center;height:34px;border-top:1px solid var(--rule)}'+
     '.ev-git{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:var(--t-etiket);letter-spacing:.08em;text-transform:uppercase;color:var(--ink)}'+
-    '.ev-nokta{width:8px;height:8px;border-radius:50%;background:#2E9E4F;display:inline-block;animation:ev-nabiz 2.4s ease-in-out infinite}'+
-    '.ev-nokta.eski{background:var(--rule);animation:none}'+
-    '@keyframes ev-nabiz{0%,100%{opacity:1}50%{opacity:.3}}'+
+    '.ev-nokta{width:9px;height:9px;border-radius:50%;background:#2EB356;display:inline-block;box-shadow:0 0 6px 1px rgba(46,179,86,.75);animation:ev-nabiz 2.4s ease-in-out infinite}'+
+    '.ev-nokta.eski{background:var(--rule);box-shadow:none;animation:none}'+
+    '@keyframes ev-nabiz{0%,100%{box-shadow:0 0 6px 1px rgba(46,179,86,.75),0 0 0 0 rgba(46,179,86,.45)}50%{box-shadow:0 0 10px 3px rgba(46,179,86,.55),0 0 0 6px rgba(46,179,86,0)}}'+
     '@media(prefers-reduced-motion:reduce){.ev-nokta{animation:none}}'+
     'nav.main .ev-git{font-family:var(--display);font-size:var(--t-kucuk);letter-spacing:0;text-transform:none;color:var(--ink-2)}'+
     '@media(min-width:860px){.top .wrap.ev-serit{display:none}}';
