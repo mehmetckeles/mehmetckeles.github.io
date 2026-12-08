@@ -204,8 +204,8 @@ h1{font-family:var(--display);font-weight:500;font-size:1.75rem;line-height:1.08
     $('saat').replaceChildren(saatCiz(r, bas, simdi, aksam, true, GUNSEC ? (AN ? [saatDk(simdi), GUNSEC.ad.toLocaleLowerCase('tr')] : [GUNSEC.ad, '']) : null, SES, BAH));
     var uc = hepsi.filter(function (q) { return q.t !== null && q.z >= simdi - 3 * SA && q.z <= simdi; }).map(function (q) { return q.t; });
     var sat = [];
-    if (GUNSEC && !AN) { var gt = r.filter(function (q) { return q.t !== null && q.z < aksam; }).map(function (q) { return q.t; }); if (gt.length) sat.push(['sic', 'Sıcaklık', (function (a, b) { return a === b ? 'gün boyu ' + a + '°' : 'gün boyu ' + a + '–' + b + '°'; })(Math.round(Math.min.apply(null, gt)), Math.round(Math.max.apply(null, gt))), 'Tapo sensörü · salonda, köpeklerin bulunduğu yükseklikte']); }
-    else if (uc.length) sat.push(['sic', 'Sıcaklık', (function (a, b) { return a === b ? '3 saattir ' + a + '°' : '3 saattir ' + a + '–' + b + '°'; })(Math.round(Math.min.apply(null, uc)), Math.round(Math.max.apply(null, uc))), 'Tapo sensörü · salonda, köpeklerin bulunduğu yükseklikte']);
+    if (GUNSEC && !AN) { var gt = r.filter(function (q) { return q.t !== null && q.z < aksam; }).map(function (q) { return q.t; }); if (gt.length) sat.push(['sic', 'Sıcaklık', (function (a, b) { return a === b ? 'gün boyu ' + a + '°' : 'gün boyu ' + a + '–' + b + '°'; })(Math.round(Math.min.apply(null, gt)), Math.round(Math.max.apply(null, gt))), 'Salonda, köpeklerin boyu hizasında bir Tapo sensörü duruyor. Evin sıcaklığını onların hissettiği yerden ölçüyoruz.']); }
+    else if (uc.length) sat.push(['sic', 'Sıcaklık', (function (a, b) { return a === b ? '3 saattir ' + a + '°' : '3 saattir ' + a + '–' + b + '°'; })(Math.round(Math.min.apply(null, uc)), Math.round(Math.max.apply(null, uc))), 'Salonda, köpeklerin boyu hizasında bir Tapo sensörü duruyor. Evin sıcaklığını onların hissettiği yerden ölçüyoruz.']);
     var top = pen.reduce(function (x, y) { return x + y.ms; }, 0);
     var olc = r.filter(function (q) { return q.pm25 !== null && q.pm25 !== undefined && q.z <= simdi; }), havaS, havaR = 'hava';
     var tozDk = olc.filter(function (q) { return q.toz; }).length * 5, sonToz = null;
@@ -215,19 +215,19 @@ h1{font-family:var(--display);font-weight:500;font-size:1.75rem;line-height:1.08
     else if (olc[olc.length - 1].toz) { havaS = AN ? 'tozluydu' : 'şu an toz kalkmış'; havaR = 'toz'; }
     else if (sonToz === null) havaS = AN ? 'temizdi' : 'bugün gün boyu temiz';
     else { var ara = simdi - sonToz; havaS = ara < SA ? (AN ? 'toz kısa süre kalkıp yatışmıştı' : 'toz kısa süre kalktı, yatıştı') : (AN ? Math.round(ara / SA) + ' saattir temizdi' : Math.round(ara / SA) + ' saattir temiz'); }
-    sat.push([havaR, 'Hava', havaS, 'SONOFF AirGuard (hol) havadaki ince ve iri tozu ölçer. İnce toz 10 dakika boyunca belirgin biçimde yükselirse halkada kırmızı görünür, yatışınca yeniden yeşil. ' + (top ? (GUNSEC ? 'O gün ' : 'Bugün ') + kisa(top) + ' havalandırıldı (salon penceresi; halkadaki ince koyu çizgiler).' : 'Pencere açıldığında halkada ince koyu çizgi görünür.')]);
+    sat.push([havaR, 'Hava', havaS, 'Holdeki SONOFF cihazı evin havasını gün boyu izliyor. Havada toz bir süre yükselirse halka kırmızıya döner, ortalık yatışınca yeniden yeşile kavuşur. Pencereyi açıp evi havalandırdığımız zamanlar da halkada ince, koyu bir çizgi olarak görünür.']);
     var bKac = BAH.filter(function (d) { return d.bas <= simdi; }).length, bSay = ['', 'bir', 'iki', 'üç', 'dört', 'beş', 'altı', 'yedi', 'sekiz', 'dokuz', 'on'];
-    if (bKac) sat.push(['bah', 'Bahçe', (GUNSEC ? '' : 'bugün ') + (bSay[bKac] || bKac) + ' kez bahçe partisi', 'Tapo kapı sensörü · bahçe kapısı; kapı açıkken parti sürer, kapanınca biter']);
+    if (bKac) sat.push(['bah', 'Bahçe', (GUNSEC ? '' : 'bugün ') + (bSay[bKac] || bKac) + ' kez bahçe partisi', 'Bahçe kapısında bir Tapo sensörü var. Kapı açıldığında köpekler bahçeye çıkmış demektir; biz buna bahçe partisi diyoruz. Kapı kapandığında herkes içeri dönmüştür.']);
     if (SES) {
       var simdiHar = SES.donem.some(function (d) { return simdi >= d.bas && simdi <= d.son + 5 * DK; }), kac = SES.donem.filter(function (d) { return d.bas <= simdi; }).length;
       var sayilar = ['', 'bir', 'iki', 'üç', 'dört', 'beş', 'altı'];
       var kez = kac ? (sayilar[kac] || kac) + ' kez hareketlendi' : '';
-      sat.push(['ses', 'Ses', (GUNSEC && !AN) ? (kez ? 'gün içinde ' + kez : 'gün boyu sakin') : (simdiHar ? (AN ? 'hareketliydi' : 'şu an hareketli') : (AN ? 'sakindi' : 'şu an sakin')) + (kez ? ' · ' + (GUNSEC ? '' : 'bugün ') + kez : ''), 'Salondaki mikrofon sesin seviyesini ölçer; ses kaydedilmez. Evin gündüzkü sessiz hâlinin belirgin üstüne çıkıp birkaç dakika süren sesler “hareketli” sayılır; müzik çalarken yalnızca ani, belirgin sesler sayılır.']);
+      sat.push(['ses', 'Ses', (GUNSEC && !AN) ? (kez ? 'gün içinde ' + kez : 'gün boyu sakin') : (simdiHar ? (AN ? 'hareketliydi' : 'şu an hareketli') : (AN ? 'sakindi' : 'şu an sakin')) + (kez ? ' · ' + (GUNSEC ? '' : 'bugün ') + kez : ''), 'Salondaki Boya mikrofon evin sesine kulak veriyor. Ev çoğu zaman sakindir; oyun başlayıp ortalık birkaç dakika hareketlenince bunu halkada görürsünüz. Müzik çalarken de yalnızca müziğin üstüne çıkan sesleri sayıyoruz.']);
     }
     var anS = (AN || GUNSEC) ? (r.length ? { muzik: r[r.length - 1].m === 1 ? 'caliyor' : 'durdu' } : {}) : s;
-    if (anS.muzik === 'caliyor' || anS.muzik === 'durdu') sat.push(['muz', 'Müzik', anS.muzik === 'caliyor' ? ((AN || GUNSEC) ? 'çalıyordu' : 'şu an çalıyor') : 'sessiz saat', (anS.muzik === 'caliyor' && !(AN || GUNSEC) && s.parca ? s.parca + ' · ' : '') + 'Spotify']);
+    if (anS.muzik === 'caliyor' || anS.muzik === 'durdu') sat.push(['muz', 'Müzik', anS.muzik === 'caliyor' ? ((AN || GUNSEC) ? 'çalıyordu' : 'şu an çalıyor') : 'sessiz saat', (anS.muzik === 'caliyor' && !(AN || GUNSEC) && s.parca ? s.parca + ' · ' : '') + 'Evde gün içinde sık sık müzik çalar, arada sessiz saatler olur. Çalan müziği Spotify\'dan görüyoruz.']);
     var tt = tem.reduce(function (x, y) { return x + y.ms; }, 0);
-    if (tt) sat.push(['tem', 'Temizlik', (GUNSEC ? '' : 'bugün ') + kisa(tt) + ' silindi', 'Roborock F25 ıslak-kuru süpürge']);
+    if (tt) sat.push(['tem', 'Temizlik', (GUNSEC ? '' : 'bugün ') + kisa(tt) + ' silindi', 'Zemini gün içinde Roborock ile siliyoruz. Burada o gün ne kadar süre silindiğini görürsünüz.']);
     $('okuma').innerHTML = sat.map(function (x) { return '<li><details><summary><i style="background:' + R[x[0]] + '"></i><b>' + x[1] + '</b><span>· ' + x[2] + '</span></summary><p>' + x[3] + '</p></details></li>'; }).join('');
     gecmisCiz(bas);
     ibre(bas);
