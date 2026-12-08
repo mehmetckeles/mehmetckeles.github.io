@@ -1,0 +1,73 @@
+/* Ev hâli: sitenin her sayfasındaki canlı bant için evin o anki cümlesi.
+   Cümle, Evin saati sayfasının açılış cümlesiyle aynı öncelik sırasıyla seçilir (ev-hali/index.html → lede);
+   şerit ile saat her zaman aynı şeyi söyler. Biri değişirse öteki de değişmeli. */
+(function () {
+  'use strict';
+  var KAYNAK = 'https://evhali.cihatk.workers.dev';
+  var TZ = 3 * 3600000, DK = 60000, SA = 3600000;
+  var zmn = function (v) { var t = Date.parse(v); return isFinite(t) ? t : null; };
+  var sayi = function (v) { return typeof v === 'number' && isFinite(v) ? v : null; };
+  function gunBatimi(t) {
+    var gun = Math.floor((t + TZ) / 86400000) + 2440588 - 2451545 + .0008, lw = 29.12, fi = 40.99 * Math.PI / 180;
+    var J = gun - lw / 360, M = (357.5291 + .98560028 * J) % 360, Mr = M * Math.PI / 180;
+    var C = 1.9148 * Math.sin(Mr) + .02 * Math.sin(2 * Mr) + .0003 * Math.sin(3 * Mr), L = ((M + C + 180 + 102.9372) % 360) * Math.PI / 180;
+    var Jt = 2451545 + J + .0053 * Math.sin(Mr) - .0069 * Math.sin(2 * L), d = Math.asin(Math.sin(L) * Math.sin(23.44 * Math.PI / 180));
+    var w = Math.acos((Math.sin(-.833 * Math.PI / 180) - Math.sin(fi) * Math.sin(d)) / (Math.cos(fi) * Math.cos(d)));
+    return (Jt + w / (2 * Math.PI) - 2440587.5) * 86400000;
+  }
+  function gunBasi(t) { var d = new Date(t + TZ); d.setUTCHours(7, 0, 0, 0); var b = d.getTime() - TZ; return b > t ? b - 24 * SA : b; }
+  function muzikDonemleri(r) {
+    var d = [], a = null;
+    r.forEach(function (q, i) { var ac = q.m === 1; if (ac) { if (!a) a = { son: q.z }; a.son = q.z; } if (a && (!ac || i === r.length - 1)) { d.push(a); a = null; } });
+    return d;
+  }
+  function sesDonemleri(liste, hepsi, bas, simdi) {
+    var dkS = (liste || []).map(function (d) { return [zmn(d.z), sayi(d.v), sayi(d.e), sayi(d.a)]; }).filter(function (d) { return d[0] !== null && d[1] !== null && d[0] > bas && d[0] <= simdi; });
+    if (!dkS.length) return [];
+    var disari = function (t) { return hepsi.some(function (q) { return q.m === 1 && t <= q.z && t > q.z - 5 * DK; }); };
+    var temiz = dkS.filter(function (d) { return !disari(d[0]); });
+    var aksam = gunBatimi(bas + 12 * SA), gunduz = temiz.filter(function (d) { return d[0] < aksam; });
+    var orn = gunduz.length >= 20 ? gunduz : temiz;
+    if (orn.length < 20) return [];
+    var sirali = orn.map(function (d) { return d[1]; }).sort(function (a, b) { return a - b; }), taban = sirali[Math.floor(sirali.length * .1)];
+    var yuk = dkS.filter(function (d) { return disari(d[0]) ? (d[2] !== null && d[3] !== null && d[2] - d[3] >= 20) : d[1] >= taban + 7; }).map(function (d) { return d[0]; });
+    var isaret = yuk.filter(function (t) { return yuk.filter(function (u) { return Math.abs(u - t) <= 3 * DK; }).length >= 3; });
+    var donem = []; isaret.forEach(function (t) { var d = donem[donem.length - 1]; if (d && t - d.son <= 6 * DK) d.son = t; else donem.push({ bas: t - DK, son: t }); });
+    return donem.filter(function (d) { return d.son - d.bas >= 4 * DK; });
+  }
+  function bahceDonemleri(olaylar, bas, son) {
+    var o = (olaylar || []).map(function (x) { return [zmn(x.z), x.s]; }).filter(function (x) { return x[0] !== null; }).sort(function (a, b) { return a[0] - b[0]; });
+    var acik = [], b = null;
+    o.forEach(function (x) { if (x[1] === 1 && b === null) b = x[0]; else if (x[1] === 0 && b !== null) { acik.push([b, x[0]]); b = null; } });
+    if (b !== null) acik.push([b, Math.max(b + 2 * DK, Math.min(son, Date.now()))]);
+    var p = []; acik.filter(function (a) { return a[1] > bas && a[0] <= son; }).forEach(function (a) { var d = p[p.length - 1]; if (d && a[0] - d.son <= 5 * DK) d.son = Math.max(d.son, a[1]); else p.push({ bas: a[0], son: a[1] }); });
+    return p;
+  }
+  // Evin o anki cümlesi; ölçüm 15 dakikadan eskiyse null
+  function cumle(o, simdi) {
+    simdi = simdi || Date.now();
+    var s = (o && o.simdi) || {}, alindi = zmn(o && o.alindi);
+    if (alindi === null || simdi - alindi > 15 * DK) return null;
+    var bas = gunBasi(simdi), aksam = gunBatimi(bas + 12 * SA);
+    var hepsi = ((o && o.satirlar) || []).map(function (x) { return { z: zmn(x.z), m: sayi(x.m), tv: sayi(x.tv), ku: sayi(x.ku), ky: sayi(x.ky) }; }).filter(function (x) { return x.z !== null; }).sort(function (a, b) { return a.z - b.z; });
+    var r = hepsi.filter(function (q) { return q.z > bas && q.z <= simdi; });
+    var muz = muzikDonemleri(r), sonM = muz.length ? muz[muz.length - 1] : null;
+    if (s.klima_yatak === 'acik') return 'Ev uykuya geçti.';
+    if (s.tv_ust === 'acik') return 'Üst katta film saati; köpekler de orada.';
+    if (s.klima_ust === 'acik') return 'Ev üst katta toplandı.';
+    if (s.projektor === 'acik') return 'Alt katta sinema saati.';
+    if (bahceDonemleri(o.bahce, bas, simdi).some(function (d) { return simdi - d.son <= 10 * DK; })) return 'Bahçe partisi zamanı.';
+    if (simdi >= aksam) return hepsi.some(function (q) { return q.z >= aksam && (q.tv === 1 || q.ku === 1 || q.ky === 1); }) ? 'Ev uykuya geçti.' : 'Akşam oldu, köpekler üst katta.';
+    if (s.pencere === 'acik') return 'Ev şu an havalandırılıyor.';
+    if (s.muzik === 'caliyor') return 'Evde müzik çalıyor.';
+    if (sesDonemleri(o.ses, hepsi, bas, simdi).some(function (d) { return simdi - d.son <= 5 * DK; })) return 'Ev şu an hareketli.';
+    return sonM && simdi - sonM.son > 30 * DK ? 'Evde sessiz saat.' : 'Evde gün sakin ilerliyor.';
+  }
+  window.EvHal = { cumle: cumle };
+  // Bant ve noktalar: site.js bantı kurar, bu dosya evden gelen cümleyi yazar
+  if (!window.EvHalTest) fetch(KAYNAK + '/ozet', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (o) {
+    var c = cumle(o);
+    document.querySelectorAll('.ev-nokta').forEach(function (n) { n.classList.toggle('eski', !c); });
+    document.querySelectorAll('.ev-bant').forEach(function (b) { b.classList.toggle('eski', !c); var y = b.querySelector('.ev-cumle'); if (y && c) y.textContent = c; });
+  }).catch(function () { document.querySelectorAll('.ev-nokta, .ev-bant').forEach(function (n) { n.classList.add('eski'); }); });
+})();

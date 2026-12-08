@@ -20,31 +20,34 @@
   addEventListener('scroll',function(){top.classList.toggle('scrolled',scrollY>8)},{passive:true});
 })();
 
-/* Ev hâli: sitenin üstünde küçük bir alan. Dokununca evin canlı sayfası açılır.
-   Nokta evin hâlini değil kaydın güncel olduğunu gösterir: son ölçüm 15 dakikadan eskiyse gri. */
+/* Ev hâli: sitenin her sayfasının üstünde (telefonda) canlı bant. Dokununca evin saati açılır.
+   Cümleyi ev-hali/hal.js yazar (Evin saati'nin açılış cümlesiyle aynı). Nokta kaydın güncel olduğunu gösterir:
+   son ölçüm 15 dakikadan eskiyse gri, CANLI yazısı gizlenir. */
 (function(){
   var top=document.getElementById('top'); if(!top) return;
   var css=document.createElement('style');
-  css.textContent='.top .wrap.ev-serit{display:flex;align-items:center;height:34px;border-top:1px solid var(--rule)}'+
-    '.ev-git{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:var(--t-etiket);letter-spacing:.08em;text-transform:uppercase;color:var(--ink)}'+
-    '.ev-nokta{width:9px;height:9px;border-radius:50%;background:#2EB356;display:inline-block;box-shadow:0 0 6px 1px rgba(46,179,86,.75);animation:ev-nabiz 2.4s ease-in-out infinite}'+
+  css.textContent='.top .wrap.ev-serit{display:block;height:auto;padding-top:10px;padding-bottom:10px;background:rgba(46,179,86,.11);border-top:1px solid rgba(46,179,86,.22);border-bottom:1px solid rgba(46,179,86,.22)}'+
+    '.ev-bant-a{display:flex;align-items:center;gap:10px;color:var(--ink);text-decoration:none;min-height:24px}'+
+    '.ev-bant-a .et{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-2);flex:none}'+
+    '.ev-bant.eski .et{display:none}'+
+    '.top .wrap.ev-serit.eski{background:none;border-bottom:0;border-top-color:var(--rule)}'+
+    '.ev-bant-a .ev-cumle{font-family:var(--display);font-size:15px;line-height:1.25;flex:1;min-width:0}'+
+    '.ev-bant-a .ok{font-family:var(--display);font-size:14px;flex:none;white-space:nowrap}'+
+    '.ev-bant-a:active{opacity:.6}'+
+    '.ev-git{display:inline-flex;align-items:center;gap:8px;font-family:var(--display);font-size:var(--t-kucuk);color:var(--ink-2)}'+
+    '.ev-nokta{width:9px;height:9px;border-radius:50%;background:#2EB356;display:inline-block;flex:none;box-shadow:0 0 6px 1px rgba(46,179,86,.75);animation:ev-nabiz 2.4s ease-in-out infinite}'+
     '.ev-nokta.eski{background:var(--rule);box-shadow:none;animation:none}'+
     '@keyframes ev-nabiz{0%,100%{box-shadow:0 0 6px 1px rgba(46,179,86,.75),0 0 0 0 rgba(46,179,86,.45)}50%{box-shadow:0 0 10px 3px rgba(46,179,86,.55),0 0 0 6px rgba(46,179,86,0)}}'+
     '@media(prefers-reduced-motion:reduce){.ev-nokta{animation:none}}'+
-    'nav.main .ev-git{font-family:var(--display);font-size:var(--t-kucuk);letter-spacing:0;text-transform:none;color:var(--ink-2)}'+
     '@media(min-width:860px){.top .wrap.ev-serit{display:none}}';
   document.head.appendChild(css);
   var yol=location.pathname.replace(/index\.html$/,'');
   var burada=yol==='/ev-hali/';
-  function bag(sinif){var a=document.createElement('a');a.className='ev-git '+(sinif||'');a.href='/ev-hali/';
-    if(burada)a.setAttribute('aria-current','page');
-    a.innerHTML='<i class="ev-nokta" aria-hidden="true"></i><span>Ev hâli</span>';return a}
-  if(!burada){var serit=document.createElement('div');serit.className='wrap ev-serit';serit.appendChild(bag());top.appendChild(serit);}
+  if(!burada){var serit=document.createElement('div');serit.className='wrap ev-serit ev-bant';
+    serit.innerHTML='<a class="ev-bant-a" href="/ev-hali/"><i class="ev-nokta" aria-hidden="true"></i><span class="et">Canlı</span><span class="ev-cumle">Ev hâli</span><span class="ok">Evin saati →</span></a>';
+    top.appendChild(serit);}
   var nav=top.querySelector('nav.main'),tema=nav&&nav.querySelector('.theme');
-  if(nav)nav.insertBefore(bag(),tema||null);
-  fetch('https://evhali.cihatk.workers.dev/gunler?n=1',{cache:'no-store'}).then(function(r){return r.json()}).then(function(g){
-    var son=g&&g.gunler&&g.gunler[0]&&Date.parse(g.gunler[0].son);
-    var taze=son&&Date.now()-son<=15*60000;
-    document.querySelectorAll('.ev-nokta').forEach(function(n){n.classList.toggle('eski',!taze)});
-  }).catch(function(){document.querySelectorAll('.ev-nokta').forEach(function(n){n.classList.add('eski')})});
+  if(nav){var a=document.createElement('a');a.className='ev-git';a.href='/ev-hali/';if(burada)a.setAttribute('aria-current','page');
+    a.innerHTML='<i class="ev-nokta" aria-hidden="true"></i><span>Ev hâli</span>';nav.insertBefore(a,tema||null);}
+  var js=document.createElement('script');js.src='/ev-hali/hal.js';js.defer=true;document.head.appendChild(js);
 })();
