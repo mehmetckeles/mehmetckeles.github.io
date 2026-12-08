@@ -85,6 +85,15 @@
         li.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); ac(); } });
       });
       liste.hidden=false;
+      /* ana sayfadaki karttan (#misafirler) gelindiyse: liste veri gelince göründüğü için tarayıcı oraya kendisi kaydıramıyor;
+         kartın tamamını, başlığıyla, üst çubuğun altında göster. Yazı tipi yüklenince yukarısı uzayabilir, bir kez daha hizala. */
+      if(location.hash==='#misafirler'){
+        var dokundu=false; ['touchstart','wheel','keydown'].forEach(function(e){addEventListener(e,function(){dokundu=true},{once:true,passive:true})});
+        var hizala=function(){ if(!dokundu) liste.scrollIntoView({block:'start',behavior:'instant'}); };
+        hizala(); requestAnimationFrame(hizala);
+        if(document.fonts&&document.fonts.ready) document.fonts.ready.then(hizala);
+        addEventListener('load',hizala,{once:true});
+      }
     }
   }
   window.mckYuz=yuz;   /* köpek profili sayfası da aynı yüzü çizer */

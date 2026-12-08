@@ -239,6 +239,8 @@ nav.main a[aria-current]{color:var(--ink);border-bottom-color:var(--ink)}
 @keyframes nabiz{50%{opacity:.4}}
 @media (prefers-reduced-motion:reduce){.nokta{animation:none}}
 .misafirler{padding:0 0 clamp(36px,6vw,64px)}
+/* konaklama.html#misafirler ile gelince kart, yapışkan üst çubuğun (telefonda canlı şeritle birlikte) altında başlığıyla görünsün; --ust-h js/site.js ölçer */
+.misafirler{scroll-margin-top:calc(var(--ust-h,64px) + 16px)}
 .m-kart{display:block;padding:20px 20px 10px}
 .m-kart h2{font-family:var(--display);font-weight:300;font-size:clamp(1.5rem,6.4vw,2rem);line-height:1.15;margin:6px 0 14px;color:#fff}
 .m-kart ul{list-style:none;margin:0;padding:0}

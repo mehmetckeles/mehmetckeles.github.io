@@ -46,6 +46,9 @@
   if(!burada){var serit=document.createElement('div');serit.className='wrap ev-serit ev-bant';
     serit.innerHTML='<a class="ev-bant-a" href="/ev-hali/"><i class="ev-nokta" aria-hidden="true"></i><span class="et">Canlı</span><span class="ev-cumle">Ev hâli</span><span class="ok">Evin saati →</span></a>';
     top.appendChild(serit);}
+  /* üst çubuğun gerçek yüksekliği (şerit dahil): #misafirler gibi bağlantılar bunun altında dursun */
+  function olc(){document.documentElement.style.setProperty('--ust-h',top.offsetHeight+'px')}
+  olc(); if(window.ResizeObserver) new ResizeObserver(olc).observe(top); else addEventListener('resize',olc);
   var nav=top.querySelector('nav.main'),tema=nav&&nav.querySelector('.theme');
   if(nav){var a=document.createElement('a');a.className='ev-git';a.href='/ev-hali/';if(burada)a.setAttribute('aria-current','page');
     a.innerHTML='<i class="ev-nokta" aria-hidden="true"></i><span>Ev hâli</span>';nav.insertBefore(a,tema||null);}
