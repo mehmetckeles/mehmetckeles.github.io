@@ -125,8 +125,8 @@ h1{font-family:var(--display);font-weight:500;font-size:1.75rem;line-height:1.08
     Object.keys(halka).forEach(function (h) { el(g, 'circle', { cx: cx, cy: cy, r: halka[h], fill: 'none', stroke: 'var(--rule)', 'stroke-width': k, opacity: .55 }); });
     // ölçülen zaman: sakin zemin
     if (r.length) Object.keys(halka).forEach(function (h) { if (h === 'sic' || h === 'ses' || h === 'bah' || h === 'hava') return; el(g, 'path', { d: yay(cx, cy, halka[h], aci(r[0].z - 5 * DK, bas), aci(Math.min(son, r[r.length - 1].z), bas)), stroke: R[h], 'stroke-width': k, opacity: .16, fill: 'none' }); });
-    // sıcaklık: tek bant, tonu sıcaklığa göre hafif değişir
-    r.forEach(function (q) { if (q.t === null) return; var o = Math.max(.35, Math.min(1, .35 + (q.t - 17) / 8)); el(g, 'path', { d: yay(cx, cy, halka.sic, aci(q.z - 5 * DK, bas), aci(q.z, bas)), stroke: R.sic, 'stroke-width': k, opacity: o.toFixed(2), fill: 'none' }); });
+    // sıcaklık: tek bant; ev sıcakken (21° ve üstü) toprak rengi, serinledikçe (19°'ye doğru) mavi-griye döner
+    r.forEach(function (q) { if (q.t === null) return; var f = Math.max(0, Math.min(1, (q.t - 19) / 2.2)), mix = function (x, y) { return Math.round(x + (y - x) * f); }; el(g, 'path', { d: yay(cx, cy, halka.sic, aci(q.z - 5 * DK, bas), aci(q.z, bas)), stroke: 'rgb(' + mix(143, 202) + ',' + mix(168, 145) + ',' + mix(184, 98) + ')', 'stroke-width': k, opacity: .95, fill: 'none' }); });
     // hava: ölçülen her an temizse yeşil, toz belirgin biçimde yüksek kaldıysa kırmızı; pencerenin açık olduğu zamanlar ince koyu çizgi
     donemler(r, function (q) { return q.pm25 !== null && q.pm25 !== undefined && !q.toz; }).forEach(function (d) { el(g, 'path', { d: yay(cx, cy, halka.hava, aci(d.bas, bas), aci(Math.min(son, d.son), bas)), stroke: R.hava, 'stroke-width': k, opacity: .55, fill: 'none' }); });
     donemler(r, function (q) { return q.toz; }).forEach(function (d) { el(g, 'path', { d: yay(cx, cy, halka.hava, aci(d.bas, bas), aci(Math.min(son, d.son), bas)), stroke: R.toz, 'stroke-width': k, fill: 'none' }); });
@@ -212,7 +212,24 @@ h1{font-family:var(--display);font-weight:500;font-size:1.75rem;line-height:1.08
     var uc = hepsi.filter(function (q) { return q.t !== null && q.z >= simdi - 3 * SA && q.z <= simdi; }).map(function (q) { return q.t; });
     var sat = [];
     if (GUNSEC && !AN) { var gt = r.filter(function (q) { return q.t !== null && q.z < aksam; }).map(function (q) { return q.t; }); if (gt.length) sat.push(['sic', 'Sıcaklık', (function (a, b) { return a === b ? 'gün boyu ' + a + '°' : 'gün boyu ' + a + '–' + b + '°'; })(Math.round(Math.min.apply(null, gt)), Math.round(Math.max.apply(null, gt))), 'Salonda, köpeklerin boyu hizasında bir Tapo sensörü duruyor. Evin sıcaklığını onların hissettiği yerden ölçüyoruz.']); }
-    else if (uc.length) sat.push(['sic', 'Sıcaklık', (function (a, b) { return a === b ? '3 saattir ' + a + '°' : '3 saattir ' + a + '–' + b + '°'; })(Math.round(Math.min.apply(null, uc)), Math.round(Math.max.apply(null, uc))), 'Salonda, köpeklerin boyu hizasında bir Tapo sensörü duruyor. Evin sıcaklığını onların hissettiği yerden ölçüyoruz.']);
+    else if (uc.length) sat.push(['sic', 'Sıcaklık', (function (a, b) {
+      // Belirgin serinleme ya da yeniden ısınma varsa onu söyle (son 12 saat; en az 1,5° ve en az 2 saat)
+      var son12 = hepsi.filter(function (q) { return q.t !== null && q.z > simdi - 12 * SA && q.z <= simdi; });
+      if (son12.length > 12) {
+        var s3 = son12.slice(-3).map(function (q) { return q.t; }).sort(function (x, y) { return x - y; })[1];
+        var dip = Math.min.apply(null, son12.map(function (q) { return q.t; })), sonDip = son12.filter(function (q) { return q.t <= dip + .3; }).pop();
+        // kesintisiz düşüşün başladığı an: yarım saatlik adımlarla geriye, sıcaklık yükselmeye devam ettikçe
+        var yak = function (t) { var e = null; son12.forEach(function (q) { if (q.z <= t) e = q; }); return e; }, bz = simdi, bt = s3;
+        for (var ad = 1; ad <= 23; ad++) { var e = yak(simdi - ad * 30 * DK); if (!e || e.t < bt - .05) break; if (e.t >= bt + .05) { bz = e.z; bt = e.t; } }
+        var tepe = bt, penc = hepsi.some(function (q) { return q.p > 0 && q.z > simdi - 45 * DK && q.z <= simdi; });
+        if (!penc && tepe - s3 >= 1 && simdi - bz >= 2 * SA && Math.round(tepe) !== Math.round(s3)) {
+          var sa = new Date(bz + TZ).getUTCHours(), ne = sa >= 5 && sa < 11 ? 'sabahtan' : sa < 17 && sa >= 11 ? 'öğleden' : sa >= 17 && sa < 23 ? 'akşamdan' : 'geceden';
+          return ne + ' beri ' + Math.round(tepe) + '°\'den ' + Math.round(s3) + '°\'ye ' + (AN ? 'serinlemişti' : 'serinledi');
+        }
+        if (s3 - dip >= 1.5 && sonDip.z < simdi - 30 * DK && tepe - s3 < .3 && Math.round(dip) !== Math.round(s3)) return 'yeniden ' + Math.round(s3) + '°\'ye ' + (AN ? 'ısınmıştı' : 'ısındı');
+      }
+      return a === b ? '3 saattir ' + a + '°' : '3 saattir ' + a + '–' + b + '°';
+    })(Math.round(Math.min.apply(null, uc)), Math.round(Math.max.apply(null, uc))), 'Salonda, köpeklerin boyu hizasında bir Tapo sensörü duruyor. Evin sıcaklığını onların hissettiği yerden ölçüyoruz.']);
     var top = pen.reduce(function (x, y) { return x + y.ms; }, 0);
     var olc = r.filter(function (q) { return q.pm25 !== null && q.pm25 !== undefined && q.z <= simdi; }), havaS, havaR = 'hava';
     var tozDk = olc.filter(function (q) { return q.toz; }).length * 5, sonToz = null;
