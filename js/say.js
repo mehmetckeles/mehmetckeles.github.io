@@ -9,15 +9,16 @@
   if(!/(^|\.)mehmetcihatkeles\.com$|\.netlify\.app$|\.github\.io$/.test(h)) return;
   var U='https://mck-istatistik.netlify.app/api/say';
   var p=location.pathname;
-  var s=/^okula\./.test(h)||/^\/okula(\/|$)/.test(p)?'okula'
+  var s=/^okula\.|gentle-marigold/.test(h)||/^\/okula(\/|$)/.test(p)?'okula'
        :/tarihten/.test(h)||/^\/tarihten(\/|$)/.test(p)?'tarihten'
        :/finansal/.test(h)||/^\/finansal(\/|$)/.test(p)?'finansal':'ana';
   var son='';
   function gonder(){
     /* Alt siteler tek sayfa; yazı adı #/ ile gelir. Ana sitede # sonrası gönderilmez (ödeme ve misafirlik bağlantıları orada bilgi taşır). */
-    var yol=location.pathname+(s!=='ana'&&/^#\//.test(location.hash)?location.hash:'');
+    var yol=location.pathname; try{ yol=decodeURIComponent(yol); }catch(e){}
+    if(s!=='ana'&&/^#\//.test(location.hash)){ var hs=location.hash; try{ hs=decodeURIComponent(hs); }catch(e){} yol+=hs; }
     if(yol===son) return; son=yol;
-    var r=document.referrer; if(r&&r.indexOf(location.origin)===0) r='';
+    var r=''; try{ if(document.referrer&&document.referrer.indexOf(location.origin)!==0) r=new URL(document.referrer).hostname; }catch(e){}
     var b=JSON.stringify({s:s,p:yol,r:r});
     try{
       if(navigator.sendBeacon&&navigator.sendBeacon(U,new Blob([b],{type:'text/plain'}))) return;

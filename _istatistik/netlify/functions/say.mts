@@ -19,14 +19,15 @@ export default async (req: Request, context: Context) => {
   const site = String(b.s ?? "");
   if (!(SITELER as readonly string[]).includes(site)) return new Response(null, { status: 400, headers: h });
 
-  const tuz = Netlify.env.get("SAYAC_TUZ") ?? "mck";
+  const tuz = Netlify.env.get("SAYAC_TUZ");
+  if (!tuz) return new Response("SAYAC_TUZ tanımlı değil", { status: 500, headers: h });
   const kim = createHash("sha256").update(`${tuz}|${context.ip}|${ua}`).digest("hex").slice(0, 12);
   const yol = encodeURIComponent(String(b.p ?? "/").slice(0, 160));
   const now = Date.now();
   const anahtar = `${gunAdi(now)}/${site}/${now.toString(36)}${randomBytes(2).toString("hex")}.${kim}.${yol}`;
 
   let kaynak = "";
-  try { if (b.r) kaynak = new URL(String(b.r)).hostname; } catch {}
+  try { if (b.r) kaynak = String(b.r).includes("/") ? new URL(String(b.r)).hostname : String(b.r).slice(0, 80); } catch {}
   await ziyaretler().setJSON(anahtar, { k: kaynak, u: context.geo?.country?.code ?? "", m: /mobi/i.test(ua) ? 1 : 0 });
   return new Response(null, { status: 204, headers: h });
 };

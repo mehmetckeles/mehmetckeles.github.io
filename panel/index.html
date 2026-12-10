@@ -162,8 +162,9 @@ body{padding-bottom:48px}
   function sayi(n){ return n.toLocaleString('tr-TR'); }
   function sayfaAdi(yol){
     if(ADLAR[yol]) return ADLAR[yol];
-    var m=yol.match(/^\/tarihten\/#\/(.+)$/);
+    var m=yol.match(/#\/(.+)$/);
     if(m&&window.mckTarihten&&window.mckTarihten[m[1]]) return window.mckTarihten[m[1]];
+    if(m) return m[1].replace(/[-\/]/g,' ').replace(/^./,function(c){return c.toLocaleUpperCase('tr-TR')});
     m=yol.match(/^\/yazi\/(.+)\.html$/); if(m) return 'Yazı · '+m[1].replace(/-/g,' ').replace(/ (\d)$/,', bölüm $1');
     return yol.replace(/^\/(okula|tarihten|finansal)\/#\//,'$1 · ').replace(/-/g,' ');
   }
