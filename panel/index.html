@@ -59,6 +59,9 @@ body{padding-bottom:48px}
 .ist-cok li{display:flex;gap:12px;justify-content:space-between;padding:7px 0;border-top:1px solid var(--rule);font-family:var(--display);font-size:var(--t-kucuk);color:var(--ink)}
 .ist-cok li span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ist-cok li span:last-child{font-family:var(--mono);color:var(--muted);flex:none}
+.ist-once{margin-top:18px}
+.ist-once p.label{margin-bottom:4px}
+.ist-once p.yazi{font-family:var(--display);font-size:var(--t-kucuk);color:var(--ink);line-height:1.55}
 .ist-not{margin-top:10px;font-family:var(--mono);font-size:var(--t-etiket);color:var(--muted);line-height:1.5}
 .not{margin-top:30px;color:var(--muted);font-size:var(--t-kucuk);line-height:1.6}
 </style>
@@ -73,6 +76,7 @@ body{padding-bottom:48px}
     <div class="ist-kutu"><div><span class="ne">Son 3 saat</span><b data-k="son3saat">–</b><span class="alt" data-a="son3saat">&nbsp;</span></div><div><span class="ne">Bugün</span><b data-k="bugun">–</b><span class="alt" data-a="bugun">&nbsp;</span></div><div><span class="ne">Son 7 gün</span><b data-k="hafta">–</b><span class="alt" data-a="hafta">&nbsp;</span></div></div>
     <div class="ist-cok" hidden><p class="label">Son 7 günde en çok açılanlar</p><ol></ol></div>
     <p class="ist-not">Alınıyor…</p>
+    <div class="ist-once"><p class="label">Sayaçtan önce · Instagram reklamı</p><p class="yazi">“Siz yokken köpeğinizin…” reklamı (Kasım–Aralık) siteye 588 tıklama getirdi; sayfayı açan 440 kişi. Tanışma ve ön rezervasyon formlarına bu dönemde gelen gerçek başvuru yok (deneme kayıtları dışında).</p></div>
   </section>
   <section class="grup"><p class="label">Evdekiler · hesabı hazırla</p><div id="g-cikis"><p class="cik-bos">Takvimden alınıyor…</p></div></section>
   <section class="grup"><p class="label">Ailelere</p><div id="g-aile"></div></section>
@@ -143,6 +147,8 @@ body{padding-bottom:48px}
    Sitelerdeki js/say.js her sayfa açılışını oraya bildirir. Bu panel açıldığı tarayıcıyı sayımdan çıkarır. */
 (function(){
   try{ localStorage.setItem('mck-ben','1'); }catch(e){}
+  /* Alt sitelerde de sayılmamak için tüm mehmetcihatkeles.com alt alanlarında görünen işaret. */
+  try{ if(/(^|\.)mehmetcihatkeles\.com$/.test(location.hostname)) document.cookie='mck-ben=1; domain=.mehmetcihatkeles.com; path=/; max-age=315360000; SameSite=Lax; Secure'; }catch(e){}
   var U='https://mck-istatistik.cihatk.workers.dev/api/ozet';
   var S=[
     {k:'ana',ad:'Ana site',tam:'mehmetcihatkeles.com'},
@@ -172,6 +178,7 @@ body{padding-bottom:48px}
     var x=S.filter(function(y){return y.k===secili})[0]||S[0];
     sek.querySelectorAll('button').forEach(function(b){ b.setAttribute('aria-selected', b.dataset.k===x.k?'true':'false'); });
     sec.querySelector('.ist-ad').textContent=x.tam;
+    sec.querySelector('.ist-once').hidden=!(x.k==='ana'||x.k==='hepsi');
     if(!veri) return;
     var v=veri.siteler[x.k];
     ['son3saat','bugun','hafta'].forEach(function(k){
@@ -190,7 +197,7 @@ body{padding-bottom:48px}
     fetch(U+'?t='+Date.now()).then(function(r){ if(!r.ok) throw 0; return r.json(); }).then(function(v){
       veri=v; ciz();
       var saat=new Date(v.simdi).toLocaleTimeString('tr-TR',{timeZone:'Europe/Istanbul',hour:'2-digit',minute:'2-digit'}).replace(':','.');
-      sec.querySelector('.ist-not').textContent='Saat '+saat+' itibarıyla. Sayım 10 Aralık 2026’da başladı. Paneli açtığınız telefon ve bilgisayardaki kendi ziyaretleriniz sayılmaz.';
+      sec.querySelector('.ist-not').textContent='Saat '+saat+' itibarıyla. Sayım 10 Aralık 2026’da başladı. Paneli açtığınız telefon ve bilgisayardaki kendi ziyaretleriniz (alt siteler dahil) sayılmaz.';
     }).catch(function(){ sec.querySelector('.ist-not').textContent='Sayılara şu an ulaşılamadı.'; });
   }
   ciz(); al();

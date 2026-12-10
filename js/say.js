@@ -1,9 +1,9 @@
 /* Ziyaret sayacı. Her sayfa açılışını mck-istatistik.cihatk.workers.dev'e (Cloudflare) bildirir; panel bu sayıları gösterir.
    Çerez yok, ad ya da IP saklanmaz. Mehmet'in kendi cihazları sayılmaz: panel bir kez açılınca
-   o tarayıcıya 'mck-ben' işareti konur. Alt siteler (okula, tarihten, finansal) aynı dosyayı
+   o tarayıcıya 'mck-ben' işareti konur (alt alanlar için tek bir işaret çerezi; ziyaretçilere çerez konmaz). Alt siteler (okula, tarihten, finansal) aynı dosyayı
    https://mehmetcihatkeles.com/js/say.js adresinden yükler. */
 (function(){
-  try{ if(localStorage.getItem('mck-ben')) return; }catch(e){}
+  try{ if(localStorage.getItem('mck-ben')||/(^|; )mck-ben=1/.test(document.cookie)) return; }catch(e){}
   if(navigator.webdriver) return;
   var h=location.hostname;
   if(!/(^|\.)mehmetcihatkeles\.com$|\.github\.io$/.test(h)) return;
