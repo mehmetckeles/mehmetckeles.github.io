@@ -28,6 +28,7 @@ Sitedeki bütün yazı boyutları `css/site.css` dosyasının başındaki dokuz 
 ## Paylaşım görseli ve arama motorları
 
 - Bağlantı WhatsApp, Instagram ya da başka bir yerde paylaşıldığında görünen görsel `img/paylasim.jpg` (1200×630). Değiştirmek için aynı adla yenisini koymak yeterli.
+- Tarayıcı sekmesindeki küçük simge (favicon): kökte `favicon.svg`, `favicon.ico` (16/32/48) ve `apple-touch-icon.png` (180, iPhone ana ekranı). Her sayfa bu üçüne bağlanır; `build.py` şablonu da. Bağlantısı olmayan eski yönlendirme sayfaları kökteki `favicon.ico`'yu kendiliğinden kullanır. Okula, Tarihten ve Finansal kendi depolarında kendi simgelerini taşır.
 - `sitemap.xml` ve `robots.txt` arama motorları için. Yeni bir yazı eklendiğinde `sitemap.xml`'e bir satır eklenir.
 
 ## Dil
