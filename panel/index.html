@@ -48,6 +48,20 @@ body{padding-bottom:48px}
 .ist-sek button{font-family:var(--display);font-size:var(--t-kucuk);font-weight:500;color:var(--ink-2);background:transparent;border:1px solid var(--rule);border-radius:99px;padding:7px 4px;cursor:pointer;white-space:nowrap;text-align:center}
 .ist-sek button[aria-selected=true]{background:var(--hl);color:var(--hl-ink);border-color:var(--hl-ink)}
 .ist-ad{font-family:var(--mono);font-size:var(--t-etiket);color:var(--muted);margin-bottom:8px}
+.ist-canli{border:1px solid var(--rule);border-radius:14px;padding:12px 12px 11px;margin-bottom:8px}
+.ist-canli .ust{display:flex;align-items:center;gap:8px}
+.ist-canli .nokta{width:8px;height:8px;border-radius:50%;background:var(--muted);flex:none}
+.ist-canli.var .nokta{background:var(--hl);box-shadow:0 0 0 1px var(--hl-ink);animation:ist-nabiz 2s ease-in-out infinite}
+@keyframes ist-nabiz{50%{opacity:.35}}
+@media (prefers-reduced-motion:reduce){.ist-canli.var .nokta{animation:none}}
+.ist-canli .ne{font-family:var(--mono);font-size:var(--t-etiket);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.ist-canli .sat{display:flex;align-items:baseline;gap:10px;margin-top:6px}
+.ist-canli b{font-family:var(--display);font-weight:600;font-size:var(--t-bolum);line-height:1.15;color:var(--ink);font-variant-numeric:tabular-nums}
+.ist-canli .alt{font-family:var(--display);font-size:var(--t-etiket);color:var(--muted);line-height:1.4}
+.ist-canli ol{list-style:none;margin-top:6px}
+.ist-canli li{display:flex;gap:12px;justify-content:space-between;padding:6px 0;border-top:1px solid var(--rule);font-family:var(--display);font-size:var(--t-kucuk);color:var(--ink)}
+.ist-canli li span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ist-canli li span:last-child{font-family:var(--mono);color:var(--muted);flex:none}
 .ist-kutu{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .ist-kutu>div{border:1px solid var(--rule);border-radius:14px;padding:12px 12px 11px}
 .ist-kutu .ne{font-family:var(--mono);font-size:var(--t-etiket);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
@@ -73,6 +87,7 @@ body{padding-bottom:48px}
   <section class="grup" id="istatistik"><p class="label">Ziyaretler</p>
     <div class="ist-sek" role="tablist" aria-label="Site"></div>
     <p class="ist-ad"></p>
+    <div class="ist-canli" aria-live="polite"><div class="ust"><span class="nokta"></span><span class="ne">Şu an sitede</span></div><div class="sat"><b data-c>–</b><span class="alt" data-ca>&nbsp;</span></div><ol></ol></div>
     <div class="ist-kutu"><div><span class="ne">Son 3 saat</span><b data-k="son3saat">–</b><span class="alt" data-a="son3saat">&nbsp;</span></div><div><span class="ne">Bugün</span><b data-k="bugun">–</b><span class="alt" data-a="bugun">&nbsp;</span></div><div><span class="ne">Son 7 gün</span><b data-k="hafta">–</b><span class="alt" data-a="hafta">&nbsp;</span></div></div>
     <div class="ist-cok" hidden><p class="label">Son 7 günde en çok açılanlar</p><ol></ol></div>
     <p class="ist-not">Alınıyor…</p>
@@ -185,6 +200,16 @@ body{padding-bottom:48px}
       sec.querySelector('[data-k='+k+']').textContent=sayi(v[k].ziyaretci);
       sec.querySelector('[data-a='+k+']').innerHTML='ziyaretçi<br>'+sayi(v[k].sayfa)+' sayfa açıldı';
     });
+    var c=(veri.canli||{})[x.k]||{kisi:0,mobil:0,sayfalar:[]}, ck=sec.querySelector('.ist-canli'), col=ck.querySelector('ol');
+    ck.classList.toggle('var',c.kisi>0);
+    ck.querySelector('[data-c]').textContent=sayi(c.kisi);
+    ck.querySelector('[data-ca]').textContent=c.kisi?('kişi şu an bir sayfada'+(c.mobil?' · '+sayi(c.mobil)+' telefonda':'')):'şu an kimse yok';
+    col.innerHTML='';
+    (c.sayfalar||[]).forEach(function(p){
+      var li=document.createElement('li'); li.innerHTML='<span></span><span></span>';
+      li.firstChild.textContent=sayfaAdi(p.yol); li.lastChild.textContent=sayi(p.n);
+      col.appendChild(li);
+    });
     var cok=sec.querySelector('.ist-cok'), ol=cok.querySelector('ol'); ol.innerHTML='';
     (v.sayfalar||[]).forEach(function(p){
       var li=document.createElement('li'); li.innerHTML='<span></span><span></span>';
@@ -197,11 +222,11 @@ body{padding-bottom:48px}
     fetch(U+'?t='+Date.now()).then(function(r){ if(!r.ok) throw 0; return r.json(); }).then(function(v){
       veri=v; ciz();
       var saat=new Date(v.simdi).toLocaleTimeString('tr-TR',{timeZone:'Europe/Istanbul',hour:'2-digit',minute:'2-digit'}).replace(':','.');
-      sec.querySelector('.ist-not').textContent='Saat '+saat+' itibarıyla. Sayım 10 Aralık 2026’da başladı. Paneli açtığınız telefon ve bilgisayardaki kendi ziyaretleriniz (alt siteler dahil) sayılmaz.';
+      sec.querySelector('.ist-not').textContent='Saat '+saat+' itibarıyla, 20 saniyede bir yenilenir. “Şu an sitede”: son bir dakikada sayfası açık olanlar. Sayım 10 Aralık 2026’da başladı. Paneli açtığınız telefon ve bilgisayardaki kendi ziyaretleriniz (alt siteler dahil) sayılmaz.';
     }).catch(function(){ sec.querySelector('.ist-not').textContent='Sayılara şu an ulaşılamadı.'; });
   }
   ciz(); al();
-  setInterval(function(){ if(!document.hidden) al(); }, 120000);
+  setInterval(function(){ if(!document.hidden) al(); }, 20000);
   document.addEventListener('visibilitychange',function(){ if(!document.hidden) al(); });
 })();
 </script>

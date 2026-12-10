@@ -1,6 +1,7 @@
 // mck-istatistik: mehmetcihatkeles.com ve alt sitelerinin ziyaret sayacı (Cloudflare Worker + D1).
 // Kaynağın aslı bu dosya (depoda _istatistik/worker.js). Bağlantılar: DB = D1 "mck-istatistik", SAYAC_TUZ = gizli değişken.
-// Her sayfa açılışı tek satır olur. Ziyaretçi kimliği IP ile tarayıcının tuzlu özetidir; IP saklanmaz, çerez yok.
+// Her sayfa açılışı tek satır olur (ziyaret). Sayfa açık durdukça 30 sn'de bir /api/nabiz gelir; canli tablosunda
+// ziyaretçi başına tek satır güncellenir, "şu an sitede" son 75 sn'de haber verenlerdir. Ziyaretçi kimliği IP ile tarayıcının tuzlu özetidir; IP saklanmaz, çerez yok.
 const SITELER = ["ana", "okula", "tarihten", "finansal"];
 const IZINLI = /^https:\/\/((www|okula|tarihten|finansal)\.)?mehmetcihatkeles\.com$|^https:\/\/mehmetckeles\.github\.io$/;
 const BOT = /bot|crawl|spider|slurp|preview|facebookexternalhit|whatsapp|telegram|headless|lighthouse|python|curl|wget|httpclient|axios|node-fetch/i;
@@ -20,7 +21,12 @@ async function ozetle(s) {
   return [...new Uint8Array(b)].slice(0, 6).map((x) => x.toString(16).padStart(2, "0")).join("");
 }
 
-async function say(req, env, o, h) {
+const CANLI_MS = 75e3;
+const canliYaz = (env, t, site, kim, yol, mobil) =>
+  env.DB.prepare("INSERT INTO canli (kim, t, site, yol, mobil) VALUES (?, ?, ?, ?, ?) ON CONFLICT(kim) DO UPDATE SET t = excluded.t, site = excluded.site, yol = excluded.yol, mobil = excluded.mobil")
+    .bind(kim, t, site, yol, mobil);
+
+async function say(req, env, o, h, nabiz) {
   if (!o || !IZINLI.test(o)) return bos(403, h);
   const ua = req.headers.get("user-agent") || "";
   if (!ua || BOT.test(ua)) return bos(204, h);
@@ -30,10 +36,14 @@ async function say(req, env, o, h) {
   if (!SITELER.includes(site)) return bos(400, h);
   if (!env.SAYAC_TUZ) return bos(500, h);
   const kim = await ozetle(`${env.SAYAC_TUZ}|${req.headers.get("cf-connecting-ip") || ""}|${ua}`);
-  await env.DB.prepare("INSERT INTO ziyaret (t, site, kim, yol, kaynak, ulke, mobil) VALUES (?, ?, ?, ?, ?, ?, ?)")
-    .bind(Date.now(), site, kim, String(b.p || "/").slice(0, 160), String(b.r || "").slice(0, 80),
-      (req.cf && req.cf.country) || "", /mobi/i.test(ua) ? 1 : 0)
-    .run();
+  const t = Date.now(), yol = String(b.p || "/").slice(0, 160), mobil = /mobi/i.test(ua) ? 1 : 0;
+  const yaz = [canliYaz(env, t, site, kim, yol, mobil)];
+  if (!nabiz) {
+    yaz.push(env.DB.prepare("INSERT INTO ziyaret (t, site, kim, yol, kaynak, ulke, mobil) VALUES (?, ?, ?, ?, ?, ?, ?)")
+      .bind(t, site, kim, yol, String(b.r || "").slice(0, 80), (req.cf && req.cf.country) || "", mobil));
+    yaz.push(env.DB.prepare("DELETE FROM canli WHERE t < ?").bind(t - 3600e3));
+  }
+  await env.DB.batch(yaz);
   return bos(204, h);
 }
 
@@ -47,8 +57,23 @@ async function ozet(env, h) {
     sorgular.push(env.DB.prepare("SELECT site, COUNT(*) AS n, COUNT(DISTINCT kim) AS v FROM ziyaret WHERE t >= ? GROUP BY site").bind(pencere[k]));
     sorgular.push(env.DB.prepare("SELECT COUNT(*) AS n, COUNT(DISTINCT kim) AS v FROM ziyaret WHERE t >= ?").bind(pencere[k]));
   }
+  sorgular.push(env.DB.prepare("SELECT site, yol, mobil FROM canli WHERE t >= ? ORDER BY t DESC LIMIT 200").bind(now - CANLI_MS));
   sorgular.push(env.DB.prepare("SELECT site, yol, COUNT(*) AS n FROM ziyaret WHERE t >= ? GROUP BY site, yol ORDER BY n DESC").bind(pencere.hafta));
   const sonuc = await env.DB.batch(sorgular);
+  const canliSatir = sonuc[sonuc.length - 2].results;
+  const canli = { hepsi: { kisi: canliSatir.length, mobil: canliSatir.filter((r) => r.mobil).length, sayfalar: [] } };
+  for (const s of SITELER) canli[s] = { kisi: 0, mobil: 0, sayfalar: [] };
+  const say2 = {};
+  for (const r of canliSatir) {
+    if (!canli[r.site]) continue;
+    canli[r.site].kisi++; if (r.mobil) canli[r.site].mobil++;
+    const k = r.site + "\u0000" + r.yol; say2[k] = (say2[k] || 0) + 1;
+  }
+  for (const k of Object.keys(say2).sort((a, b) => say2[b] - say2[a])) {
+    const [site, yol] = k.split("\u0000");
+    if (canli[site].sayfalar.length < 5) canli[site].sayfalar.push({ yol, n: say2[k] });
+    if (canli.hepsi.sayfalar.length < 5) canli.hepsi.sayfalar.push({ site, yol, n: say2[k] });
+  }
 
   const siteler = {};
   for (const s of SITELER) siteler[s] = { sayfalar: [] };
@@ -64,7 +89,7 @@ async function ozet(env, h) {
     if (l && l.length < 5) l.push({ yol: r.yol, n: r.n });
   }
   return Response.json(
-    { simdi: new Date(now).toISOString(), bugun: gunAdi(now), baslangic: "2026-12-10", siteler },
+    { simdi: new Date(now).toISOString(), bugun: gunAdi(now), baslangic: "2026-12-10", siteler, canli },
     { headers: { ...h, "cache-control": "no-store" } },
   );
 }
@@ -75,7 +100,8 @@ export default {
     const o = req.headers.get("origin");
     const h = cors(o);
     if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: { ...h, "access-control-allow-methods": "GET, POST", "access-control-allow-headers": "content-type", "access-control-max-age": "86400" } });
-    if (u.pathname === "/api/say" && req.method === "POST") return say(req, env, o, h);
+    if (u.pathname === "/api/say" && req.method === "POST") return say(req, env, o, h, false);
+    if (u.pathname === "/api/nabiz" && req.method === "POST") return say(req, env, o, h, true);
     if (u.pathname === "/api/ozet" && req.method === "GET") return ozet(env, h);
     return new Response("mehmetcihatkeles.com ziyaret sayacı", { headers: { "content-type": "text/plain; charset=utf-8" } });
   },
