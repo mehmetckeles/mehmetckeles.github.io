@@ -25,10 +25,10 @@
       fetch(U,{method:'POST',body:b,mode:'no-cors',keepalive:true});
     }catch(e){}
   }
-  /* Sayfa açık ve önde durdukça 30 sn'de bir "hâlâ burada" haberi (panelde "Şu an sitede"). Sayıma eklenmez; 30 dk sonra durur. */
+  /* Sayfa açık ve önde durdukça 30 sn'de bir "hâlâ burada" haberi (panelde "Şu an sitede"). Sayıma eklenmez; 60 dk sonra durur. */
   var N=U.replace(/say$/,'nabiz'), bas=Date.now();
   function nabiz(){
-    if(document.hidden||Date.now()-bas>18e5||!son) return;
+    if(document.hidden||Date.now()-bas>36e5||!son) return;
     try{ navigator.sendBeacon?navigator.sendBeacon(N,new Blob([JSON.stringify({s:s,p:son})],{type:'text/plain'})):fetch(N,{method:'POST',body:JSON.stringify({s:s,p:son}),mode:'no-cors',keepalive:true}); }catch(e){}
   }
   gonder();
