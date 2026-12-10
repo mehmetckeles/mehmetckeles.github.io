@@ -1,4 +1,4 @@
-/* Ziyaret sayacı. Her sayfa açılışını mck-istatistik.netlify.app'e bildirir; panel bu sayıları gösterir.
+/* Ziyaret sayacı. Her sayfa açılışını mck-istatistik.cihatk.workers.dev'e (Cloudflare) bildirir; panel bu sayıları gösterir.
    Çerez yok, ad ya da IP saklanmaz. Mehmet'in kendi cihazları sayılmaz: panel bir kez açılınca
    o tarayıcıya 'mck-ben' işareti konur. Alt siteler (okula, tarihten, finansal) aynı dosyayı
    https://mehmetcihatkeles.com/js/say.js adresinden yükler. */
@@ -6,10 +6,10 @@
   try{ if(localStorage.getItem('mck-ben')) return; }catch(e){}
   if(navigator.webdriver) return;
   var h=location.hostname;
-  if(!/(^|\.)mehmetcihatkeles\.com$|\.netlify\.app$|\.github\.io$/.test(h)) return;
-  var U='https://mck-istatistik.netlify.app/api/say';
+  if(!/(^|\.)mehmetcihatkeles\.com$|\.github\.io$/.test(h)) return;
+  var U='https://mck-istatistik.cihatk.workers.dev/api/say';
   var p=location.pathname;
-  var s=/^okula\.|gentle-marigold/.test(h)||/^\/okula(\/|$)/.test(p)?'okula'
+  var s=/^okula\./.test(h)||/^\/okula(\/|$)/.test(p)?'okula'
        :/tarihten/.test(h)||/^\/tarihten(\/|$)/.test(p)?'tarihten'
        :/finansal/.test(h)||/^\/finansal(\/|$)/.test(p)?'finansal':'ana';
   var son='';

@@ -1,4 +1,0 @@
-# mehmetcihatkeles.com ve alt siteleri için ziyaret sayacı (Netlify projesi: mck-istatistik)
-[build]
-  publish = "public"
-  command = "echo ok"
