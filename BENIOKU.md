@@ -92,3 +92,12 @@ yanıtından gelir (10 dakika önbellek). Gece sayıları "Misafir geçmişi"nin
 ## Çalışma Merkezi kapısı (/merkez/)
 
 mehmetcihatkeles.com/merkez: yalnızca Mehmet için, arama motorlarına kapalı. Telefonun ana ekranına kırmızı お帰り simgesiyle eklenebilsin diye var (merkez/manifest.webmanifest); açılınca Claude'daki "Hokairi Çalışma Merkezi" uygulamasına (https://claude.ai/artifact/X8USmxFAmfoXPSGisie3vp) geçer. Uygulamanın kendisi burada değil, Claude'da durur.
+
+## Ziyaret istatistikleri (Aralık 2026)
+
+Panelin en üstündeki "Ziyaretler": son 3 saat, bugün ve son 7 gün; ziyaretçi sayısı ve açılan sayfa sayısı, en çok açılan beş sayfa. Sekmeler: Ana site, Okula (Köpeksel Bilgiler Okulası), Tarihten (Tarihten Köpekler), Finansal (Finansal Bilgiler Okulası), Hepsi. Sayım 10 Aralık 2026'da başladı; öncesi yok.
+
+- Sayan: `js/say.js`. Her sayfanın sonunda `<script src="/js/say.js" defer>` var (build.py'nin footer'ı da ekler). Alt siteler (okula, tarihten, finansal depoları) aynı dosyayı `https://mehmetcihatkeles.com/js/say.js` adresinden yükler. Yeni bir sayfa açılınca bu satır eklenir. Sayfa yolu gönderilir, sorgu (?…) gönderilmez; ana sitede # sonrası da gönderilmez (ödeme ve misafirlik bağlantıları orada bilgi taşır).
+- Sayıları tutan: Netlify'daki **mck-istatistik** projesi (https://mck-istatistik.netlify.app, kaynak bu depoda `_istatistik/`). `/api/say` her açılışı Netlify Blobs'a (eu-central-1) tek kayıt olarak yazar, `/api/ozet` sayar. Çerez yok; ziyaretçi kimliği IP ve tarayıcının gizli tuzla (SAYAC_TUZ ortam değişkeni) özetidir, IP saklanmaz. Botlar ve sitelerden gelmeyen istekler sayılmaz.
+- Mehmet'in kendi ziyaretleri: panel açıldığı tarayıcıya `mck-ben` işareti koyar; o tarayıcıdan yapılan ziyaretler sayılmaz.
+- Yükleme: `_istatistik/` klasörü Netlify'a zip olarak gönderilir (Netlify bağlantısındaki deploy-site komutunun verdiği adrese `.../api/v1/sites/<id>/builds`, alan adı `zip`). Proje Git'e bağlı değil; kod değişince yeniden gönderilir.

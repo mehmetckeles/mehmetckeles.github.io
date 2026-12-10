@@ -163,6 +163,7 @@ def footer(prefix):
   </div>
 </footer>
 <script src="{p}js/site.js"></script>
+<script src="/js/say.js" defer></script>
 """
 
 def card(y, prefix):
