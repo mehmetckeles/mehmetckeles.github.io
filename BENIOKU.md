@@ -92,3 +92,13 @@ yanıtından gelir (10 dakika önbellek). Gece sayıları "Misafir geçmişi"nin
 ## Çalışma Merkezi kapısı (/merkez/)
 
 mehmetcihatkeles.com/merkez: yalnızca Mehmet için, arama motorlarına kapalı. Telefonun ana ekranına kırmızı お帰り simgesiyle eklenebilsin diye var (merkez/manifest.webmanifest); açılınca Claude'daki "Hokairi Çalışma Merkezi" uygulamasına (https://claude.ai/artifact/X8USmxFAmfoXPSGisie3vp) geçer. Uygulamanın kendisi burada değil, Claude'da durur.
+
+## Ziyaret istatistikleri (Aralık 2026)
+
+Panelin en üstündeki "Ziyaretler": son 3 saat, bugün ve son 7 gün; ziyaretçi sayısı ve açılan sayfa sayısı, en çok açılan beş sayfa. Sekmeler: Ana site, Okula (Köpeksel Bilgiler Okulası), Tarihten (Tarihten Köpekler), Finansal (Finansal Bilgiler Okulası), Hepsi. Sayım 10 Aralık 2026'da başladı; öncesi yok.
+
+- Sayan: `js/say.js`. Her sayfanın sonunda `<script src="/js/say.js" defer>` var (build.py'nin footer'ı da ekler). Alt siteler (okula, tarihten, finansal depoları) aynı dosyayı `https://mehmetcihatkeles.com/js/say.js` adresinden yükler. Yeni bir sayfa açılınca bu satır eklenir. Sayfa yolu gönderilir, sorgu (?…) gönderilmez; ana sitede # sonrası da gönderilmez (ödeme ve misafirlik bağlantıları orada bilgi taşır).
+- Sayıları tutan: Cloudflare'daki **mck-istatistik** Worker'ı (https://mck-istatistik.cihatk.workers.dev, hesap cihatk@) ve aynı adlı D1 veritabanı (bağlantı adı `DB`, tablo `ziyaret`). Kaynak bu depoda `_istatistik/` (`worker.js`, `sema.sql`). `/api/say` her açılışı tek satır yazar, `/api/ozet` sayar. Çerez yok; ziyaretçi kimliği IP ve tarayıcının gizli tuzla (`SAYAC_TUZ`, Worker'da gizli değişken) özetidir, IP saklanmaz. Botlar ve sitelerimizden gelmeyen istekler sayılmaz. Netlify kullanılmaz.
+- Mehmet'in kendi ziyaretleri: panel açıldığı tarayıcıya `mck-ben` işareti koyar (localStorage ve tüm `.mehmetcihatkeles.com` alt alanlarında görünen tek bir işaret çerezi); o tarayıcıdan ana sitede ve alt sitelerde yapılan ziyaretler sayılmaz.
+- Sayaçtan önceki dönem: panelde Ana site ve Hepsi sekmelerinde elle yazılmış "Sayaçtan önce" kutusu (Meta Reklam Yöneticisi, 1 Kas–9 Ara 2026; reklamdan siteye gelenler). Site için başka geçmiş kayıt yok: GitHub Pages ziyaret tutmaz.
+- Kod değişikliği: Cloudflare panelinde Workers › mck-istatistik › Edit code ekranına `_istatistik/worker.js` yapıştırılır, Deploy. Tablo değişirse D1 › mck-istatistik › Console'da `sema.sql` çalıştırılır. Worker Git'e bağlı değil; depodaki dosya kaynağın aslıdır.

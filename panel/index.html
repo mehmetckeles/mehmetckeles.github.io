@@ -44,6 +44,25 @@ body{padding-bottom:48px}
 .cik input[type=time]{font-family:var(--display);font-size:var(--t-kucuk);color:var(--ink);background:transparent;border:1px solid var(--rule);border-radius:6px;padding:8px 10px}
 .cik .git{margin-left:auto;font-family:var(--display);font-size:var(--t-kucuk);font-weight:500;color:var(--hl-ink);background:var(--hl);border:1px solid var(--hl-ink);border-radius:99px;padding:9px 14px;text-decoration:none;white-space:nowrap}
 .cik-bos{color:var(--muted);font-size:var(--t-kucuk);padding:14px 0;border-top:1px solid var(--rule)}
+.ist-sek{display:grid;grid-template-columns:repeat(5,auto);gap:6px;margin-bottom:14px}
+.ist-sek button{font-family:var(--display);font-size:var(--t-kucuk);font-weight:500;color:var(--ink-2);background:transparent;border:1px solid var(--rule);border-radius:99px;padding:7px 4px;cursor:pointer;white-space:nowrap;text-align:center}
+.ist-sek button[aria-selected=true]{background:var(--hl);color:var(--hl-ink);border-color:var(--hl-ink)}
+.ist-ad{font-family:var(--mono);font-size:var(--t-etiket);color:var(--muted);margin-bottom:8px}
+.ist-kutu{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.ist-kutu>div{border:1px solid var(--rule);border-radius:14px;padding:12px 12px 11px}
+.ist-kutu .ne{font-family:var(--mono);font-size:var(--t-etiket);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.ist-kutu b{display:block;font-family:var(--display);font-weight:600;font-size:var(--t-bolum);line-height:1.15;color:var(--ink);margin:6px 0 2px;font-variant-numeric:tabular-nums}
+.ist-kutu .alt{display:block;font-family:var(--display);font-size:var(--t-etiket);color:var(--muted);line-height:1.4}
+.ist-cok{margin-top:14px}
+.ist-cok p.label{margin-bottom:4px}
+.ist-cok ol{list-style:none}
+.ist-cok li{display:flex;gap:12px;justify-content:space-between;padding:7px 0;border-top:1px solid var(--rule);font-family:var(--display);font-size:var(--t-kucuk);color:var(--ink)}
+.ist-cok li span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ist-cok li span:last-child{font-family:var(--mono);color:var(--muted);flex:none}
+.ist-once{margin-top:18px}
+.ist-once p.label{margin-bottom:4px}
+.ist-once p.yazi{font-family:var(--display);font-size:var(--t-kucuk);color:var(--ink);line-height:1.55}
+.ist-not{margin-top:10px;font-family:var(--mono);font-size:var(--t-etiket);color:var(--muted);line-height:1.5}
 .not{margin-top:30px;color:var(--muted);font-size:var(--t-kucuk);line-height:1.6}
 </style>
 </head>
@@ -51,6 +70,14 @@ body{padding-bottom:48px}
 <main class="pn">
   <div class="pn-ust"><img src="/img/portre-kucuk.jpg" alt=""><div><h1>Panel</h1><p>Paylaşmak için bağlantılar</p></div><button class="theme pn-tema" type="button" data-theme-toggle>Gece</button></div>
 
+  <section class="grup" id="istatistik"><p class="label">Ziyaretler</p>
+    <div class="ist-sek" role="tablist" aria-label="Site"></div>
+    <p class="ist-ad"></p>
+    <div class="ist-kutu"><div><span class="ne">Son 3 saat</span><b data-k="son3saat">–</b><span class="alt" data-a="son3saat">&nbsp;</span></div><div><span class="ne">Bugün</span><b data-k="bugun">–</b><span class="alt" data-a="bugun">&nbsp;</span></div><div><span class="ne">Son 7 gün</span><b data-k="hafta">–</b><span class="alt" data-a="hafta">&nbsp;</span></div></div>
+    <div class="ist-cok" hidden><p class="label">Son 7 günde en çok açılanlar</p><ol></ol></div>
+    <p class="ist-not">Alınıyor…</p>
+    <div class="ist-once"><p class="label">Sayaçtan önce · Instagram reklamı</p><p class="yazi">“Siz yokken köpeğinizin…” reklamı (Kasım–Aralık) siteye 588 tıklama getirdi; sayfayı açan 440 kişi. Tanışma ve ön rezervasyon formlarına bu dönemde gelen gerçek başvuru yok (deneme kayıtları dışında).</p></div>
+  </section>
   <section class="grup"><p class="label">Evdekiler · hesabı hazırla</p><div id="g-cikis"><p class="cik-bos">Takvimden alınıyor…</p></div></section>
   <section class="grup"><p class="label">Ailelere</p><div id="g-aile"></div></section>
   <section class="grup"><p class="label">Okumaya</p><div id="g-oku"></div></section>
@@ -108,10 +135,74 @@ body{padding-bottom:48px}
   Object.keys(G).forEach(function(id){ var kap=document.getElementById(id); G[id].forEach(function(k){ kap.appendChild(kalem(k)); }); });
   /* Tarihten Köpekler'in en yeni yazısı */
   fetch('/tarihten/articles.json').then(function(r){return r.json()}).then(function(liste){
+    window.mckTarihten={}; liste.forEach(function(a){ window.mckTarihten[a.slug]=a.title; });
     var son=liste.slice().sort(function(a,b){return a.date<b.date?1:-1})[0], d=document.getElementById('bugun');
     d.ayarla('/tarihten/#/'+son.slug, son.title);
     d.querySelector('.ad').textContent='Tarihten Köpekler · '+son.title;
   }).catch(function(){ document.querySelector('#bugun .yol').textContent='şu an alınamadı'; });
+})();
+</script>
+<script>
+/* Ziyaretler: sayılar mck-istatistik.cihatk.workers.dev'den gelir (Cloudflare; kaynak: depodaki _istatistik/).
+   Sitelerdeki js/say.js her sayfa açılışını oraya bildirir. Bu panel açıldığı tarayıcıyı sayımdan çıkarır. */
+(function(){
+  try{ localStorage.setItem('mck-ben','1'); }catch(e){}
+  /* Alt sitelerde de sayılmamak için tüm mehmetcihatkeles.com alt alanlarında görünen işaret. */
+  try{ if(/(^|\.)mehmetcihatkeles\.com$/.test(location.hostname)) document.cookie='mck-ben=1; domain=.mehmetcihatkeles.com; path=/; max-age=315360000; SameSite=Lax; Secure'; }catch(e){}
+  var U='https://mck-istatistik.cihatk.workers.dev/api/ozet';
+  var S=[
+    {k:'ana',ad:'Ana site',tam:'mehmetcihatkeles.com'},
+    {k:'okula',ad:'Okula',tam:'Köpeksel Bilgiler Okulası'},
+    {k:'tarihten',ad:'Tarihten',tam:'Tarihten Köpekler'},
+    {k:'finansal',ad:'Finansal',tam:'Finansal Bilgiler Okulası'},
+    {k:'hepsi',ad:'Hepsi',tam:'Dört site birlikte'}
+  ];
+  var ADLAR={'/':'Ana sayfa','/index.html':'Ana sayfa','/konaklama.html':'Konaklama ve ücret','/ucret/':'Ücret','/odeme/':'Ödeme','/bizde/':'Misafirlik sayfası','/planla/':'Planla','/on-rezervasyon/':'Ön rezervasyon formu','/tanisma-gorusmesi/':'Tanışma formu','/uyum/':'Konu formu','/tut.html':'Temel Uyum Terapisi','/cv.html':'CV','/yazilar.html':'Yazılar','/okullar.html':'Okullar','/kopek/':'Köpek profili','/ev-hali/':'Ev hâli','/okula/':'Okula · giriş','/tarihten/':'Tarihten · giriş','/finansal/':'Finansal · giriş'};
+  var sec=document.getElementById('istatistik'), sek=sec.querySelector('.ist-sek'), veri=null, secili='ana';
+  try{ secili=sessionStorage.getItem('mck-ist')||'ana'; }catch(e){}
+  S.forEach(function(x){
+    var b=document.createElement('button'); b.type='button'; b.setAttribute('role','tab'); b.textContent=x.ad; b.dataset.k=x.k;
+    b.addEventListener('click',function(){ secili=x.k; try{sessionStorage.setItem('mck-ist',x.k)}catch(e){} ciz(); });
+    sek.appendChild(b);
+  });
+  function sayi(n){ return n.toLocaleString('tr-TR'); }
+  function sayfaAdi(yol){
+    if(ADLAR[yol]) return ADLAR[yol];
+    var m=yol.match(/#\/(.+)$/);
+    if(m&&window.mckTarihten&&window.mckTarihten[m[1]]) return window.mckTarihten[m[1]];
+    if(m) return m[1].replace(/[-\/]/g,' ').replace(/^./,function(c){return c.toLocaleUpperCase('tr-TR')});
+    m=yol.match(/^\/yazi\/(.+)\.html$/); if(m) return 'Yazı · '+m[1].replace(/-/g,' ').replace(/ (\d)$/,', bölüm $1');
+    return yol.replace(/^\/(okula|tarihten|finansal)\/#\//,'$1 · ').replace(/-/g,' ');
+  }
+  function ciz(){
+    var x=S.filter(function(y){return y.k===secili})[0]||S[0];
+    sek.querySelectorAll('button').forEach(function(b){ b.setAttribute('aria-selected', b.dataset.k===x.k?'true':'false'); });
+    sec.querySelector('.ist-ad').textContent=x.tam;
+    sec.querySelector('.ist-once').hidden=!(x.k==='ana'||x.k==='hepsi');
+    if(!veri) return;
+    var v=veri.siteler[x.k];
+    ['son3saat','bugun','hafta'].forEach(function(k){
+      sec.querySelector('[data-k='+k+']').textContent=sayi(v[k].ziyaretci);
+      sec.querySelector('[data-a='+k+']').innerHTML='ziyaretçi<br>'+sayi(v[k].sayfa)+' sayfa açıldı';
+    });
+    var cok=sec.querySelector('.ist-cok'), ol=cok.querySelector('ol'); ol.innerHTML='';
+    (v.sayfalar||[]).forEach(function(p){
+      var li=document.createElement('li'); li.innerHTML='<span></span><span></span>';
+      li.firstChild.textContent=sayfaAdi(p.yol); li.lastChild.textContent=sayi(p.n);
+      ol.appendChild(li);
+    });
+    cok.hidden=!ol.children.length;
+  }
+  function al(){
+    fetch(U+'?t='+Date.now()).then(function(r){ if(!r.ok) throw 0; return r.json(); }).then(function(v){
+      veri=v; ciz();
+      var saat=new Date(v.simdi).toLocaleTimeString('tr-TR',{timeZone:'Europe/Istanbul',hour:'2-digit',minute:'2-digit'}).replace(':','.');
+      sec.querySelector('.ist-not').textContent='Saat '+saat+' itibarıyla. Sayım 10 Aralık 2026’da başladı. Paneli açtığınız telefon ve bilgisayardaki kendi ziyaretleriniz (alt siteler dahil) sayılmaz.';
+    }).catch(function(){ sec.querySelector('.ist-not').textContent='Sayılara şu an ulaşılamadı.'; });
+  }
+  ciz(); al();
+  setInterval(function(){ if(!document.hidden) al(); }, 120000);
+  document.addEventListener('visibilitychange',function(){ if(!document.hidden) al(); });
 })();
 </script>
 <script src="../js/misafir.js?v=10"></script>
