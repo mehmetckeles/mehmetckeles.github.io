@@ -141,7 +141,7 @@
       <div class="sonuc">
         <div class="field"><label for="hz-mesaj">WhatsApp'a gidecek mesaj</label><textarea id="hz-mesaj" rows="4"></textarea></div>
         <p class="link" id="hz-link">Köpeğin adını ve günleri girin.</p>
-        <div class="kopyalar"><button class="btn primary" type="button" id="hz-paylas" hidden>Paylaş</button><button class="btn ghost" type="button" id="hz-kopyala">Kopyala</button><a class="btn ghost" id="hz-onizle" target="_blank" rel="noopener">Ailenin göreceği sayfa</a></div>
+        <div class="kopyalar"><button class="btn primary" type="button" id="hz-paylas" hidden>Paylaş</button><button class="btn ghost" type="button" id="hz-kopyala">Kopyala</button><a class="btn ghost" id="hz-onizle" target="_blank" rel="noopener">Ailenin göreceği sayfa</a><a class="btn ghost" id="hz-merkez" target="_blank" rel="noopener" hidden>Çalışma Merkezi'ne gönder</a></div>
       </div>
     </section>
   </div>
@@ -257,6 +257,8 @@
   var oq='giris='+a+'&cikis='+b+(a!==b?'&saat=19:00':'')+(n>1?'&kopek='+n:'')+(kime?'&ad='+encodeURIComponent(kime).replace(/%20/g,'+'):'');
   document.getElementById('bz-ucret').href='/odeme/#'+btoa(unescape(encodeURIComponent(oq))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 
+  /* Paylaştıktan sonra Çalışma Merkezi'nde "Misafirlik kesinleşti mi?" kartı açılır (uygulama bağlantıdaki kodu okur). */
+  var MERKEZ='https://claude.ai/artifact/X8USmxFAmfoXPSGisie3vp';
   function hazirla(){
     document.getElementById('bz').hidden=true; document.getElementById('hz').hidden=false;
     var $=function(i){return document.getElementById(i)}, elle=false;
@@ -275,7 +277,7 @@
       var z=aralik(g,c<g?g:c);
       return sel+' '+z+' için rezervasyonunuzu yaptım. '+(k?i_(buyuk(k)):'Köpeğinizi')+' bekliyoruz. Ayrıntılar bu bağlantıda:';
     }
-    function goster(){ var l=link(); if(!elle) $('hz-mesaj').value=mesaj(); $('hz-link').textContent=l||'Köpeğin adını ve günleri girin.'; $('hz-onizle').hidden=!l; if(l) $('hz-onizle').href=l; $('hz-kopyala').disabled=$('hz-paylas').disabled=!l; }
+    function goster(){ var l=link(); if(!elle) $('hz-mesaj').value=mesaj(); $('hz-link').textContent=l||'Köpeğin adını ve günleri girin.'; $('hz-onizle').hidden=!l; if(l) $('hz-onizle').href=l; $('hz-kopyala').disabled=$('hz-paylas').disabled=!l; $('hz-merkez').hidden=!l; if(l) $('hz-merkez').href=MERKEZ+'#misafirlik='+l.split('#')[1]; }
     ['hz-kime','hz-kopek','hz-g','hz-c','hz-n'].forEach(function(i){$(i).addEventListener('input',goster);$(i).addEventListener('change',goster)});
     function metin(){var l=link();return l?$('hz-mesaj').value.trim()+'\n'+l+'\n\nGörüşmek üzere.':null}
     $('hz-kopyala').addEventListener('click',function(){var t=metin(),btn=this,y=btn.textContent;if(!t)return;navigator.clipboard.writeText(t).then(function(){btn.textContent='Kopyalandı';setTimeout(function(){btn.textContent=y},1600)})});
