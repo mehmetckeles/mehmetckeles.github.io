@@ -250,11 +250,15 @@ h1{font-family:var(--display);font-weight:500;font-size:1.75rem;line-height:1.08
       var veri = GUNSEC ? { satirlar: GUNSEC.satirlar, bahce: GUNSEC.bahce, ses: GUNSEC.ses } : o;
       var liste = (!AN && (GUNSEC || canli) && window.EvHal && window.EvHal.akis) ? window.EvHal.akis(veri, son, bas) : [];
       var DILIM = [['Sabah', 0, 3], ['Öğleye doğru', 3, 5], ['Öğle', 5, 7], ['Öğleden sonra', 7, 10], ['Akşam', 10, 17], ['Gece', 17, 24]];
-      var GECMIS = { 'Ev şu an havalandırılıyor.': 'Ev havalandırıldı.', 'Ev şu an hareketli.': 'Ev hareketlendi.' };
+      var GECMIS = { 'Bahçe partisi zamanı.': 'Bahçe partisi yapıldı.', 'Ev şu an havalandırılıyor.': 'Ev havalandırıldı.', 'Evde müzik çalıyor.': 'Evde müzik çaldı.', 'Ev şu an hareketli.': 'Ev hareketlendi.',
+        'Salonda şömine yanıyor; ateş başı vakti.': 'Salonda şömine yandı; ateş başında vakit geçti.', 'Salonda şömine yanıyor, müzik çalıyor; ateş başı vakti.': 'Salonda şömine yandı; ateş başında vakit geçti.',
+        'Cihat çalışma odasında, bilgisayar başında; köpekler de yanında.': 'Cihat çalışma odasında, bilgisayar başındaydı; köpekler de yanındaydı.', 'Cihat çalışma odasında, müzik eşliğinde çalışıyor; köpekler de yanında.': 'Cihat çalışma odasında, bilgisayar başındaydı; köpekler de yanındaydı.',
+        'Cihat çalışma odasında, bilgisayar başında.': 'Cihat çalışma odasında, bilgisayar başındaydı.', 'Cihat çalışma odasında, müzik eşliğinde çalışıyor.': 'Cihat çalışma odasında, bilgisayar başındaydı.',
+        'Üst katta film saati; köpekler de orada.': 'Üst katta film izlendi; köpekler de oradaydı.', 'Alt katta sinema saati.': 'Alt katta film izlendi.', 'Akşam oldu, köpekler üst katta.': 'Akşam oldu, köpekler üst kata çıktı.' };
       var kartlar = DILIM.map(function (d) { return { ad: d[0], b: bas + d[1] * SA, s: bas + d[2] * SA, c: [] }; }).filter(function (d) { return d.b < son; });
       liste.forEach(function (k, i) {
         var bitis = i + 1 < liste.length ? liste[i + 1].z : son;
-        kartlar.forEach(function (d) { if (k.z < d.s && bitis > d.b && (k.z >= d.b || bitis - d.b >= 30 * DK)) { var c = (!GUNSEC && i === liste.length - 1 && son < d.s) ? k.c : (GECMIS[k.c] || k.c); if (d.c.indexOf(c) < 0) d.c.push(c); } });
+        kartlar.forEach(function (d) { if (k.z < d.s && bitis > d.b && (k.z >= d.b || bitis - d.b >= 30 * DK)) { var c = GECMIS[k.c] || k.c; if (d.c.indexOf(c) < 0) d.c.push(c); } });
       });
       kutu.hidden = AN || !liste.length; if (kutu.hidden) return;
       var imza = bas + '|' + kartlar.map(function (d) { return d.c.join('/'); }).join('|'); if (serit.dataset.imza === imza) return; serit.dataset.imza = imza;
@@ -266,7 +270,8 @@ h1{font-family:var(--display);font-weight:500;font-size:1.75rem;line-height:1.08
         (d.c.length ? d.c : ['Sakin geçti.']).forEach(function (c) { var sp = document.createElement('span'); sp.textContent = c; k.appendChild(sp); });
         serit.appendChild(k); if (su) simdiki = k;
       });
-      serit.scrollLeft = simdiki ? Math.max(0, simdiki.offsetLeft - serit.offsetLeft - 20) : 0;
+      var kaydir = function () { serit.scrollLeft = simdiki ? Math.max(0, simdiki.getBoundingClientRect().left - serit.getBoundingClientRect().left + serit.scrollLeft - 20) : 0; };
+      kaydir(); requestAnimationFrame(kaydir); setTimeout(kaydir, 400);
     })();
     $('lede').textContent = (AN || GUNSEC) ? (GUNSEC && !AN ? GUNSEC.ad + ' evde böyle geçti.' : saatDk(simdi) + ' itibarıyla ev böyleydi.') : !canli ? 'Şu an evden ölçüm gelmiyor.' : odaHali(hepsi, simdi, s.muzik === 'caliyor') ? odaHali(hepsi, simdi, s.muzik === 'caliyor') : s.klima_yatak === 'acik' ? 'Ev uykuya geçti.' : s.tv_ust === 'acik' ? 'Üst katta film saati; köpekler de orada.' : s.klima_ust === 'acik' ? 'Ev üst katta toplandı.' : s.projektor === 'acik' ? 'Alt katta sinema saati.' : BAH.some(function (d) { return gercek - d.son <= 10 * DK; }) ? 'Bahçe partisi zamanı.' : simdi >= aksam ? (hepsi.some(function (q) { return q.z >= aksam && (q.tv === 1 || q.ku === 1 || q.ky === 1); }) ? 'Ev uykuya geçti.' : 'Akşam oldu, köpekler üst katta.') : s.pencere === 'acik' ? 'Ev şu an havalandırılıyor.' : s.muzik === 'caliyor' ? 'Evde müzik çalıyor.' : (SES && SES.donem.some(function (d) { return gercek - d.son <= 5 * DK; })) ? 'Ev şu an hareketli.' : (sonM && simdi - sonM.son > 30 * DK ? 'Evde sessiz saat.' : 'Evde gün sakin ilerliyor.');
     $('saat').replaceChildren(saatCiz(r, bas, simdi, aksam, true, GUNSEC ? (AN ? [saatDk(simdi), GUNSEC.ad.toLocaleLowerCase('tr')] : [GUNSEC.ad, '']) : null, SES, BAH));
