@@ -203,6 +203,9 @@ h1{font-family:var(--display);font-weight:500;font-size:1.75rem;line-height:1.08
   // Aynı kural ev-hali/hal.js içinde de var; biri değişirse öteki de değişmeli.
   function odaHali(hepsi, simdi, muzik) {
     var w = hepsi.filter(function (q) { return q.z > simdi - 45 * DK && q.z <= simdi; });
+    // Kamera işaretleri donmuşsa (son bir saatte üç oda da hiç değişmediyse) cümle kurulmaz: gerçek kullanımda algı hep kıpırdar
+    var d = hepsi.filter(function (q) { return q.z > simdi - 60 * DK && q.z <= simdi && q.sa !== null; });
+    if (d.length >= 10 && d.every(function (q) { return q.sa === d[0].sa && q.mu === d[0].mu && q.co === d[0].co; })) return null;
     function oda(k) {
       var a = w.filter(function (q) { return q[k] > 0; });
       if (a.length < 5) return 0;
@@ -236,7 +239,7 @@ h1{font-family:var(--display);font-weight:500;font-size:1.75rem;line-height:1.08
     var gercek = Date.now(), simdi = AN || gercek, s = (o && o.simdi) || {}, alindi = zmn(o && o.alindi), canli = alindi !== null && gercek - alindi <= 15 * DK;
     var bas = GUNSEC ? GUNSEC.bas : gunBasi(gercek), aksam = gunBatimi(bas + 12 * SA);
     if (GUNSEC && !AN) simdi = bas + 24 * SA - 1;
-    var hepsi = ((GUNSEC ? GUNSEC.satirlar : (o && o.satirlar)) || []).map(function (x) { return { z: zmn(x.z), t: sayi(x.t), p: sayi(x.p) || 0, m: sayi(x.m), c: sayi(x.c), pm25: sayi(x.pm25), pj: sayi(x.pj), tv: sayi(x.tv), ku: sayi(x.ku), ky: sayi(x.ky), sa: sayi(x.sa), co: sayi(x.co) }; }).filter(function (x) { return x.z !== null; }).sort(function (a, b) { return a.z - b.z; });
+    var hepsi = ((GUNSEC ? GUNSEC.satirlar : (o && o.satirlar)) || []).map(function (x) { return { z: zmn(x.z), t: sayi(x.t), p: sayi(x.p) || 0, m: sayi(x.m), c: sayi(x.c), pm25: sayi(x.pm25), pj: sayi(x.pj), tv: sayi(x.tv), ku: sayi(x.ku), ky: sayi(x.ky), sa: sayi(x.sa), mu: sayi(x.mu), co: sayi(x.co) }; }).filter(function (x) { return x.z !== null; }).sort(function (a, b) { return a.z - b.z; });
     tozIsaretle(hepsi); robotIsaretle(hepsi);
     var r = hepsi.filter(function (q) { return q.z > bas && q.z <= simdi; });
     $('geri').hidden = !(AN || GUNSEC);

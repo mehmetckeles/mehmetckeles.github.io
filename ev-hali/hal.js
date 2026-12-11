@@ -45,6 +45,9 @@
   }
   function odaHali(hepsi, simdi, muzik) {
     var w = hepsi.filter(function (q) { return q.z > simdi - 45 * DK && q.z <= simdi; });
+    // Kamera işaretleri donmuşsa (son bir saatte üç oda da hiç değişmediyse) cümle kurulmaz: gerçek kullanımda algı hep kıpırdar
+    var d = hepsi.filter(function (q) { return q.z > simdi - 60 * DK && q.z <= simdi && q.sa !== null; });
+    if (d.length >= 10 && d.every(function (q) { return q.sa === d[0].sa && q.mu === d[0].mu && q.co === d[0].co; })) return null;
     function oda(k) {
       var a = w.filter(function (q) { return q[k] > 0; });
       if (a.length < 5) return 0;
@@ -65,7 +68,7 @@
     var s = (o && o.simdi) || {}, alindi = zmn(o && o.alindi);
     if (alindi === null || simdi - alindi > 15 * DK) return null;
     var bas = gunBasi(simdi), aksam = gunBatimi(bas + 12 * SA);
-    var hepsi = ((o && o.satirlar) || []).map(function (x) { return { z: zmn(x.z), m: sayi(x.m), p: sayi(x.p), pj: sayi(x.pj), tv: sayi(x.tv), ku: sayi(x.ku), ky: sayi(x.ky), sa: sayi(x.sa), co: sayi(x.co) }; }).filter(function (x) { return x.z !== null; }).sort(function (a, b) { return a.z - b.z; });
+    var hepsi = ((o && o.satirlar) || []).map(function (x) { return { z: zmn(x.z), m: sayi(x.m), p: sayi(x.p), pj: sayi(x.pj), tv: sayi(x.tv), ku: sayi(x.ku), ky: sayi(x.ky), sa: sayi(x.sa), mu: sayi(x.mu), co: sayi(x.co) }; }).filter(function (x) { return x.z !== null; }).sort(function (a, b) { return a.z - b.z; });
     var r = hepsi.filter(function (q) { return q.z > bas && q.z <= simdi; });
     var muz = muzikDonemleri(r), sonM = muz.length ? muz[muz.length - 1] : null;
     var oh = odaHali(hepsi, simdi, s.muzik === 'caliyor'); if (oh) return oh;
