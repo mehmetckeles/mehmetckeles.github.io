@@ -152,6 +152,8 @@ h1{font-family:var(--display);font-weight:500;font-size:1.75rem;line-height:1.08
     donemler(r, function (q) { return q.m === 1; }).forEach(function (d) { el(g, 'path', { d: yay(cx, cy, halka.muz, aci(d.bas, bas), aci(d.son, bas)), stroke: R.muz, 'stroke-width': k, fill: 'none' }); });
     donemler(r, function (q) { return q.c === 1; }).forEach(function (d) { if (d.son - d.bas >= 20 * DK) { el(g, 'path', { d: yay(cx, cy, halka.tem, aci(d.bas, bas), aci(Math.min(d.son, son), bas)), stroke: R.tem, 'stroke-width': k, fill: 'none' }); return; } var a = aci((d.bas + d.son) / 2, bas); el(g, 'circle', { cx: cx + halka.tem * Math.cos(a), cy: cy + halka.tem * Math.sin(a), r: 6.5, fill: R.tem }); });
     // bahçe: kapının açıldığı her bahçe partisi kısa, yuvarlak uçlu bir iz (en az ~12 dakikalık boyda görünür)
+    // bahçe kapısı açıkken de ev havalanır: aynı ince koyu çizgi hava halkasında da görünür
+    (bahB || []).forEach(function (d) { if (d.bas > son) return; el(g, 'path', { d: yay(cx, cy, halka.hava, aci(d.bas, bas), aci(Math.min(son, Math.max(d.son, d.bas + 2 * DK)), bas)), stroke: '#2C6658', 'stroke-width': 3, 'stroke-linecap': 'round', fill: 'none' }); });
     if (bahB && r.length) el(g, 'path', { d: yay(cx, cy, halka.bah, aci(r[0].z - 5 * DK, bas), aci(Math.min(son, r[r.length - 1].z), bas)), stroke: R.bah, 'stroke-width': k, opacity: .16, fill: 'none' });
     (bahB || []).forEach(function (d) { if (d.bas > son) return; var o = (d.bas + Math.min(son, d.son)) / 2, y = Math.max(12 * DK, Math.min(son, d.son) - d.bas) / 2; el(g, 'path', { d: yay(cx, cy, halka.bah, aci(o - y + 4 * DK, bas), aci(o + y - 4 * DK, bas)), stroke: R.bah, 'stroke-width': k, 'stroke-linecap': 'round', fill: 'none' }); });
     // ses: sakin zemin + hareketlendiği zamanlar
@@ -289,7 +291,7 @@ h1{font-family:var(--display);font-weight:500;font-size:1.75rem;line-height:1.08
       }
       return a === b ? '3 saattir ' + a + '°' : '3 saattir ' + a + '–' + b + '°';
     })(Math.round(Math.min.apply(null, uc)), Math.round(Math.max.apply(null, uc))), 'Holde, köpeklerin boyu hizasında bir Tapo sensörü duruyor. Hol evin ortası; sıcaklıktaki değişim en önce burada belli olur. Ev serinlediğinde halkanın rengi maviye döner.']);
-    var top = pen.reduce(function (x, y) { return x + y.ms; }, 0);
+    var top = pen.reduce(function (x, y) { return x + y.ms; }, 0) + BAH.reduce(function (x, d) { return x + (d.son - d.bas); }, 0);
     var olc = r.filter(function (q) { return q.pm25 !== null && q.pm25 !== undefined && q.z <= simdi; }), havaS, havaR = 'hava';
     var tozDk = olc.filter(function (q) { return q.toz; }).length * 5, sonToz = null;
     olc.forEach(function (q) { if (q.toz) sonToz = q.z; });
