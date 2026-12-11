@@ -27,12 +27,17 @@
   var top=document.getElementById('top'); if(!top) return;
   var css=document.createElement('style');
   css.textContent='.top .wrap.ev-serit{display:block;height:auto;padding-top:10px;padding-bottom:10px;background:rgba(46,179,86,.11);border-top:1px solid rgba(46,179,86,.22);border-bottom:1px solid rgba(46,179,86,.22)}'+
-    '.ev-bant-a{display:flex;align-items:center;gap:10px;color:var(--ink);text-decoration:none;min-height:24px}'+
-    '.ev-bant-a .et{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-2);flex:none}'+
+    '.ev-bant-a{display:flex;align-items:center;gap:12px;color:var(--ink);text-decoration:none;min-height:24px}'+
+    /* nokta ve CANLI cümlenin başında, metinle akar: şerit en uzun cümlede de en çok iki satır */
+    '.ev-bant-a .ev-govde{flex:1;min-width:0;font-family:var(--display);font-size:15px;line-height:1.3;text-wrap:pretty}'+
+    '@media(max-width:380px){.ev-bant-a .ev-govde{font-size:14px}}'+
+    '.ev-govde .ev-nokta{vertical-align:middle;margin:0 7px 0 1px;position:relative;top:-1px}'+
+    '.ev-bant-a .et{font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-2);margin-right:7px;vertical-align:1px}'+
     '.ev-bant.eski .et{display:none}'+
     '.top .wrap.ev-serit.eski{background:none;border-bottom:0;border-top-color:var(--rule)}'+
-    '.ev-bant-a .ev-cumle{font-family:var(--display);font-size:15px;line-height:1.25;flex:1;min-width:0}'+
-    '.ev-bant-a .ok{font-family:var(--display);font-size:14px;flex:none;white-space:nowrap}'+
+    '.ev-bant-a .ok{flex:none;width:30px;height:30px;border-radius:50%;border:1px solid rgba(46,179,86,.4);display:grid;place-items:center;font-family:var(--display);font-size:15px;line-height:1}'+
+    '.ev-bant.eski .ok{border-color:var(--rule)}'+
+    '.ev-bant-a .gizli{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}'+
     '.ev-bant-a:active{opacity:.6}'+
     '.ev-git{display:inline-flex;align-items:center;gap:8px;font-family:var(--display);font-size:var(--t-kucuk);color:var(--ink-2)}'+
     '.ev-nokta{width:9px;height:9px;border-radius:50%;background:#2EB356;display:inline-block;flex:none;box-shadow:0 0 6px 1px rgba(46,179,86,.75);animation:ev-nabiz 2.4s ease-in-out infinite}'+
@@ -44,7 +49,7 @@
   var yol=location.pathname.replace(/index\.html$/,'');
   var burada=yol==='/ev-hali/';
   if(!burada){var serit=document.createElement('div');serit.className='wrap ev-serit ev-bant';
-    serit.innerHTML='<a class="ev-bant-a" href="/ev-hali/"><i class="ev-nokta" aria-hidden="true"></i><span class="et">Canlı</span><span class="ev-cumle">Ev hâli</span><span class="ok">Evin saati →</span></a>';
+    serit.innerHTML='<a class="ev-bant-a" href="/ev-hali/"><span class="ev-govde"><i class="ev-nokta" aria-hidden="true"></i><span class="et">Canlı</span><span class="ev-cumle">Ev hâli</span></span><span class="ok"><span class="gizli">Evin saati</span><span aria-hidden="true">→</span></span></a>';
     top.appendChild(serit);}
   /* üst çubuğun gerçek yüksekliği (şerit dahil): #misafirler gibi bağlantılar bunun altında dursun */
   function olc(){document.documentElement.style.setProperty('--ust-h',top.offsetHeight+'px')}
