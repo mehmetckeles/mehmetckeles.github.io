@@ -26,7 +26,7 @@
 (function(){
   var top=document.getElementById('top'); if(!top) return;
   var css=document.createElement('style');
-  css.textContent='.top .wrap.ev-serit{display:block;height:auto;padding-top:10px;padding-bottom:10px;background:rgba(46,179,86,.11);border-top:1px solid rgba(46,179,86,.22);border-bottom:1px solid rgba(46,179,86,.22)}'+
+  css.textContent='.top .wrap.ev-serit{display:block;height:auto;padding-top:16px;padding-bottom:16px;background:rgba(46,179,86,.11);border-top:1px solid rgba(46,179,86,.22);border-bottom:1px solid rgba(46,179,86,.22)}'+
     '.ev-bant-a{display:flex;align-items:center;gap:12px;color:var(--ink);text-decoration:none;min-height:24px}'+
     /* nokta ve CANLI cümlenin başında, metinle akar: şerit en uzun cümlede de en çok iki satır */
     '.ev-bant-a .ev-govde{flex:1;min-width:0;font-family:var(--display);font-size:15px;line-height:1.3;text-wrap:pretty}'+
