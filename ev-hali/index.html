@@ -300,7 +300,7 @@ h1{font-family:var(--display);font-weight:500;font-size:1.75rem;line-height:1.08
     else if (olc[olc.length - 1].toz) { havaS = AN ? 'tozluydu' : 'şu an toz kalkmış'; havaR = 'toz'; }
     else if (sonToz === null) havaS = AN ? 'temizdi' : 'bugün gün boyu temiz';
     else { var ara = simdi - sonToz; havaS = ara < SA ? (AN ? 'toz kısa süre kalkıp yatışmıştı' : 'toz kısa süre kalktı, yatıştı') : (AN ? Math.round(ara / SA) + ' saattir temizdi' : Math.round(ara / SA) + ' saattir temiz'); }
-    sat.push([havaR, 'Hava', havaS, 'Holdeki SONOFF cihazı evin havasını gün boyu izliyor. Havada toz bir süre yükselirse halka kırmızıya döner, ortalık yatışınca yeniden yeşile kavuşur. Pencereyi açıp evi havalandırdığımız zamanlar da halkada ince, koyu bir çizgi olarak görünür.']);
+    sat.push([havaR, 'Hava', havaS, 'Holdeki SONOFF cihazı evin havasını gün boyu izliyor. Havada toz bir süre yükselirse halka kırmızıya döner, ortalık yatışınca yeniden yeşile kavuşur. Pencereyi ya da bahçe kapısını açıp evi havalandırdığımız zamanlar da halkada ince, koyu bir çizgi olarak görünür.']);
     var bKac = BAH.filter(function (d) { return d.bas <= simdi; }).length, bSay = ['', 'bir', 'iki', 'üç', 'dört', 'beş', 'altı', 'yedi', 'sekiz', 'dokuz', 'on'];
     if (bKac) sat.push(['bah', 'Bahçe', (GUNSEC ? '' : 'bugün ') + (bSay[bKac] || bKac) + ' kez bahçe partisi', 'Bahçe kapısında bir Tapo sensörü var. Kapı açıldığında köpekler bahçeye çıkmış demektir; biz buna bahçe partisi diyoruz. Kapı kapandığında herkes içeri dönmüştür.']);
     if (SES) {
