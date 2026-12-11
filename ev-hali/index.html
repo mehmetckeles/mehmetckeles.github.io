@@ -17,6 +17,16 @@
 .eh{max-width:34rem;margin:0 auto;padding:18px 20px 60px}
 .label{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
 .ust{display:flex;align-items:center;gap:8px;margin:0}
+.akis{margin:34px -20px 0}
+.akis .label{margin:0 20px 10px}
+.akis-serit{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x proximity;padding:0 20px 8px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.akis-serit::-webkit-scrollbar{display:none}
+.akis-k{flex:0 0 44%;max-width:176px;scroll-snap-align:start;scroll-margin-left:20px;border:1px solid rgba(0,0,0,.1);border-radius:14px;padding:11px 12px 12px;background:rgba(255,255,255,.55)}
+.akis-k b{display:block;font-family:var(--mono);font-size:10.5px;font-weight:500;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:7px}
+.akis-k span{display:block;font-size:.82rem;line-height:1.35}
+.akis-k span+span{margin-top:6px;padding-top:6px;border-top:1px solid rgba(0,0,0,.07)}
+.akis-k.simdi{border-color:#2C6658}
+.akis-k.simdi b{color:#2C6658}
 .nokta{width:8px;height:8px;border-radius:50%;background:#2E9E4F;display:inline-block}
 h1{font-family:var(--display);font-weight:500;font-size:1.75rem;line-height:1.08;letter-spacing:-.025em;margin:10px 0 0}
 .lede{font-family:var(--display);font-size:1.05rem;margin:6px 0 0;color:var(--muted)}
@@ -83,7 +93,12 @@ h1{font-family:var(--display);font-weight:500;font-size:1.75rem;line-height:1.08
   <button class="geri" id="geri" hidden>Şimdiye dön</button>
   <ul class="okuma" id="okuma"></ul>
   <div class="gecmis" id="gecmis"></div>
+  <section class="akis" id="akis" hidden>
+    <p class="label">Evin günü</p>
+    <div class="akis-serit" id="akisSerit"></div>
+  </section>
 </main>
+<script src="/ev-hali/hal.js"></script>
 <script>
 (function () {
   'use strict';
@@ -228,6 +243,29 @@ h1{font-family:var(--display);font-weight:500;font-size:1.75rem;line-height:1.08
     var sonM = muz.length ? muz[muz.length - 1] : null;
     SES = sesHesap(GUNSEC ? GUNSEC.ses : (o && o.ses), hepsi, bas, simdi);
     var BAH = bahceHesap(GUNSEC ? GUNSEC.bahce : (o && o.bahce), bas, simdi);
+    (function () { // Evin günü: günün dilimleri (sabah, öğleye doğru…), her dilimde o saatlerde üstte yazmış cümleler; yana kayan şerit
+      var kutu = $('akis'), serit = $('akisSerit'), son = GUNSEC ? Math.min(GUNSEC.bas + 24 * SA, gercek) : simdi;
+      var veri = GUNSEC ? { satirlar: GUNSEC.satirlar, bahce: GUNSEC.bahce, ses: GUNSEC.ses } : o;
+      var liste = (!AN && (GUNSEC || canli) && window.EvHal && window.EvHal.akis) ? window.EvHal.akis(veri, son, bas) : [];
+      var DILIM = [['Sabah', 0, 3], ['Öğleye doğru', 3, 5], ['Öğle', 5, 7], ['Öğleden sonra', 7, 10], ['Akşam', 10, 17], ['Gece', 17, 24]];
+      var GECMIS = { 'Ev şu an havalandırılıyor.': 'Ev havalandırıldı.', 'Ev şu an hareketli.': 'Ev hareketlendi.' };
+      var kartlar = DILIM.map(function (d) { return { ad: d[0], b: bas + d[1] * SA, s: bas + d[2] * SA, c: [] }; }).filter(function (d) { return d.b < son; });
+      liste.forEach(function (k, i) {
+        var bitis = i + 1 < liste.length ? liste[i + 1].z : son;
+        kartlar.forEach(function (d) { if (k.z < d.s && bitis > d.b && (k.z >= d.b || bitis - d.b >= 30 * DK)) { var c = (!GUNSEC && i === liste.length - 1 && son < d.s) ? k.c : (GECMIS[k.c] || k.c); if (d.c.indexOf(c) < 0) d.c.push(c); } });
+      });
+      kutu.hidden = AN || !liste.length; if (kutu.hidden) return;
+      var imza = bas + '|' + kartlar.map(function (d) { return d.c.join('/'); }).join('|'); if (serit.dataset.imza === imza) return; serit.dataset.imza = imza;
+      serit.textContent = '';
+      var simdiki = null;
+      kartlar.forEach(function (d) {
+        var k = document.createElement('div'), su = !GUNSEC && son >= d.b && son < d.s; k.className = 'akis-k' + (su ? ' simdi' : '');
+        var b = document.createElement('b'); b.textContent = d.ad; k.appendChild(b);
+        (d.c.length ? d.c : ['Sakin geçti.']).forEach(function (c) { var sp = document.createElement('span'); sp.textContent = c; k.appendChild(sp); });
+        serit.appendChild(k); if (su) simdiki = k;
+      });
+      serit.scrollLeft = simdiki ? Math.max(0, simdiki.offsetLeft - serit.offsetLeft - 20) : 0;
+    })();
     $('lede').textContent = (AN || GUNSEC) ? (GUNSEC && !AN ? GUNSEC.ad + ' evde böyle geçti.' : saatDk(simdi) + ' itibarıyla ev böyleydi.') : !canli ? 'Şu an evden ölçüm gelmiyor.' : odaHali(hepsi, simdi, s.muzik === 'caliyor') ? odaHali(hepsi, simdi, s.muzik === 'caliyor') : s.klima_yatak === 'acik' ? 'Ev uykuya geçti.' : s.tv_ust === 'acik' ? 'Üst katta film saati; köpekler de orada.' : s.klima_ust === 'acik' ? 'Ev üst katta toplandı.' : s.projektor === 'acik' ? 'Alt katta sinema saati.' : BAH.some(function (d) { return gercek - d.son <= 10 * DK; }) ? 'Bahçe partisi zamanı.' : simdi >= aksam ? (hepsi.some(function (q) { return q.z >= aksam && (q.tv === 1 || q.ku === 1 || q.ky === 1); }) ? 'Ev uykuya geçti.' : 'Akşam oldu, köpekler üst katta.') : s.pencere === 'acik' ? 'Ev şu an havalandırılıyor.' : s.muzik === 'caliyor' ? 'Evde müzik çalıyor.' : (SES && SES.donem.some(function (d) { return gercek - d.son <= 5 * DK; })) ? 'Ev şu an hareketli.' : (sonM && simdi - sonM.son > 30 * DK ? 'Evde sessiz saat.' : 'Evde gün sakin ilerliyor.');
     $('saat').replaceChildren(saatCiz(r, bas, simdi, aksam, true, GUNSEC ? (AN ? [saatDk(simdi), GUNSEC.ad.toLocaleLowerCase('tr')] : [GUNSEC.ad, '']) : null, SES, BAH));
     var uc = hepsi.filter(function (q) { return q.t !== null && q.z >= simdi - 3 * SA && q.z <= simdi; }).map(function (q) { return q.t; });

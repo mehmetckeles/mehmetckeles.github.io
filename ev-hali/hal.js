@@ -65,7 +65,7 @@
     var s = (o && o.simdi) || {}, alindi = zmn(o && o.alindi);
     if (alindi === null || simdi - alindi > 15 * DK) return null;
     var bas = gunBasi(simdi), aksam = gunBatimi(bas + 12 * SA);
-    var hepsi = ((o && o.satirlar) || []).map(function (x) { return { z: zmn(x.z), m: sayi(x.m), tv: sayi(x.tv), ku: sayi(x.ku), ky: sayi(x.ky), sa: sayi(x.sa), co: sayi(x.co) }; }).filter(function (x) { return x.z !== null; }).sort(function (a, b) { return a.z - b.z; });
+    var hepsi = ((o && o.satirlar) || []).map(function (x) { return { z: zmn(x.z), m: sayi(x.m), p: sayi(x.p), pj: sayi(x.pj), tv: sayi(x.tv), ku: sayi(x.ku), ky: sayi(x.ky), sa: sayi(x.sa), co: sayi(x.co) }; }).filter(function (x) { return x.z !== null; }).sort(function (a, b) { return a.z - b.z; });
     var r = hepsi.filter(function (q) { return q.z > bas && q.z <= simdi; });
     var muz = muzikDonemleri(r), sonM = muz.length ? muz[muz.length - 1] : null;
     var oh = odaHali(hepsi, simdi, s.muzik === 'caliyor'); if (oh) return oh;
@@ -80,7 +80,29 @@
     if (sesDonemleri(o.ses, hepsi, bas, simdi).some(function (d) { return simdi - d.son <= 5 * DK; })) return 'Ev şu an hareketli.';
     return sonM && simdi - sonM.son > 30 * DK ? 'Evde sessiz saat.' : 'Evde gün sakin ilerliyor.';
   }
-  window.EvHal = { cumle: cumle };
+  // Evin günü: bugün 07.00'den bu yana üstte yazmış cümleler, sırasıyla. Her satırın anı için cümle yeniden kurulur;
+  // 15 dakikadan kısa süren hâller ve "sakin/sessiz" dolgu cümleleri akışa girmez. Dönen: [{ z, c }] (eskiden yeniye).
+  var DOLGU = { 'Evde gün sakin ilerliyor.': 1, 'Evde sessiz saat.': 1 };
+  function akis(o, simdi, bas) {
+    simdi = simdi || Date.now();
+    if (bas == null) bas = gunBasi(simdi);
+    var ac = function (v) { return v === 1 ? 'acik' : 'kapali'; };
+    var r = ((o && o.satirlar) || []).map(function (x) { return { x: x, z: zmn(x.z) }; }).filter(function (q) { return q.z !== null && q.z > bas && q.z <= simdi; }).sort(function (a, b) { return a.z - b.z; });
+    var d = [];
+    r.forEach(function (q) {
+      var x = q.x, c = cumle({ alindi: x.z, satirlar: o.satirlar, bahce: o.bahce, ses: o.ses, simdi: { muzik: x.m === 1 ? 'caliyor' : 'durdu', pencere: x.p > 0 ? 'acik' : 'kapali', projektor: ac(x.pj), tv_ust: ac(x.tv), klima_ust: ac(x.ku), klima_yatak: ac(x.ky) } }, q.z);
+      var son = d[d.length - 1];
+      if (son && son.c === c) son.son = q.z; else d.push({ z: q.z, son: q.z, c: c });
+    });
+    var a = [];
+    d.forEach(function (k) {
+      if (!k.c || DOLGU[k.c] || k.son - k.z < 15 * DK) return;
+      if (a.length && a[a.length - 1].c === k.c) return;
+      a.push({ z: k.z, c: k.c });
+    });
+    return a;
+  }
+  window.EvHal = { cumle: cumle, akis: akis };
   // Bant ve noktalar: site.js bantı kurar, bu dosya evden gelen cümleyi yazar
   if (!window.EvHalTest) fetch(KAYNAK + '/ozet', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (o) {
     var c = cumle(o);
