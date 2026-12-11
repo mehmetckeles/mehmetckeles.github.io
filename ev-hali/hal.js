@@ -43,12 +43,21 @@
     var p = []; acik.filter(function (a) { return a[1] > bas && a[0] <= son; }).forEach(function (a) { var d = p[p.length - 1]; if (d && a[0] - d.son <= 5 * DK) d.son = Math.max(d.son, a[1]); else p.push({ bas: a[0], son: a[1] }); });
     return p;
   }
-  function atesBasi(hepsi, simdi) {
+  function odaHali(hepsi, simdi, muzik) {
     var w = hepsi.filter(function (q) { return q.z > simdi - 45 * DK && q.z <= simdi; });
-    var sal = w.filter(function (q) { return q.sa > 0; });
-    if (sal.length < 5) return false;
-    if (!sal.some(function (q) { return q.z > simdi - 15 * DK; }) || !sal.some(function (q) { return q.z <= simdi - 30 * DK; })) return false;
-    return sal.length >= w.filter(function (q) { return q.co > 0; }).length;
+    function oda(k) {
+      var a = w.filter(function (q) { return q[k] > 0; });
+      if (a.length < 5) return 0;
+      if (!a.some(function (q) { return q.z > simdi - 15 * DK; }) || !a.some(function (q) { return q.z <= simdi - 30 * DK; })) return 0;
+      return a.length;
+    }
+    var sa = oda('sa'), co = oda('co');
+    if (sa && sa >= co) return muzik ? 'Salonda şömine yanıyor, müzik çalıyor; ateş başı vakti.' : 'Salonda şömine yanıyor; ateş başı vakti.';
+    if (co && w.some(function (q) { return q.co === 1 || q.co === 3; })) {
+      var kopek = w.filter(function (q) { return q.co >= 2; }).length >= 2;
+      return (muzik ? 'Cihat çalışma odasında, müzik eşliğinde çalışıyor' : 'Cihat çalışma odasında, bilgisayar başında') + (kopek ? '; köpekler de yanında.' : '.');
+    }
+    return null;
   }
   // Evin o anki cümlesi; ölçüm 15 dakikadan eskiyse null
   function cumle(o, simdi) {
@@ -59,7 +68,7 @@
     var hepsi = ((o && o.satirlar) || []).map(function (x) { return { z: zmn(x.z), m: sayi(x.m), tv: sayi(x.tv), ku: sayi(x.ku), ky: sayi(x.ky), sa: sayi(x.sa), co: sayi(x.co) }; }).filter(function (x) { return x.z !== null; }).sort(function (a, b) { return a.z - b.z; });
     var r = hepsi.filter(function (q) { return q.z > bas && q.z <= simdi; });
     var muz = muzikDonemleri(r), sonM = muz.length ? muz[muz.length - 1] : null;
-    if (atesBasi(hepsi, simdi)) return 'Salonda şömine yanıyor; ateş başı vakti.';
+    var oh = odaHali(hepsi, simdi, s.muzik === 'caliyor'); if (oh) return oh;
     if (s.klima_yatak === 'acik') return 'Ev uykuya geçti.';
     if (s.tv_ust === 'acik') return 'Üst katta film saati; köpekler de orada.';
     if (s.klima_ust === 'acik') return 'Ev üst katta toplandı.';
