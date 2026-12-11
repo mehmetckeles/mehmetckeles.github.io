@@ -43,15 +43,23 @@
     var p = []; acik.filter(function (a) { return a[1] > bas && a[0] <= son; }).forEach(function (a) { var d = p[p.length - 1]; if (d && a[0] - d.son <= 5 * DK) d.son = Math.max(d.son, a[1]); else p.push({ bas: a[0], son: a[1] }); });
     return p;
   }
+  function atesBasi(hepsi, simdi) {
+    var w = hepsi.filter(function (q) { return q.z > simdi - 45 * DK && q.z <= simdi; });
+    var sal = w.filter(function (q) { return q.sa > 0; });
+    if (sal.length < 5) return false;
+    if (!sal.some(function (q) { return q.z > simdi - 15 * DK; }) || !sal.some(function (q) { return q.z <= simdi - 30 * DK; })) return false;
+    return sal.length >= w.filter(function (q) { return q.co > 0; }).length;
+  }
   // Evin o anki cümlesi; ölçüm 15 dakikadan eskiyse null
   function cumle(o, simdi) {
     simdi = simdi || Date.now();
     var s = (o && o.simdi) || {}, alindi = zmn(o && o.alindi);
     if (alindi === null || simdi - alindi > 15 * DK) return null;
     var bas = gunBasi(simdi), aksam = gunBatimi(bas + 12 * SA);
-    var hepsi = ((o && o.satirlar) || []).map(function (x) { return { z: zmn(x.z), m: sayi(x.m), tv: sayi(x.tv), ku: sayi(x.ku), ky: sayi(x.ky) }; }).filter(function (x) { return x.z !== null; }).sort(function (a, b) { return a.z - b.z; });
+    var hepsi = ((o && o.satirlar) || []).map(function (x) { return { z: zmn(x.z), m: sayi(x.m), tv: sayi(x.tv), ku: sayi(x.ku), ky: sayi(x.ky), sa: sayi(x.sa), co: sayi(x.co) }; }).filter(function (x) { return x.z !== null; }).sort(function (a, b) { return a.z - b.z; });
     var r = hepsi.filter(function (q) { return q.z > bas && q.z <= simdi; });
     var muz = muzikDonemleri(r), sonM = muz.length ? muz[muz.length - 1] : null;
+    if (atesBasi(hepsi, simdi)) return 'Salonda şömine yanıyor; ateş başı vakti.';
     if (s.klima_yatak === 'acik') return 'Ev uykuya geçti.';
     if (s.tv_ust === 'acik') return 'Üst katta film saati; köpekler de orada.';
     if (s.klima_ust === 'acik') return 'Ev üst katta toplandı.';

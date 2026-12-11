@@ -182,6 +182,15 @@ h1{font-family:var(--display);font-weight:500;font-size:1.75rem;line-height:1.08
     var p = []; acik.filter(function (a) { return a[1] > bas && a[0] <= son; }).forEach(function (a) { var d = p[p.length - 1]; if (d && a[0] - d.son <= 5 * DK) d.son = Math.max(d.son, a[1]); else p.push({ bas: a[0], son: a[1] }); });
     return p;
   }
+  // Ateş başı: salon kamerası son 45 dakikanın çoğunda birini gördüyse (en az yarım saattir ve hâlâ). Kamera ateşi görmez; salonun kullanıldığını görür.
+  // Aynı kural ev-hali/hal.js içinde de var; biri değişirse öteki de değişmeli.
+  function atesBasi(hepsi, simdi) {
+    var w = hepsi.filter(function (q) { return q.z > simdi - 45 * DK && q.z <= simdi; });
+    var sal = w.filter(function (q) { return q.sa > 0; });
+    if (sal.length < 5) return false;
+    if (!sal.some(function (q) { return q.z > simdi - 15 * DK; }) || !sal.some(function (q) { return q.z <= simdi - 30 * DK; })) return false;
+    return sal.length >= w.filter(function (q) { return q.co > 0; }).length;
+  }
   // Ecovacs robot: veri gelmiyor; Mehmet'in programı biliniyor (8 Aralık 2026 14.30'dan beri her gün 09.30 ve 14.30, bir buçuk saat civarı).
   // O saatlerin satırları temizlik sayılır; program değişirse burası da değişmeli.
   var ROBOT_BAS = Date.parse('2026-12-08T14:30:00+03:00'), ROBOT = [9.5 * 60, 14.5 * 60], ROBOT_DK = 90;
@@ -201,7 +210,7 @@ h1{font-family:var(--display);font-weight:500;font-size:1.75rem;line-height:1.08
     var gercek = Date.now(), simdi = AN || gercek, s = (o && o.simdi) || {}, alindi = zmn(o && o.alindi), canli = alindi !== null && gercek - alindi <= 15 * DK;
     var bas = GUNSEC ? GUNSEC.bas : gunBasi(gercek), aksam = gunBatimi(bas + 12 * SA);
     if (GUNSEC && !AN) simdi = bas + 24 * SA - 1;
-    var hepsi = ((GUNSEC ? GUNSEC.satirlar : (o && o.satirlar)) || []).map(function (x) { return { z: zmn(x.z), t: sayi(x.t), p: sayi(x.p) || 0, m: sayi(x.m), c: sayi(x.c), pm25: sayi(x.pm25), pj: sayi(x.pj), tv: sayi(x.tv), ku: sayi(x.ku), ky: sayi(x.ky) }; }).filter(function (x) { return x.z !== null; }).sort(function (a, b) { return a.z - b.z; });
+    var hepsi = ((GUNSEC ? GUNSEC.satirlar : (o && o.satirlar)) || []).map(function (x) { return { z: zmn(x.z), t: sayi(x.t), p: sayi(x.p) || 0, m: sayi(x.m), c: sayi(x.c), pm25: sayi(x.pm25), pj: sayi(x.pj), tv: sayi(x.tv), ku: sayi(x.ku), ky: sayi(x.ky), sa: sayi(x.sa), co: sayi(x.co) }; }).filter(function (x) { return x.z !== null; }).sort(function (a, b) { return a.z - b.z; });
     tozIsaretle(hepsi); robotIsaretle(hepsi);
     var r = hepsi.filter(function (q) { return q.z > bas && q.z <= simdi; });
     $('geri').hidden = !(AN || GUNSEC);
@@ -210,7 +219,7 @@ h1{font-family:var(--display);font-weight:500;font-size:1.75rem;line-height:1.08
     var sonM = muz.length ? muz[muz.length - 1] : null;
     SES = sesHesap(GUNSEC ? GUNSEC.ses : (o && o.ses), hepsi, bas, simdi);
     var BAH = bahceHesap(GUNSEC ? GUNSEC.bahce : (o && o.bahce), bas, simdi);
-    $('lede').textContent = (AN || GUNSEC) ? (GUNSEC && !AN ? GUNSEC.ad + ' evde böyle geçti.' : saatDk(simdi) + ' itibarıyla ev böyleydi.') : !canli ? 'Şu an evden ölçüm gelmiyor.' : s.klima_yatak === 'acik' ? 'Ev uykuya geçti.' : s.tv_ust === 'acik' ? 'Üst katta film saati; köpekler de orada.' : s.klima_ust === 'acik' ? 'Ev üst katta toplandı.' : s.projektor === 'acik' ? 'Alt katta sinema saati.' : BAH.some(function (d) { return gercek - d.son <= 10 * DK; }) ? 'Bahçe partisi zamanı.' : simdi >= aksam ? (hepsi.some(function (q) { return q.z >= aksam && (q.tv === 1 || q.ku === 1 || q.ky === 1); }) ? 'Ev uykuya geçti.' : 'Akşam oldu, köpekler üst katta.') : s.pencere === 'acik' ? 'Ev şu an havalandırılıyor.' : s.muzik === 'caliyor' ? 'Evde müzik çalıyor.' : (SES && SES.donem.some(function (d) { return gercek - d.son <= 5 * DK; })) ? 'Ev şu an hareketli.' : (sonM && simdi - sonM.son > 30 * DK ? 'Evde sessiz saat.' : 'Evde gün sakin ilerliyor.');
+    $('lede').textContent = (AN || GUNSEC) ? (GUNSEC && !AN ? GUNSEC.ad + ' evde böyle geçti.' : saatDk(simdi) + ' itibarıyla ev böyleydi.') : !canli ? 'Şu an evden ölçüm gelmiyor.' : atesBasi(hepsi, simdi) ? 'Salonda şömine yanıyor; ateş başı vakti.' : s.klima_yatak === 'acik' ? 'Ev uykuya geçti.' : s.tv_ust === 'acik' ? 'Üst katta film saati; köpekler de orada.' : s.klima_ust === 'acik' ? 'Ev üst katta toplandı.' : s.projektor === 'acik' ? 'Alt katta sinema saati.' : BAH.some(function (d) { return gercek - d.son <= 10 * DK; }) ? 'Bahçe partisi zamanı.' : simdi >= aksam ? (hepsi.some(function (q) { return q.z >= aksam && (q.tv === 1 || q.ku === 1 || q.ky === 1); }) ? 'Ev uykuya geçti.' : 'Akşam oldu, köpekler üst katta.') : s.pencere === 'acik' ? 'Ev şu an havalandırılıyor.' : s.muzik === 'caliyor' ? 'Evde müzik çalıyor.' : (SES && SES.donem.some(function (d) { return gercek - d.son <= 5 * DK; })) ? 'Ev şu an hareketli.' : (sonM && simdi - sonM.son > 30 * DK ? 'Evde sessiz saat.' : 'Evde gün sakin ilerliyor.');
     $('saat').replaceChildren(saatCiz(r, bas, simdi, aksam, true, GUNSEC ? (AN ? [saatDk(simdi), GUNSEC.ad.toLocaleLowerCase('tr')] : [GUNSEC.ad, '']) : null, SES, BAH));
     var uc = hepsi.filter(function (q) { return q.t !== null && q.z >= simdi - 3 * SA && q.z <= simdi; }).map(function (q) { return q.t; });
     var sat = [];
@@ -224,7 +233,7 @@ h1{font-family:var(--display);font-weight:500;font-size:1.75rem;line-height:1.08
         // kesintisiz düşüşün başladığı an: yarım saatlik adımlarla geriye, sıcaklık yükselmeye devam ettikçe
         var yak = function (t) { var e = null; son12.forEach(function (q) { if (q.z <= t) e = q; }); return e; }, bz = simdi, bt = s3;
         for (var ad = 1; ad <= 23; ad++) { var e = yak(simdi - ad * 30 * DK); if (!e || e.t < bt - .05) break; if (e.t >= bt + .05) { bz = e.z; bt = e.t; } }
-        var tepe = bt, penc = hepsi.some(function (q) { return q.p > 0 && q.z > simdi - 45 * DK && q.z <= simdi; });
+        var tepe = bt, penc = hepsi.some(function (q) { return q.p > 0 && q.z > simdi - 45 * DK && q.z <= simdi; }) || BAH.some(function (d) { return d.son > simdi - 45 * DK && d.bas <= simdi; }); // pencere ya da bahçe kapısı yeni açıldıysa serinleme cümlesi söylenmez (sensör holde)
         if (!penc && tepe - s3 >= 1 && simdi - bz >= 2 * SA && Math.round(tepe) !== Math.round(s3)) {
           var sa = new Date(bz + TZ).getUTCHours(), ne = sa >= 5 && sa < 11 ? 'sabahtan' : sa < 17 && sa >= 11 ? 'öğleden' : sa >= 17 && sa < 23 ? 'akşamdan' : 'geceden';
           return ne + ' beri ' + Math.round(tepe) + '°\'den ' + Math.round(s3) + '°\'ye ' + (AN ? 'serinlemişti' : 'serinledi');
