@@ -64,7 +64,7 @@ h1{font-weight:600;letter-spacing:-.03em;line-height:1.04;text-wrap:balance}
   var KAYNAK = 'https://evhali.cihatk.workers.dev';
   var $ = function (i) { return document.getElementById(i); };
   var GUN = 86400000, SA = 3600000;
-  var cer = document.createElement('iframe'); cer.id = 'kaynak'; cer.src = '/local/ekran/evhali.html'; cer.setAttribute('aria-hidden', 'true'); document.body.appendChild(cer);
+  var cer = document.createElement('iframe'); cer.id = 'kaynak'; cer.src = '/local/ekran/evhali.html?s=' + Date.now(); cer.setAttribute('aria-hidden', 'true'); document.body.appendChild(cer);
   var disIsi = null, sonSvg = '', EV = {}, bagli = false, hat = null, kapiAn = 0;
   var tahmin = [], misafir = [];
   var KAPI = 'binary_sensor.bahce_kapisi';
@@ -243,6 +243,8 @@ h1{font-weight:600;letter-spacing:-.03em;line-height:1.04;text-wrap:balance}
     }).catch(function () { bagli = false; });
   }
   veri(); setInterval(veri, 60000); setInterval(ciz, 5000); baglan();
+  // Halkanın kaynağı saatte bir tazelenir (tarayıcı önbelleğine takılmasın diye adres her seferinde değişir)
+  setInterval(function () { cer.src = '/local/ekran/evhali.html?s=' + Date.now(); }, 3600000);
   // Tam ekran: ilk dokunuş yalnızca tam ekrana geçirir
   document.addEventListener('pointerup', function (ev) {
     var k = document.documentElement;
@@ -252,7 +254,7 @@ h1{font-weight:600;letter-spacing:-.03em;line-height:1.04;text-wrap:balance}
   var surum = null;
   setInterval(function () {
     fetch(location.pathname + '?s=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
-      var h = t.length + ':' + t.slice(-400); if (surum === null) surum = h; else if (surum !== h && !tamNe) location.reload();
+      var h = t.length + ':' + t.slice(-400); if (surum === null) surum = h; else if (surum !== h && !tamNe) location.replace(location.pathname + '?s=' + Date.now());
     }).catch(function () {});
   }, 90000);
   window.__ekran = { siradakiSoz: siradakiSoz, sonraSoz: sonraSoz };
