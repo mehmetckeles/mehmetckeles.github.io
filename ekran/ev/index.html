@@ -62,6 +62,19 @@ h1{font-weight:600;letter-spacing:-.03em;line-height:1.04;text-wrap:balance}
 #tam #sayfa{grid-column:2/5;display:flex;flex-direction:row;align-items:center;justify-content:center;padding:0;gap:1.6vh;background:#131312;color:#EDEDE6}
 #sayfa i{width:1.5vh;height:1.5vh;border-radius:50%;background:currentColor;opacity:.25}
 #sayfa i.on{opacity:.9}
+/* Saat ekranı: solda kim, sağda çevrilen saat çarkı, altında iki düğme */
+#tam.saat{grid-template-columns:1.15fr .5fr .5fr;grid-template-rows:1fr .36fr}
+#tam.saat #kim{grid-row:1/3}
+#tam.saat #kim .secim{display:flex;gap:1.6vh;flex-wrap:wrap;margin-bottom:3vh}
+#tam.saat #kim .secim span{font-size:4.4vh;font-weight:600;padding:1.2vh 2.6vh;border-radius:99vh;border:.4vh solid currentColor;opacity:.45;cursor:pointer}
+#tam.saat #kim .secim span.on{opacity:1;background:#151515;color:#F3FF53;border-color:#151515}
+#cark{grid-column:2/4;background:#1C1C1A;color:#EDEDE6;padding:0!important;touch-action:none;cursor:grab;display:block!important}
+#cark .serit{position:absolute;left:0;right:0;top:50%;transition:transform .22s cubic-bezier(.3,0,.2,1)}
+#cark.tut .serit{transition:none}
+#cark .serit div{height:17vh;line-height:17vh;margin-top:0;text-align:center;font-size:8vh;font-weight:600;letter-spacing:-.02em;opacity:.22;font-variant-numeric:tabular-nums}
+#cark .serit div.on{opacity:1;font-size:13vh;color:#F3FF53}
+#tam.saat [data-saat]{cursor:pointer;justify-content:center;align-items:center;padding:0}
+#tam.saat [data-saat] h1{font-size:5vh}
 #kaynak{position:absolute;left:-2000px;top:0;width:390px;height:844px;border:0;visibility:hidden}
 </style>
 </head>
@@ -76,7 +89,7 @@ h1{font-weight:600;letter-spacing:-.03em;line-height:1.04;text-wrap:balance}
 <script>
 (function () {
   try { localStorage.setItem('mck-theme', 'dark'); } catch (e) {}
-  var SURUM = '0.8';  // her yayında değişir; ekran kendi sürümünü sunulan dosyayla karşılaştırır
+  var SURUM = '0.9';  // her yayında değişir; ekran kendi sürümünü sunulan dosyayla karşılaştırır
   var KAYNAK = 'https://evhali.cihatk.workers.dev';
   var $ = function (i) { return document.getElementById(i); };
   var GUN = 86400000, SA = 3600000;
@@ -134,22 +147,36 @@ h1{font-weight:600;letter-spacing:-.03em;line-height:1.04;text-wrap:balance}
       return { ad: p[0], gunduz: /gündüz/i.test(p[1] || ''), bas: b, son: Math.max(b, s) };
     }).filter(Boolean);
   }
-  function evdekiler(n) { return misafir.filter(function (m) { return m.bas <= n && n <= m.son; }).map(function (m) { return m.ad; }); }
+  function evdekiler(n) { var b = gunNo(Date.now()); return misafir.filter(function (m) { return m.bas <= n && n <= m.son && !(n === b && m.son === b && oldu({ ad: m.ad, tur: 'gidis', g: b }, b)); }).map(function (m) { return m.ad; }); }
   function olaylar(bugun) {
     var o = [];
     misafir.forEach(function (m) {
       if (m.bas >= bugun) o.push({ g: m.bas, ad: m.ad, tur: m.gunduz && m.bas === m.son ? 'gunduz' : 'gelis' });
       if (m.son >= bugun && !(m.gunduz && m.bas === m.son)) o.push({ g: m.son, ad: m.ad, tur: 'gidis' });
     });
-    return o.sort(function (a, b) { return a.g - b.g || (a.tur < b.tur ? -1 : 1); });
+    return o.filter(function (x) { return !oldu(x, bugun); }).sort(function (a, b) { return a.g - b.g || (a.tur < b.tur ? -1 : 1) || (saatAl(a) === null ? 9999 : saatAl(a)) - (saatAl(b) === null ? 9999 : saatAl(b)); });
   }
+  // Geliş ve gidiş saatleri: takvim yalnızca günü bilir; saat belli olunca ekrandan girilir ve tablette saklanır.
+  function saatler() { try { return JSON.parse(localStorage.getItem('evEkraniSaat') || '{}'); } catch (e) { return {}; } }
+  function saatAnahtar(x) { return x.ad + '|' + (x.tur === 'gidis' ? 'gidis' : 'gelis') + '|' + x.g; }
+  function saatAl(x) { var v = saatler()[saatAnahtar(x)]; return typeof v === 'number' ? v : null; }
+  function saatYaz(x, dk) {
+    var s = saatler(), b = gunNo(Date.now()); Object.keys(s).forEach(function (k) { if (+k.split('|')[2] < b) delete s[k]; });
+    if (dk === null) delete s[saatAnahtar(x)]; else s[saatAnahtar(x)] = dk;
+    try { localStorage.setItem('evEkraniSaat', JSON.stringify(s)); } catch (e) {}
+  }
+  function gunDk() { var d = new Date(); return d.getHours() * 60 + d.getMinutes(); }
+  function saatYazi(dk) { var h = Math.floor(dk / 60), m = dk % 60; return (h < 10 ? '0' : '') + h + '.' + (m < 10 ? '0' : '') + m; }
+  function saatEk(dk) { var h = Math.floor(dk / 60); return saatYazi(dk) + (dk % 60 ? "'da" : [3, 4, 5, 13, 14, 15, 23].indexOf(h) >= 0 ? "'te" : [0, 6, 9, 10, 16, 19].indexOf(h) >= 0 ? "'da" : "'de"); }
+  // Saati girilmiş bir geliş ya da gidiş, saatinden bir saat sonra olmuş sayılır.
+  function oldu(x, bugun) { var s = saatAl(x); return x.g === bugun && s !== null && gunDk() > s + 60; }
   function olaySoz(grup, bugun) {
-    var g = gunSoz(grup[0].g, bugun), ad = ve(grup.map(function (x) { return x.ad; }));
+    var g = gunSoz(grup[0].g, bugun), ad = ve(grup.map(function (x) { return x.ad; })), s = saatAl(grup[0]); if (s !== null) g += ' ' + saatEk(s);
     return grup[0].tur === 'gidis' ? ad + ' ' + g + ' gidiyor.' : grup[0].tur === 'gunduz' ? ad + ' ' + g + ' gündüz misafir.' : ad + ' ' + g + ' geliyor.';
   }
-  function gruplar(bugun) { var o = olaylar(bugun), r = []; o.forEach(function (x) { var s = r[r.length - 1]; if (s && s[0].g === x.g && s[0].tur === x.tur) s.push(x); else r.push([x]); }); return r; }
+  function gruplar(bugun) { var o = olaylar(bugun), r = []; o.forEach(function (x) { var s = r[r.length - 1]; if (s && s[0].g === x.g && s[0].tur === x.tur && saatAl(s[0]) === saatAl(x)) s.push(x); else r.push([x]); }); return r; }
   function kapiSelam() {
-    var b = gunNo(Date.now()), o = olaylar(b).filter(function (x) { return x.g === b; });
+    var b = gunNo(Date.now()), o = olaylar(b).filter(function (x) { var s = saatAl(x); return x.g === b && (s === null || Math.abs(gunDk() - s) <= 60); });
     var gel = o.filter(function (x) { return x.tur !== 'gidis'; }).map(function (x) { return x.ad; }), git = o.filter(function (x) { return x.tur === 'gidis'; }).map(function (x) { return x.ad; });
     return [gel.length ? 'Hoş geldin, ' + ve(gel) + '.' : '', git.length ? 'Güle güle, ' + ve(git) + '.' : ''].filter(Boolean).join('<br>');
   }
@@ -369,6 +396,7 @@ h1{font-weight:600;letter-spacing:-.03em;line-height:1.04;text-wrap:balance}
     t.addEventListener('pointercancel', function () { surukle = false; });
     dokunus(t, function (e) {
       if (Date.now() - tamAn < 500) return;  // ekranı açan dokunuş, açılan ekrana geçmez
+      if (tamNe === 'saat') { saatDokun(e); return; }
       if (tamNe === 'bekle') {
         var bb = e.target.closest('[data-bekle]'); if (!bb) { tamKapat(); return; }
         if (bb.getAttribute('data-bekle') === 'simdi') { kuyrukIsle(true); kayit('Alt kat hemen kapatıldı'); } else { kuyrukYaz([]); kayit('Alt katın kapanmasından vazgeçildi'); }
@@ -402,9 +430,54 @@ h1{font-weight:600;letter-spacing:-.03em;line-height:1.04;text-wrap:balance}
       var n = Math.max(1, Math.ceil(sahneler().length / 6)); isikSayfa = (isikSayfa + yon + n) % n; isikCiz(); tamUzat();
     });
   })();
+  /* ---------- saat ekranı ---------- */
+  var SAATLER = []; (function () { for (var d = 7 * 60; d <= 23 * 60 + 30; d += 30) SAATLER.push(d); })();
+  var sGrup = [], sKim = 0, sI = 0;
+  function saatAc(grup) {
+    sGrup = grup; sKim = 0; var b = gunNo(Date.now());
+    tamNe = 'saat'; tamAn = Date.now(); var t = $('tam'); t.style.gridTemplateColumns = ''; t.style.gridTemplateRows = '';
+    t.innerHTML = '<section class="b ' + (grup[0].tur === 'gidis' ? 'sari' : 'turuncu') + '" id="kim"></section><section class="b" id="cark"><div class="serit">' + SAATLER.map(function (d) { return '<div>' + saatYazi(d) + '</div>'; }).join('') + '</div></section>' +
+      '<section class="b kagit" data-saat="tamam"><h1>Tamam</h1></section><section class="b koyu" data-saat="belli"><h1>Belli değil</h1></section>';
+    saatKim(); t.className = 'acik saat'; tamUzat();
+  }
+  function saatKim() {
+    var x = sGrup[sKim], b = gunNo(Date.now()), s = saatAl(x), hedef = s !== null ? s : (x.g === b ? Math.min(23 * 60 + 30, Math.ceil((gunDk() + 30) / 30) * 30) : 12 * 60);
+    sI = 0; SAATLER.forEach(function (d, i) { if (Math.abs(d - hedef) < Math.abs(SAATLER[sI] - hedef)) sI = i; });
+    $('kim').innerHTML = '<span class="et">' + gunSoz(x.g, b) + '</span>' + (sGrup.length > 1 ? '<div class="secim">' + sGrup.map(function (q, i) { return '<span data-kim="' + i + '"' + (i === sKim ? ' class="on"' : '') + '>' + q.ad + '</span>'; }).join('') + '</div>' : '') +
+      '<h1 class="orta">' + x.ad + (x.tur === 'gidis' ? ' ne zaman gidiyor?' : ' ne zaman geliyor?') + '</h1>';
+    carkCiz(0);
+  }
+  function carkBoy() { var d = document.querySelector('#cark .serit div'); return d ? d.getBoundingClientRect().height || 1 : 1; }
+  function carkCiz(kay) {
+    var s = document.querySelector('#cark .serit'); if (!s) return; var boy = carkBoy();
+    s.style.transform = 'translateY(' + (-(sI + .5) * boy + kay) + 'px)';
+    var yakin = Math.max(0, Math.min(SAATLER.length - 1, Math.round(sI - kay / boy)));
+    [].forEach.call(s.children, function (d, i) { d.className = i === yakin ? 'on' : ''; });
+  }
+  (function () {
+    var t = $('tam'), y0 = null;
+    t.addEventListener('pointerdown', function (e) { if (tamNe === 'saat' && e.target.closest('#cark') && Date.now() - tamAn > 500) { y0 = e.clientY; $('cark').classList.add('tut'); } if (tamNe === 'saat') tamUzat(); });
+    t.addEventListener('pointermove', function (e) { if (y0 !== null) carkCiz(e.clientY - y0); });
+    function birak(e) {
+      if (y0 === null) return; var dy = e.clientY - y0, boy = carkBoy(); y0 = null; $('cark') && $('cark').classList.remove('tut');
+      // sürüklemeden dokunuş: üst yarı bir önceki, alt yarı bir sonraki saat
+      if (Math.abs(dy) < 14) { var r = $('cark').getBoundingClientRect(); dy = e.clientY < r.top + r.height * .38 ? boy : e.clientY > r.top + r.height * .62 ? -boy : 0; }
+      sI = Math.max(0, Math.min(SAATLER.length - 1, Math.round(sI - dy / boy))); carkCiz(0);
+    }
+    t.addEventListener('pointerup', birak); t.addEventListener('pointercancel', function () { if (y0 !== null) { y0 = null; carkCiz(0); } });
+  })();
+  function saatDokun(e) {
+    if (e.target.closest('#cark')) return;
+    var k = e.target.closest('[data-kim]'); if (k) { sKim = +k.getAttribute('data-kim'); saatKim(); return; }
+    var b = e.target.closest('[data-saat]'); if (!b) { tamKapat(); return; }
+    var x = sGrup[sKim], tamam = b.getAttribute('data-saat') === 'tamam';
+    saatYaz(x, tamam ? SAATLER[sI] : null); kayit((x.tur === 'gidis' ? 'Gidiş' : 'Geliş') + ' saati: ' + x.ad + ' ' + (tamam ? saatYazi(SAATLER[sI]) : 'belli değil'));
+    b.classList.add('oldu'); setTimeout(function () { tamKapat(); ciz(); }, 600);
+  }
   function kartAc(id) {
     var b = gunNo(Date.now()); kayit('Kart açıldı: ' + id);
     if (id === 'dis' || id === 'sonra') tamAc('dis', blok('mavi', 'dışarısı', disSoz(), 'orta') + blok('lacivert', 'birazdan', sonraSoz() || 'Önümüzdeki saatler böyle.', 'orta'), ['1fr 1fr', '1fr']);
+    else if (id === 'siradaki' && gruplar(b).length) saatAc(gruplar(b)[0]);
     else if (id === 'siradaki' || id === 'evde') {
       var g = gruplar(b).slice(0, 4).map(function (x) { return olaySoz(x, b); }).join('<br>');
       tamAc('topluluk', blok('turuncu', 'bugün', evdeSoz(b, 'Evde'), 'orta') + blok('sari', 'yarın', evdeSoz(b + 1, 'Yarın evde'), 'orta') + blok('koyu', 'sırada', g || 'Takvimde bekleyen yok.', 'kucuk', ' style="grid-column:1/3"'), ['1fr 1fr', '1.15fr 1fr'], 30000);
