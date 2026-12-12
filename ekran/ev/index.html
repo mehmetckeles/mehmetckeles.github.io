@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#000000">
+<link rel="manifest" href="/local/ekran/manifest.json">
+<title>Ev Ekranı</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* Ev Ekranı, EV SÜRÜMÜ (12 Aralık 2026): Pi'de /local/ekran/ altında durur, Home Assistant'a canlı hatla bağlanır.
+   Kaynak: site deposunda ekran/ev/; Pi bu dosyaları birkaç dakikada bir kendisi çeker (ekran-cek.sh).
+   Holdeki yatay tablet. Dil: renk blokları; her bölme tek renk, tek büyük söz.
+   Halka ve evin cümlesi /ev-hali/ sayfasının kendisinden alınır (gizli çerçeve), böylece kural tek yerde durur. */
+*{box-sizing:border-box;margin:0}
+:root{--paper:#131312;--paper-2:#1C1C1A;--ink:#EDEDE6;--ink-2:#CFCFC7;--muted:#97978E;--rule:#2E2E2A;--hl:#F3FF53;--display:"Poppins",system-ui,sans-serif;--mono:"IBM Plex Mono",ui-monospace,monospace}
+html,body{height:100%;background:#000;overflow:hidden}
+body{color:var(--ink);font-family:var(--display);-webkit-user-select:none;user-select:none}
+#ekran{position:fixed;inset:0;display:grid;gap:.9vh;padding:.9vh;grid-template-columns:1.25fr 1fr;grid-template-rows:1fr 1fr;transition:grid-template-columns .9s cubic-bezier(.6,0,.2,1),grid-template-rows .9s cubic-bezier(.6,0,.2,1)}
+.b{border-radius:4.2vh;position:relative;overflow:hidden;padding:5vh 5.2vh;min-width:0;min-height:0;transition:background-color .9s,color .9s,opacity .6s}
+#sol{grid-row:1/3;background:#131312}
+#ust{background:#24384A;color:#E6EEF5}
+#alt{background:var(--hl);color:#151515}
+.et{font-family:var(--mono);font-size:2.1vh;letter-spacing:.16em;text-transform:uppercase;opacity:.7;white-space:nowrap}
+h1{font-weight:600;letter-spacing:-.03em;line-height:1.03}
+.dip{position:absolute;left:5.2vh;right:5.2vh;bottom:4.6vh}
+#halka{position:absolute;top:1.2vh;left:50%;height:66vh;aspect-ratio:1/1;transform:translateX(-50%)}
+#halka svg{display:block;width:100%;height:100%}#halka text{font-family:var(--mono);fill:var(--muted)}
+#cumle{font-size:5.6vh;font-weight:500}
+#ust h1{font-size:7.4vh}
+#alt h1{font-size:8.6vh;margin-top:2vh}
+#sira{display:flex;gap:3vh;flex-wrap:wrap;font-size:3.6vh;font-weight:500;opacity:.55}
+/* iki bölme: sağ taraf tek blok */
+#ekran.iki{grid-template-rows:1fr 0fr;gap:.9vh 0.9vh}
+#ekran.iki #alt{opacity:0;padding:0}
+#ekran.iki #ust h1{font-size:14vh}
+/* tek ekran: bütün yüzey tek söz */
+#ekran.tek{grid-template-columns:0fr 1fr;grid-template-rows:1fr 0fr}
+#ekran.tek #sol,#ekran.tek #alt{opacity:0;padding:0}
+#ekran.tek #ust{padding:7vh 8vh}
+#ekran.tek #ust h1{font-size:17vh}
+#ekran.tek #ust .dip{left:8vh;right:8vh;bottom:7vh}
+#kaynak{position:absolute;left:-2000px;top:0;width:390px;height:844px;border:0;visibility:hidden}
+</style>
+</head>
+<body>
+<main id="ekran">
+  <section class="b" id="sol"><div id="halka"></div><h1 class="dip" id="cumle"></h1></section>
+  <section class="b" id="ust"><span class="et" id="ustEt">dışarısı</span><h1 class="dip" id="ustSoz"></h1></section>
+  <section class="b" id="alt"><span class="et">şu an</span><h1 id="an"></h1><div class="dip" id="sira"></div></section>
+</main>
+<script src="/local/ekran/haws.umd.js"></script>
+<script>
+(function () {
+  try { localStorage.setItem('mck-theme', 'dark'); } catch (e) {}
+  var KAYNAK = 'https://evhali.cihatk.workers.dev';
+  var $ = function (i) { return document.getElementById(i); };
+  var cer = document.createElement('iframe'); cer.id = 'kaynak'; cer.src = '/local/ekran/evhali.html'; cer.setAttribute('aria-hidden', 'true'); document.body.appendChild(cer);
+  var simdi = null, sonSvg = '';
+  // Canlı hat: evin kendi durumları (kapı, müzik, hava). Bağlantı yoksa ekran yalnızca siteye giden veriyle çalışır.
+  var EV = {}, bagli = false, kapiAn = 0;
+  var KAPI = 'binary_sensor.bahce_kapisi', MUZIK = 'media_player.spotify_mehmetckeles';
+  function evDurum(id) { return EV[id] ? EV[id].state : null; }
+  function hava() { for (var k in EV) if (k.indexOf('weather.') === 0) return EV[k]; return null; }
+  var HAVA = { rainy: 'yağmur yağıyor', pouring: 'sağanak yağıyor', snowy: 'kar yağıyor', 'snowy-rainy': 'karla karışık yağmur yağıyor', hail: 'dolu yağıyor', lightning: 'şimşek çakıyor', 'lightning-rainy': 'gök gürültülü yağmur var', fog: 'sis var', windy: 'rüzgâr var', 'windy-variant': 'rüzgâr var', cloudy: 'hava kapalı', partlycloudy: 'parçalı bulutlu', sunny: 'güneş var', 'clear-night': 'gökyüzü açık' };
+  function baglan() {
+    if (!window.HAWS) return;
+    var H = window.HAWS, anahtar = 'evEkraniOturum';
+    H.getAuth({ hassUrl: location.origin,
+      saveTokens: function (t) { try { localStorage.setItem(anahtar, JSON.stringify(t)); } catch (e) {} },
+      loadTokens: function () { try { return Promise.resolve(JSON.parse(localStorage.getItem(anahtar) || 'null')); } catch (e) { return Promise.resolve(null); } }
+    }).then(function (auth) {
+      if (location.search.indexOf('auth_callback') >= 0) history.replaceState(null, '', location.pathname);
+      return H.createConnection({ auth: auth });
+    }).then(function (conn) {
+      bagli = true;
+      H.subscribeEntities(conn, function (st) {
+        var once = evDurum(KAPI); EV = st; var simdiK = evDurum(KAPI);
+        if (once !== null && once !== simdiK && simdiK === 'on') kapiAn = Date.now();
+        ciz();
+      });
+    }).catch(function () { bagli = false; });
+  }
+  var ANLAR = ['Ateş başı', 'Sinema', 'Müzik', 'Bahçe', 'Uyku'];
+  function anBul(c) {
+    if (/ateş başı/.test(c)) return 'Ateş başı';
+    if (/sinema|film/.test(c)) return 'Sinema';
+    if (/Bahçe partisi|bahçeyle/.test(c)) return 'Bahçe';
+    if (/uykuya/.test(c)) return 'Uyku';
+    if (/müzik/.test(c)) return 'Müzik';
+    if (/çalışma odasında/.test(c)) return 'Çalışma';
+    if (/Akşam oldu|üst katta/.test(c)) return 'Akşam';
+    if (/hareketli/.test(c)) return 'Hareket';
+    if (/havalandırılıyor/.test(c)) return 'Temiz hava';
+    return 'Sakin';
+  }
+  function disSoz(d) {
+    var h = hava();
+    if (h && h.attributes && typeof h.attributes.temperature === 'number') d = h.attributes.temperature;
+    var ek = h && HAVA[h.state] ? ', ' + HAVA[h.state] + '.' : '.';
+    var t = disIsi(d); return t ? t + ek : '';
+  }
+  function disIsi(d) {
+    if (d === null || d === undefined || isNaN(d)) return '';
+    return d <= 2 ? 'Dışarısı çok soğuk' : d <= 8 ? 'Dışarısı soğuk' : d <= 14 ? 'Dışarısı serin' : d <= 21 ? 'Dışarısı ılık' : d <= 28 ? 'Dışarısı sıcak' : 'Dışarısı çok sıcak';
+  }
+  var RENK = { dis: ['#24384A', '#E6EEF5'], muzik: ['#8684C8', '#14132B'], kapi: ['#2F5D50', '#E9F3EC'] };
+  function boya(el, r) { el.style.backgroundColor = r[0]; el.style.color = r[1]; }
+  function ciz() {
+    var d = null; try { d = cer.contentDocument; } catch (e) {}
+    var svg = d && d.querySelector('.saat svg'), lede = d && d.getElementById('lede');
+    if (svg && svg.outerHTML !== sonSvg) { sonSvg = svg.outerHTML; $('halka').innerHTML = sonSvg; }
+    var c = lede ? lede.textContent.trim() : '';
+    if (c && $('cumle').textContent !== c) $('cumle').textContent = c;
+    var an = anBul(c);
+    $('an').textContent = an;
+    $('sira').innerHTML = ANLAR.filter(function (a) { return a !== an; }).slice(0, 3).map(function (a) { return '<span>' + a + '</span>'; }).join('');
+    var e = $('ekran'), so = $('ustSoz');
+    var kapiAcik = bagli ? evDurum(KAPI) === 'on' : /Bahçe partisi|bahçeyle/.test(c);
+    var muzik = bagli ? evDurum(MUZIK) === 'playing' : (simdi && simdi.muzik === 'caliyor');
+    var dis = disSoz(simdi ? Number(simdi.disari) : null);
+    so.style.fontSize = '';
+    if (kapiAcik && kapiAn && Date.now() - kapiAn < 45000) {
+      // Kapı az önce açıldı: bütün ekran dışarıyı söyler
+      e.className = 'tek'; $('ustEt').textContent = 'kapı açıldı'; so.textContent = dis || 'Kapı açık.'; so.style.fontSize = (dis || '').length > 30 ? '12.5vh' : '17vh'; boya($('ust'), RENK.kapi);
+    } else if (kapiAcik) {
+      e.className = ''; $('ustEt').textContent = 'kapı açık'; so.textContent = dis || 'Kapı açık.'; boya($('ust'), RENK.kapi);
+    } else if (muzik) {
+      e.className = an === 'Müzik' ? 'iki' : ''; $('ustEt').textContent = 'müzik'; so.textContent = 'Müzik çalıyor.'; boya($('ust'), RENK.muzik);
+    } else {
+      e.className = ''; $('ustEt').textContent = 'dışarısı'; so.textContent = dis; boya($('ust'), RENK.dis);
+    }
+  }
+  function veri() { fetch(KAYNAK + '/ozet', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) { simdi = (j && j.simdi) || null; if (simdi && (simdi.disari === undefined || simdi.disari === null) && j.disari !== undefined) simdi.disari = j.disari; ciz(); }).catch(function () {}); }
+  veri(); setInterval(veri, 60000); setInterval(ciz, 5000); baglan();
+  // Her gece 04.00'te sayfa kendini tazeler; çerçeve saatte bir yenilenir
+  setInterval(function () { var n = new Date(); if (n.getHours() === 4 && n.getMinutes() === 0) location.reload(); }, 60000);
+  setInterval(function () { try { cer.contentWindow.location.reload(); } catch (e) {} }, 3600000);
+})();
+</script>
+</body>
+</html>
