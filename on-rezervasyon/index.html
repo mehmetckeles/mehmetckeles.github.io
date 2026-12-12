@@ -27,6 +27,26 @@
 <style>
 .gunduz[hidden]{display:none}
 .gunduz{border:1px solid var(--rule);border-radius:14px;padding:16px 16px 18px;gap:10px}
+/* teşekkür: seçilen günler ve kaydetme yolları */
+.secilen{margin-top:24px;background:var(--hl);color:var(--hl-ink);border-radius:16px;padding:18px 20px}
+.secilen[hidden],.kaydet[hidden],.gday[hidden]{display:none}
+.secilen .label{color:var(--hl-ink);opacity:.7}
+.secilen .gunler{list-style:none;margin-top:6px}
+.secilen .gunler li{font-family:var(--display);font-weight:600;font-size:var(--t-ara);line-height:1.3;margin-top:4px}
+.secilen .gunler li small{font-family:var(--display);font-weight:400;font-size:var(--t-metin);opacity:.75;margin-left:6px}
+.secilen .sure{font-family:var(--mono);font-size:var(--t-etiket);letter-spacing:.12em;text-transform:uppercase;opacity:.75;margin-top:12px}
+.thanks .kaydet{margin-top:26px}
+.kaydet-soru{font-family:var(--display);font-weight:500;font-size:var(--t-metin);color:var(--ink)}
+.kaydet-kart{display:block;width:100%;text-align:left;font:inherit;background:none;border:1px solid var(--rule);border-radius:16px;padding:14px 18px;margin-top:10px;color:var(--ink);cursor:pointer;text-decoration:none}
+.kaydet-kart strong{display:flex;justify-content:space-between;align-items:baseline;font-family:var(--display);font-size:1.1rem;font-weight:500}
+.kaydet-kart strong i{font-style:normal}
+.kaydet-kart:hover{border-color:var(--ink)}
+.kaydet-kart:active{transform:scale(.99)}
+.kaydet-kart.yapildi{background:var(--paper-2)}
+.gday{border:1px solid var(--rule);border-top:none;border-radius:0 0 16px 16px;margin-top:-12px;padding:16px 18px 10px}
+.gday a{display:flex;justify-content:space-between;font-family:var(--display);font-size:var(--t-metin);color:var(--ink);padding:10px 0;border-top:1px solid var(--rule)}
+.gday a:first-child{border-top:none}
+.gday a i{font-style:normal;color:var(--muted)}
 </style>
 </head>
 <body>
@@ -113,6 +133,18 @@
           </div>
                   </form>
     <div class="thanks" id="tesekkur" hidden><h2>Teşekkürler, aldım.</h2><p>Tarihleri kontrol edip sizi arayacağım.</p>
+      <div class="secilen" id="t-secilen" hidden>
+        <p class="label" id="t-baslik">Seçtiğiniz günler</p>
+        <ul class="gunler" id="t-gunler"></ul>
+        <p class="sure" id="t-sure"></p>
+      </div>
+      <div class="kaydet" id="t-kaydet" hidden>
+        <p class="kaydet-soru" id="t-soru">Bu günleri nereye kaydedelim?</p>
+        <button class="kaydet-kart" type="button" id="t-takvim"><strong>Takvimime ekle <i>→</i></strong></button>
+        <div class="gday" id="t-gday" hidden></div>
+        <a class="kaydet-kart" id="t-wa" target="_blank" rel="noopener"><strong>WhatsApp'la kendime gönder <i>→</i></strong></a>
+        <a class="kaydet-kart" id="t-eposta"><strong>E-postayla gönder <i>→</i></strong></a>
+      </div>
       <div class="actions"><a class="btn ghost" href="../konaklama.html">Konaklama sayfasına dön</a><a class="btn ghost" href="https://www.instagram.com/ikinciev.cihat">Instagram</a></div>
     </div>
   </div>
@@ -135,7 +167,7 @@
   </div>
 </footer>
 <script src="../js/site.js"></script>
-<script src="../js/form.js"></script>
+<script src="../js/form.js?v=2"></script>
 <script src="/js/say.js" defer></script>
 </body>
 </html>

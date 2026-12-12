@@ -44,6 +44,7 @@
 /* formlar */
 .form-panel{display:none;margin-top:28px;border:1px solid var(--ink);border-radius:4px;padding:clamp(20px,4vw,36px);scroll-margin-top:84px}
 .form-panel.open{display:block}
+.form-panel[hidden]{display:none!important} /* gönderilince form gizlenir, yalnız teşekkür ekranı kalır */
 .form-panel h3{font-family:var(--display);font-weight:500;font-size:var(--t-ara);letter-spacing:-.02em}
 .form-panel > p{margin-top:8px;color:var(--ink-2);max-width:36rem;line-height:1.65}
 .form-panel fieldset{border:none;margin:0;padding:0;margin-top:clamp(28px,5vw,40px);padding-top:clamp(22px,4vw,30px);border-top:1px solid var(--rule)}
