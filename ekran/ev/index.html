@@ -30,7 +30,8 @@ h1{font-weight:600;letter-spacing:-.03em;line-height:1.03}
 .dip{position:absolute;left:5.2vh;right:5.2vh;bottom:4.6vh}
 #halka{position:absolute;top:1.2vh;left:50%;height:66vh;aspect-ratio:1/1;transform:translateX(-50%)}
 #halka svg{display:block;width:100%;height:100%}#halka text{font-family:var(--mono);fill:var(--muted)}
-#cumle{font-size:5.6vh;font-weight:500}
+#cumle{font-size:5.6vh;font-weight:500;text-wrap:balance}
+#ust h1,#anlar h1{text-wrap:balance}
 #ust h1{font-size:7.4vh}
 #alt h1{font-size:8.6vh;margin-top:2vh}
 #sira{display:flex;gap:3vh;flex-wrap:wrap;font-size:3.6vh;font-weight:500;opacity:.55}
@@ -175,6 +176,18 @@ h1{font-weight:600;letter-spacing:-.03em;line-height:1.03}
   }
   function veri() { fetch(KAYNAK + '/ozet', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) { simdi = (j && j.simdi) || null; if (simdi && (simdi.disari === undefined || simdi.disari === null) && j.disari !== undefined) simdi.disari = j.disari; ciz(); }).catch(function () {}); }
   veri(); setInterval(veri, 60000); setInterval(ciz, 5000); baglan();
+  // Tam ekran: adres çubuğu yoksa ekran dolar. İlk dokunuş yalnızca tam ekrana geçirir.
+  document.addEventListener('click', function (ev) {
+    var k = document.documentElement;
+    if (!document.fullscreenElement && k.requestFullscreen) { ev.stopPropagation(); ev.preventDefault(); k.requestFullscreen({ navigationUI: 'hide' }).catch(function () {}); }
+  }, true);
+  // Sayfa değiştiyse kendini yeniler (Pi dosyaları üç dakikada bir çeker)
+  var surum = null;
+  setInterval(function () {
+    fetch(location.pathname + '?s=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
+      var h = t.length + ':' + t.slice(-400); if (surum === null) surum = h; else if (surum !== h && $('anlar').className !== 'acik') location.reload();
+    }).catch(function () {});
+  }, 90000);
   // Her gece 04.00'te sayfa kendini tazeler; çerçeve saatte bir yenilenir
   setInterval(function () { var n = new Date(); if (n.getHours() === 4 && n.getMinutes() === 0) location.reload(); }, 60000);
   setInterval(function () { try { cer.contentWindow.location.reload(); } catch (e) {} }, 3600000);
