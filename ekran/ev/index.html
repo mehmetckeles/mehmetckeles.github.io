@@ -90,7 +90,7 @@ h1{font-weight:600;letter-spacing:-.03em;line-height:1.04;text-wrap:balance}
 <script>
 (function () {
   try { localStorage.setItem('mck-theme', 'dark'); } catch (e) {}
-  var SURUM = '0.10';  // her yayında değişir; ekran kendi sürümünü sunulan dosyayla karşılaştırır
+  var SURUM = '0.11';  // her yayında değişir; ekran kendi sürümünü sunulan dosyayla karşılaştırır
   var KAYNAK = 'https://evhali.cihatk.workers.dev';
   var $ = function (i) { return document.getElementById(i); };
   var GUN = 86400000, SA = 3600000;
@@ -287,9 +287,10 @@ h1{font-weight:600;letter-spacing:-.03em;line-height:1.04;text-wrap:balance}
   }
   function algi(tur, odalar, sure, sonra) {
     return odalar.some(function (o) { var e = EV['binary_sensor.' + o + '_' + tur + '_detection']; if (!e) return false; var z = Date.parse(e.last_changed);
-      return (!sonra || z > sonra) && (e.state === 'on' || Date.now() - z < sure); });
+      return (!sonra || z > sonra) && Date.now() - z < sure; });
   }
-  function altKisi(sonra) { return algi('person', ['salon_kamerasi', 'mutfak_kamerasi', 'calisma_odasi'], 2 * 60000, sonra); }
+  // Kamera algısı "açık" durumda takılı kalabiliyor (12 Aralık: mutfak 18.29'dan beri açık, alt kat boşken). Bu yüzden durum değil, son üç dakikadaki değişim sayılır.
+  function altKisi(sonra) { return algi('person', ['salon_kamerasi', 'mutfak_kamerasi', 'calisma_odasi'], 3 * 60000, sonra); }
   function altKopek() { return algi('pet', ['salon_kamerasi', 'mutfak_kamerasi', 'calisma_odasi'], 10 * 60000, 0); }
   /* ---------- gece ---------- */
   // Alt kat bir ânın ardından karardıysa ev "yukarıda" sayılır; ışık ekranından bir iş yapılınca ya da sabah olunca biter.
