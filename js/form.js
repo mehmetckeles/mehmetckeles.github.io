@@ -20,6 +20,8 @@
     p.append(ALAN.kopek,fd.get('kopek')||'');
     p.append(ALAN.tarih,tarih);
     p.append(ALAN.ayrinti,satir.join('\n'));
+    /* ?deneme: telefonda denemek için; talep tabloya gitmez */
+    if(/[?&]deneme\b/.test(location.search)) return Promise.resolve();
     return fetch(FORM,{method:'POST',mode:'no-cors',body:p});
   }
   /* hesaplayıcıdan gelen tarihler */
