@@ -118,6 +118,13 @@
     }
     return {gunduz:gunduz, gunler:gunler, giris:giris, cikis:cikis, kopek:kopekAdi(fd.get('kopek')), tel:(fd.get('telefon')||'').toString()};
   }
+  /* misafirin kendine kaydettiği her şeyin altındaki kişisel not ve iletişim bilgileri */
+  function not(o){
+    var kim=o.kopek?o.kopek+' için':'Köpeğiniz için';
+    return [kim+' talebinizi aldım, teşekkür ederim. '+(o.gunduz?'Günleri':'Tarihleri')+' kontrol edip sizi arayacağım. Bu arada bir şey değişirse bana yazmanız yeterli.',
+      '','Görüşmek üzere,','Mehmet','',
+      'Mehmet Cihat Keleş','Hokairi Köpek Evi · Ataşehir, İstanbul','Telefon ve WhatsApp: 0505 280 64 48','Instagram: @ikinciev.cihat','mehmetcihatkeles.com'].join('\n');
+  }
   function metin(o){
     var ad=o.kopek||'Köpeğiniz', s=[];
     if(o.gunduz){
@@ -130,15 +137,14 @@
       s.push(geceSay(o.giris,o.cikis)+' gece');
     }
     s.push('');
-    s.push('Ön rezervasyon. Mehmet Cihat Keleş tarihleri kontrol edip arayacak.');
-    s.push('WhatsApp: 0505 280 64 48');
+    s.push(not(o));
     return s.join('\n');
   }
   function icsKacis(t){return t.replace(/\\/g,'\\\\').replace(/;/g,'\;').replace(/,/g,'\\,').replace(/\n/g,'\\n')}
   function kayitlar(o){
-    var ad=o.kopek||'Köpeğiniz', not='Ön rezervasyon. Mehmet Cihat Keleş tarihleri kontrol edip arayacak. WhatsApp: 0505 280 64 48';
-    if(o.gunduz) return o.gunler.map(function(g){return {bas:g, son:sonraki(g), baslik:ad+' · gündüz misafirliği', not:not}});
-    return [{bas:o.giris, son:sonraki(o.cikis), baslik:ad+' · konaklama ('+geceSay(o.giris,o.cikis)+' gece)', not:'Bırakacağınız gün: '+gunYaz(o.giris)+'\nAlacağınız gün: '+gunYaz(o.cikis)+'\n'+not}];
+    var ad=o.kopek||'Köpeğiniz', n=not(o);
+    if(o.gunduz) return o.gunler.map(function(g){return {bas:g, son:sonraki(g), baslik:ad+' · gündüz misafirliği', not:n}});
+    return [{bas:o.giris, son:sonraki(o.cikis), baslik:ad+' · konaklama ('+geceSay(o.giris,o.cikis)+' gece)', not:'Bırakacağınız gün: '+gunYaz(o.giris)+'\nAlacağınız gün: '+gunYaz(o.cikis)+'\n\n'+n}];
   }
   function ics(o){
     var simdi=new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d+/,''), r=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//mehmetcihatkeles.com//on-rezervasyon//TR','CALSCALE:GREGORIAN','METHOD:PUBLISH'];
@@ -172,6 +178,8 @@
       document.getElementById('t-soru').textContent='Bu tarihleri nereye kaydedelim?';
     }
     kutu.hidden=false;
+    /* teşekkür ekranında formun başlığı ve giriş yazısı kalkar */
+    ['.form-page h1','.form-page .lead'].forEach(function(c){var el=document.querySelector(c); if(el) el.hidden=true});
     var m=metin(o), konu=(o.kopek||'Köpeğim')+' · ön rezervasyon '+(o.gunduz?'günleri':'tarihleri');
     var no=waNo(o.tel);
     document.getElementById('t-wa').href='https://wa.me/'+no+'?text='+encodeURIComponent(m);
