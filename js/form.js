@@ -121,8 +121,8 @@
   /* misafirin kendine kaydettiği her şeyin altındaki kişisel not ve iletişim bilgileri */
   function not(o){
     var kim=o.kopek?o.kopek+' için':'Köpeğiniz için';
-    return [kim+' talebinizi aldım, teşekkür ederim. '+(o.gunduz?'Günleri':'Tarihleri')+' kontrol edip sizi arayacağım. Bu arada bir şey değişirse bana yazmanız yeterli.',
-      '','Görüşmek üzere,','Mehmet','',
+    return [kim+' talebiniz bana ulaştı. '+(o.gunduz?'Günleri':'Tarihleri')+' kontrol edip sizi arayacağım. Bu arada bir şey değişirse bana yazmanız yeterli.',
+      '','Görüşmek üzere,','',
       'Mehmet Cihat Keleş','Hokairi Köpek Evi · Ataşehir, İstanbul','Telefon ve WhatsApp: 0505 280 64 48','Instagram: @ikinciev.cihat','mehmetcihatkeles.com'].join('\n');
   }
   function metin(o){
