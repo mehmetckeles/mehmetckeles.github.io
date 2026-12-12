@@ -37,7 +37,7 @@ h1{font-weight:600;letter-spacing:-.03em;line-height:1.04;text-wrap:balance}
 #halka{position:absolute;top:2vh;left:50%;height:78vh;aspect-ratio:1/1;transform:translateX(-50%)}
 #halka svg{display:block;width:100%;height:100%}#halka text{font-family:var(--mono);fill:var(--muted)}
 #tarih{position:absolute;left:5.2vh;right:5.2vh;bottom:4.4vh;font-size:4.4vh;font-weight:500;color:var(--ink-2);text-align:center}
-.mavi{background:#24384A;color:#E6EEF5}.lacivert{background:#1B2A3A;color:#DCE7F2}.sari{background:#F3FF53;color:#151515}.turuncu{background:#D9925F;color:#2A1608}.kagit{background:#EDEDE6;color:#151515}.yesil{background:#2F5D50;color:#E9F3EC}.koyu{background:#1C1C1A;color:#CFCFC7}
+.mor{background:#8684C8;color:#14132B}.mavi{background:#24384A;color:#E6EEF5}.lacivert{background:#1B2A3A;color:#DCE7F2}.sari{background:#F3FF53;color:#151515}.turuncu{background:#D9925F;color:#2A1608}.kagit{background:#EDEDE6;color:#151515}.yesil{background:#2F5D50;color:#E9F3EC}.koyu{background:#1C1C1A;color:#CFCFC7}
 /* Tam ekran katmanı: bir kart ya da bir geçiş ânı ekranı alır */
 #tam{position:fixed;inset:0;display:grid;gap:.9vh;padding:.9vh;background:#000;opacity:0;pointer-events:none;transform:scale(.96);transition:opacity .35s,transform .45s cubic-bezier(.6,0,.2,1)}
 #tam.acik{opacity:1;pointer-events:auto;transform:none}
@@ -47,6 +47,18 @@ h1{font-weight:600;letter-spacing:-.03em;line-height:1.04;text-wrap:balance}
 #tam h1.orta{font-size:8.4vh}
 #tam h1.kucuk{font-size:5.6vh;font-weight:500;line-height:1.25}
 #tam .b.oldu{outline:1.2vh solid #fff;outline-offset:-1.2vh}
+/* Işık ekranı: solda parlaklık çubuğu, sağda sahneler (sayfa sayfa, yana kaydırılır) */
+#tam.isik{grid-template-columns:.62fr 1fr 1fr 1fr;grid-template-rows:1fr 1fr .42fr}
+#cubuk{grid-row:1/3;background:#1C1C1A;color:#EDEDE6;padding:0;touch-action:none;cursor:pointer}
+#cubuk .dolu{position:absolute;left:0;right:0;bottom:0;background:#F3FF53;transition:height .15s}
+#cubuk .et{position:absolute;top:6vh;left:0;right:0;text-align:center;mix-blend-mode:difference;color:#fff;opacity:1}
+#tam #tamam{background:#EDEDE6;color:#151515;justify-content:center;align-items:center;cursor:pointer;padding:0}
+#tam.isik .sahne{cursor:pointer;padding:4.4vh 4.6vh}
+#tam.isik .sahne h1{font-size:5.6vh}
+#tam.isik #tamam h1{font-size:5.6vh}
+#tam #sayfa{grid-column:2/5;display:flex;flex-direction:row;align-items:center;justify-content:center;padding:0;gap:1.6vh;background:#131312;color:#EDEDE6}
+#sayfa i{width:1.5vh;height:1.5vh;border-radius:50%;background:currentColor;opacity:.25}
+#sayfa i.on{opacity:.9}
 #kaynak{position:absolute;left:-2000px;top:0;width:390px;height:844px;border:0;visibility:hidden}
 </style>
 </head>
@@ -61,7 +73,7 @@ h1{font-weight:600;letter-spacing:-.03em;line-height:1.04;text-wrap:balance}
 <script>
 (function () {
   try { localStorage.setItem('mck-theme', 'dark'); } catch (e) {}
-  var SURUM = '0.1';  // her yayında değişir; ekran kendi sürümünü sunulan dosyayla karşılaştırır
+  var SURUM = '0.2';  // her yayında değişir; ekran kendi sürümünü sunulan dosyayla karşılaştırır
   var KAYNAK = 'https://evhali.cihatk.workers.dev';
   var $ = function (i) { return document.getElementById(i); };
   var GUN = 86400000, SA = 3600000;
@@ -145,7 +157,7 @@ h1{font-weight:600;letter-spacing:-.03em;line-height:1.04;text-wrap:balance}
     YIGIN.alt.kartlar = [];
     if (sr) YIGIN.alt.kartlar.push({ id: 'siradaki', et: 'sıradaki', soz: sr, renk: 'sari' });
     if (misafir.length || bagli && takvimVar) YIGIN.alt.kartlar.push({ id: 'evde', et: 'evde', soz: evdeSoz(gunNo(Date.now()), 'Evde'), renk: 'turuncu' });
-    if (bagli) YIGIN.alt.kartlar.push({ id: 'ev', et: 'ev', soz: 'Evi kur.', renk: 'kagit' });
+    if (bagli) YIGIN.alt.kartlar.push({ id: 'ev', et: 'ışık', soz: 'Işığı kur.', renk: 'kagit' });
   }
   function yiginCiz(ad) {
     var y = YIGIN[ad], el = $(ad); if (y.i >= y.kartlar.length) y.i = 0;
@@ -160,33 +172,86 @@ h1{font-weight:600;letter-spacing:-.03em;line-height:1.04;text-wrap:balance}
     var y = YIGIN[ad]; if (y.kartlar.length < 2) return; y.i = (y.i + yon + y.kartlar.length) % y.kartlar.length; yiginCiz(ad);
     clearTimeout(donus[ad]); donus[ad] = setTimeout(function () { y.i = 0; yiginCiz(ad); }, 120000);
   }
-  // Dokunma kuralı: kaydırma pointer olaylarıyla, dokunuş tek bir 'click' ile okunur. Bir dokunuş yalnızca bir iş yapar.
+  // Dokunma kuralı: bütün dokunuşlar pointer olaylarıyla okunur, 'click' hiç dinlenmez.
+  // Böylece bir dokunuşun ardından tarayıcının ürettiği tıklama, yeni açılan ekrana düşüp ikinci bir iş yapamaz.
+  function dokunus(el, dokun, kaydirF) {
+    var x0 = null, y0 = null, t0 = 0;
+    el.addEventListener('pointerdown', function (e) { x0 = e.clientX; y0 = e.clientY; t0 = Date.now(); });
+    el.addEventListener('pointerup', function (e) {
+      if (x0 === null) return; var dx = e.clientX - x0, dy = e.clientY - y0, sure = Date.now() - t0; x0 = null;
+      if (kaydirF && Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) kaydirF(dx < 0 ? 1 : -1, e);
+      else if (Math.abs(dx) < 14 && Math.abs(dy) < 14 && sure < 800) dokun(e);
+    });
+    el.addEventListener('pointercancel', function () { x0 = null; });
+  }
   ['ust', 'alt'].forEach(function (ad) {
-    var x0 = null, y0 = null, kaydi = false;
-    $(ad).addEventListener('pointerdown', function (e) { x0 = e.clientX; y0 = e.clientY; kaydi = false; });
-    $(ad).addEventListener('pointerup', function (e) {
-      if (x0 === null) return; var dx = e.clientX - x0, dy = e.clientY - y0; x0 = null;
-      if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) { kaydi = true; kaydir(ad, dx < 0 ? 1 : -1); }
-    });
-    $(ad).addEventListener('pointercancel', function () { x0 = null; });
-    $(ad).addEventListener('click', function () {
-      if (kaydi) { kaydi = false; return; }
-      var k = YIGIN[ad].kartlar[YIGIN[ad].i]; if (k) kartAc(k.id);
-    });
+    dokunus($(ad), function () { var k = YIGIN[ad].kartlar[YIGIN[ad].i]; if (k) kartAc(k.id); }, function (yon) { kaydir(ad, yon); });
   });
-  $('sol').addEventListener('click', function () { kartAc('durum'); });
+  dokunus($('sol'), function () { kartAc('durum'); });
 
   /* ---------- tam ekran ---------- */
   var kapat = null, tamNe = null, tamAn = 0;
   function tamAc(ne, html, duzen, sure) { tamNe = ne; tamAn = Date.now(); var t = $('tam'); t.style.gridTemplateColumns = duzen[0]; t.style.gridTemplateRows = duzen[1]; t.innerHTML = html; t.className = 'acik'; clearTimeout(kapat); kapat = setTimeout(tamKapat, sure || 20000); }
   function tamKapat() { $('tam').className = ''; tamNe = null; clearTimeout(kapat); }
   function blok(renk, et, soz, sinif, ek) { return '<section class="b ' + renk + '"' + (ek || '') + '><span class="et">' + et + '</span><h1 class="' + (sinif || '') + '">' + soz + '</h1></section>'; }
-  var AN_ISI = {
-    'Ateş başı': [['light', 'turn_on', { brightness_pct: 25, color_temp_kelvin: 2200 }, [SALON]]],
-    'Sinema': [['light', 'turn_off', {}, [SALON]]],
-    'Gündüz': [['light', 'turn_on', { brightness_pct: 100, color_temp_kelvin: 4000 }, [SALON]]],
-    'Uyku': [['light', 'turn_off', {}, [SALON, LAMBADER, AVIZE]]]
-  };
+  /* ---------- ışık ekranı ---------- */
+  // Üç sabit seçenek + Hue'daki salon sahneleri. Sık kullanılan sahne kendiliğinden öne gelir (sayım tablette saklanır).
+  var SABIT = [
+    { id: 'kapali', ad: 'Kapalı', renk: 'koyu', is: ['light', 'turn_off', {}, [SALON]] },
+    { id: 'beyaz', ad: 'Beyaz', renk: 'kagit', is: ['light', 'turn_on', { brightness_pct: 100, color_temp_kelvin: 4000 }, [SALON]] },
+    { id: 'sicak', ad: 'Sıcak', renk: 'turuncu', is: ['light', 'turn_on', { brightness_pct: 45, color_temp_kelvin: 2400 }, [SALON]] }
+  ];
+  var TON = ['mavi', 'yesil', 'mor', 'turuncu', 'lacivert', 'sari'], isikSayfa = 0;
+  function sayim() { try { return JSON.parse(localStorage.getItem('evEkraniSahne') || '{}'); } catch (e) { return {}; } }
+  function sahneler() {
+    var c = sayim(), l = [];
+    for (var k in EV) if (k.indexOf('scene.oturma_odasi_') === 0) l.push({ id: k, ad: String(EV[k].attributes.friendly_name || k).replace(/^Oturma odası\s+/, ''), n: c[k] || 0 });
+    l.sort(function (a, b) { return b.n - a.n || a.ad.localeCompare(b.ad, 'tr'); });
+    return SABIT.concat(l.map(function (x, i) { return { id: x.id, ad: x.ad, renk: TON[i % TON.length], is: ['scene', 'turn_on', {}, [x.id]] }; }));
+  }
+  function parlaklik() { var g = EV[SALON]; return g && g.state === 'on' && g.attributes.brightness ? Math.round(g.attributes.brightness / 2.55) : 0; }
+  function isikCiz() {
+    var t = $('tam'), hepsi = sahneler(), sayfaN = Math.max(1, Math.ceil(hepsi.length / 6)); if (isikSayfa >= sayfaN) isikSayfa = 0;
+    var gor = hepsi.slice(isikSayfa * 6, isikSayfa * 6 + 6), h = '<section class="b" id="cubuk"><div class="dolu" style="height:' + parlaklik() + '%"></div><span class="et">ışık</span></section>';
+    gor.forEach(function (x) { h += '<section class="b sahne ' + x.renk + '" data-sahne="' + x.id + '"><h1>' + x.ad + '</h1></section>'; });
+    for (var n = gor.length; n < 6; n++) h += '<section class="b" style="background:#131312"></section>';
+    h += '<section class="b" id="tamam"><h1>Tamam</h1></section><section class="b" id="sayfa">' + Array.apply(null, Array(sayfaN)).map(function (_, m) { return '<i' + (m === isikSayfa ? ' class="on"' : '') + '></i>'; }).join('') + '</section>';
+    t.innerHTML = h;
+  }
+  function isikAc() { tamNe = 'isik'; tamAn = Date.now(); isikSayfa = 0; var t = $('tam'); t.style.gridTemplateColumns = ''; t.style.gridTemplateRows = ''; isikCiz(); t.className = 'acik isik'; tamUzat(); }
+  function tamUzat() { clearTimeout(kapat); kapat = setTimeout(tamKapat, 30000); }
+  function isikYap(x) {
+    if (!hat) return;
+    window.HAWS.callService(hat, x.is[0], x.is[1], x.is[2], { entity_id: x.is[3] });
+    window.HAWS.callService(hat, 'logbook', 'log', { name: 'Ev Ekranı', message: 'Işık: ' + x.ad });
+    if (x.is[0] === 'scene') { var c = sayim(); c[x.id] = (c[x.id] || 0) + 1; try { localStorage.setItem('evEkraniSahne', JSON.stringify(c)); } catch (e) {} }
+  }
+  (function () {
+    var t = $('tam'), surukle = false, son = 0;
+    function oran(e) { var r = $('cubuk').getBoundingClientRect(); return Math.max(0, Math.min(100, Math.round((r.bottom - e.clientY) / r.height * 100))); }
+    function cubukAyar(e, kesin) {
+      var o = oran(e); $('cubuk').querySelector('.dolu').style.height = o + '%';
+      if (!hat || (!kesin && Date.now() - son < 350)) return; son = Date.now();
+      if (o <= 2) window.HAWS.callService(hat, 'light', 'turn_off', {}, { entity_id: [SALON] }); else window.HAWS.callService(hat, 'light', 'turn_on', { brightness_pct: o }, { entity_id: [SALON] });
+    }
+    // Parlaklık çubuğu: basılı tutup sürüklenir; bırakınca kesin değer gider
+    t.addEventListener('pointerdown', function (e) { surukle = tamNe === 'isik' && !!e.target.closest('#cubuk') && Date.now() - tamAn > 500; if (tamNe === 'isik') tamUzat(); });
+    t.addEventListener('pointermove', function (e) { if (surukle) cubukAyar(e, false); });
+    t.addEventListener('pointerup', function (e) { if (surukle) { surukle = false; cubukAyar(e, true); } });
+    t.addEventListener('pointercancel', function () { surukle = false; });
+    dokunus(t, function (e) {
+      if (Date.now() - tamAn < 500) return;  // ekranı açan dokunuş, açılan ekrana geçmez
+      if (tamNe !== 'isik') { tamKapat(); return; }
+      if (e.target.closest('#cubuk')) return;
+      if (e.target.closest('#tamam')) { tamKapat(); return; }
+      var b = e.target.closest('[data-sahne]'); if (!b) return;
+      var x = sahneler().filter(function (q) { return q.id === b.getAttribute('data-sahne'); })[0]; if (!x) return;
+      isikYap(x); b.classList.add('oldu'); setTimeout(function () { b.classList.remove('oldu'); }, 600); tamUzat();
+    }, function (yon, e) {
+      if (tamNe !== 'isik' || e.target.closest('#cubuk')) return;
+      var n = Math.max(1, Math.ceil(sahneler().length / 6)); isikSayfa = (isikSayfa + yon + n) % n; isikCiz(); tamUzat();
+    });
+  })();
   function kartAc(id) {
     var b = gunNo(Date.now());
     if (id === 'dis' || id === 'sonra') tamAc('dis', blok('mavi', 'dışarısı', disSoz(), 'orta') + blok('lacivert', 'birazdan', sonraSoz() || 'Önümüzdeki saatler böyle.', 'orta'), ['1fr 1fr', '1fr']);
@@ -196,19 +261,8 @@ h1{font-weight:600;letter-spacing:-.03em;line-height:1.04;text-wrap:balance}
     } else if (id === 'durum') {
       var w = null, c = null; for (var k in EV) { if (!w && k.indexOf('weather.') === 0) w = k; if (!c && k.indexOf('calendar.') === 0) c = k; }
       tamAc('durum', blok('koyu', 'ev ekranı · sürüm ' + SURUM, [bagli ? 'Evle bağlantı var.' : 'Evle bağlantı yok; yeniden deneniyor.', c ? 'Takvim okunuyor: ' + misafir.length + ' kayıt.' : 'Takvim bağlı değil.', w ? (tahmin.length ? 'Hava tahmini geliyor.' : 'Hava var, tahmin gelmedi.') : 'Hava kaynağı yok.', sonSvg ? 'Halka çiziliyor.' : 'Halka henüz gelmedi.'].join('<br>'), 'kucuk'), ['1fr', '1fr'], 15000);
-    } else if (id === 'ev') {
-      tamAc('ev', blok('turuncu', '', 'Ateş başı', '', ' data-an="Ateş başı"') + blok('mavi', '', 'Sinema', '', ' data-an="Sinema"') + blok('sari', '', 'Gündüz', '', ' data-an="Gündüz"') + blok('koyu', '', 'Uyku', '', ' data-an="Uyku"'), ['1fr 1fr', '1fr 1fr'], 15000);
-    }
+    } else if (id === 'ev') isikAc();
   }
-  $('tam').addEventListener('click', function (ev) {
-    if (Date.now() - tamAn < 500) return;  // ekranı açan dokunuş, açılan ekrana geçmez
-    var b = ev.target.closest('[data-an]'); if (!b || !hat) { tamKapat(); return; }
-    var ad = b.getAttribute('data-an');
-    AN_ISI[ad].forEach(function (x) { window.HAWS.callService(hat, x[0], x[1], x[2], { entity_id: x[3] }); });
-    window.HAWS.callService(hat, 'logbook', 'log', { name: 'Ev Ekranı', message: 'An seçildi: ' + ad });
-    b.classList.add('oldu'); setTimeout(tamKapat, 700);
-  });
-
   /* ---------- çizim ---------- */
   function ciz() {
     var d = null; try { d = cer.contentDocument; } catch (e) {}
@@ -216,6 +270,7 @@ h1{font-weight:600;letter-spacing:-.03em;line-height:1.04;text-wrap:balance}
     if (svg && svg.outerHTML !== sonSvg) { sonSvg = svg.outerHTML; $('halka').innerHTML = sonSvg; }
     var n = new Date(); $('tarih').textContent = n.getDate() + ' ' + AY[n.getMonth()] + ', ' + bas(GUNAD[n.getDay()]);
     kartlar(); yiginCiz('ust'); yiginCiz('alt');
+    if (tamNe === 'isik' && $('cubuk') && !document.querySelector('#cubuk:active')) $('cubuk').querySelector('.dolu').style.height = parlaklik() + '%';
     // Geçiş ânı: kapı az önce açıldı, bütün ekran dışarıyı söyler
     if (bagli && evDurum(KAPI) === 'on' && kapiAn && kapiAn !== kapiGosterilen) {
       kapiGosterilen = kapiAn; tamAc('kapi', blok('yesil', 'kapı açıldı', disSoz() || 'Kapı açık.', (disSoz() || '').length > 30 ? 'orta' : '') , ['1fr', '1fr'], 45000);
