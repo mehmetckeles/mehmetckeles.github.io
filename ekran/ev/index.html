@@ -44,6 +44,14 @@ h1{font-weight:600;letter-spacing:-.03em;line-height:1.03}
 #ekran.tek #ust{padding:7vh 8vh}
 #ekran.tek #ust h1{font-size:17vh}
 #ekran.tek #ust .dip{left:8vh;right:8vh;bottom:7vh}
+/* Anlar: sağ alttaki bloğa dokununca aynı yerden açılır, bütün ekranı dört blok kaplar */
+#alt{cursor:pointer}
+#anlar{position:fixed;inset:0;display:grid;gap:.9vh;padding:.9vh;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;background:#000;opacity:0;pointer-events:none;transform:scale(.94);transform-origin:100% 100%;transition:opacity .35s,transform .45s cubic-bezier(.6,0,.2,1)}
+#anlar.acik{opacity:1;pointer-events:auto;transform:none}
+#anlar .b{cursor:pointer;display:flex;align-items:flex-end}
+#anlar h1{font-size:13vh}
+#anlar .b:active{filter:brightness(1.15)}
+#anlar .b.oldu{outline:1.2vh solid #fff;outline-offset:-1.2vh}
 #kaynak{position:absolute;left:-2000px;top:0;width:390px;height:844px;border:0;visibility:hidden}
 </style>
 </head>
@@ -53,6 +61,12 @@ h1{font-weight:600;letter-spacing:-.03em;line-height:1.03}
   <section class="b" id="ust"><span class="et" id="ustEt">dışarısı</span><h1 class="dip" id="ustSoz"></h1></section>
   <section class="b" id="alt"><span class="et">şu an</span><h1 id="an"></h1><div class="dip" id="sira"></div></section>
 </main>
+<div id="anlar">
+  <section class="b" data-an="Ateş başı" style="background:#D9925F;color:#2A1608"><h1>Ateş başı</h1></section>
+  <section class="b" data-an="Sinema" style="background:#24384A;color:#E6EEF5"><h1>Sinema</h1></section>
+  <section class="b" data-an="Gündüz" style="background:#F3FF53;color:#151515"><h1>Gündüz</h1></section>
+  <section class="b" data-an="Uyku" style="background:#1C1C1A;color:#CFCFC7"><h1>Uyku</h1></section>
+</div>
 <script src="/local/ekran/haws.umd.js"></script>
 <script>
 (function () {
@@ -67,6 +81,29 @@ h1{font-weight:600;letter-spacing:-.03em;line-height:1.03}
   function evDurum(id) { return EV[id] ? EV[id].state : null; }
   function hava() { for (var k in EV) if (k.indexOf('weather.') === 0) return EV[k]; return null; }
   var HAVA = { rainy: 'yağmur yağıyor', pouring: 'sağanak yağıyor', snowy: 'kar yağıyor', 'snowy-rainy': 'karla karışık yağmur yağıyor', hail: 'dolu yağıyor', lightning: 'şimşek çakıyor', 'lightning-rainy': 'gök gürültülü yağmur var', fog: 'sis var', windy: 'rüzgâr var', 'windy-variant': 'rüzgâr var', cloudy: 'hava kapalı', partlycloudy: 'parçalı bulutlu', sunny: 'güneş var', 'clear-night': 'gökyüzü açık' };
+  // Anlar: her an evde bir düzen kurar. İlk tanımlar (12 Aralık); Mehmet'le birlikte düzeltilecek.
+  var SALON = 'light.oturma_odasi_oturma_odasi', LAMBADER = 'light.calisma_odasi_lambader', AVIZE = 'light.cihat_avize_lambasi';
+  var AN_ISI = {
+    'Ateş başı': [['light', 'turn_on', { brightness_pct: 25, color_temp_kelvin: 2200 }, [SALON]]],
+    'Sinema': [['light', 'turn_off', {}, [SALON]]],
+    'Gündüz': [['light', 'turn_on', { brightness_pct: 100, color_temp_kelvin: 4000 }, [SALON]]],
+    'Uyku': [['light', 'turn_off', {}, [SALON, LAMBADER, AVIZE]]]
+  };
+  var hat = null, secilen = null, secAn = 0, kapat = null;
+  function anKur(ad) {
+    if (!hat || !AN_ISI[ad]) return false;
+    AN_ISI[ad].forEach(function (x) { window.HAWS.callService(hat, x[0], x[1], x[2], { entity_id: x[3] }); });
+    window.HAWS.callService(hat, 'logbook', 'log', { name: 'Ev Ekranı', message: 'An seçildi: ' + ad });
+    secilen = ad; secAn = Date.now(); return true;
+  }
+  function anlarAc(ac) { $('anlar').className = ac ? 'acik' : ''; clearTimeout(kapat); if (ac) kapat = setTimeout(function () { anlarAc(false); }, 15000); }
+  document.addEventListener('DOMContentLoaded', function () {
+    $('alt').addEventListener('click', function () { if (bagli) anlarAc(true); });
+    $('anlar').addEventListener('click', function (ev) {
+      var b = ev.target.closest('[data-an]'); if (!b) { anlarAc(false); return; }
+      if (anKur(b.getAttribute('data-an'))) { b.classList.add('oldu'); setTimeout(function () { b.classList.remove('oldu'); anlarAc(false); ciz(); }, 700); }
+    });
+  });
   function baglan() {
     if (!window.HAWS) return;
     var H = window.HAWS, anahtar = 'evEkraniOturum';
@@ -77,7 +114,7 @@ h1{font-weight:600;letter-spacing:-.03em;line-height:1.03}
       if (location.search.indexOf('auth_callback') >= 0) history.replaceState(null, '', location.pathname);
       return H.createConnection({ auth: auth });
     }).then(function (conn) {
-      bagli = true;
+      bagli = true; hat = conn;
       H.subscribeEntities(conn, function (st) {
         var once = evDurum(KAPI); EV = st; var simdiK = evDurum(KAPI);
         if (once !== null && once !== simdiK && simdiK === 'on') kapiAn = Date.now();
@@ -85,7 +122,7 @@ h1{font-weight:600;letter-spacing:-.03em;line-height:1.03}
       });
     }).catch(function () { bagli = false; });
   }
-  var ANLAR = ['Ateş başı', 'Sinema', 'Müzik', 'Bahçe', 'Uyku'];
+  var ANLAR = ['Ateş başı', 'Sinema', 'Gündüz', 'Uyku'];
   function anBul(c) {
     if (/ateş başı/.test(c)) return 'Ateş başı';
     if (/sinema|film/.test(c)) return 'Sinema';
@@ -117,6 +154,7 @@ h1{font-weight:600;letter-spacing:-.03em;line-height:1.03}
     var c = lede ? lede.textContent.trim() : '';
     if (c && $('cumle').textContent !== c) $('cumle').textContent = c;
     var an = anBul(c);
+    if (secilen && Date.now() - secAn < 3600000 && (an === 'Sakin' || an === 'Hareket' || an === 'Müzik' || an === 'Akşam')) an = secilen;
     $('an').textContent = an;
     $('sira').innerHTML = ANLAR.filter(function (a) { return a !== an; }).slice(0, 3).map(function (a) { return '<span>' + a + '</span>'; }).join('');
     var e = $('ekran'), so = $('ustSoz');
