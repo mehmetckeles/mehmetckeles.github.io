@@ -65,7 +65,7 @@
   // Evin o anki cümlesi; ölçüm 15 dakikadan eskiyse null
   // Kapı uzun süredir (20 dk+) açıksa bu bir parti değil, serbest dolaşımdır. Aynı kural sayfada ve hal.js'te var.
   function kapiAcik(donemler, simdi) { return (donemler || []).some(function (d) { return d.bas <= simdi - 20 * DK && d.son >= simdi - 3 * DK; }); }
-  function kapiCumle(oda) { var k = 'öpekler bahçeyle ev arasında serbest dolaşıyor.'; return !oda ? 'K' + k : /^Cihat/.test(oda) ? 'Cihat çalışma odasında; k' + k : 'Salonda şömine yanıyor; k' + k; }
+  function kapiCumle(oda) { return 'Bahçe partisi! Köpekler bahçeyle ev arasında serbest dolaşıyor.'; }
   function cumle(o, simdi) {
     simdi = simdi || Date.now();
     var s = (o && o.simdi) || {}, alindi = zmn(o && o.alindi);

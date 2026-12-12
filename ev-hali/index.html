@@ -201,7 +201,7 @@ h1{font-family:var(--display);font-weight:500;font-size:1.75rem;line-height:1.08
   }
   // Kapı uzun süredir (20 dk+) açıksa bu bir parti değil, serbest dolaşımdır. Aynı kural sayfada ve hal.js'te var.
   function kapiAcik(donemler, simdi) { return (donemler || []).some(function (d) { return d.bas <= simdi - 20 * DK && d.son >= simdi - 3 * DK; }); }
-  function kapiCumle(oda) { var k = 'öpekler bahçeyle ev arasında serbest dolaşıyor.'; return !oda ? 'K' + k : /^Cihat/.test(oda) ? 'Cihat çalışma odasında; k' + k : 'Salonda şömine yanıyor; k' + k; }
+  function kapiCumle(oda) { return 'Bahçe partisi! Köpekler bahçeyle ev arasında serbest dolaşıyor.'; }
   // Oda hâli: salon ya da çalışma odası kamerası son 45 dakikanın çoğunda hareket gördüyse (en az yarım saattir ve hâlâ). Kamera ateşi görmez; salonun kullanıldığını görür.
   // Aynı kural ev-hali/hal.js içinde de var; biri değişirse öteki de değişmeli.
   function odaHali(hepsi, simdi, muzik) {
@@ -256,7 +256,7 @@ h1{font-family:var(--display);font-weight:500;font-size:1.75rem;line-height:1.08
       var veri = GUNSEC ? { satirlar: GUNSEC.satirlar, bahce: GUNSEC.bahce, ses: GUNSEC.ses } : o;
       var liste = (!AN && (GUNSEC || canli) && window.EvHal && window.EvHal.akis) ? window.EvHal.akis(veri, son, bas) : [];
       var DILIM = [['Sabah', 0, 3], ['Öğleye doğru', 3, 5], ['Öğle', 5, 7], ['Öğleden sonra', 7, 10], ['Akşam', 10, 17], ['Gece', 17, 24]];
-      var GECMIS = { 'Köpekler bahçeyle ev arasında serbest dolaşıyor.': 'Köpekler bahçeyle ev arasında serbest dolaştı.', 'Cihat çalışma odasında; köpekler bahçeyle ev arasında serbest dolaşıyor.': 'Cihat çalışma odasındaydı; köpekler bahçeyle ev arasında serbest dolaştı.', 'Salonda şömine yanıyor; köpekler bahçeyle ev arasında serbest dolaşıyor.': 'Salonda şömine yandı; köpekler bahçeyle ev arasında serbest dolaştı.', 'Bahçe partisi zamanı.': 'Bahçe partisi yapıldı.', 'Ev şu an havalandırılıyor.': 'Ev havalandırıldı.', 'Evde müzik çalıyor.': 'Evde müzik çaldı.', 'Ev şu an hareketli.': 'Ev hareketlendi.',
+      var GECMIS = { 'Bahçe partisi! Köpekler bahçeyle ev arasında serbest dolaşıyor.': 'Bahçe partisi! Köpekler bahçeyle ev arasında serbest dolaştı.', 'Bahçe partisi zamanı.': 'Bahçe partisi yapıldı.', 'Ev şu an havalandırılıyor.': 'Ev havalandırıldı.', 'Evde müzik çalıyor.': 'Evde müzik çaldı.', 'Ev şu an hareketli.': 'Ev hareketlendi.',
         'Salonda şömine yanıyor; ateş başı vakti.': 'Salonda şömine yandı; ateş başında vakit geçti.', 'Salonda şömine yanıyor, müzik çalıyor; ateş başı vakti.': 'Salonda şömine yandı; ateş başında vakit geçti.',
         'Cihat çalışma odasında, bilgisayar başında; köpekler de yanında.': 'Cihat çalışma odasında, bilgisayar başındaydı; köpekler de yanındaydı.', 'Cihat çalışma odasında, müzik eşliğinde çalışıyor; köpekler de yanında.': 'Cihat çalışma odasında, bilgisayar başındaydı; köpekler de yanındaydı.',
         'Cihat çalışma odasında, bilgisayar başında.': 'Cihat çalışma odasında, bilgisayar başındaydı.', 'Cihat çalışma odasında, müzik eşliğinde çalışıyor.': 'Cihat çalışma odasında, bilgisayar başındaydı.',
