@@ -216,7 +216,7 @@ h1{font-family:var(--display);font-weight:500;font-size:1.75rem;line-height:1.08
       return a.length;
     }
     var sa = oda('sa'), co = oda('co');
-    if (sa && sa >= co) return muzik ? 'Salonda şömine yanıyor, müzik çalıyor; ateş başı vakti.' : 'Salonda şömine yanıyor; ateş başı vakti.';
+    if (sa && sa >= co && w.filter(function (q) { return q.sa === 1 || q.sa === 3; }).length >= 3) return muzik ? 'Salonda şömine yanıyor, müzik çalıyor; ateş başı vakti.' : 'Salonda şömine yanıyor; ateş başı vakti.';
     if (co && w.some(function (q) { return q.co === 1 || q.co === 3; })) {
       var kopek = w.filter(function (q) { return q.co >= 2; }).length >= 2;
       return (muzik ? 'Cihat çalışma odasında, müzik eşliğinde çalışıyor' : 'Cihat çalışma odasında, bilgisayar başında') + (kopek ? '; köpekler de yanında.' : '.');
