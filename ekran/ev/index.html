@@ -75,7 +75,7 @@ h1{font-weight:600;letter-spacing:-.03em;line-height:1.04;text-wrap:balance}
 <script>
 (function () {
   try { localStorage.setItem('mck-theme', 'dark'); } catch (e) {}
-  var SURUM = '0.6';  // her yayında değişir; ekran kendi sürümünü sunulan dosyayla karşılaştırır
+  var SURUM = '0.7';  // her yayında değişir; ekran kendi sürümünü sunulan dosyayla karşılaştırır
   var KAYNAK = 'https://evhali.cihatk.workers.dev';
   var $ = function (i) { return document.getElementById(i); };
   var GUN = 86400000, SA = 3600000;
@@ -147,6 +147,11 @@ h1{font-weight:600;letter-spacing:-.03em;line-height:1.04;text-wrap:balance}
     return grup[0].tur === 'gidis' ? ad + ' ' + g + ' gidiyor.' : grup[0].tur === 'gunduz' ? ad + ' ' + g + ' gündüz misafir.' : ad + ' ' + g + ' geliyor.';
   }
   function gruplar(bugun) { var o = olaylar(bugun), r = []; o.forEach(function (x) { var s = r[r.length - 1]; if (s && s[0].g === x.g && s[0].tur === x.tur) s.push(x); else r.push([x]); }); return r; }
+  function kapiSelam() {
+    var b = gunNo(Date.now()), o = olaylar(b).filter(function (x) { return x.g === b; });
+    var gel = o.filter(function (x) { return x.tur !== 'gidis'; }).map(function (x) { return x.ad; }), git = o.filter(function (x) { return x.tur === 'gidis'; }).map(function (x) { return x.ad; });
+    return [gel.length ? 'Hoş geldin, ' + ve(gel) + '.' : '', git.length ? 'Güle güle, ' + ve(git) + '.' : ''].filter(Boolean).join('<br>');
+  }
   function siradakiSoz() { var b = gunNo(Date.now()), g = gruplar(b); return g.length ? olaySoz(g[0], b) : ''; }
   function evdeSoz(n, on) { var a = evdekiler(n); return a.length ? on + ' ' + ve(a) + ' var.' : on.replace(/^Evde$/, 'Ev').replace(/ evde$/, '') + ' boş.'; }
 
@@ -197,7 +202,9 @@ h1{font-weight:600;letter-spacing:-.03em;line-height:1.04;text-wrap:balance}
   /* ---------- tam ekran ---------- */
   var kapat = null, tamNe = null, tamAn = 0;
   function tamAc(ne, html, duzen, sure) { tamNe = ne; tamAn = Date.now(); var t = $('tam'); t.style.gridTemplateColumns = duzen[0]; t.style.gridTemplateRows = duzen[1]; t.innerHTML = html; t.className = 'acik'; clearTimeout(kapat); kapat = setTimeout(tamKapat, sure || 20000); }
-  function tamKapat() { $('tam').className = ''; tamNe = null; clearTimeout(kapat); }
+  function tamKapat() { if (tamNe === 'soru' && soru && !soruCevap) kayit('Teklif cevapsız kaldı: ' + soru.soz); $('tam').className = ''; tamNe = null; clearTimeout(kapat); }
+  // Sessiz kullanım kaydı: ekran kendi kullanımını evin günlüğüne yazar. Kimseye bir şey sormaz, ekranda görünmez.
+  function kayit(m) { if (hat) window.HAWS.callService(hat, 'logbook', 'log', { name: 'Ev Ekranı', message: m }); }
   function blok(renk, et, soz, sinif, ek) { return '<section class="b ' + renk + '"' + (ek || '') + '><span class="et">' + et + '</span><h1 class="' + (sinif || '') + '">' + soz + '</h1></section>'; }
   /* ---------- anlar ---------- */
   // "Evi kur": her an evde bir düzen kurar. Gündüz bir düzen kurmaz, ışık ekranını açar.
@@ -207,7 +214,7 @@ h1{font-weight:600;letter-spacing:-.03em;line-height:1.04;text-wrap:balance}
     { ad: 'Sinema', renk: 'mavi', is: [['light', 'turn_off', {}, [SALON]]] },
     // Ekran alt katta: bir âna basan yukarı çıkacak. Gideceği yer hemen aydınlanır, bıraktığı yer beş dakika sonra kararır.
     // Üst kat: avize hemen açılır, alt kat beş dakika sonra kapanır; salon kliması kapalıysa açmayı teklif eder (kendiliğinden açmaz).
-    { ad: 'Üst kat', renk: 'mor', is: [['light', 'turn_on', {}, [AVIZE]]], sonra: [{ dk: 5, alt: true, is: ['light', 'turn_off', {}, [SALON, LAMBADER]] }],
+    { ad: 'Üst kat', renk: 'mor', is: [['light', 'turn_on', {}, [AVIZE]]], sonra: [{ dk: 5, alt: true, din: true, is: ['light', 'turn_off', {}, [SALON, LAMBADER]] }],
       sor: { soz: 'Üst kat salonunun klimasını da açayım mı?', evet: 'Aç', hayir: 'Gerek yok', is: ['climate', 'turn_on', {}, [KLIMA_UST]], gunluk: 'Üst kat salon kliması açıldı',
              kosul: function () { var e = EV[KLIMA_UST]; return !!e && e.state === 'off'; } } },
     // Uyku: avize yol ışığı olarak hemen açılır, alt kat beş dakika sonra kapanır, avize on beş dakika sonra kendisi söner.
@@ -222,19 +229,40 @@ h1{font-weight:600;letter-spacing:-.03em;line-height:1.04;text-wrap:balance}
   function kuyrukYaz(k) { try { if (k.length) localStorage.setItem('evEkraniSonra', JSON.stringify(k)); else localStorage.removeItem('evEkraniSonra'); } catch (e) {} }
   function kuyrukIsle(hemenAlt) {
     var k = kuyruk(); if (!k.length || !hat) return; var kalan = [];
-    k.forEach(function (q) { if (Date.now() >= q.z || (hemenAlt && q.alt)) window.HAWS.callService(hat, q.is[0], q.is[1], q.is[2], { entity_id: q.is[3] }); else kalan.push(q); });
-    if (kalan.length !== k.length) kuyrukYaz(kalan);
+    var simdi = Date.now(), degisti = false, yap = function (i) { window.HAWS.callService(hat, i[0], i[1], i[2], { entity_id: i[3] }); };
+    // Seçilen ân değil, gerçekleşen geçiş: âna basıldıktan sonra alt katta hâlâ biri görülüyorsa alt kat kararmaz, bekler.
+    // Yarım saat boyunca gidilmediyse geçişten vazgeçilmiş sayılır; bekleyen her şey düşer.
+    if (!hemenAlt && k.some(function (q) { return q.alt && simdi >= q.z; }) && altKisi(k[0].t)) {
+      if (simdi - (k[0].t || simdi) > 30 * 60000) { kuyrukYaz([]); kayit('Geçiş gerçekleşmedi; alt kat açık bırakıldı'); return; }
+      k.forEach(function (q) { q.z += 2 * 60000; }); kuyrukYaz(k); return;
+    }
+    k.forEach(function (q) {
+      if (!(simdi >= q.z || (hemenAlt && q.alt))) { kalan.push(q); return; }
+      degisti = true;
+      // İnsan gider, hayat kalabilir: alt katta köpek görülüyorsa salon kapanmaz, kısık bir dinlenme ışığına geçer; dört saat sonra söner.
+      if (q.alt && q.din && !hemenAlt && altKopek()) {
+        yap(['light', 'turn_on', { brightness_pct: 6, color_temp_kelvin: 2200 }, [SALON]]); yap(['light', 'turn_off', {}, [LAMBADER]]);
+        kalan.push({ z: simdi + 4 * 3600000, t: q.t, is: ['light', 'turn_off', {}, [SALON]] }); kayit('Köpekler alt katta: dinlenme ışığı');
+      } else yap(q.is);
+    });
+    if (degisti) kuyrukYaz(kalan);
   }
+  function algi(tur, odalar, sure, sonra) {
+    return odalar.some(function (o) { var e = EV['binary_sensor.' + o + '_' + tur + '_detection']; if (!e) return false; var z = Date.parse(e.last_changed);
+      return (!sonra || z > sonra) && (e.state === 'on' || Date.now() - z < sure); });
+  }
+  function altKisi(sonra) { return algi('person', ['salon_kamerasi', 'mutfak_kamerasi', 'calisma_odasi'], 2 * 60000, sonra); }
+  function altKopek() { return algi('pet', ['salon_kamerasi', 'mutfak_kamerasi', 'calisma_odasi'], 10 * 60000, 0); }
   function altBekliyor() { return kuyruk().some(function (q) { return q.alt; }); }
   function anYap(x) {
     if (!hat) return;
     x.is.forEach(function (k) { window.HAWS.callService(hat, k[0], k[1], k[2], { entity_id: k[3] }); });
     window.HAWS.callService(hat, 'logbook', 'log', { name: 'Ev Ekranı', message: 'An: ' + x.ad });
-    kuyrukYaz((x.sonra || []).map(function (q) { return { z: Date.now() + q.dk * 60000, alt: !!q.alt, is: q.is }; }));
+    kuyrukYaz((x.sonra || []).map(function (q) { return { z: Date.now() + q.dk * 60000, t: Date.now(), alt: !!q.alt, din: !!q.din, is: q.is }; }));
   }
   // Soru ekranı: bir ânın ardından tek bir teklif. Cevapsız kalırsa yirmi saniyede kendisi kapanır, hiçbir şey yapmaz.
-  var soru = null;
-  function soruAc(q) { soru = q; tamAc('soru', blok('mor', 'üst kat', q.soz, 'orta', ' style="grid-column:1/3"') + blok('kagit', '', q.evet, '', ' data-soru="evet"') + blok('koyu', '', q.hayir, '', ' data-soru="hayir"'), ['1fr 1fr', '1.2fr 1fr'], 20000); }
+  var soru = null, soruCevap = false;
+  function soruAc(q) { soru = q; soruCevap = false; tamAc('soru', blok('mor', 'üst kat', q.soz, 'orta', ' style="grid-column:1/3"') + blok('kagit', '', q.evet, '', ' data-soru="evet"') + blok('koyu', '', q.hayir, '', ' data-soru="hayir"'), ['1fr 1fr', '1.2fr 1fr'], 20000); }
 
   /* ---------- üst katta unutulanlar ---------- */
   // Ekran alt katta durur; alt kattayken göremediğin üst katı söyler. Bildirim değildir: yalnızca ekranda bir kart olarak durur.
@@ -260,6 +288,7 @@ h1{font-weight:600;letter-spacing:-.03em;line-height:1.04;text-wrap:balance}
   }
   function unutYap(ne) {
     var u = UNUT.filter(function (q) { return q.id === $('tam').getAttribute('data-u'); })[0]; if (!u) return;
+    if (ne !== 'kapat') kayit('Kalsın denildi: ' + u.soz);
     if (ne === 'kapat' && hat) { window.HAWS.callService(hat, u.is[0], u.is[1], u.is[2], { entity_id: u.is[3] }); window.HAWS.callService(hat, 'logbook', 'log', { name: 'Ev Ekranı', message: 'Kapatıldı: ' + u.soz }); }
     var su = sus(); su[u.id] = gunNo(Date.now()); try { localStorage.setItem('evEkraniSus', JSON.stringify(su)); } catch (e) {}
   }
@@ -315,11 +344,12 @@ h1{font-weight:600;letter-spacing:-.03em;line-height:1.04;text-wrap:balance}
       if (Date.now() - tamAn < 500) return;  // ekranı açan dokunuş, açılan ekrana geçmez
       if (tamNe === 'bekle') {
         var bb = e.target.closest('[data-bekle]'); if (!bb) { tamKapat(); return; }
-        if (bb.getAttribute('data-bekle') === 'simdi') kuyrukIsle(true); else kuyrukYaz([]);
+        if (bb.getAttribute('data-bekle') === 'simdi') { kuyrukIsle(true); kayit('Alt kat hemen kapatıldı'); } else { kuyrukYaz([]); kayit('Alt katın kapanmasından vazgeçildi'); }
         bb.classList.add('oldu'); setTimeout(function () { tamKapat(); ciz(); }, 600); return;
       }
       if (tamNe === 'soru') {
         var sb = e.target.closest('[data-soru]'); if (!sb) { tamKapat(); return; }
+        soruCevap = true; if (sb.getAttribute('data-soru') !== 'evet' && soru) kayit('Teklif geçildi: ' + soru.soz);
         if (sb.getAttribute('data-soru') === 'evet' && soru && hat) { window.HAWS.callService(hat, soru.is[0], soru.is[1], soru.is[2], { entity_id: soru.is[3] }); window.HAWS.callService(hat, 'logbook', 'log', { name: 'Ev Ekranı', message: soru.gunluk }); }
         sb.classList.add('oldu'); setTimeout(tamKapat, 600); return;
       }
@@ -346,7 +376,7 @@ h1{font-weight:600;letter-spacing:-.03em;line-height:1.04;text-wrap:balance}
     });
   })();
   function kartAc(id) {
-    var b = gunNo(Date.now());
+    var b = gunNo(Date.now()); kayit('Kart açıldı: ' + id);
     if (id === 'dis' || id === 'sonra') tamAc('dis', blok('mavi', 'dışarısı', disSoz(), 'orta') + blok('lacivert', 'birazdan', sonraSoz() || 'Önümüzdeki saatler böyle.', 'orta'), ['1fr 1fr', '1fr']);
     else if (id === 'siradaki' || id === 'evde') {
       var g = gruplar(b).slice(0, 4).map(function (x) { return olaySoz(x, b); }).join('<br>');
@@ -369,7 +399,9 @@ h1{font-weight:600;letter-spacing:-.03em;line-height:1.04;text-wrap:balance}
     if (tamNe === 'isik' && $('cubuk') && !document.querySelector('#cubuk:active')) $('cubuk').querySelector('.dolu').style.height = parlaklik() + '%';
     // Geçiş ânı: kapı az önce açıldı, bütün ekran dışarıyı söyler
     if (bagli && evDurum(KAPI) === 'on' && kapiAn && kapiAn !== kapiGosterilen) {
-      kapiGosterilen = kapiAn; tamAc('kapi', blok('yesil', 'kapı açıldı', disSoz() || 'Kapı açık.', (disSoz() || '').length > 30 ? 'orta' : '') , ['1fr', '1fr'], 45000);
+      kapiGosterilen = kapiAn; var ks = kapiSelam(), kd = blok('yesil', 'kapı açıldı', disSoz() || 'Kapı açık.', ks || (disSoz() || '').length > 30 ? 'orta' : '');
+      // Kapının iki yüzü: bugün gelen ya da giden köpek varsa ekran ikiye bölünür; bir yanı aileye, bir yanı dışarıya bakar.
+      if (ks) tamAc('kapi', blok('turuncu', 'bugün', ks, 'orta') + kd, ['1fr 1fr', '1fr'], 45000); else tamAc('kapi', kd, ['1fr', '1fr'], 45000);
     } else if (tamNe === 'kapi' && evDurum(KAPI) !== 'on') tamKapat();
   }
 
