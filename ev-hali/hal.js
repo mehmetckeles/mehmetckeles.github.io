@@ -63,6 +63,9 @@
     return null;
   }
   // Evin o anki cümlesi; ölçüm 15 dakikadan eskiyse null
+  // Kapı uzun süredir (20 dk+) açıksa bu bir parti değil, serbest dolaşımdır. Aynı kural sayfada ve hal.js'te var.
+  function kapiAcik(donemler, simdi) { return (donemler || []).some(function (d) { return d.bas <= simdi - 20 * DK && d.son >= simdi - 3 * DK; }); }
+  function kapiCumle(oda) { var k = 'öpekler bahçeyle ev arasında serbest dolaşıyor.'; return !oda ? 'K' + k : /^Cihat/.test(oda) ? 'Cihat çalışma odasında; k' + k : 'Salonda şömine yanıyor; k' + k; }
   function cumle(o, simdi) {
     simdi = simdi || Date.now();
     var s = (o && o.simdi) || {}, alindi = zmn(o && o.alindi);
@@ -71,7 +74,9 @@
     var hepsi = ((o && o.satirlar) || []).map(function (x) { return { z: zmn(x.z), m: sayi(x.m), p: sayi(x.p), pj: sayi(x.pj), tv: sayi(x.tv), ku: sayi(x.ku), ky: sayi(x.ky), sa: sayi(x.sa), mu: sayi(x.mu), co: sayi(x.co) }; }).filter(function (x) { return x.z !== null; }).sort(function (a, b) { return a.z - b.z; });
     var r = hepsi.filter(function (q) { return q.z > bas && q.z <= simdi; });
     var muz = muzikDonemleri(r), sonM = muz.length ? muz[muz.length - 1] : null;
-    var oh = odaHali(hepsi, simdi, s.muzik === 'caliyor'); if (oh) return oh;
+    var oh = odaHali(hepsi, simdi, s.muzik === 'caliyor');
+    if (kapiAcik(bahceDonemleri(o.bahce, bas, simdi), simdi)) return kapiCumle(oh);
+    if (oh) return oh;
     if (s.klima_yatak === 'acik') return 'Ev uykuya geçti.';
     if (s.tv_ust === 'acik') return 'Üst katta film saati; köpekler de orada.';
     if (s.klima_ust === 'acik') return 'Ev üst katta toplandı.';
