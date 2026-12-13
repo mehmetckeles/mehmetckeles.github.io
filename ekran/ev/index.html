@@ -57,7 +57,7 @@ h1{font-weight:600;letter-spacing:-.03em;line-height:1.04;text-wrap:balance}
 #tam.isik .sahne{cursor:pointer;padding:4.4vh 4.6vh}
 #tam.isik .sahne h1{font-size:5.6vh}
 #tam [data-an],#tam [data-unut],#tam [data-soru],#tam [data-bekle]{cursor:pointer}
-#tam [data-an] h1{font-size:10.5vh}
+#tam [data-an] h1{font-size:9.4vh}
 #tam.isik #tamam h1{font-size:5.6vh}
 #tam #sayfa{grid-column:2/5;display:flex;flex-direction:row;align-items:center;justify-content:center;padding:0;gap:1.6vh;background:#131312;color:#EDEDE6}
 #tam.muzik #sayfa{grid-column:4/5}
@@ -102,7 +102,7 @@ h1{font-weight:600;letter-spacing:-.03em;line-height:1.04;text-wrap:balance}
 <script>
 (function () {
   try { localStorage.setItem('mck-theme', 'dark'); } catch (e) {}
-  var SURUM = '0.21';  // her yayında değişir; ekran kendi sürümünü sunulan dosyayla karşılaştırır
+  var SURUM = '0.22';  // her yayında değişir; ekran kendi sürümünü sunulan dosyayla karşılaştırır
   var KAYNAK = 'https://evhali.cihatk.workers.dev';
   var $ = function (i) { return document.getElementById(i); };
   var GUN = 86400000, SA = 3600000;
@@ -221,6 +221,8 @@ h1{font-weight:600;letter-spacing:-.03em;line-height:1.04;text-wrap:balance}
     if (d) YIGIN.ust.kartlar.push({ id: 'dis', et: 'dışarısı', soz: d, renk: 'mavi' });
     if (s) YIGIN.ust.kartlar.push({ id: 'sonra', et: 'birazdan', soz: s, renk: 'lacivert' });
     YIGIN.alt.kartlar = [];
+    // Sabah erken kalkış: hava karanlıkken salon kuşa bırakılır; çalışma odasının ışığı tek dokunuşla buradan açılır.
+    if (bagli && sabahKaranlik() && evDurum(LAMBADER) === 'off') YIGIN.alt.kartlar.push({ id: 'calisma', et: 'çalışma odası', soz: 'Işığı aç.', renk: 'kagit' });
     unutulanlar().forEach(function (u) { YIGIN.alt.kartlar.push({ id: 'unut:' + u.id, et: 'üst kat', soz: u.soz, renk: 'kirmizi' }); });
     if (altBekliyor()) YIGIN.alt.kartlar.push({ id: 'bekle', et: 'ev', soz: 'Alt kat birazdan kararıyor.', renk: 'mor' });
     if (sr) YIGIN.alt.kartlar.push({ id: 'siradaki', et: 'sıradaki', soz: sr, renk: 'sari' });
@@ -277,10 +279,12 @@ h1{font-weight:600;letter-spacing:-.03em;line-height:1.04;text-wrap:balance}
       sor: { soz: 'Üst kat salonunun klimasını da açayım mı?', evet: 'Aç', hayir: 'Gerek yok', is: ['climate', 'turn_on', {}, [KLIMA_UST]], gunluk: 'Üst kat salon kliması açıldı',
              kosul: function () { var e = EV[KLIMA_UST]; return !!e && e.state === 'off'; } } },
     // Uyku: avize yol ışığı olarak hemen açılır, alt kat beş dakika sonra kapanır, avize on beş dakika sonra kendisi söner.
-    { ad: 'Uyku', renk: 'koyu', is: [['light', 'turn_on', {}, [AVIZE]]], sonra: [{ dk: 5, alt: true, is: ['light', 'turn_off', {}, [SALON, LAMBADER]] }, { dk: 15, is: ['light', 'turn_off', {}, [AVIZE]] }] }
+    { ad: 'Uyku', renk: 'koyu', is: [['light', 'turn_on', {}, [AVIZE]]], sonra: [{ dk: 5, alt: true, is: ['light', 'turn_off', {}, [SALON, LAMBADER]] }, { dk: 15, is: ['light', 'turn_off', {}, [AVIZE]] }] },
+    // Çalışma: yalnızca çalışma odasının lambaderi açılır; salona dokunmaz (kuş salonda, salonun ışığı gün doğumuna göre yanar).
+    { ad: 'Çalışma', renk: 'yesil', is: [['light', 'turn_on', {}, [LAMBADER]]] }
   ];
   function anlarAc() {
-    var h = ANLAR.map(function (x, i) { return '<section class="b ' + x.renk + '" data-an="' + i + '" style="grid-column:span ' + (i < 3 ? 2 : 3) + '"><h1>' + x.ad + '</h1></section>'; }).join('');
+    var h = ANLAR.map(function (x, i) { return '<section class="b ' + x.renk + '" data-an="' + i + '" style="grid-column:span 2"><h1>' + x.ad + '</h1></section>'; }).join('');
     tamAc('anlar', h, ['repeat(6, 1fr)', '1fr 1fr'], 20000);
   }
   // Sonraya bırakılan işler: tablette saklanır, sayfa yenilense de unutulmaz. Ekrandan yeni bir ışık işi gelirse bekleyenler iptal olur.
@@ -319,6 +323,7 @@ h1{font-weight:600;letter-spacing:-.03em;line-height:1.04;text-wrap:balance}
   function yukari() { try { return +localStorage.getItem('evEkraniYukari') || 0; } catch (e) { return 0; } }
   function yukariYaz(z) { try { if (z) localStorage.setItem('evEkraniYukari', z); else { localStorage.removeItem('evEkraniYukari'); localStorage.removeItem('evEkraniInis'); } } catch (e) {} }
   function karanlik() { var g = EV['sun.sun'], h = new Date().getHours(); return g ? g.state === 'below_horizon' : (h >= 17 || h < 7); }
+  function sabahKaranlik() { var h = new Date().getHours(); return karanlik() && h >= 4 && h < 10; }
   function dinlenmede() { return kuyruk().some(function (q) { return !q.alt && q.is[1] === 'turn_off' && q.is[3][0] === SALON; }); }
   function gece() {
     var y = yukari(), h = new Date().getHours(), inis = false; try { inis = !!localStorage.getItem('evEkraniInis'); } catch (e) {}
@@ -701,6 +706,7 @@ h1{font-weight:600;letter-spacing:-.03em;line-height:1.04;text-wrap:balance}
   }
   function kartAc(id) {
     var b = gunNo(Date.now()); kayit('Kart açıldı: ' + id);
+    if (id === 'calisma') { if (hat) window.HAWS.callService(hat, 'light', 'turn_on', {}, { entity_id: [LAMBADER] }); kayit('Çalışma odası ışığı açıldı'); setTimeout(ciz, 1500); return; }
     if (id === 'dis' || id === 'sonra') tamAc('dis', blok('mavi', 'dışarısı', disSoz(), 'orta') + blok('lacivert', 'birazdan', sonraSoz() || 'Önümüzdeki saatler böyle.', 'orta'), ['1fr 1fr', '1fr']);
     else if (id === 'siradaki' && gruplar(b).length) saatAc(gruplar(b)[0]);
     else if (id === 'siradaki' || id === 'evde') {
