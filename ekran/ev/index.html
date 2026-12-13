@@ -102,7 +102,7 @@ h1{font-weight:600;letter-spacing:-.03em;line-height:1.04;text-wrap:balance}
 <script>
 (function () {
   try { localStorage.setItem('mck-theme', 'dark'); } catch (e) {}
-  var SURUM = '0.20';  // her yayında değişir; ekran kendi sürümünü sunulan dosyayla karşılaştırır
+  var SURUM = '0.21';  // her yayında değişir; ekran kendi sürümünü sunulan dosyayla karşılaştırır
   var KAYNAK = 'https://evhali.cihatk.workers.dev';
   var $ = function (i) { return document.getElementById(i); };
   var GUN = 86400000, SA = 3600000;
@@ -152,12 +152,18 @@ h1{font-weight:600;letter-spacing:-.03em;line-height:1.04;text-wrap:balance}
   function gunSoz(n, bugun) { var f = n - bugun; if (f === 0) return 'bugün'; if (f === 1) return 'yarın'; var d = new Date(n * GUN); return f < 7 ? GUNAD[d.getUTCDay()] : d.getUTCDate() + ' ' + AY[d.getUTCMonth()]; }
   function ve(a) { return a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' ve ' + a[a.length - 1]; }
   function bas(s) { return s.charAt(0).toLocaleUpperCase('tr') + s.slice(1); }
+  // Takvim notu: kaydın açıklamasındaki "Ev Ekranı · gidiş saati: 10.00 (gitti)" satırı. Ekran bunu hem yazar hem okur;
+  // Hokairi Merkez de aynı satırı okur ve yazabilir. Takvim, iki tarafın ortak yeridir.
+  var takvimNot = {};
   function misafirOku(ham) {
+    takvimNot = {};
     return (ham || []).map(function (e) {
       var p = String(e.summary || '').split('·').map(function (x) { return x.trim(); });
       if (!p[0] || /^İPTAL$/i.test(p[0]) || /iptal/i.test(p[0])) return null;
       var b = tarihNo(e.start), s = tarihNo(e.end) - (String(e.start).length <= 10 ? 1 : 0);
-      return { ad: p[0], gunduz: /gündüz/i.test(p[1] || ''), bas: b, son: Math.max(b, s) };
+      var son = Math.max(b, s), re = /Ev Ekranı · (geliş|gidiş) saati: (\d{2})\.(\d{2})(?: \((gitti|geldi)\))?/g, m;
+      while ((m = re.exec(String(e.description || '')))) takvimNot[p[0] + '|' + (m[1] === 'gidiş' ? 'gidis|' + son : 'gelis|' + b)] = { dk: +m[2] * 60 + +m[3], b: !!m[4] };
+      return { ad: p[0], gunduz: /gündüz/i.test(p[1] || ''), bas: b, son: son };
     }).filter(Boolean);
   }
   // Bir geliş ya da gidiş ekrandan başka güne alınmış olabilir (og: takvimdeki gün, g: geçerli gün).
@@ -179,7 +185,7 @@ h1{font-weight:600;letter-spacing:-.03em;line-height:1.04;text-wrap:balance}
   function saatler() { try { return JSON.parse(localStorage.getItem('evEkraniSaat') || '{}'); } catch (e) { return {}; } }
   function saatAnahtar(x) { return x.ad + '|' + (x.tur === 'gidis' ? 'gidis' : 'gelis') + '|' + (x.og != null ? x.og : x.g); }
   // Kayıt: yalnızca saat (sayı) ya da { dk: saat, g: yeni gün }
-  function kayitAl(x) { var v = saatler()[saatAnahtar(x)]; return typeof v === 'number' ? { dk: v, g: null } : v && typeof v === 'object' ? { dk: typeof v.dk === 'number' ? v.dk : null, g: typeof v.g === 'number' ? v.g : null, b: !!v.b } : { dk: null, g: null }; }
+  function kayitAl(x) { var v = saatler()[saatAnahtar(x)], tn = takvimNot[saatAnahtar(x)]; if (v === undefined && tn) return { dk: tn.dk, g: null, b: tn.b }; return typeof v === 'number' ? { dk: v, g: null } : v && typeof v === 'object' ? { dk: typeof v.dk === 'number' ? v.dk : null, g: typeof v.g === 'number' ? v.g : null, b: !!v.b } : { dk: null, g: null }; }
   function saatAl(x) { return kayitAl(x).dk; }
   function saatYaz(x, dk, g, bitti) {
     var s = saatler(), b = gunNo(Date.now()), og = x.og != null ? x.og : x.g;
@@ -737,7 +743,10 @@ h1{font-weight:600;letter-spacing:-.03em;line-height:1.04;text-wrap:balance}
     var w = null, c = null; for (var k in EV) { if (!w && k.indexOf('weather.') === 0) w = k; if (k.indexOf('calendar.') === 0 && (!c || /misafir/i.test(k + (EV[k].attributes.friendly_name || '')))) c = k; }
     if (w) sor('weather', 'get_forecasts', { type: 'hourly' }, w).then(function (r) { tahmin = r.forecast || []; ciz(); }).catch(function () {});
     takvimVar = !!c;
-    if (c) { var b = new Date(); b.setHours(0, 0, 0, 0); sor('calendar', 'get_events', { start_date_time: new Date(b.getTime() - GUN).toISOString(), end_date_time: new Date(b.getTime() + 45 * GUN).toISOString() }, c).then(function (r) { misafir = misafirOku(r.events); ciz(); }).catch(function () {}); }
+    if (c) { var b = new Date(); b.setHours(0, 0, 0, 0); var oku = function () { sor('calendar', 'get_events', { start_date_time: new Date(b.getTime() - GUN).toISOString(), end_date_time: new Date(b.getTime() + 45 * GUN).toISOString() }, c).then(function (r) { misafir = misafirOku(r.events); ciz(); }).catch(function () {}); };
+      // Ev takvimi kendi başına seyrek yeniler; her okumadan önce tazeletilir ki ekran ile Hokairi Merkez aynı takvimi görsün.
+      var taze; try { taze = hat.sendMessagePromise({ type: 'call_service', domain: 'homeassistant', service: 'update_entity', service_data: { entity_id: [c] } }); } catch (e) {}
+      Promise.resolve(taze).catch(function () {}).then(function () { setTimeout(oku, 3000); }); }
   }
   var sorgu = null;
   function baglan() {
