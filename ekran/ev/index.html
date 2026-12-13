@@ -93,7 +93,7 @@ h1{font-weight:600;letter-spacing:-.03em;line-height:1.04;text-wrap:balance}
 <script>
 (function () {
   try { localStorage.setItem('mck-theme', 'dark'); } catch (e) {}
-  var SURUM = '0.13';  // her yayında değişir; ekran kendi sürümünü sunulan dosyayla karşılaştırır
+  var SURUM = '0.14';  // her yayında değişir; ekran kendi sürümünü sunulan dosyayla karşılaştırır
   var KAYNAK = 'https://evhali.cihatk.workers.dev';
   var $ = function (i) { return document.getElementById(i); };
   var GUN = 86400000, SA = 3600000;
@@ -470,7 +470,8 @@ h1{font-weight:600;letter-spacing:-.03em;line-height:1.04;text-wrap:balance}
   // Tamamı değil: son kullanılan listeler (en yeni önde), aralarına öneriler. Henüz hiç kayıt yoksa kitaplığın ilk listeleri.
   function muzikListe() {
     var c = sonListeler(), son = listeler.filter(function (x) { return c[x.id]; }).sort(function (a, b) { return c[b.id] - c[a.id]; }).slice(0, 10);
-    var l = son.length ? son : listeler.slice(0, 10);
+    // Öğrenilen listeler önde; on ikiye kadar kitaplığın geri kalanıyla tamamlanır (tek bir kutu kalmasın diye).
+    var l = son.concat(listeler.filter(function (x) { return !c[x.id]; })).slice(0, 12);
     ONERI.forEach(function (o, i) { if (!l.some(function (x) { return x.id === o.id; })) l.splice(Math.min(l.length, 3 + i * 3), 0, { id: o.id, ad: o.ad, oneri: true }); });
     return l;
   }
