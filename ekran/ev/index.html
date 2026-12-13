@@ -82,7 +82,9 @@ h1{font-weight:600;letter-spacing:-.03em;line-height:1.04;text-wrap:balance}
 /* Çıkış ekranı: solda tek büyük iş, sağda dışarısı, evde kalan, açık kalan */
 #tam.cikis [data-cikis]{cursor:pointer}
 #tam.cikis [data-cikis="git"] h1{font-size:9.6vh}
-#tam.cikis [data-cikis="durum"]{justify-content:center;align-items:center;padding:0}
+#tam.cikis [data-cikis="durum"],#tam.cikis [data-cikis="geldim"][style*="3/4"]{justify-content:center;align-items:center;padding:0}
+#tam.cikis [data-cikis="geldim"][style*="3/4"] h1{font-size:5vh}
+#tam.cikis [data-cikis="geldim"] h1{font-size:9.6vh}
 #tam.cikis [data-cikis="durum"] h1{font-size:4.4vh;font-weight:500}
 #kaynak{position:absolute;left:-2000px;top:0;width:390px;height:844px;border:0;visibility:hidden}
 </style>
@@ -98,7 +100,7 @@ h1{font-weight:600;letter-spacing:-.03em;line-height:1.04;text-wrap:balance}
 <script>
 (function () {
   try { localStorage.setItem('mck-theme', 'dark'); } catch (e) {}
-  var SURUM = '0.17';  // her yayında değişir; ekran kendi sürümünü sunulan dosyayla karşılaştırır
+  var SURUM = '0.18';  // her yayında değişir; ekran kendi sürümünü sunulan dosyayla karşılaştırır
   var KAYNAK = 'https://evhali.cihatk.workers.dev';
   var $ = function (i) { return document.getElementById(i); };
   var GUN = 86400000, SA = 3600000;
@@ -347,23 +349,28 @@ h1{font-weight:600;letter-spacing:-.03em;line-height:1.04;text-wrap:balance}
   function disari() { try { return JSON.parse(localStorage.getItem('evEkraniDisari') || 'null'); } catch (e) { return null; } }
   function disariYaz(d) { try { if (d) localStorage.setItem('evEkraniDisari', JSON.stringify(d)); else localStorage.removeItem('evEkraniDisari'); } catch (e) {} }
   function acik(id) { var e = EV[id]; return !!e && e.state !== 'off' && e.state !== 'unavailable' && e.state !== 'unknown'; }
-  function acikKalan() {
-    var a = [];
-    if (evDurum(KAPI) === 'on') a.push('evin kapısı');
-    if (acik(KLIMA_UST)) a.push('üst kat salonunun kliması');
-    if (acik(KLIMA_YATAK)) a.push('yatak odasının kliması');
-    if (spoCaliyor() && spoTablette()) a.push('müzik');
-    return a;
-  }
+  // Açık kalanlar: her biri ayrı bir kutu; dokununca kapanır. Kapı yalnızca söylenir.
+  var ACIK = [
+    { id: 'klimaUst', ad: 'Üst kat kliması', kosul: function () { return acik(KLIMA_UST); }, is: ['climate', 'turn_off', {}, [KLIMA_UST]] },
+    { id: 'klimaYatak', ad: 'Yatak odası kliması', kosul: function () { return acik(KLIMA_YATAK); }, is: ['climate', 'turn_off', {}, [KLIMA_YATAK]] },
+    { id: 'avize', ad: 'Üst kat ışığı', kosul: function () { return evDurum(AVIZE) === 'on'; }, is: ['light', 'turn_off', {}, [AVIZE]] },
+    { id: 'muzik', ad: 'Müzik', kosul: function () { return spoCaliyor() && spoTablette(); }, is: ['media_player', 'media_pause', {}, [SPO]] },
+    { id: 'kapi', ad: 'Evin kapısı', kosul: function () { return evDurum(KAPI) === 'on'; } }
+  ];
+  function acikKalan() { return ACIK.filter(function (a) { return a.kosul(); }); }
   function kalanSoz() { var a = evdekiler(gunNo(Date.now())); return a.length ? bas(ve(a)) + ' evde kalıyor.' : 'Ev boş kalıyor.'; }
-  function cikisAc() {
-    var a = acikKalan(), h = '<section class="b sari" data-cikis="git" style="grid-row:1/4"><h1>Çıkıyorum</h1></section>'
-      + blok('mavi', 'dışarısı', disSoz() || 'Dışarısı bilinmiyor.', 'orta', ' style="grid-column:2/4"')
-      + blok('turuncu', 'evde', kalanSoz(), 'kucuk', a.length ? '' : ' style="grid-column:2/4"')
-      + (a.length ? blok('kirmizi', 'açık', bas(ve(a)) + ' açık.', 'kucuk') : '')
-      + '<section class="b koyu" data-cikis="durum" style="grid-column:2/4"><h1>Ekranın durumu</h1></section>';
-    tamAc('cikis', h, ['1.15fr 1fr 1fr', '1fr 1fr .36fr'], 30000); $('tam').className = 'acik cikis';
+  var cikisKapanan = {};
+  function cikisCiz() {
+    var d = disari(), tum = ACIK.filter(function (x) { return cikisKapanan[x.id] || x.kosul(); }).slice(0, 3), n = tum.length + 1, sp = 12 / n;
+    var sol = d ? '<section class="b yesil" data-cikis="geldim" style="grid-row:1/4"><h1>Geldim</h1></section>'
+      : '<section class="b sari" data-cikis="git" style="grid-row:1/3"><h1>Çıkıyorum</h1></section><section class="b yesil" data-cikis="geldim" style="grid-row:3/4;grid-column:1/2"><h1>Geldim</h1></section>';
+    var h = sol + blok('mavi', 'dışarısı', disSoz() || 'Dışarısı bilinmiyor.', 'orta', ' style="grid-column:2/14;grid-row:1/2"')
+      + blok('turuncu', 'evde', d ? evdeSoz(gunNo(Date.now()), 'Evde') : kalanSoz(), 'kucuk', ' style="grid-row:2/3;grid-column:span ' + sp + '"')
+      + tum.map(function (x) { var k = !!cikisKapanan[x.id]; return blok(k ? 'koyu' : 'kirmizi', k ? 'kapandı' : 'açık', x.ad, 'kucuk', ' style="grid-row:2/3;grid-column:span ' + sp + '"' + (x.is && !k ? ' data-cikis="kapat:' + x.id + '"' : '')); }).join('')
+      + '<section class="b koyu" data-cikis="durum" style="grid-column:2/14;grid-row:3/4"><h1>Ekranın durumu</h1></section>';
+    $('tam').innerHTML = h;
   }
+  function cikisAc() { cikisKapanan = {}; tamAc('cikis', '', ['1.15fr repeat(12, 1fr)', '1fr 1fr .36fr'], 30000); $('tam').className = 'acik cikis'; cikisCiz(); }
   function dinlenmeYak() { window.HAWS.callService(hat, 'light', 'turn_on', { brightness_pct: 8, color_temp_kelvin: 2200 }, { entity_id: [SALON] }); }
   function cikisYap() {
     if (!hat) return ''; var kopek = evdekiler(gunNo(Date.now())).length > 0, kar = karanlik();
@@ -383,13 +390,26 @@ h1{font-weight:600;letter-spacing:-.03em;line-height:1.04;text-wrap:balance}
         var e = new Date(enSon); return (n < SAYI.length ? SAYI[n] : n) + ' kez ses yükseldi; en son ' + saatYazi(e.getHours() * 60 + e.getMinutes()) + '.';
       }).catch(function () { return ''; });
   }
-  function eveDonus(neden) {
-    var d = disari(); if (!d) return; disariYaz(null); kayit('Eve dönüldü (' + neden + '), ' + sureSoz(Date.now() - d.t));
-    if (hat && karanlik()) window.HAWS.callService(hat, 'light', 'turn_on', { brightness_pct: 50, color_temp_kelvin: 2700 }, { entity_id: [HOL] });
+  function eveDonus(neden, dd) {
+    var d = dd || disari(); if (!d) return; disariYaz(null); kayit('Eve dönüldü (' + neden + '), ' + sureSoz(Date.now() - d.t));
+    if (hat && karanlik()) window.HAWS.callService(hat, 'light', 'turn_on', { brightness_pct: neden === 'geldim' ? 60 : 50, color_temp_kelvin: 2700 }, { entity_id: [neden === 'geldim' ? SALON : HOL] });
     if (Date.now() - d.t < 10 * 60000) { tamKapat(); return; }  // kısa çıkış ya da yanlış dokunuş: anlatacak bir şey yok
     var et = 'sen yokken · ' + sureSoz(Date.now() - d.t), b = gunNo(Date.now()), sr = siradakiSoz();
     function goster(soz) { tamAc('donus', blok('yesil', et, soz, 'orta') + (sr ? blok('sari', 'sıradaki', sr, 'orta') : blok('turuncu', 'evde', evdeSoz(b, 'Evde'), 'orta')), ['1.15fr 1fr', '1fr'], 45000); }
     goster('Ev yerinde.'); sesSoz(d).then(function (soz) { if (soz && tamNe === 'donus') { var h = document.querySelector('#tam .yesil h1'); if (h) h.textContent = soz; } });
+  }
+  // "Geldim": Çıkıyorum'a basılmadan çıkıldıysa ev yokluğu kendisi bulur: alt kattaki kişi algısında, şu andan hemen önceki en uzun sessizlik.
+  function geldim() {
+    var d = disari(); if (d) { eveDonus('geldim'); return; }
+    var ids = ['salon_kamerasi', 'mutfak_kamerasi', 'calisma_odasi'].map(function (o) { return 'binary_sensor.' + o + '_person_detection'; }), simdi = Date.now();
+    function yok() { eveDonus('geldim', { t: simdi }); }
+    if (!hat || !hat.sendMessagePromise) { yok(); return; }
+    hat.sendMessagePromise({ type: 'history/history_during_period', start_time: new Date(simdi - 16 * SA).toISOString(), end_time: new Date(simdi).toISOString(), entity_ids: ids, minimal_response: true, no_attributes: true })
+      .then(function (r) {
+        var z = []; ids.forEach(function (k) { ((r && r[k]) || []).slice(1).forEach(function (x) { z.push((x.lu || x.lc || 0) * 1000); }); }); z.sort(function (a, b) { return a - b; });
+        var i = z.length - 1; while (i > 0 && z[i] - z[i - 1] < 10 * 60000) i--;   // geliş kümesinin başı
+        eveDonus('geldim', { t: i > 0 && simdi - z[z.length - 1] < 20 * 60000 ? z[i - 1] : simdi });
+      }).catch(yok);
   }
   function disariIsle() {
     var d = disari(); if (!d || !hat) return;
@@ -484,6 +504,12 @@ h1{font-weight:600;letter-spacing:-.03em;line-height:1.04;text-wrap:balance}
       if (tamNe === 'cikis') {
         var cb = e.target.closest('[data-cikis]'); if (!cb) { tamKapat(); return; }
         if (cb.getAttribute('data-cikis') === 'durum') { kartAc('durum'); return; }
+        var ne = cb.getAttribute('data-cikis');
+        if (ne === 'geldim') { cb.classList.add('oldu'); kayit('Geldim denildi'); setTimeout(function () { tamKapat(); geldim(); ciz(); }, 500); return; }
+        if (ne.indexOf('kapat:') === 0) {
+          var ak = ACIK.filter(function (q) { return 'kapat:' + q.id === ne; })[0]; if (!ak || !hat) return;
+          window.HAWS.callService(hat, ak.is[0], ak.is[1], ak.is[2], { entity_id: ak.is[3] }); kayit('Kapatıldı: ' + ak.ad); cikisKapanan[ak.id] = 1; cikisCiz(); tamUzat(); return;
+        }
         var cs = cikisYap(); cb.classList.add('oldu');
         setTimeout(function () { if (cs) tamAc('cikti', blok('yesil', 'ev', cs, 'orta'), ['1fr', '1fr'], 8000); else tamKapat(); ciz(); }, 600); return;
       }
