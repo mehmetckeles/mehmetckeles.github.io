@@ -1,6 +1,9 @@
 /* Ücret hesaplayıcı.
    Fiyatlar tek yerde: Ocak 2027 güncellemesinde yalnızca FIYAT değişir. */
 var FIYAT={gece:2550, gunduz:1900, teslimSiniri:"15:00",
+  /* alış günü: 15.00'ten sonra gündüz misafirliği, 19.00'dan sonra bir gecelik ücret (Mehmet, 13 Ara 2026).
+     tamGunDahil:false → tam 19.00'da alış hâlâ gündüz misafirliği sayılır */
+  tamGunSiniri:"19:00", tamGunDahil:false,
   /* kreş: üç ay içinde en az 4 gün planlayan ailelere */
   kresIndirimi:function(gun,aralik){return (gun>=4&&aralik<=92)?20:0},
   /* ödeme sayfasında kişinin kendi kararı: %5'lik adımlarla −%5 ile +%20 arası */
@@ -80,7 +83,9 @@ function odemeTutar(o){window.sonOdemeTutar=o.detail;document.dispatchEvent(new 
       }
       else{
         per=g*FIYAT.gece; h+=row(g+' gece × '+tl(FIYAT.gece),tl(g*FIYAT.gece));
-        if(t>FIYAT.teslimSiniri){per+=FIYAT.gunduz;h+=row(sinir+(odeme?"'ten sonra aldınız":"'ten sonra alıyorsunuz")+" · gündüz misafirliği",tl(FIYAT.gunduz));}
+        var tamGun=FIYAT.tamGunDahil?t>=FIYAT.tamGunSiniri:t>FIYAT.tamGunSiniri, sinir2=FIYAT.tamGunSiniri.replace(':','.');
+        if(tamGun){per+=FIYAT.gece;h+=row(sinir2+(odeme?"'dan sonra aldınız":"'dan sonra alıyorsunuz")+" · bir gecelik ücret",tl(FIYAT.gece));}
+        else if(t>FIYAT.teslimSiniri){per+=FIYAT.gunduz;h+=row(sinir+(odeme?"'ten sonra aldınız":"'ten sonra alıyorsunuz")+" · gündüz misafirliği",tl(FIYAT.gunduz));}
         else h+=row(sinir+(odeme?"'ten önce aldınız":"'ten önce alıyorsunuz"),'0 TL');
       }
       var sub=per*n, kd=FIYAT.kopekIndirimi(n), gd=g>0?FIYAT.geceIndirimi(g):0;
