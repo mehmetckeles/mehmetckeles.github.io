@@ -39,7 +39,7 @@ Müşteriye dönük her kelime, müşterinin yerinden ve onun yaptığı işle y
 
 Bütün hesaplar `js/hesap.js` içindeki `FIYAT` bloğundan çalışır: gecelik ve gündüz ücreti, alış günü sınırları (15.00'ten sonra gündüz misafirliği, 19.00'dan sonra bir gecelik ücret; tam 19.00 gündüz sayılır, `tamGunDahil`), köpek, gece ve kreş indirimleri, ödeme sayfasındaki −%5 / +%20 ayarı. Bazı rakamlar sayfalarda düz yazı olarak da geçer (konaklama ve ücret sayfasındaki indirim satırları, "2026 boyunca sabit", fiyat geçmişi tablosu); fiyat değişince onlar da elle güncellenir. Ayrıntılı çalışma dosyası: https://claude.ai/artifact/K44dQGpXiZu4YuAqFWQL21
 
-Her değişiklikten sonra uçtan uca test: depo klasöründe `python3 -m http.server 8767` açıkken `python3 _testler/hesap_testi.py` (19 Kasım 2026: 66/66).
+Her değişiklikten sonra uçtan uca test: depo klasöründe `python3 -m http.server 8767` açıkken `python3 _testler/hesap_testi.py` (13 Aralık 2026: 128/128).
 
 ## Panel
 

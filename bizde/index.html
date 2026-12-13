@@ -188,7 +188,7 @@
       return {g:g,tot:tot,kd:kd,gd:gd};
     }
     var r=top(true), sabah=top(false), satir=[];
-    satir.push(r.g>0?r.g+' gece + akşam alış':'Gündüz misafirliği');
+    satir.push(r.g>0?r.g+' gece + gündüz misafirliği':'Gündüz misafirliği');
     if(n>1) satir.push(n+' köpek');
     if(r.kd) satir.push(n>=3?'3+ köpek indirimi %'+r.kd:'2 köpek indirimi %'+r.kd);
     if(r.gd) satir.push((r.g>=10?'10':'5')+' gece ve üzeri indirimi %'+r.gd);
