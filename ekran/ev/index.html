@@ -93,7 +93,7 @@ h1{font-weight:600;letter-spacing:-.03em;line-height:1.04;text-wrap:balance}
 <script>
 (function () {
   try { localStorage.setItem('mck-theme', 'dark'); } catch (e) {}
-  var SURUM = '0.14';  // her yayında değişir; ekran kendi sürümünü sunulan dosyayla karşılaştırır
+  var SURUM = '0.15';  // her yayında değişir; ekran kendi sürümünü sunulan dosyayla karşılaştırır
   var KAYNAK = 'https://evhali.cihatk.workers.dev';
   var $ = function (i) { return document.getElementById(i); };
   var GUN = 86400000, SA = 3600000;
@@ -455,6 +455,15 @@ h1{font-weight:600;letter-spacing:-.03em;line-height:1.04;text-wrap:balance}
   var SPO = 'media_player.spotify_mehmetckeles', TABLET = 'Galaxy Tab A9', muzikSayfa = 0, listeler = [], listeAn = 0;
   // Claude'un arada eklediği öneriler: { id: 'spotify:playlist:…', ad: '…' }
   var ONERI = [];
+  // Mehmet'in kendi seçtiği listeler (13 Aralık 2026, Spotify kitaplığından işaretledi). Ev kitaplığın yalnızca ilk 48 listesini görebildiği için
+  // bunlar adresleriyle burada durur. "es": aynı listenin Spotify'ın eve bildirdiği öbür adı.
+  var BENIM = [
+    ['3yppXJucgXIebhvvNh8NTe', 'Soft Party'], ['7MIRjDJ7QqxwOY1E9DIVIt', 'The Sound of Classical Flute'], ['37i9dQZF1DWVEt8B7a1H1M', 'Ormanda Kuşlar', 'Birds in the Forest'],
+    ['7nssYYyoz2S5Z9gpM73Gv5', 'KıpKlasik'], ['0jLd0A6pk5f2YGMOl7Qg8I', 'Papatyam'], ['63H0FHPZVag1vYjfHmweVs', 'Yumuşacık'],
+    ['6nEtWMK0cKSIr0ipoNUSbB', 'Türkçe Karışık EXENDLESS'], ['35c8HlGtTlSO1nMZiE1iYn', '80ler'], ['2qmkajFo52nK7SfpGvQsP4', 'kafalar']
+  ].map(function (x) { return { id: 'spotify:playlist:' + x[0], ad: x[1], es: x[2] || null }; });
+  function tumListe() { return BENIM.concat(listeler.filter(function (x) { return !BENIM.some(function (b) { return b.id === x.id; }); })); }
+  function adUyar(x, ad) { return !!ad && (x.ad === ad || x.es === ad); }
   function spoCaliyor() { var e = EV[SPO]; return !!e && e.state === 'playing'; }
   function spoTablette() { var e = EV[SPO]; return !!e && e.attributes.source === TABLET; }
   function muzikSoz() { var e = EV[SPO]; return spoCaliyor() && e.attributes.media_title ? String(e.attributes.media_title).slice(0, 38) + '.' : 'Müzik aç.'; }
@@ -469,20 +478,20 @@ h1{font-weight:600;letter-spacing:-.03em;line-height:1.04;text-wrap:balance}
   }
   // Tamamı değil: son kullanılan listeler (en yeni önde), aralarına öneriler. Henüz hiç kayıt yoksa kitaplığın ilk listeleri.
   function muzikListe() {
-    var c = sonListeler(), son = listeler.filter(function (x) { return c[x.id]; }).sort(function (a, b) { return c[b.id] - c[a.id]; }).slice(0, 10);
-    // Öğrenilen listeler önde; on ikiye kadar kitaplığın geri kalanıyla tamamlanır (tek bir kutu kalmasın diye).
-    var l = son.concat(listeler.filter(function (x) { return !c[x.id]; })).slice(0, 12);
+    // En son dinlenenler önde; ardından Mehmet'in seçtikleri. Kitaplığın geri kalanı yalnızca dinlenirse görünür.
+    var c = sonListeler(), son = tumListe().filter(function (x) { return c[x.id]; }).sort(function (a, b) { return c[b.id] - c[a.id]; });
+    var l = son.concat(BENIM.filter(function (x) { return !c[x.id]; })).slice(0, 12);
     ONERI.forEach(function (o, i) { if (!l.some(function (x) { return x.id === o.id; })) l.splice(Math.min(l.length, 3 + i * 3), 0, { id: o.id, ad: o.ad, oneri: true }); });
     return l;
   }
   // Başka cihazdan dinlenen liste de "son kullanılan" sayılır (adı kitaplıktaki bir listeyle aynıysa).
-  function listeGozle() { var e = EV[SPO], ad = e && e.state === 'playing' && e.attributes.media_playlist; if (!ad) return; var x = listeler.filter(function (q) { return q.ad === ad; })[0]; if (x && Date.now() - (sonListeler()[x.id] || 0) > 600000) listeDamga(x.id); }
+  function listeGozle() { var e = EV[SPO], ad = e && e.state === 'playing' && e.attributes.media_playlist; if (!ad) return; var x = tumListe().filter(function (q) { return adUyar(q, ad); })[0]; if (x && Date.now() - (sonListeler()[x.id] || 0) > 600000) listeDamga(x.id); }
   function sesOran() { var e = EV[SPO]; return e && typeof e.attributes.volume_level === 'number' ? Math.round(e.attributes.volume_level * 100) : 0; }
   function muzikCiz() {
     var t = $('tam'), hepsi = muzikListe(), sayfaN = Math.max(1, Math.ceil(hepsi.length / 6)); if (muzikSayfa >= sayfaN) muzikSayfa = 0;
     var gor = hepsi.slice(muzikSayfa * 6, muzikSayfa * 6 + 6), calan = EV[SPO] && EV[SPO].attributes.media_playlist;
     var h = '<section class="b" id="cubuk"><div class="dolu" style="height:' + sesOran() + '%"></div><span class="et">ses</span></section>';
-    gor.forEach(function (x, i) { h += '<section class="b sahne ' + (x.oneri ? 'kagit' : TON[(muzikSayfa * 6 + i) % TON.length]) + (spoCaliyor() && calan === x.ad ? ' oldu' : '') + '" data-liste="' + x.id + '"><h1>' + x.ad + '</h1></section>'; });
+    gor.forEach(function (x, i) { h += '<section class="b sahne ' + (x.oneri ? 'kagit' : TON[(muzikSayfa * 6 + i) % TON.length]) + (spoCaliyor() && adUyar(x, calan) ? ' oldu' : '') + '" data-liste="' + x.id + '"><h1>' + x.ad + '</h1></section>'; });
     for (var n = gor.length; n < 6; n++) h += '<section class="b" style="background:#131312">' + (n === 0 ? '<h1 class="orta" style="color:#EDEDE6">Listeler geliyor.</h1>' : '') + '</section>';
     h += '<section class="b" id="tamam"><h1>Tamam</h1></section><section class="b koyu" data-m="cal"><h1>' + (spoCaliyor() ? 'Durdur' : 'Çal') + '</h1></section><section class="b koyu" data-m="sonraki"><h1>Sonraki</h1></section>' +
       '<section class="b" id="sayfa">' + Array.apply(null, Array(sayfaN)).map(function (_, m) { return '<i' + (m === muzikSayfa ? ' class="on"' : '') + '></i>'; }).join('') + '</section>';
