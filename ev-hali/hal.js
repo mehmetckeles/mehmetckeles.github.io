@@ -43,12 +43,17 @@
     var p = []; acik.filter(function (a) { return a[1] > bas && a[0] <= son; }).forEach(function (a) { var d = p[p.length - 1]; if (d && a[0] - d.son <= 5 * DK) d.son = Math.max(d.son, a[1]); else p.push({ bas: a[0], son: a[1] }); });
     return p;
   }
-  function odaHali(hepsi, simdi, muzik) {
+  function odaHali(hepsi, simdi, muzik, s) {
+    // Üst kattaki televizyon açıksa ev sahibi yukarıdadır; alt kattaki bir kamera işareti bunun önüne geçmez.
+    if (s && s.tv_ust === 'acik') return null;
     var w = hepsi.filter(function (q) { return q.z > simdi - 45 * DK && q.z <= simdi; });
     // Kamera işaretleri donmuşsa (son bir saatte üç oda da hiç değişmediyse) cümle kurulmaz: gerçek kullanımda algı hep kıpırdar
     var d = hepsi.filter(function (q) { return q.z > simdi - 60 * DK && q.z <= simdi && q.sa !== null; });
     if (d.length >= 10 && d.every(function (q) { return q.sa === d[0].sa && q.mu === d[0].mu && q.co === d[0].co; })) return null;
+    // Tek bir odanın işareti takılı kalmışsa (son bir saatte hep aynı değer) o oda sayılmaz: gerçek kullanımda algı kıpırdar.
+    function takili(k) { var a = d.filter(function (q) { return q[k] !== null; }); return a.length >= 10 && a[0][k] > 0 && a.every(function (q) { return q[k] === a[0][k]; }); }
     function oda(k) {
+      if (takili(k)) return 0;
       var a = w.filter(function (q) { return q[k] > 0; });
       if (a.length < 5) return 0;
       if (!a.some(function (q) { return q.z > simdi - 15 * DK; }) || !a.some(function (q) { return q.z <= simdi - 30 * DK; })) return 0;
@@ -74,7 +79,7 @@
     var hepsi = ((o && o.satirlar) || []).map(function (x) { return { z: zmn(x.z), m: sayi(x.m), p: sayi(x.p), pj: sayi(x.pj), tv: sayi(x.tv), ku: sayi(x.ku), ky: sayi(x.ky), sa: sayi(x.sa), mu: sayi(x.mu), co: sayi(x.co) }; }).filter(function (x) { return x.z !== null; }).sort(function (a, b) { return a.z - b.z; });
     var r = hepsi.filter(function (q) { return q.z > bas && q.z <= simdi; });
     var muz = muzikDonemleri(r), sonM = muz.length ? muz[muz.length - 1] : null;
-    var oh = odaHali(hepsi, simdi, s.muzik === 'caliyor');
+    var oh = odaHali(hepsi, simdi, s.muzik === 'caliyor', s);
     if (kapiAcik(bahceDonemleri(o.bahce, bas, simdi), simdi)) return kapiCumle(oh);
     if (oh) return oh;
     if (s.klima_yatak === 'acik') return 'Ev uykuya geçti.';

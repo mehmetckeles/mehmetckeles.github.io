@@ -204,12 +204,17 @@ h1{font-family:var(--display);font-weight:500;font-size:1.75rem;line-height:1.08
   function kapiCumle(oda) { return 'Bahçe partisi! Köpekler bahçeyle ev arasında serbest dolaşıyor.'; }
   // Oda hâli: salon ya da çalışma odası kamerası son 45 dakikanın çoğunda hareket gördüyse (en az yarım saattir ve hâlâ). Kamera ateşi görmez; salonun kullanıldığını görür.
   // Aynı kural ev-hali/hal.js içinde de var; biri değişirse öteki de değişmeli.
-  function odaHali(hepsi, simdi, muzik) {
+  function odaHali(hepsi, simdi, muzik, s) {
+    // Üst kattaki televizyon açıksa ev sahibi yukarıdadır; alt kattaki bir kamera işareti bunun önüne geçmez.
+    if (s && s.tv_ust === 'acik') return null;
     var w = hepsi.filter(function (q) { return q.z > simdi - 45 * DK && q.z <= simdi; });
     // Kamera işaretleri donmuşsa (son bir saatte üç oda da hiç değişmediyse) cümle kurulmaz: gerçek kullanımda algı hep kıpırdar
     var d = hepsi.filter(function (q) { return q.z > simdi - 60 * DK && q.z <= simdi && q.sa !== null; });
     if (d.length >= 10 && d.every(function (q) { return q.sa === d[0].sa && q.mu === d[0].mu && q.co === d[0].co; })) return null;
+    // Tek bir odanın işareti takılı kalmışsa (son bir saatte hep aynı değer) o oda sayılmaz: gerçek kullanımda algı kıpırdar.
+    function takili(k) { var a = d.filter(function (q) { return q[k] !== null; }); return a.length >= 10 && a[0][k] > 0 && a.every(function (q) { return q[k] === a[0][k]; }); }
     function oda(k) {
+      if (takili(k)) return 0;
       var a = w.filter(function (q) { return q[k] > 0; });
       if (a.length < 5) return 0;
       if (!a.some(function (q) { return q.z > simdi - 15 * DK; }) || !a.some(function (q) { return q.z <= simdi - 30 * DK; })) return 0;
@@ -279,8 +284,8 @@ h1{font-family:var(--display);font-weight:500;font-size:1.75rem;line-height:1.08
       var kaydir = function () { serit.scrollLeft = simdiki ? Math.max(0, simdiki.getBoundingClientRect().left - serit.getBoundingClientRect().left + serit.scrollLeft - 20) : 0; };
       kaydir(); requestAnimationFrame(kaydir); setTimeout(kaydir, 400);
     })();
-    $('lede').textContent = (AN || GUNSEC) ? (GUNSEC && !AN ? GUNSEC.ad + ' evde böyle geçti.' : saatDk(simdi) + ' itibarıyla ev böyleydi.') : !canli ? 'Şu an evden ölçüm gelmiyor.' : odaHali(hepsi, simdi, s.muzik === 'caliyor') ? odaHali(hepsi, simdi, s.muzik === 'caliyor') : s.klima_yatak === 'acik' ? 'Ev uykuya geçti.' : s.tv_ust === 'acik' ? 'Üst katta film saati; köpekler de orada.' : s.klima_ust === 'acik' ? 'Ev üst katta toplandı.' : s.projektor === 'acik' ? 'Alt katta sinema saati.' : BAH.some(function (d) { return gercek - d.son <= 10 * DK; }) ? 'Bahçe partisi zamanı.' : simdi >= aksam ? (hepsi.some(function (q) { return q.z >= aksam && (q.tv === 1 || q.ku === 1 || q.ky === 1); }) ? 'Ev uykuya geçti.' : 'Akşam oldu, köpekler üst katta.') : s.pencere === 'acik' ? 'Ev şu an havalandırılıyor.' : s.muzik === 'caliyor' ? 'Evde müzik çalıyor.' : (SES && SES.donem.some(function (d) { return gercek - d.son <= 5 * DK; })) ? 'Ev şu an hareketli.' : (sonM && simdi - sonM.son > 30 * DK ? 'Evde sessiz saat.' : 'Evde gün sakin ilerliyor.');
-    if (!AN && !GUNSEC && canli && kapiAcik(BAH, simdi)) $('lede').textContent = kapiCumle(odaHali(hepsi, simdi, s.muzik === 'caliyor'));
+    $('lede').textContent = (AN || GUNSEC) ? (GUNSEC && !AN ? GUNSEC.ad + ' evde böyle geçti.' : saatDk(simdi) + ' itibarıyla ev böyleydi.') : !canli ? 'Şu an evden ölçüm gelmiyor.' : odaHali(hepsi, simdi, s.muzik === 'caliyor', s) ? odaHali(hepsi, simdi, s.muzik === 'caliyor', s) : s.klima_yatak === 'acik' ? 'Ev uykuya geçti.' : s.tv_ust === 'acik' ? 'Üst katta film saati; köpekler de orada.' : s.klima_ust === 'acik' ? 'Ev üst katta toplandı.' : s.projektor === 'acik' ? 'Alt katta sinema saati.' : BAH.some(function (d) { return gercek - d.son <= 10 * DK; }) ? 'Bahçe partisi zamanı.' : simdi >= aksam ? (hepsi.some(function (q) { return q.z >= aksam && (q.tv === 1 || q.ku === 1 || q.ky === 1); }) ? 'Ev uykuya geçti.' : 'Akşam oldu, köpekler üst katta.') : s.pencere === 'acik' ? 'Ev şu an havalandırılıyor.' : s.muzik === 'caliyor' ? 'Evde müzik çalıyor.' : (SES && SES.donem.some(function (d) { return gercek - d.son <= 5 * DK; })) ? 'Ev şu an hareketli.' : (sonM && simdi - sonM.son > 30 * DK ? 'Evde sessiz saat.' : 'Evde gün sakin ilerliyor.');
+    if (!AN && !GUNSEC && canli && kapiAcik(BAH, simdi)) $('lede').textContent = kapiCumle(odaHali(hepsi, simdi, s.muzik === 'caliyor', s));
     $('saat').replaceChildren(saatCiz(r, bas, simdi, aksam, true, GUNSEC ? (AN ? [saatDk(simdi), GUNSEC.ad.toLocaleLowerCase('tr')] : [GUNSEC.ad, '']) : null, SES, BAH));
     var uc = hepsi.filter(function (q) { return q.t !== null && q.z >= simdi - 3 * SA && q.z <= simdi; }).map(function (q) { return q.t; });
     var sat = [];
