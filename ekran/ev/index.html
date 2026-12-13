@@ -93,7 +93,7 @@ h1{font-weight:600;letter-spacing:-.03em;line-height:1.04;text-wrap:balance}
 <script>
 (function () {
   try { localStorage.setItem('mck-theme', 'dark'); } catch (e) {}
-  var SURUM = '0.12';  // her yayında değişir; ekran kendi sürümünü sunulan dosyayla karşılaştırır
+  var SURUM = '0.13';  // her yayında değişir; ekran kendi sürümünü sunulan dosyayla karşılaştırır
   var KAYNAK = 'https://evhali.cihatk.workers.dev';
   var $ = function (i) { return document.getElementById(i); };
   var GUN = 86400000, SA = 3600000;
@@ -170,19 +170,21 @@ h1{font-weight:600;letter-spacing:-.03em;line-height:1.04;text-wrap:balance}
   function saatler() { try { return JSON.parse(localStorage.getItem('evEkraniSaat') || '{}'); } catch (e) { return {}; } }
   function saatAnahtar(x) { return x.ad + '|' + (x.tur === 'gidis' ? 'gidis' : 'gelis') + '|' + (x.og != null ? x.og : x.g); }
   // Kayıt: yalnızca saat (sayı) ya da { dk: saat, g: yeni gün }
-  function kayitAl(x) { var v = saatler()[saatAnahtar(x)]; return typeof v === 'number' ? { dk: v, g: null } : v && typeof v === 'object' ? { dk: typeof v.dk === 'number' ? v.dk : null, g: typeof v.g === 'number' ? v.g : null } : { dk: null, g: null }; }
+  function kayitAl(x) { var v = saatler()[saatAnahtar(x)]; return typeof v === 'number' ? { dk: v, g: null } : v && typeof v === 'object' ? { dk: typeof v.dk === 'number' ? v.dk : null, g: typeof v.g === 'number' ? v.g : null, b: !!v.b } : { dk: null, g: null }; }
   function saatAl(x) { return kayitAl(x).dk; }
-  function saatYaz(x, dk, g) {
+  function saatYaz(x, dk, g, bitti) {
     var s = saatler(), b = gunNo(Date.now()), og = x.og != null ? x.og : x.g;
     Object.keys(s).forEach(function (k) { var v = s[k]; if (Math.max(+k.split('|')[2], v && typeof v === 'object' && v.g ? v.g : 0) < b) delete s[k]; });
-    if (g == null || g === og) { if (dk === null) delete s[saatAnahtar(x)]; else s[saatAnahtar(x)] = dk; } else s[saatAnahtar(x)] = { dk: dk, g: g };
+    if (bitti) s[saatAnahtar(x)] = { dk: dk, g: g == null ? og : g, b: 1 };
+    else if (g == null || g === og) { if (dk === null) delete s[saatAnahtar(x)]; else s[saatAnahtar(x)] = dk; } else s[saatAnahtar(x)] = { dk: dk, g: g };
     try { localStorage.setItem('evEkraniSaat', JSON.stringify(s)); } catch (e) {}
   }
   function gunDk() { var d = new Date(); return d.getHours() * 60 + d.getMinutes(); }
   function saatYazi(dk) { var h = Math.floor(dk / 60), m = dk % 60; return (h < 10 ? '0' : '') + h + '.' + (m < 10 ? '0' : '') + m; }
   function saatEk(dk) { var h = Math.floor(dk / 60); return saatYazi(dk) + (dk % 60 ? "'da" : [3, 4, 5, 13, 14, 15, 23].indexOf(h) >= 0 ? "'te" : [0, 6, 9, 10, 16, 19].indexOf(h) >= 0 ? "'da" : "'de"); }
-  // Saati girilmiş bir geliş ya da gidiş, saatinden bir saat sonra olmuş sayılır.
-  function oldu(x, bugun) { var s = saatAl(x); return x.g === bugun && s !== null && gunDk() > s + 60; }
+  // Bir geliş ya da gidiş iki yoldan olmuş sayılır: Mehmet geçmiş bir saat girip "Gitti" / "Geldi" dediyse hemen;
+  // ileri bir saat girildiyse o saatten bir saat sonra kendiliğinden.
+  function oldu(x, bugun) { var k = kayitAl(x); return x.g <= bugun && (k.b || (x.g === bugun && k.dk !== null && gunDk() > k.dk + 60)); }
   function olaySoz(grup, bugun) {
     var g = gunSoz(grup[0].g, bugun), ad = ve(grup.map(function (x) { return x.ad; })), s = saatAl(grup[0]); if (s !== null) g += ' ' + saatEk(s);
     return grup[0].tur === 'gidis' ? ad + ' ' + g + ' gidiyor.' : grup[0].tur === 'gunduz' ? ad + ' ' + g + ' gündüz misafir.' : ad + ' ' + g + ' geliyor.';
@@ -525,10 +527,13 @@ h1{font-weight:600;letter-spacing:-.03em;line-height:1.04;text-wrap:balance}
     carkCiz(0);
   }
   function carkBoy() { var d = document.querySelector('#cark .serit div'); return d ? d.getBoundingClientRect().height || 1 : 1; }
+  function gecmisMi(i) { return sGun === gunNo(Date.now()) && SAATLER[i] <= gunDk(); }
   function carkCiz(kay) {
     var s = document.querySelector('#cark .serit'); if (!s) return; var boy = carkBoy();
     s.style.transform = 'translateY(' + (-(sI + .5) * boy + kay) + 'px)';
     var yakin = Math.max(0, Math.min(SAATLER.length - 1, Math.round(sI - kay / boy)));
+    // Çark bugünün geçmiş bir saatini gösteriyorsa düğme "Gitti" / "Geldi" olur: olan bir şeyi kaydediyorsun.
+    var tb = document.querySelector('#tam [data-saat="tamam"] h1'), x0 = sGrup[sKim]; if (tb && x0) tb.textContent = gecmisMi(yakin) ? (x0.tur === 'gidis' ? 'Gitti' : 'Geldi') : 'Tamam';
     [].forEach.call(s.children, function (d, i) { d.className = i === yakin ? 'on' : ''; });
   }
   (function () {
@@ -549,7 +554,8 @@ h1{font-weight:600;letter-spacing:-.03em;line-height:1.04;text-wrap:balance}
     var gb = e.target.closest('[data-gun]'); if (gb) { sGun = +gb.getAttribute('data-gun'); $('cark').setAttribute('data-el', '1'); saatKim(); return; }
     var b = e.target.closest('[data-saat]'); if (!b) { tamKapat(); return; }
     var x = sGrup[sKim], tamam = b.getAttribute('data-saat') === 'tamam';
-    saatYaz(x, tamam ? SAATLER[sI] : null, sGun); kayit((x.tur === 'gidis' ? 'Gidiş' : 'Geliş') + ': ' + x.ad + ', ' + gunSoz(sGun, gunNo(Date.now())) + (sGun !== (x.og != null ? x.og : x.g) ? ' (takvimde ' + gunSoz(x.og != null ? x.og : x.g, gunNo(Date.now())) + ')' : '') + ', saat ' + (tamam ? saatYazi(SAATLER[sI]) : 'belli değil'));
+    var bitti = tamam && gecmisMi(sI);
+    saatYaz(x, tamam ? SAATLER[sI] : null, sGun, bitti); kayit(bitti ? (x.tur === 'gidis' ? 'Gitti: ' : 'Geldi: ') + x.ad + ', saat ' + saatYazi(SAATLER[sI]) : (x.tur === 'gidis' ? 'Gidiş' : 'Geliş') + ': ' + x.ad + ', ' + gunSoz(sGun, gunNo(Date.now())) + (sGun !== (x.og != null ? x.og : x.g) ? ' (takvimde ' + gunSoz(x.og != null ? x.og : x.g, gunNo(Date.now())) + ')' : '') + ', saat ' + (tamam ? saatYazi(SAATLER[sI]) : 'belli değil'));
     b.classList.add('oldu'); setTimeout(function () { tamKapat(); ciz(); }, 600);
   }
   function kartAc(id) {
