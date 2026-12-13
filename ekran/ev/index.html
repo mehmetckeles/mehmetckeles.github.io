@@ -81,7 +81,11 @@ h1{font-weight:600;letter-spacing:-.03em;line-height:1.04;text-wrap:balance}
 #tam.saat [data-saat] h1{font-size:5vh}
 /* Çıkış ekranı: solda tek büyük iş, sağda dışarısı, evde kalan, açık kalan */
 #tam.cikis [data-cikis]{cursor:pointer}
-#tam.cikis [data-cikis="git"] h1{font-size:9.6vh}
+#tam.cikis [data-cikis="git"] h1{font-size:8vh}
+#tam.cikis .b{padding:4.4vh 3.6vh}
+#tam.cikis .b .et{top:4.4vh;left:3.6vh}
+#tam.cikis h1.kucuk{font-size:4.5vh}
+#tam.cikis h1.orta{font-size:7.6vh}
 #tam.cikis [data-cikis="durum"],#tam.cikis [data-cikis="geldim"][style*="3/4"]{justify-content:center;align-items:center;padding:0}
 #tam.cikis [data-cikis="geldim"][style*="3/4"] h1{font-size:5vh}
 #tam.cikis [data-cikis="geldim"] h1{font-size:9.6vh}
@@ -100,7 +104,7 @@ h1{font-weight:600;letter-spacing:-.03em;line-height:1.04;text-wrap:balance}
 <script>
 (function () {
   try { localStorage.setItem('mck-theme', 'dark'); } catch (e) {}
-  var SURUM = '0.18';  // her yayında değişir; ekran kendi sürümünü sunulan dosyayla karşılaştırır
+  var SURUM = '0.19';  // her yayında değişir; ekran kendi sürümünü sunulan dosyayla karşılaştırır
   var KAYNAK = 'https://evhali.cihatk.workers.dev';
   var $ = function (i) { return document.getElementById(i); };
   var GUN = 86400000, SA = 3600000;
@@ -370,7 +374,7 @@ h1{font-weight:600;letter-spacing:-.03em;line-height:1.04;text-wrap:balance}
       + '<section class="b koyu" data-cikis="durum" style="grid-column:2/14;grid-row:3/4"><h1>Ekranın durumu</h1></section>';
     $('tam').innerHTML = h;
   }
-  function cikisAc() { cikisKapanan = {}; tamAc('cikis', '', ['1.15fr repeat(12, 1fr)', '1fr 1fr .36fr'], 30000); $('tam').className = 'acik cikis'; cikisCiz(); }
+  function cikisAc() { cikisKapanan = {}; tamAc('cikis', '', ['6.9fr repeat(12, 1fr)', '1fr 1fr .36fr'], 30000); $('tam').className = 'acik cikis'; cikisCiz(); }
   function dinlenmeYak() { window.HAWS.callService(hat, 'light', 'turn_on', { brightness_pct: 8, color_temp_kelvin: 2200 }, { entity_id: [SALON] }); }
   function cikisYap() {
     if (!hat) return ''; var kopek = evdekiler(gunNo(Date.now())).length > 0, kar = karanlik();
