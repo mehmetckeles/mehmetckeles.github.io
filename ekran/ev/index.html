@@ -93,7 +93,7 @@ h1{font-weight:600;letter-spacing:-.03em;line-height:1.04;text-wrap:balance}
 <script>
 (function () {
   try { localStorage.setItem('mck-theme', 'dark'); } catch (e) {}
-  var SURUM = '0.15';  // her yayında değişir; ekran kendi sürümünü sunulan dosyayla karşılaştırır
+  var SURUM = '0.16';  // her yayında değişir; ekran kendi sürümünü sunulan dosyayla karşılaştırır
   var KAYNAK = 'https://evhali.cihatk.workers.dev';
   var $ = function (i) { return document.getElementById(i); };
   var GUN = 86400000, SA = 3600000;
@@ -566,7 +566,27 @@ h1{font-weight:600;letter-spacing:-.03em;line-height:1.04;text-wrap:balance}
     var x = sGrup[sKim], tamam = b.getAttribute('data-saat') === 'tamam';
     var bitti = tamam && gecmisMi(sI);
     saatYaz(x, tamam ? SAATLER[sI] : null, sGun, bitti); kayit(bitti ? (x.tur === 'gidis' ? 'Gitti: ' : 'Geldi: ') + x.ad + ', saat ' + saatYazi(SAATLER[sI]) : (x.tur === 'gidis' ? 'Gidiş' : 'Geliş') + ': ' + x.ad + ', ' + gunSoz(sGun, gunNo(Date.now())) + (sGun !== (x.og != null ? x.og : x.g) ? ' (takvimde ' + gunSoz(x.og != null ? x.og : x.g, gunNo(Date.now())) + ')' : '') + ', saat ' + (tamam ? saatYazi(SAATLER[sI]) : 'belli değil'));
+    takvimeYaz(x, sGun, tamam ? SAATLER[sI] : null, bitti);
     b.classList.add('oldu'); setTimeout(function () { tamKapat(); ciz(); }, 600);
+  }
+  // Takvim köprüsü: seçilen gün ve saat Misafirler takvimine de yazılır (ev → Home Assistant → Mehmet'in Google hesabındaki aracı).
+  // Aracının adresi yalnızca Pi'de durur; bu sayfa onu bilmez. Takvim, ekibin de baktığı tek ortak yerdir.
+  function gunISO(g) { return new Date(g * 86400000).toISOString().slice(0, 10); }
+  function takvimeYaz(x, yeniG, dk, bitti) {
+    if (!hat || !hat.sendMessagePromise) return; var og = x.og != null ? x.og : x.g, tur = x.tur === 'gidis' ? 'gidis' : 'gelis';
+    // Ev takvimi seyrek okur: az önce takvimde kaydırdığımız günü hatırla, ikinci değişiklik doğru kaydı bulsun.
+    var tk = {}; try { tk = JSON.parse(localStorage.getItem('evEkraniTakvim') || '{}'); } catch (e) {} var ta = x.ad + '|' + tur + '|' + og, tg = tk[ta] != null ? tk[ta] : og;
+    hat.sendMessagePromise({ type: 'call_service', domain: 'rest_command', service: 'takvim_yaz', return_response: true,
+      service_data: { ad: x.ad, tur: tur, takvim_gun: gunISO(tg), yeni_gun: gunISO(yeniG), saat: dk === null ? null : saatYazi(dk), oldu: !!bitti } })
+      .then(function (c) {
+        var i = c && c.response && c.response.content; if (typeof i === 'string') { try { i = JSON.parse(i); } catch (e) { i = null; } }
+        if (!i || !i.ok) { kayit('Takvime yazılamadı: ' + x.ad + ' (' + (i && i.neden ? i.neden : 'cevap yok') + ')'); return; }
+        kayit('Takvime yazıldı: ' + x.ad + (i.degisen && i.degisen.length ? ' (' + i.degisen.join(', ') + ')' : ' (değişiklik yok)'));
+        var t2 = {}; t2[ta] = yeniG; try { localStorage.setItem('evEkraniTakvim', JSON.stringify(t2)); } catch (e) {}
+        // Gün takvimde de değişti: ekran takvimi yeniden okuyana kadar eski kayıt, okuduktan sonra bu yeni kayıt geçerli olur.
+        if (yeniG !== og && (dk !== null || bitti)) { var s = saatler(); s[x.ad + '|' + tur + '|' + yeniG] = bitti ? { dk: dk, g: yeniG, b: 1 } : dk; try { localStorage.setItem('evEkraniSaat', JSON.stringify(s)); } catch (e) {} }
+        if (typeof evSor === 'function') setTimeout(evSor, 4000);
+      }).catch(function (e) { kayit('Takvime yazılamadı: ' + x.ad + ' (' + (e && (e.message || e.code) || 'bağlantı') + ')'); });
   }
   function kartAc(id) {
     var b = gunNo(Date.now()); kayit('Kart açıldı: ' + id);
