@@ -60,6 +60,9 @@ h1{font-weight:600;letter-spacing:-.03em;line-height:1.04;text-wrap:balance}
 #tam [data-an] h1{font-size:10.5vh}
 #tam.isik #tamam h1{font-size:5.6vh}
 #tam #sayfa{grid-column:2/5;display:flex;flex-direction:row;align-items:center;justify-content:center;padding:0;gap:1.6vh;background:#131312;color:#EDEDE6}
+#tam.muzik #sayfa{grid-column:4/5}
+#tam.muzik [data-m]{cursor:pointer;justify-content:center;align-items:center;padding:0}
+#tam.muzik [data-m] h1,#tam.muzik .sahne h1{font-size:5vh}
 #sayfa i{width:1.5vh;height:1.5vh;border-radius:50%;background:currentColor;opacity:.25}
 #sayfa i.on{opacity:.9}
 /* Saat ekranı: solda kim, sağda çevrilen saat çarkı, altında iki düğme */
@@ -90,7 +93,7 @@ h1{font-weight:600;letter-spacing:-.03em;line-height:1.04;text-wrap:balance}
 <script>
 (function () {
   try { localStorage.setItem('mck-theme', 'dark'); } catch (e) {}
-  var SURUM = '0.11';  // her yayında değişir; ekran kendi sürümünü sunulan dosyayla karşılaştırır
+  var SURUM = '0.12';  // her yayında değişir; ekran kendi sürümünü sunulan dosyayla karşılaştırır
   var KAYNAK = 'https://evhali.cihatk.workers.dev';
   var $ = function (i) { return document.getElementById(i); };
   var GUN = 86400000, SA = 3600000;
@@ -206,6 +209,7 @@ h1{font-weight:600;letter-spacing:-.03em;line-height:1.04;text-wrap:balance}
     if (sr) YIGIN.alt.kartlar.push({ id: 'siradaki', et: 'sıradaki', soz: sr, renk: 'sari' });
     if (misafir.length || bagli && takvimVar) YIGIN.alt.kartlar.push({ id: 'evde', et: 'evde', soz: evdeSoz(gunNo(Date.now()), 'Evde'), renk: 'turuncu' });
     if (bagli) YIGIN.alt.kartlar.push({ id: 'ev', et: 'ev', soz: 'Evi kur.', renk: 'kagit' });
+    if (bagli && EV[SPO]) YIGIN.alt.kartlar.push({ id: 'muzik', et: 'müzik', soz: muzikSoz(), renk: 'mor' });
   }
   function yiginCiz(ad) {
     var y = YIGIN[ad], el = $(ad); if (y.i >= y.kartlar.length) y.i = 0;
@@ -397,17 +401,19 @@ h1{font-weight:600;letter-spacing:-.03em;line-height:1.04;text-wrap:balance}
     function cubukAyar(e, kesin) {
       var o = oran(e); $('cubuk').querySelector('.dolu').style.height = o + '%';
       if (!hat || (!kesin && Date.now() - son < 350)) return; son = Date.now();
+      if (tamNe === 'muzik') { window.HAWS.callService(hat, 'media_player', 'volume_set', { volume_level: o / 100 }, { entity_id: SPO }); return; }
       if (kesin) { kuyrukYaz([]); yukariYaz(0); }
       if (o <= 2) window.HAWS.callService(hat, 'light', 'turn_off', {}, { entity_id: [SALON] }); else window.HAWS.callService(hat, 'light', 'turn_on', { brightness_pct: o }, { entity_id: [SALON] });
     }
     // Parlaklık çubuğu: basılı tutup sürüklenir; bırakınca kesin değer gider
-    t.addEventListener('pointerdown', function (e) { surukle = tamNe === 'isik' && !!e.target.closest('#cubuk') && Date.now() - tamAn > 500; if (tamNe === 'isik') tamUzat(); });
+    t.addEventListener('pointerdown', function (e) { surukle = (tamNe === 'isik' || tamNe === 'muzik') && !!e.target.closest('#cubuk') && Date.now() - tamAn > 500; if (tamNe === 'isik' || tamNe === 'muzik') tamUzat(); });
     t.addEventListener('pointermove', function (e) { if (surukle) cubukAyar(e, false); });
     t.addEventListener('pointerup', function (e) { if (surukle) { surukle = false; cubukAyar(e, true); } });
     t.addEventListener('pointercancel', function () { surukle = false; });
     dokunus(t, function (e) {
       if (Date.now() - tamAn < 500) return;  // ekranı açan dokunuş, açılan ekrana geçmez
       if (tamNe === 'saat') { saatDokun(e); return; }
+      if (tamNe === 'muzik') { muzikDokun(e); return; }
       if (tamNe === 'bekle') {
         var bb = e.target.closest('[data-bekle]'); if (!bb) { tamKapat(); return; }
         if (bb.getAttribute('data-bekle') === 'simdi') { kuyrukIsle(true); kayit('Alt kat hemen kapatıldı'); } else { kuyrukYaz([]); kayit('Alt katın kapanmasından vazgeçildi'); }
@@ -437,10 +443,69 @@ h1{font-weight:600;letter-spacing:-.03em;line-height:1.04;text-wrap:balance}
       var x = sahneler().filter(function (q) { return q.id === b.getAttribute('data-sahne'); })[0]; if (!x) return;
       isikYap(x); b.classList.add('oldu'); setTimeout(function () { b.classList.remove('oldu'); }, 600); tamUzat();
     }, function (yon, e) {
+      if (tamNe === 'muzik' && !e.target.closest('#cubuk')) { var mn = Math.max(1, Math.ceil(muzikListe().length / 6)); muzikSayfa = (muzikSayfa + yon + mn) % mn; muzikCiz(); tamUzat(); return; }
       if (tamNe !== 'isik' || e.target.closest('#cubuk')) return;
       var n = Math.max(1, Math.ceil(sahneler().length / 6)); isikSayfa = (isikSayfa + yon + n) % n; isikCiz(); tamUzat();
     });
   })();
+  /* ---------- müzik ---------- */
+  // Ses tabletten çıkar (Bluetooth ile hoparlöre). Ekran Spotify'ı ev üzerinden yönetir: liste seçer, durdurur, geçer, sesi ayarlar.
+  var SPO = 'media_player.spotify_mehmetckeles', TABLET = 'Galaxy Tab A9', muzikSayfa = 0, listeler = [], listeAn = 0;
+  // Claude'un arada eklediği öneriler: { id: 'spotify:playlist:…', ad: '…' }
+  var ONERI = [];
+  function spoCaliyor() { var e = EV[SPO]; return !!e && e.state === 'playing'; }
+  function spoTablette() { var e = EV[SPO]; return !!e && e.attributes.source === TABLET; }
+  function muzikSoz() { var e = EV[SPO]; return spoCaliyor() && e.attributes.media_title ? String(e.attributes.media_title).slice(0, 38) + '.' : 'Müzik aç.'; }
+  function sonListeler() { try { return JSON.parse(localStorage.getItem('evEkraniListe') || '{}'); } catch (e) { return {}; } }
+  function listeDamga(id) { var c = sonListeler(); c[id] = Date.now(); try { localStorage.setItem('evEkraniListe', JSON.stringify(c)); } catch (e) {} }
+  function gozat(tip, id) { var m = { type: 'media_player/browse_media', entity_id: SPO }; if (tip) { m.media_content_type = tip; m.media_content_id = id; } return hat.sendMessagePromise(m); }
+  function listeOku() {
+    if (!hat || Date.now() - listeAn < 3600000) return; listeAn = Date.now();
+    gozat().then(function (k) { var p = (k.children || []).filter(function (c) { return /playlist/i.test(c.media_content_id || c.title); })[0]; return p ? gozat(p.media_content_type, p.media_content_id) : null; })
+      .then(function (p) { if (p && p.children) { listeler = p.children.map(function (c) { return { id: c.media_content_id, ad: c.title }; }); if (tamNe === 'muzik') muzikCiz(); } })
+      .catch(function () { listeAn = 0; });
+  }
+  // Tamamı değil: son kullanılan listeler (en yeni önde), aralarına öneriler. Henüz hiç kayıt yoksa kitaplığın ilk listeleri.
+  function muzikListe() {
+    var c = sonListeler(), son = listeler.filter(function (x) { return c[x.id]; }).sort(function (a, b) { return c[b.id] - c[a.id]; }).slice(0, 10);
+    var l = son.length ? son : listeler.slice(0, 10);
+    ONERI.forEach(function (o, i) { if (!l.some(function (x) { return x.id === o.id; })) l.splice(Math.min(l.length, 3 + i * 3), 0, { id: o.id, ad: o.ad, oneri: true }); });
+    return l;
+  }
+  // Başka cihazdan dinlenen liste de "son kullanılan" sayılır (adı kitaplıktaki bir listeyle aynıysa).
+  function listeGozle() { var e = EV[SPO], ad = e && e.state === 'playing' && e.attributes.media_playlist; if (!ad) return; var x = listeler.filter(function (q) { return q.ad === ad; })[0]; if (x && Date.now() - (sonListeler()[x.id] || 0) > 600000) listeDamga(x.id); }
+  function sesOran() { var e = EV[SPO]; return e && typeof e.attributes.volume_level === 'number' ? Math.round(e.attributes.volume_level * 100) : 0; }
+  function muzikCiz() {
+    var t = $('tam'), hepsi = muzikListe(), sayfaN = Math.max(1, Math.ceil(hepsi.length / 6)); if (muzikSayfa >= sayfaN) muzikSayfa = 0;
+    var gor = hepsi.slice(muzikSayfa * 6, muzikSayfa * 6 + 6), calan = EV[SPO] && EV[SPO].attributes.media_playlist;
+    var h = '<section class="b" id="cubuk"><div class="dolu" style="height:' + sesOran() + '%"></div><span class="et">ses</span></section>';
+    gor.forEach(function (x, i) { h += '<section class="b sahne ' + (x.oneri ? 'kagit' : TON[(muzikSayfa * 6 + i) % TON.length]) + (spoCaliyor() && calan === x.ad ? ' oldu' : '') + '" data-liste="' + x.id + '"><h1>' + x.ad + '</h1></section>'; });
+    for (var n = gor.length; n < 6; n++) h += '<section class="b" style="background:#131312">' + (n === 0 ? '<h1 class="orta" style="color:#EDEDE6">Listeler geliyor.</h1>' : '') + '</section>';
+    h += '<section class="b" id="tamam"><h1>Tamam</h1></section><section class="b koyu" data-m="cal"><h1>' + (spoCaliyor() ? 'Durdur' : 'Çal') + '</h1></section><section class="b koyu" data-m="sonraki"><h1>Sonraki</h1></section>' +
+      '<section class="b" id="sayfa">' + Array.apply(null, Array(sayfaN)).map(function (_, m) { return '<i' + (m === muzikSayfa ? ' class="on"' : '') + '></i>'; }).join('') + '</section>';
+    t.innerHTML = h;
+  }
+  var muzikIz = '';
+  function muzikAc() { tamNe = 'muzik'; tamAn = Date.now(); muzikSayfa = 0; var t = $('tam'); t.style.gridTemplateColumns = ''; t.style.gridTemplateRows = ''; listeOku(); muzikCiz(); t.className = 'acik isik muzik'; tamUzat(); }
+  function spoYap(servis, veri) { return window.HAWS.callService(hat, 'media_player', servis, veri || {}, { entity_id: SPO }); }
+  // Çalma her zaman tablete alınır: önce cihaz tablet yapılır, sonra liste başlar.
+  function tableteAl() { return spoTablette() ? Promise.resolve() : spoYap('select_source', { source: TABLET }).then(function () { return new Promise(function (r) { setTimeout(r, 900); }); }); }
+  function muzikDokun(e) {
+    if (e.target.closest('#cubuk')) return;
+    if (e.target.closest('#tamam')) { tamKapat(); return; }
+    var m = e.target.closest('[data-m]'), b = e.target.closest('[data-liste]'); if (!hat || (!m && !b)) return; tamUzat();
+    var hata = function () { kayit('Müzik: komut gitmedi (tablette Spotify uyuyor olabilir)'); var t = (m || b).querySelector('h1'); if (t) t.textContent = 'Tablette Spotify uyuyor.'; };
+    if (m) {
+      var ne = m.getAttribute('data-m');
+      if (ne === 'sonraki') spoYap('media_next_track').catch(hata);
+      else if (spoCaliyor()) spoYap('media_pause').catch(hata);
+      else tableteAl().then(function () { return spoYap('media_play'); }).catch(hata);
+      kayit('Müzik: ' + (ne === 'sonraki' ? 'sonraki' : spoCaliyor() ? 'durdur' : 'çal')); m.classList.add('oldu'); setTimeout(function () { m.classList.remove('oldu'); }, 600); return;
+    }
+    var x = muzikListe().filter(function (q) { return q.id === b.getAttribute('data-liste'); })[0]; if (!x) return;
+    tableteAl().then(function () { return spoYap('play_media', { media_content_type: 'playlist', media_content_id: x.id }); }).catch(hata);
+    listeDamga(x.id); kayit('Müzik: ' + x.ad + (x.oneri ? ' (öneri)' : '')); b.classList.add('oldu');
+  }
   /* ---------- saat ekranı ---------- */
   var SAATLER = []; (function () { for (var d = 7 * 60; d <= 23 * 60 + 30; d += 30) SAATLER.push(d); })();
   var sGrup = [], sKim = 0, sI = 0, sGun = 0;
@@ -498,6 +563,7 @@ h1{font-weight:600;letter-spacing:-.03em;line-height:1.04;text-wrap:balance}
       var w = null, c = null; for (var k in EV) { if (!w && k.indexOf('weather.') === 0) w = k; if (!c && k.indexOf('calendar.') === 0) c = k; }
       tamAc('durum', blok('koyu', 'ev ekranı · sürüm ' + SURUM, [bagli ? 'Evle bağlantı var.' : 'Evle bağlantı yok; yeniden deneniyor.', c ? 'Takvim okunuyor: ' + misafir.length + ' kayıt.' : 'Takvim bağlı değil.', w ? (tahmin.length ? 'Hava tahmini geliyor.' : 'Hava var, tahmin gelmedi.') : 'Hava kaynağı yok.', sonSvg ? 'Halka çiziliyor.' : 'Halka henüz gelmedi.'].join('<br>'), 'kucuk'), ['1fr', '1fr'], 15000);
     } else if (id === 'ev') anlarAc();
+    else if (id === 'muzik') muzikAc();
     else if (id === 'bekle') tamAc('bekle', blok('mor', 'ev', 'Alt kat birazdan kararıyor.', 'orta', ' style="grid-column:1/3"') + blok('koyu', '', 'Şimdi kapat', '', ' data-bekle="simdi"') + blok('kagit', '', 'Vazgeç', '', ' data-bekle="vazgec"'), ['1fr 1fr', '1.2fr 1fr'], 20000);
     else if (id.indexOf('unut:') === 0) { var u = UNUT.filter(function (q) { return 'unut:' + q.id === id; })[0]; if (u) unutAc(u); }
   }
@@ -509,6 +575,8 @@ h1{font-weight:600;letter-spacing:-.03em;line-height:1.04;text-wrap:balance}
     var n = new Date(); $('tarih').textContent = n.getDate() + ' ' + AY[n.getMonth()] + ', ' + bas(GUNAD[n.getDay()]);
     kuyrukIsle(false); gece();
     kartlar(); yiginCiz('ust'); yiginCiz('alt');
+    listeGozle();
+    if (tamNe === 'muzik') { var iz = [spoCaliyor(), EV[SPO] && EV[SPO].attributes.media_playlist, listeler.length].join('|'); if (iz !== muzikIz) { muzikIz = iz; muzikCiz(); } else if ($('cubuk') && !document.querySelector('#cubuk:active')) $('cubuk').querySelector('.dolu').style.height = sesOran() + '%'; }
     if (tamNe === 'isik' && $('cubuk') && !document.querySelector('#cubuk:active')) $('cubuk').querySelector('.dolu').style.height = parlaklik() + '%';
     // Geçiş ânı: kapı az önce açıldı, bütün ekran dışarıyı söyler
     if (bagli && evDurum(KAPI) === 'on' && kapiAn && kapiAn !== kapiGosterilen) {
