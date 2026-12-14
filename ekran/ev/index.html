@@ -102,7 +102,7 @@ h1{font-weight:600;letter-spacing:-.03em;line-height:1.04;text-wrap:balance}
 <script>
 (function () {
   try { localStorage.setItem('mck-theme', 'dark'); } catch (e) {}
-  var SURUM = '0.22';  // her yayında değişir; ekran kendi sürümünü sunulan dosyayla karşılaştırır
+  var SURUM = '0.23';  // her yayında değişir; ekran kendi sürümünü sunulan dosyayla karşılaştırır
   var KAYNAK = 'https://evhali.cihatk.workers.dev';
   var $ = function (i) { return document.getElementById(i); };
   var GUN = 86400000, SA = 3600000;
@@ -618,11 +618,24 @@ h1{font-weight:600;letter-spacing:-.03em;line-height:1.04;text-wrap:balance}
   function spoYap(servis, veri) { return window.HAWS.callService(hat, 'media_player', servis, veri || {}, { entity_id: SPO }); }
   // Çalma her zaman tablete alınır: önce cihaz tablet yapılır, sonra liste başlar.
   function tableteAl() { return spoTablette() ? Promise.resolve() : spoYap('select_source', { source: TABLET }).then(function () { return new Promise(function (r) { setTimeout(r, 900); }); }); }
+  var muzikBekleyen = null;
+  function muzikYeniden() {
+    var x = muzikBekleyen; if (!x || !hat || Date.now() - x.t > 5 * 60000) { muzikBekleyen = null; return; }
+    muzikBekleyen = null; kayit('Müzik: Spotify uyandı, bekleyen istek çalınıyor');
+    setTimeout(function () { tableteAl().then(function () { return x.id ? spoYap('play_media', { media_content_type: 'playlist', media_content_id: x.id }) : spoYap('media_play'); }).catch(function () { kayit('Müzik: uyandıktan sonra da gitmedi'); }); }, 2500);
+  }
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') muzikYeniden(); });
   function muzikDokun(e) {
     if (e.target.closest('#cubuk')) return;
     if (e.target.closest('#tamam')) { tamKapat(); return; }
+    // Uyuyan Spotify: dokununca tablette Spotify uygulaması açılır; ekrana dönülünce bekleyen istek kendiliğinden çalınır.
+    if (e.target.closest('[data-uyandir]')) { kayit('Müzik: Spotify uyandırılıyor'); location.href = 'intent://#Intent;package=com.spotify.music;end'; return; }
     var m = e.target.closest('[data-m]'), b = e.target.closest('[data-liste]'); if (!hat || (!m && !b)) return; tamUzat();
-    var hata = function () { kayit('Müzik: komut gitmedi (tablette Spotify uyuyor olabilir)'); var t = (m || b).querySelector('h1'); if (t) t.textContent = 'Tablette Spotify uyuyor.'; };
+    var hata = function () {
+      kayit('Müzik: komut gitmedi (tablette Spotify uyuyor olabilir)'); muzikBekleyen = { t: Date.now(), id: b ? b.getAttribute('data-liste') : null };
+      var el = m || b, t = el.querySelector('h1'); if (t) t.textContent = 'Spotify uyuyor. Uyandırmak için dokun.';
+      el.setAttribute('data-uyandir', '1'); el.removeAttribute('data-m'); el.removeAttribute('data-liste');
+    };
     if (m) {
       var ne = m.getAttribute('data-m');
       if (ne === 'sonraki') spoYap('media_next_track').catch(hata);
