@@ -135,7 +135,7 @@ h1{font-weight:600;letter-spacing:-.03em;line-height:1.04;text-wrap:balance}
 <script>
 (function () {
   try { localStorage.setItem('mck-theme', 'dark'); } catch (e) {}
-  var SURUM = '0.30';  // her yayında değişir; ekran kendi sürümünü sunulan dosyayla karşılaştırır
+  var SURUM = '0.31';  // her yayında değişir; ekran kendi sürümünü sunulan dosyayla karşılaştırır
   var KAYNAK = 'https://evhali.cihatk.workers.dev';
   var $ = function (i) { return document.getElementById(i); };
   var GUN = 86400000, SA = 3600000;
@@ -257,6 +257,11 @@ h1{font-weight:600;letter-spacing:-.03em;line-height:1.04;text-wrap:balance}
     // Sabah erken kalkış: hava karanlıkken salon kuşa bırakılır; çalışma odasının ışığı tek dokunuşla buradan açılır.
     // Yukarı çıkıyorum: akşam (17.00'den sonra ya da hava karanlıkken) alt kattayken ilk kart. Tek dokunuş Üst kat ânıdır.
     if (bagli && aksamAlt()) YIGIN.alt.kartlar.push({ id: 'yukari', et: 'üst kat', soz: 'Yukarı çıkıyorum.', renk: 'mor' });
+    // Günün anları (Haftalık Ritim): öğle müziği, saat iki, uzayan müzik. Her biri o saatte ilk kart, tek dokunuş.
+    var dkN = new Date().getHours() * 60 + new Date().getMinutes(), icG = ictimaOku(), spoVar = bagli && !!EV[SPO];
+    if (spoVar && dkN >= 720 && dkN < 810 && !spoCaliyor() && !icG.anlar.muzik) YIGIN.alt.kartlar.push({ id: 'muzikzamani', et: 'öğle', soz: 'Müzik zamanı.', renk: 'mor' });
+    if (bagli && dkN >= 840 && dkN < 900 && !(icG.rutin && icG.rutin.r_iki)) YIGIN.alt.kartlar.push({ id: 'saatiki', et: 'öğleden sonra', soz: 'Saat iki.', renk: 'kagit' });
+    if (spoVar && dkN >= 900 && dkN < 1020 && spoCaliyor() && !icG.anlar.muziksonra) YIGIN.alt.kartlar.push({ id: 'muziksonra', et: 'müzik', soz: 'Müzik hâlâ açık.', renk: 'mor' });
     if (bagli && sabahKaranlik() && evDurum(LAMBADER) === 'off') YIGIN.alt.kartlar.push({ id: 'calisma', et: 'çalışma odası', soz: 'Işığı aç.', renk: 'kagit' });
     unutulanlar().forEach(function (u) { YIGIN.alt.kartlar.push({ id: 'unut:' + u.id, et: 'üst kat', soz: u.soz, renk: 'kirmizi' }); });
     if (altBekliyor()) YIGIN.alt.kartlar.push({ id: 'bekle', et: 'ev', soz: 'Alt kat birazdan kararıyor.', renk: 'mor' });
@@ -276,7 +281,7 @@ h1{font-weight:600;letter-spacing:-.03em;line-height:1.04;text-wrap:balance}
     if (ad === 'alt') { var olay = y.kartlar.some(function (k) { return OLAY_KART.indexOf(k.id.split(':')[0]) >= 0 && (k.id !== 'siradaki' || /bugün|yarın/.test(k.soz)); }); $('ekran').classList.toggle('sakin', !olay); }
   }
   // Dikkat isteyen kartlar: bunlardan biri varken alt blok tam boyda durur. Sıradaki geliş ya da gidiş yalnızca bugün ya da yarınsa sayılır.
-  var OLAY_KART = ['yukari', 'calisma', 'unut', 'bekle', 'siradaki'];
+  var OLAY_KART = ['yukari', 'muzikzamani', 'saatiki', 'muziksonra', 'calisma', 'unut', 'bekle', 'siradaki'];
   function aksamAlt() { var h = new Date().getHours(); return (h >= 17 || h < 2 || karanlik() && h >= 12) && !altBekliyor() && evDurum(AVIZE) !== 'on'; }
   function kaydir(ad, yon) {
     var y = YIGIN[ad]; if (y.kartlar.length < 2) return; y.i = (y.i + yon + y.kartlar.length) % y.kartlar.length; yiginCiz(ad);
@@ -320,13 +325,20 @@ h1{font-weight:600;letter-spacing:-.03em;line-height:1.04;text-wrap:balance}
   var RITIM_RENK = { calisma: '#F3FF53', mola: '#8684C8', kopek: '#D9925F', oyun: '#5B8DB8', dinlenme: '#2F5D50', gece: '#2A2F3A' };
   var benimIz = '', benimSu = null;
   /* ---------- içtima ---------- */
+  // Bahçe partisi kendiliğinden: evde köpek varken ve dışarıda değilken bahçe kapısı açılınca bir sayılır;
+  // yirmi dakika içindeki açılışlar aynı partidir. Yanlış sayılan, içtimada kutu yana kaydırılarak eksiltilir.
+  function bahceSay() {
+    if (disari() || !evdekiler(gunNo(Date.now())).length) return;
+    var g = ictimaOku(); if (g.bahceSon && Date.now() - g.bahceSon < 20 * 60000) return;
+    g.bahceSon = Date.now(); g.sayac.bahce = (g.sayac.bahce || 0) + 1; ictimaYaz(g); kayit('Bahçe partisi (kapıdan): ' + g.sayac.bahce);
+  }
   // Haftalık Ritim'deki içtimanın duvardaki hâli: kısa bir yoklama. Saat, bu seans nasıl gidiyor (1–10), ne yapıyorsun (birden çok olabilir),
   // günün sayaçları (Bahçe partisi, Bira). Yer ve duruş sorulmaz: ekran holde, ev zaten kimin nerede olduğunu görüyor.
   // Tablette gün gün saklanır; her dokunuş evin günlüğüne "Ev Ekranı · İçtima" diye düşer.
   var ISLER = [{ id: 'calisma', ad: 'Çalışıyorum', renk: 'sari' }, { id: 'ev', ad: 'Ev işi', renk: 'turuncu' }, { id: 'yemek', ad: 'Yemek ve çay', renk: 'mor' }, { id: 'dinlenme', ad: 'Dinleniyorum', renk: 'yesil' }];
   var SAYACLAR = [{ id: 'bahce', ad: 'Bahçe partisi', kisa: 'Bahçe', renk: 'kagit' }, { id: 'bira', ad: 'Bira', kisa: 'Bira', renk: 'lacivert' }];
   function bugunAnahtar() { var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
-  function ictimaOku() { var g; try { g = JSON.parse(localStorage.getItem('evEkraniIctima') || 'null'); } catch (e) {} if (!g || g.tarih !== bugunAnahtar()) g = { tarih: bugunAnahtar(), sayac: {}, seans: {} }; return g; }
+  function ictimaOku() { var g; try { g = JSON.parse(localStorage.getItem('evEkraniIctima') || 'null'); } catch (e) {} if (!g || g.tarih !== bugunAnahtar()) g = { tarih: bugunAnahtar(), sayac: {}, seans: {} }; g.anlar = g.anlar || {}; g.rutin = g.rutin || {}; return g; }
   // Her değişiklikten birkaç saniye sonra günün tamamı ev üzerinden Ev Hâli aracına bırakılır; Haftalık Ritim'in gece işi oradan okur.
   var ictimaZ = null;
   function ictimaYaz(g) {
@@ -409,7 +421,7 @@ h1{font-weight:600;letter-spacing:-.03em;line-height:1.04;text-wrap:balance}
     { ad: 'Sinema', renk: 'mavi', is: [['light', 'turn_off', {}, [SALON]]] },
     // Ekran alt katta: bir âna basan yukarı çıkacak. Gideceği yer hemen aydınlanır, bıraktığı yer beş dakika sonra kararır.
     // Üst kat: avize hemen açılır, alt kat beş dakika sonra kapanır; salon kliması kapalıysa açmayı teklif eder (kendiliğinden açmaz).
-    { ad: 'Üst kat', renk: 'mor', is: [['light', 'turn_on', {}, [AVIZE]]], sonra: [{ dk: 5, alt: true, din: true, is: ['light', 'turn_off', {}, [SALON, LAMBADER]] }],
+    { ad: 'Yukarı çıkıyorum', renk: 'mor', is: [['light', 'turn_on', {}, [AVIZE]]], sonra: [{ dk: 5, alt: true, din: true, is: ['light', 'turn_off', {}, [SALON, LAMBADER]] }],
       sor: { soz: 'Üst kat salonunun klimasını da açayım mı?', evet: 'Aç', hayir: 'Gerek yok', is: ['climate', 'turn_on', {}, [KLIMA_UST]], gunluk: 'Üst kat salon kliması açıldı',
              kosul: function () { var e = EV[KLIMA_UST]; return !!e && e.state === 'off'; } } },
     // Uyku: avize yol ışığı olarak hemen açılır, alt kat beş dakika sonra kapanır, avize on beş dakika sonra kendisi söner.
@@ -857,7 +869,12 @@ h1{font-weight:600;letter-spacing:-.03em;line-height:1.04;text-wrap:balance}
   }
   function kartAc(id) {
     var b = gunNo(Date.now()); kayit('Kart açıldı: ' + id);
-    if (id === 'yukari') { var ua = ANLAR.filter(function (x) { return x.ad === 'Üst kat'; })[0]; anYap(ua); kayit('Yukarı çıkıyorum'); if (ua.sor && ua.sor.kosul()) setTimeout(function () { soruAc(ua.sor); }, 300); setTimeout(ciz, 1500); return; }
+    if (id === 'muzikzamani') { var gm = ictimaOku(); gm.anlar.muzik = 1; ictimaYaz(gm); var lx = muzikListe()[0]; muzikBekleyen = { id: lx && lx.id, t: Date.now() };
+      tableteAl().then(function () { return lx && lx.id ? spoYap('play_media', { media_content_type: 'playlist', media_content_id: lx.id }) : spoYap('media_play'); }).then(function () { muzikBekleyen = null; }).catch(function () {});
+      kayit('Öğle müziği açıldı'); setTimeout(ciz, 1500); return; }
+    if (id === 'saatiki') { var gi = ictimaOku(); gi.rutin.r_iki = true; ictimaYaz(gi); if (spoCaliyor()) spoYap('media_pause').catch(function () {}); kayit('Saat iki: müzik kapandı, kuş kafeste, camlar açık'); setTimeout(ciz, 1200); return; }
+    if (id === 'muziksonra') { var gs = ictimaOku(); gs.anlar.muziksonra = 1; ictimaYaz(gs); spoYap('media_pause').catch(function () {}); kayit('Uzayan müzik kapandı'); setTimeout(ciz, 1200); return; }
+    if (id === 'yukari') { var ua = ANLAR.filter(function (x) { return x.ad === 'Yukarı çıkıyorum'; })[0]; anYap(ua); kayit('Yukarı çıkıyorum'); if (ua.sor && ua.sor.kosul()) setTimeout(function () { soruAc(ua.sor); }, 300); setTimeout(ciz, 1500); return; }
     if (id === 'calisma') { if (hat) window.HAWS.callService(hat, 'light', 'turn_on', {}, { entity_id: [LAMBADER] }); kayit('Çalışma odası ışığı açıldı'); setTimeout(ciz, 1500); return; }
     if (id === 'dis' || id === 'sonra') tamAc('dis', blok('mavi', 'dışarısı', disSoz(), 'orta') + blok('lacivert', 'birazdan', sonraSoz() || 'Önümüzdeki saatler böyle.', 'orta'), ['1fr 1fr', '1fr']);
     else if (id === 'siradaki' && gruplar(b).length) saatAc(gruplar(b)[0]);
@@ -933,7 +950,7 @@ h1{font-weight:600;letter-spacing:-.03em;line-height:1.04;text-wrap:balance}
       }
       H.subscribeEntities(conn, function (st) {
         var once = evDurum(KAPI); EV = st; var su = evDurum(KAPI);
-        if (once !== null && once !== su && su === 'on') kapiAn = Date.now();
+        if (once !== null && once !== su && su === 'on') { kapiAn = Date.now(); bahceSay(); }
         if (ilk) { ilk = false; evSor(); }
         ciz();
       });
