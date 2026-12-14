@@ -135,7 +135,7 @@ h1{font-weight:600;letter-spacing:-.03em;line-height:1.04;text-wrap:balance}
 <script>
 (function () {
   try { localStorage.setItem('mck-theme', 'dark'); } catch (e) {}
-  var SURUM = '0.29';  // her yayında değişir; ekran kendi sürümünü sunulan dosyayla karşılaştırır
+  var SURUM = '0.30';  // her yayında değişir; ekran kendi sürümünü sunulan dosyayla karşılaştırır
   var KAYNAK = 'https://evhali.cihatk.workers.dev';
   var $ = function (i) { return document.getElementById(i); };
   var GUN = 86400000, SA = 3600000;
@@ -255,6 +255,8 @@ h1{font-weight:600;letter-spacing:-.03em;line-height:1.04;text-wrap:balance}
     if (s) YIGIN.ust.kartlar.push({ id: 'sonra', et: 'birazdan', soz: s, renk: 'lacivert' });
     YIGIN.alt.kartlar = [];
     // Sabah erken kalkış: hava karanlıkken salon kuşa bırakılır; çalışma odasının ışığı tek dokunuşla buradan açılır.
+    // Yukarı çıkıyorum: akşam (17.00'den sonra ya da hava karanlıkken) alt kattayken ilk kart. Tek dokunuş Üst kat ânıdır.
+    if (bagli && aksamAlt()) YIGIN.alt.kartlar.push({ id: 'yukari', et: 'üst kat', soz: 'Yukarı çıkıyorum.', renk: 'mor' });
     if (bagli && sabahKaranlik() && evDurum(LAMBADER) === 'off') YIGIN.alt.kartlar.push({ id: 'calisma', et: 'çalışma odası', soz: 'Işığı aç.', renk: 'kagit' });
     unutulanlar().forEach(function (u) { YIGIN.alt.kartlar.push({ id: 'unut:' + u.id, et: 'üst kat', soz: u.soz, renk: 'kirmizi' }); });
     if (altBekliyor()) YIGIN.alt.kartlar.push({ id: 'bekle', et: 'ev', soz: 'Alt kat birazdan kararıyor.', renk: 'mor' });
@@ -274,7 +276,8 @@ h1{font-weight:600;letter-spacing:-.03em;line-height:1.04;text-wrap:balance}
     if (ad === 'alt') { var olay = y.kartlar.some(function (k) { return OLAY_KART.indexOf(k.id.split(':')[0]) >= 0 && (k.id !== 'siradaki' || /bugün|yarın/.test(k.soz)); }); $('ekran').classList.toggle('sakin', !olay); }
   }
   // Dikkat isteyen kartlar: bunlardan biri varken alt blok tam boyda durur. Sıradaki geliş ya da gidiş yalnızca bugün ya da yarınsa sayılır.
-  var OLAY_KART = ['calisma', 'unut', 'bekle', 'siradaki'];
+  var OLAY_KART = ['yukari', 'calisma', 'unut', 'bekle', 'siradaki'];
+  function aksamAlt() { var h = new Date().getHours(); return (h >= 17 || h < 2 || karanlik() && h >= 12) && !altBekliyor() && evDurum(AVIZE) !== 'on'; }
   function kaydir(ad, yon) {
     var y = YIGIN[ad]; if (y.kartlar.length < 2) return; y.i = (y.i + yon + y.kartlar.length) % y.kartlar.length; yiginCiz(ad);
     clearTimeout(donus[ad]); donus[ad] = setTimeout(function () { y.i = 0; yiginCiz(ad); }, 120000);
@@ -854,6 +857,7 @@ h1{font-weight:600;letter-spacing:-.03em;line-height:1.04;text-wrap:balance}
   }
   function kartAc(id) {
     var b = gunNo(Date.now()); kayit('Kart açıldı: ' + id);
+    if (id === 'yukari') { var ua = ANLAR.filter(function (x) { return x.ad === 'Üst kat'; })[0]; anYap(ua); kayit('Yukarı çıkıyorum'); if (ua.sor && ua.sor.kosul()) setTimeout(function () { soruAc(ua.sor); }, 300); setTimeout(ciz, 1500); return; }
     if (id === 'calisma') { if (hat) window.HAWS.callService(hat, 'light', 'turn_on', {}, { entity_id: [LAMBADER] }); kayit('Çalışma odası ışığı açıldı'); setTimeout(ciz, 1500); return; }
     if (id === 'dis' || id === 'sonra') tamAc('dis', blok('mavi', 'dışarısı', disSoz(), 'orta') + blok('lacivert', 'birazdan', sonraSoz() || 'Önümüzdeki saatler böyle.', 'orta'), ['1fr 1fr', '1fr']);
     else if (id === 'siradaki' && gruplar(b).length) saatAc(gruplar(b)[0]);
