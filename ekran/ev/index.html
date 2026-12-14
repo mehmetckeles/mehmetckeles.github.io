@@ -37,6 +37,16 @@ h1{font-weight:600;letter-spacing:-.03em;line-height:1.04;text-wrap:balance}
 .nokta i.on{opacity:.85}
 #halka{position:absolute;top:2vh;left:50%;height:78vh;aspect-ratio:1/1;transform:translateX(-50%)}
 #halka svg{display:block;width:100%;height:100%}#halka text{font-family:var(--mono);fill:var(--muted)}
+/* Benim saatim: Haftalık Ritim'in seansları; sol bölmede Evin saati'nin yanında ikinci yüz */
+#benim{position:absolute;inset:0;opacity:0;pointer-events:none;transition:opacity .5s}
+#sol.benim #benim{opacity:1}#sol.benim #halka,#sol.benim #tarih{opacity:0}
+#halka,#tarih{transition:opacity .5s}
+#benim svg{position:absolute;top:2vh;left:50%;height:78vh;aspect-ratio:1/1;transform:translateX(-50%)}
+#benim .ic{position:absolute;top:2vh;left:50%;height:78vh;aspect-ratio:1/1;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 17%}
+#benim .ic b{font-size:11vh;font-weight:600;letter-spacing:-.04em;line-height:1}
+#benim .ic span{margin-top:1.6vh;font-size:3.3vh;font-weight:500;line-height:1.15;color:var(--ink)}
+#benim .alt{position:absolute;left:5.2vh;right:5.2vh;bottom:4.4vh;font-size:3vh;font-weight:500;color:var(--ink-2);text-align:center;line-height:1.25;text-wrap:balance}
+#sol .nokta{color:var(--ink)}
 #tarih{position:absolute;left:5.2vh;right:5.2vh;bottom:4.4vh;font-size:4.4vh;font-weight:500;color:var(--ink-2);text-align:center}
 .mor{background:#8684C8;color:#14132B}.kirmizi{background:#C4553F;color:#FFF3EE}.mavi{background:#24384A;color:#E6EEF5}.lacivert{background:#1B2A3A;color:#DCE7F2}.sari{background:#F3FF53;color:#151515}.turuncu{background:#D9925F;color:#2A1608}.kagit{background:#EDEDE6;color:#151515}.yesil{background:#2F5D50;color:#E9F3EC}.koyu{background:#1C1C1A;color:#CFCFC7}
 /* Tam ekran katmanı: bir kart ya da bir geçiş ânı ekranı alır */
@@ -93,7 +103,7 @@ h1{font-weight:600;letter-spacing:-.03em;line-height:1.04;text-wrap:balance}
 </head>
 <body>
 <main id="ekran">
-  <section class="b" id="sol"><div id="halka"></div><div id="tarih"></div></section>
+  <section class="b" id="sol"><div id="halka"></div><div id="tarih"></div><div id="benim"></div><span class="nokta"><i class="on"></i><i></i></span></section>
   <section class="b yigin" id="ust"></section>
   <section class="b yigin" id="alt"></section>
 </main>
@@ -102,7 +112,7 @@ h1{font-weight:600;letter-spacing:-.03em;line-height:1.04;text-wrap:balance}
 <script>
 (function () {
   try { localStorage.setItem('mck-theme', 'dark'); } catch (e) {}
-  var SURUM = '0.23';  // her yayında değişir; ekran kendi sürümünü sunulan dosyayla karşılaştırır
+  var SURUM = '0.24';  // her yayında değişir; ekran kendi sürümünü sunulan dosyayla karşılaştırır
   var KAYNAK = 'https://evhali.cihatk.workers.dev';
   var $ = function (i) { return document.getElementById(i); };
   var GUN = 86400000, SA = 3600000;
@@ -258,7 +268,50 @@ h1{font-weight:600;letter-spacing:-.03em;line-height:1.04;text-wrap:balance}
   ['ust', 'alt'].forEach(function (ad) {
     dokunus($(ad), function () { var k = YIGIN[ad].kartlar[YIGIN[ad].i]; if (k) kartAc(k.id); }, function (yon) { kaydir(ad, yon); });
   });
-  dokunus($('sol'), function () { kartAc('cikis'); });
+  // Sol bölme de bir yığın: Evin saati ve Benim saatim. Yana kaydırınca değişir, iki dakika sonra Evin saati'ne döner.
+  var solYuz = 0, solDonus = null;
+  function solCiz() { $('sol').classList.toggle('benim', solYuz === 1); var n = $('sol').querySelectorAll('.nokta i'); n[0].className = solYuz ? '' : 'on'; n[1].className = solYuz ? 'on' : ''; if (solYuz) benimCiz(); }
+  dokunus($('sol'), function () { kartAc('cikis'); }, function () {
+    solYuz = 1 - solYuz; solCiz(); if (solYuz) kayit('Kart açıldı: benim saatim');
+    clearTimeout(solDonus); solDonus = setTimeout(function () { solYuz = 0; solCiz(); }, 120000);
+  });
+  // Haftalık Ritim'in seansları (ayar/ritim, 21 Kasım 2026 sürümü). Seansların saati ve adı sabittir; değişirse buradan güncellenir.
+  var RITIM = [
+    ['06:00', '08:00', 'Uyanma, kendine gelme', 'dinlenme', 'ev uyanır'],
+    ['08:00', '10:00', 'Serbest sabah', 'dinlenme', 'serbest sabah başlar'],
+    ['10:00', '12:00', 'Kahvaltı ve masa başı', 'calisma', 'kahvaltı ve masa başı zamanı gelir'],
+    ['12:00', '14:00', 'Mola: çay, müzik açık', 'mola', 'müzik açılır, çay demlenir'],
+    ['14:00', '15:30', 'Sessiz çalışma', 'calisma', 'müzik susar; kuş öğle uykusuna yatar, camlar açılır'],
+    ['15:30', '17:00', 'Köpeklerin saati', 'kopek', 'camlar kapanır, kuş uyanır; köpeklerin saati başlar'],
+    ['17:00', '17:30', 'Akşam yemeği', 'mola', 'akşam yemeği saati gelir'],
+    ['17:30', '18:30', 'Oyun zamanı', 'oyun', 'oyun zamanı başlar'],
+    ['18:30', '21:30', 'Üst kat: karanlık ve film', 'dinlenme', 'alt kat kararır, kuş uykuya geçer; üst katta film başlar'],
+    ['21:30', '06:00', 'Yatış', 'gece', 'ev uykuya geçer']
+  ].map(function (x) { function d(t) { var p = t.split(':'); return +p[0] * 60 + +p[1]; } return { b: d(x[0]), s: d(x[1]), bs: x[0].replace(':', '.'), ad: x[2], tur: x[3], gecis: x[4] }; });
+  var RITIM_RENK = { calisma: '#F3FF53', mola: '#8684C8', kopek: '#D9925F', oyun: '#5B8DB8', dinlenme: '#2F5D50', gece: '#2A2F3A' };
+  var benimIz = '';
+  function benimCiz() {
+    var n = new Date(), dk = n.getHours() * 60 + n.getMinutes(), iz = dk + '';
+    if (iz === benimIz && $('benim').innerHTML) return; benimIz = iz;
+    function ici(x) { return x.b < x.s ? dk >= x.b && dk < x.s : dk >= x.b || dk < x.s; }
+    var i = 0; RITIM.forEach(function (x, k) { if (ici(x)) i = k; });
+    var su = RITIM[i], sonraki = RITIM[(i + 1) % RITIM.length], uz = ((su.s - su.b) + 1440) % 1440, gec = ((dk - su.b) + 1440) % 1440;
+    var C = 50, R = 41, W = 7;
+    function nk(m, rr) { var a = m / 1440 * 2 * Math.PI - Math.PI / 2; return [C + rr * Math.cos(a), C + rr * Math.sin(a)]; }
+    function yay(b, e, rr) { var l = ((e - b) + 1440) % 1440, p = nk(b, rr), q = nk(b + l, rr); return 'M' + p[0].toFixed(2) + ' ' + p[1].toFixed(2) + ' A' + rr + ' ' + rr + ' 0 ' + (l > 720 ? 1 : 0) + ' 1 ' + q[0].toFixed(2) + ' ' + q[1].toFixed(2); }
+    var h = '<svg viewBox="0 0 100 100">';
+    RITIM.forEach(function (x, k) {
+      var on = k === i, renk = RITIM_RENK[x.tur];
+      h += '<path d="' + yay(x.b + 2, x.s - 2, R) + '" stroke="' + renk + '" stroke-width="' + W + '" fill="none" opacity="' + (on ? .32 : .55) + '"/>';
+      if (on) h += '<path d="' + yay(x.b + 2, x.b + 2 + Math.max(4, Math.min(gec, uz - 4)), R) + '" stroke="' + renk + '" stroke-width="' + W + '" fill="none"/>';
+    });
+    [0, 6, 12, 18].forEach(function (s) { var p = nk(s * 60, 30.5); h += '<text x="' + p[0].toFixed(1) + '" y="' + (p[1] + 1.2).toFixed(1) + '" font-size="3.4" text-anchor="middle" fill="#97978E" font-family="IBM Plex Mono, monospace">' + ('0' + s).slice(-2) + '</text>'; });
+    var p = nk(dk, R); h += '<circle cx="' + p[0].toFixed(2) + '" cy="' + p[1].toFixed(2) + '" r="1.6" fill="#EDEDE6"/></svg>';
+    var saat = ('0' + n.getHours()).slice(-2) + '.' + ('0' + n.getMinutes()).slice(-2);
+    h += '<div class="ic"><b>' + saat + '</b><span>' + su.ad + '</span></div>';
+    h += '<div class="alt">' + bas(saatEk(sonraki.b) + ' ' + sonraki.gecis) + '.</div>';
+    $('benim').innerHTML = h;
+  }
 
   /* ---------- tam ekran ---------- */
   var kapat = null, tamNe = null, tamAn = 0;
@@ -741,7 +794,7 @@ h1{font-weight:600;letter-spacing:-.03em;line-height:1.04;text-wrap:balance}
     if (svg && svg.outerHTML !== sonSvg) { sonSvg = svg.outerHTML; $('halka').innerHTML = sonSvg; }
     var n = new Date(); $('tarih').textContent = n.getDate() + ' ' + AY[n.getMonth()] + ', ' + bas(GUNAD[n.getDay()]);
     yoklukIzle(); disariIsle(); kuyrukIsle(false); gece();
-    kartlar(); yiginCiz('ust'); yiginCiz('alt');
+    kartlar(); yiginCiz('ust'); yiginCiz('alt'); if (solYuz) benimCiz();
     listeGozle();
     if (tamNe === 'muzik') { var iz = [spoCaliyor(), EV[SPO] && EV[SPO].attributes.media_playlist, listeler.length].join('|'); if (iz !== muzikIz) { muzikIz = iz; muzikCiz(); } else if ($('cubuk') && !document.querySelector('#cubuk:active')) $('cubuk').querySelector('.dolu').style.height = sesOran() + '%'; }
     if (tamNe === 'isik' && $('cubuk') && !document.querySelector('#cubuk:active')) $('cubuk').querySelector('.dolu').style.height = parlaklik() + '%';
