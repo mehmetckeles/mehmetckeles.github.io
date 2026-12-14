@@ -128,7 +128,7 @@ h1{font-weight:600;letter-spacing:-.03em;line-height:1.04;text-wrap:balance}
 <script>
 (function () {
   try { localStorage.setItem('mck-theme', 'dark'); } catch (e) {}
-  var SURUM = '0.26';  // her yayında değişir; ekran kendi sürümünü sunulan dosyayla karşılaştırır
+  var SURUM = '0.27';  // her yayında değişir; ekran kendi sürümünü sunulan dosyayla karşılaştırır
   var KAYNAK = 'https://evhali.cihatk.workers.dev';
   var $ = function (i) { return document.getElementById(i); };
   var GUN = 86400000, SA = 3600000;
@@ -334,14 +334,14 @@ h1{font-weight:600;letter-spacing:-.03em;line-height:1.04;text-wrap:balance}
     h += '<section class="b" id="tamam" style="grid-column:2/5"><h1>Tamam</h1></section>';
     $('tam').innerHTML = h;
   }
-  function ictimaPuan(p) { var g = ictimaOku(), id = benimSu.id; g.seans[id] = g.seans[id] || {}; g.seans[id].puan = p; ictimaYaz(g); kayit('İçtima: ' + benimSu.ad + ' · nasıl gidiyor ' + p); }
+  function ictimaPuan(p) { var g = ictimaOku(), id = benimSu.id; g.seans[id] = g.seans[id] || {}; g.seans[id].puan = p; g.seans[id].z = new Date().toISOString(); ictimaYaz(g); kayit('İçtima: ' + benimSu.ad + ' · nasıl gidiyor ' + p); }
   function ictimaDokun(e) {
     if (e.target.closest('#cubuk')) return;
     if (e.target.closest('#tamam')) { tamKapat(); ciz(); return; }
     var g = ictimaOku(), ib = e.target.closest('[data-is]'), sb = e.target.closest('[data-say]');
     if (ib) {
       var id = benimSu.id, x = ib.getAttribute('data-is'); g.seans[id] = g.seans[id] || {}; var l = g.seans[id].is || [], i = l.indexOf(x);
-      if (i >= 0) l.splice(i, 1); else l.push(x); g.seans[id].is = l; ictimaYaz(g);
+      if (i >= 0) l.splice(i, 1); else l.push(x); g.seans[id].is = l; g.seans[id].z = new Date().toISOString(); ictimaYaz(g);
       kayit('İçtima: ' + benimSu.ad + ' · ' + (l.length ? l.map(function (q) { return ISLER.filter(function (w) { return w.id === q; })[0].ad; }).join(', ') : 'boş'));
       ictimaCiz(); tamUzat(); return;
     }
