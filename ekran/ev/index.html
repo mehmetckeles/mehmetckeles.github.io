@@ -128,7 +128,7 @@ h1{font-weight:600;letter-spacing:-.03em;line-height:1.04;text-wrap:balance}
 <script>
 (function () {
   try { localStorage.setItem('mck-theme', 'dark'); } catch (e) {}
-  var SURUM = '0.25';  // her yayında değişir; ekran kendi sürümünü sunulan dosyayla karşılaştırır
+  var SURUM = '0.26';  // her yayında değişir; ekran kendi sürümünü sunulan dosyayla karşılaştırır
   var KAYNAK = 'https://evhali.cihatk.workers.dev';
   var $ = function (i) { return document.getElementById(i); };
   var GUN = 86400000, SA = 3600000;
@@ -314,7 +314,12 @@ h1{font-weight:600;letter-spacing:-.03em;line-height:1.04;text-wrap:balance}
   var SAYACLAR = [{ id: 'bahce', ad: 'Bahçe partisi', kisa: 'Bahçe', renk: 'kagit' }, { id: 'bira', ad: 'Bira', kisa: 'Bira', renk: 'lacivert' }];
   function bugunAnahtar() { var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
   function ictimaOku() { var g; try { g = JSON.parse(localStorage.getItem('evEkraniIctima') || 'null'); } catch (e) {} if (!g || g.tarih !== bugunAnahtar()) g = { tarih: bugunAnahtar(), sayac: {}, seans: {} }; return g; }
-  function ictimaYaz(g) { try { localStorage.setItem('evEkraniIctima', JSON.stringify(g)); } catch (e) {} benimIz = ''; }
+  // Her değişiklikten birkaç saniye sonra günün tamamı ev üzerinden Ev Hâli aracına bırakılır; Haftalık Ritim'in gece işi oradan okur.
+  var ictimaZ = null;
+  function ictimaYaz(g) {
+    try { localStorage.setItem('evEkraniIctima', JSON.stringify(g)); } catch (e) {} benimIz = '';
+    clearTimeout(ictimaZ); ictimaZ = setTimeout(function () { if (!hat) return; try { var p = window.HAWS.callService(hat, 'rest_command', 'evhali_ictima', { tarih: g.tarih, veri: g }); if (p && p.catch) p.catch(function () {}); } catch (e) {} }, 4000);
+  }
   var sayYeni = null, sayYeniZ = null;
   function ictimaAc() { if (!benimSu) benimCiz(); tamAc('ictima', '', ['1.3fr 1fr 1fr 1fr', '1fr 1fr .42fr'], 30000); $('tam').className = 'acik ictima'; ictimaCiz(); kayit('Kart açıldı: içtima'); }
   function ictimaCiz() {
