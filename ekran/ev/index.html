@@ -135,14 +135,14 @@ h1{font-weight:600;letter-spacing:-.03em;line-height:1.04;text-wrap:balance}
 <script>
 (function () {
   try { localStorage.setItem('mck-theme', 'dark'); } catch (e) {}
-  var SURUM = '0.31';  // her yayında değişir; ekran kendi sürümünü sunulan dosyayla karşılaştırır
+  var SURUM = '0.32';  // her yayında değişir; ekran kendi sürümünü sunulan dosyayla karşılaştırır
   var KAYNAK = 'https://evhali.cihatk.workers.dev';
   var $ = function (i) { return document.getElementById(i); };
   var GUN = 86400000, SA = 3600000;
   var cer = document.createElement('iframe'); cer.id = 'kaynak'; cer.src = '/local/ekran/evhali.html?s=' + Date.now(); cer.setAttribute('aria-hidden', 'true'); document.body.appendChild(cer);
   var disIsi = null, sonSvg = '', EV = {}, bagli = false, hat = null, kapiAn = 0, kapiGosterilen = 0;
   var tahmin = [], misafir = [];
-  var KAPI = 'binary_sensor.bahce_kapisi';
+  var KAPI = 'binary_sensor.bahce_kapisi', PENCERE = 'binary_sensor.contact_sensor';  // salon penceresi
   var SALON = 'light.oturma_odasi_oturma_odasi', LAMBADER = 'light.calisma_odasi_lambader', AVIZE = 'light.cihat_avize_lambasi';
   var KLIMA_YATAK = 'climate.aile_odasi_uyku_odasi', KLIMA_UST = 'climate.oturma_odasi_cihat_in_salonu';
 
@@ -260,7 +260,9 @@ h1{font-weight:600;letter-spacing:-.03em;line-height:1.04;text-wrap:balance}
     // Günün anları (Haftalık Ritim): öğle müziği, saat iki, uzayan müzik. Her biri o saatte ilk kart, tek dokunuş.
     var dkN = new Date().getHours() * 60 + new Date().getMinutes(), icG = ictimaOku(), spoVar = bagli && !!EV[SPO];
     if (spoVar && dkN >= 720 && dkN < 810 && !spoCaliyor() && !icG.anlar.muzik) YIGIN.alt.kartlar.push({ id: 'muzikzamani', et: 'öğle', soz: 'Müzik zamanı.', renk: 'mor' });
-    if (bagli && dkN >= 840 && dkN < 900 && !(icG.rutin && icG.rutin.r_iki)) YIGIN.alt.kartlar.push({ id: 'saatiki', et: 'öğleden sonra', soz: 'Saat iki.', renk: 'kagit' });
+    // Salon penceresinin sensörü: saat iki civarında pencere açıksa ve müzik susmuşsa bu kontrol noktası kendiliğinden işlenir, kart çıkmaz.
+    if (bagli && dkN >= 810 && dkN < 960 && !icG.rutin.r_iki && evDurum(PENCERE) === 'on' && !spoCaliyor()) { icG.rutin.r_iki = true; ictimaYaz(icG); kayit('Saat iki: pencere açıldı, müzik kapalı'); }
+    if (bagli && dkN >= 840 && dkN < 900 && !(icG.rutin && icG.rutin.r_iki)) YIGIN.alt.kartlar.push({ id: 'saatiki', et: 'öğleden sonra', soz: evDurum(PENCERE) === 'on' ? 'Saat iki. Müzik açık.' : 'Saat iki.', renk: 'kagit' });
     if (spoVar && dkN >= 900 && dkN < 1020 && spoCaliyor() && !icG.anlar.muziksonra) YIGIN.alt.kartlar.push({ id: 'muziksonra', et: 'müzik', soz: 'Müzik hâlâ açık.', renk: 'mor' });
     if (bagli && sabahKaranlik() && evDurum(LAMBADER) === 'off') YIGIN.alt.kartlar.push({ id: 'calisma', et: 'çalışma odası', soz: 'Işığı aç.', renk: 'kagit' });
     unutulanlar().forEach(function (u) { YIGIN.alt.kartlar.push({ id: 'unut:' + u.id, et: 'üst kat', soz: u.soz, renk: 'kirmizi' }); });
