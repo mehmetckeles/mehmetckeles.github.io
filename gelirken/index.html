@@ -247,6 +247,7 @@
   var k=(o.k||'').trim().slice(0,30), a=o.g, b=tarih.test(o.c)&&o.c>=a?o.c:a, n=Math.min(10,Math.max(1,parseInt(o.n,10)||1)), kime=(o.a||'').trim().slice(0,40);
   var $=function(i){return document.getElementById(i)};
   var ad=k?buyuk(k):'', cok=n>1, kopekAd=ad||(cok?'Köpekleriniz':'Köpeğiniz'), konak=a!==b, z=zaman(a), bitti=bugun()>b;
+  var coklu=/\s(ve|ile)\s/.test(ad);
   var onu=ad?i_(ad):(cok?'Köpeklerinizi':'Köpeğinizi'), onun=ad?in_(ad):(cok?'Köpeklerinizin':'Köpeğinizin');
   if(kime){ $('bz-selam').textContent='Merhaba '+buyuk(kime)+','; $('bz-selam').hidden=false; }
   var h=$('bz-baslik'), bb=document.createElement('b');
@@ -264,7 +265,7 @@
   else $('bz-g2').textContent=uzun(b);
   /* yanınızda getirin: konaklama sayfasındaki "Yanınızda getirmeniz gerekenler" ile aynı */
   var L=konak
-    ? (cok?[onun+' aşı karneleri','Alıştıkları mama ve günlük porsiyonları','Varsa ilaçları ve nasıl verileceği','İsterseniz evden, onların kokusunu taşıyan bir eşya ya da oyuncak']
+    ? (cok?[(ad&&!coklu?'Aşı karneleri':onun+' aşı karneleri'),'Alıştıkları mama ve günlük porsiyonları','Varsa ilaçları ve nasıl verileceği','İsterseniz evden, onların kokusunu taşıyan bir eşya ya da oyuncak']
           :[onun+' aşı karnesi','Alıştığı mama ve günlük porsiyonu','Varsa ilaçları ve nasıl verileceği','İsterseniz evden, onun kokusunu taşıyan bir eşya ya da oyuncak'])
     : [cok?'Gün içinde bir öğün yiyorlarsa mamaları':'Gün içinde bir öğün yiyorsa maması','Varsa ilaçları ve nasıl verileceği'];
   L.forEach(function(t){ var li=document.createElement('li'); li.textContent=t; $('bz-liste').appendChild(li); });
@@ -303,14 +304,19 @@
     if(navigator.share) $('hz-paylas').hidden=false;
     $('hz-g').addEventListener('change',function(){ if(!$('hz-c').value||$('hz-c').value<$('hz-g').value) $('hz-c').value=$('hz-g').value; });
     $('hz-mesaj').addEventListener('input',function(){elle=true});
+    /* hitap: yalnız ilk ad geldiyse sık adlardan Hanım/Bey tahmini (talep bildirimi betiğindeki listeler) */
+    var KADIN='ayşe fatma emine hatice zeynep elif merve büşra esra özge özlem gamze gizem derya ebru ece eda ela elçin esin ezgi gül gülay gülşen hande hülya ipek irem kübra leyla melek melike meltem merve nazlı neslihan nihan nil nilay nilüfer nur nuray nurcan pelin pınar rabia seda selin selma serap sevgi sevil sevim sibel sinem şeyma şule tuba tuğba tülay yasemin yeşim zehra zerrin aslı aysun aylin aynur bahar banu başak berna betül beyza burcu canan cansu ceren cemre damla defne dilek dilara didem duygu dilan ecem elvan emel esma feride figen filiz funda gonca gökçe hilal ilknur ilayda işıl kader lale mine mehtap müge naz nazan nermin nesrin oya özden reyhan rukiye sema semra serpil sevda songül şebnem şirin tuğçe türkan yağmur yıldız zuhal açelya aleyna arzu asena aybike aysel azra bengü berrak buse cennet çiğdem ece elanur fadime feyza gülsüm hacer hale havva jale kevser lerzan mediha nalan necla nergis nevin perihan saadet sanem selda serra simge sude şenay tijen ümran yeliz zübeyde melis melisa beril bilge ayten aynur ayşegül ebrar ilknur gülsen'.split(' '), ERKEK='ahmet mehmet mustafa ali hüseyin hasan ibrahim ismail osman yusuf murat ömer ramazan halil süleyman abdullah mahmut recep salih fatih kadir emre burak serkan kemal cem can onur tolga volkan erkan erdem ercan erhan ozan oğuz orhan okan hakan kaan kerem koray kubilay levent metin mert mesut necati nihat nuri orçun serdar sinan tuncay tarık tamer taner tayfun uğur ufuk yavuz yasin yiğit yunus zafer bülent cengiz cihan cihat çağlar çağatay doğan engin enes eren ertuğrul faruk ferhat furkan gökhan güven harun ilker ilhan kenan kürşat batuhan baran barış berk berkay bora caner emir emirhan erol ersin göktuğ görkem hamza hikmet ilyas kamil kazım koray mehmetcan muhammed musa nazım oktay özgür rıza sami sedat selim semih sercan şahin şükrü tahsin turgut tuncer turan utku vedat veli yalçın yılmaz zeki adem alper arda atakan aydın bekir burhan cüneyt dursun egemen eyüp ferdi gürkan hilmi ihsan irfan kutay mithat nedim necip nevzat oğuzhan önder rüştü sadık sait sefa selçuk sertaç tufan ümit taylan yasir yener'.split(' ');
+    function hitap(a){ a=(a||'').trim(); if(!a||/\s/.test(a)) return a; var k=a.toLocaleLowerCase('tr-TR'); return KADIN.indexOf(k)>-1?buyuk(a)+' Hanım':ERKEK.indexOf(k)>-1?buyuk(a)+' Bey':buyuk(a); }
+    function doldur(x){ $('hz-kopek').value=x.k?buyuk(x.k):''; $('hz-kime').value=hitap(x.a); $('hz-g').value=x.g; $('hz-c').value=tarih.test(x.c)&&x.c>=x.g?x.c:x.g; $('hz-n').value=parseInt(x.n,10)||1; elle=false; }
     /* misafirlik ya da hatırlatma bağlantısı yapıştırılınca alanlar dolar */
     $('hz-yap').addEventListener('input',function(){
       var v=this.value.trim(), i=v.indexOf('#'), x=i>=0?ac(v.slice(i+1)):null;
       if(!x){ this.setCustomValidity(v?'Bu bağlantı okunamadı':''); return; }
-      this.setCustomValidity('');
-      $('hz-kopek').value=x.k||''; $('hz-kime').value=x.a||''; $('hz-g').value=x.g; $('hz-c').value=tarih.test(x.c)?x.c:x.g; $('hz-n').value=parseInt(x.n,10)||1;
-      elle=false; goster();
+      this.setCustomValidity(''); doldur(x); goster();
     });
+    /* Çalışma Merkezi'ndeki "Hatırlat" düğmesi buraya ?hazirla#KOD ile gelir: konaklama seçilmiş olarak açılır */
+    var gelen=location.hash.length>1?ac(location.hash.slice(1)):null;
+    if(gelen){ doldur(gelen); $('hz-yap').closest('.field').hidden=true; }
     function link(){
       var g=$('hz-g').value, c=$('hz-c').value||g; if(!tarih.test(g)) return null;
       var n=parseInt($('hz-n').value,10);
@@ -320,7 +326,7 @@
       var kime=$('hz-kime').value.trim(), k=$('hz-kopek').value.trim(), g=$('hz-g').value, c=$('hz-c').value||g;
       var sel=kime?'Merhaba '+buyuk(kime)+',':'Merhaba,';
       if(!tarih.test(g)) return sel;
-      var ad=k?buyuk(k):'', cok=(parseInt($('hz-n').value,10)||1)>1, z=zaman(g), ne=c>g?(cok?'konaklamalarına':'konaklamasına'):(cok?'gündüz misafirliklerine':'gündüz misafirliğine'), cumle;
+      var ad=k?buyuk(k):'', cok=(parseInt($('hz-n').value,10)||1)>1, z=zaman(g), coklu=!ad||/\s(ve|ile)\s/.test(ad), ne=c>g?(cok&&coklu?'konaklamalarına':'konaklamasına'):(cok&&coklu?'gündüz misafirliklerine':'gündüz misafirliğine'), cumle;
       if(z.d>=2) cumle=(ad?in_(ad):kucukBas(cok?'Köpeklerinizin':'Köpeğinizin'))+' '+ne+' '+z.d+' gün kaldı.';
       else if(z.d>=0) cumle=(ad?i_(ad):kucukBas(cok?'Köpeklerinizi':'Köpeğinizi'))+' '+z.ne+' bekliyoruz.';
       else cumle='';
