@@ -591,7 +591,7 @@ function gelisSaati(p) {
   var cevap = function (o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); };
   // saati belli olmayan aile gün dilimi seçer: sabah, öğle, öğleden sonra, akşam
   var DILIM = { sabah: 'sabah', ogle: 'öğle', oglesonra: 'öğleden sonra', aksam: 'akşam' };
-  var dilim = p.dilim ? DILIM[String(p.dilim)] : null;
+  var dilim = p.dilim && Object.prototype.hasOwnProperty.call(DILIM, String(p.dilim)) ? DILIM[String(p.dilim)] : null;
   var saat = dilim ? null : String(p.saat || '').match(/^(\d{1,2})[:.](\d{2})$/);
   if (p.dilim && !dilim) return cevap({ ok: false, neden: 'saat' });
   if (!dilim && (!saat || +saat[1] > 23 || +saat[2] > 59)) return cevap({ ok: false, neden: 'saat' });
