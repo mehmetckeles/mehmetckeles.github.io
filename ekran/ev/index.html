@@ -135,7 +135,7 @@ h1{font-weight:600;letter-spacing:-.03em;line-height:1.04;text-wrap:balance}
 <script>
 (function () {
   try { localStorage.setItem('mck-theme', 'dark'); } catch (e) {}
-  var SURUM = '0.33';  // her yayında değişir; ekran kendi sürümünü sunulan dosyayla karşılaştırır
+  var SURUM = '0.34';  // her yayında değişir; ekran kendi sürümünü sunulan dosyayla karşılaştırır
   var KAYNAK = 'https://evhali.cihatk.workers.dev';
   var $ = function (i) { return document.getElementById(i); };
   var GUN = 86400000, SA = 3600000;
@@ -452,8 +452,9 @@ h1{font-weight:600;letter-spacing:-.03em;line-height:1.04;text-wrap:balance}
       degisti = true; if (q.alt) yukariYaz(simdi);
       // İnsan gider, hayat kalabilir: alt katta köpek görülüyorsa salon kapanmaz, kısık bir dinlenme ışığına geçer; dört saat sonra söner.
       if (q.alt && q.din && !hemenAlt && altKopek()) {
-        yap(['light', 'turn_on', { brightness_pct: 6, color_temp_kelvin: 2200 }, [SALON]]); yap(['light', 'turn_off', {}, [LAMBADER]]);
-        kalan.push({ z: simdi + 4 * 3600000, t: q.t, is: ['light', 'turn_off', {}, [SALON]] }); kayit('Köpekler alt katta: dinlenme ışığı');
+        // 15 Aralık (Mehmet, "A"): kısık ışık kuşun olduğu salonda değil holde yanar; salon tamamen kararır.
+        yap(['light', 'turn_off', {}, salonHolsuz().concat([LAMBADER])]); yap(['light', 'turn_on', { brightness_pct: 6, color_temp_kelvin: 2200 }, [HOL]]);
+        kalan.push({ z: simdi + 4 * 3600000, t: q.t, is: ['light', 'turn_off', {}, [HOL]] }); kayit('Köpekler alt katta: dinlenme ışığı (hol)');
       } else yap(q.is);
     });
     if (degisti) kuyrukYaz(kalan);
@@ -472,7 +473,9 @@ h1{font-weight:600;letter-spacing:-.03em;line-height:1.04;text-wrap:balance}
   function yukariYaz(z) { try { if (z) localStorage.setItem('evEkraniYukari', z); else { localStorage.removeItem('evEkraniYukari'); localStorage.removeItem('evEkraniInis'); } } catch (e) {} }
   function karanlik() { var g = EV['sun.sun'], h = new Date().getHours(); return g ? g.state === 'below_horizon' : (h >= 17 || h < 7); }
   function sabahKaranlik() { var h = new Date().getHours(); return karanlik() && h >= 4 && h < 10; }
-  function dinlenmede() { return kuyruk().some(function (q) { return !q.alt && q.is[1] === 'turn_off' && q.is[3][0] === SALON; }); }
+  function dinlenmede() { return kuyruk().some(function (q) { return !q.alt && q.is[1] === 'turn_off' && (q.is[3][0] === HOL || q.is[3][0] === SALON); }); }
+  // Salonun lambaları, hol lambası hariç (hol lambası Hue'da salonla aynı odada duruyor).
+  function salonHolsuz() { var u = (EV[SALON] && EV[SALON].attributes.entity_id) || []; u = u.filter(function (id) { return id !== HOL; }); return u.length ? u : [SALON]; }
   function gece() {
     var y = yukari(), h = new Date().getHours(), inis = false; try { inis = !!localStorage.getItem('evEkraniInis'); } catch (e) {}
     if (y && h >= 7 && h < 16 && !inis) { yukariYaz(0); y = 0; }
@@ -544,7 +547,7 @@ h1{font-weight:600;letter-spacing:-.03em;line-height:1.04;text-wrap:balance}
     cikisKapanan = {}; yokSoz = ''; tamAc('cikis', '', ['6.9fr repeat(12, 1fr)', '1fr 1fr .36fr'], 30000); $('tam').className = 'acik cikis'; cikisCiz();
     var y = yokluk(); if (y) sesSoz({ t: y.t, z: y.z }).then(function (soz) { yokSoz = soz; if (tamNe === 'cikis') cikisCiz(); });
   }
-  function dinlenmeYak() { window.HAWS.callService(hat, 'light', 'turn_on', { brightness_pct: 8, color_temp_kelvin: 2200 }, { entity_id: [SALON] }); }
+  function dinlenmeYak() { window.HAWS.callService(hat, 'light', 'turn_off', {}, { entity_id: salonHolsuz() }); window.HAWS.callService(hat, 'light', 'turn_on', { brightness_pct: 8, color_temp_kelvin: 2200 }, { entity_id: [HOL] }); }
   function cikisYap() {
     if (!hat) return ''; var kopek = evdekiler(gunNo(Date.now())).length > 0, kar = karanlik();
     // Çıkarken alt katta yanık olan ışıklar not edilir; dönüşte aynı hâlleriyle yeniden yanarlar.
