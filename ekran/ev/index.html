@@ -135,7 +135,7 @@ h1{font-weight:600;letter-spacing:-.03em;line-height:1.04;text-wrap:balance}
 <script>
 (function () {
   try { localStorage.setItem('mck-theme', 'dark'); } catch (e) {}
-  var SURUM = '0.32';  // her yayında değişir; ekran kendi sürümünü sunulan dosyayla karşılaştırır
+  var SURUM = '0.33';  // her yayında değişir; ekran kendi sürümünü sunulan dosyayla karşılaştırır
   var KAYNAK = 'https://evhali.cihatk.workers.dev';
   var $ = function (i) { return document.getElementById(i); };
   var GUN = 86400000, SA = 3600000;
@@ -547,9 +547,12 @@ h1{font-weight:600;letter-spacing:-.03em;line-height:1.04;text-wrap:balance}
   function dinlenmeYak() { window.HAWS.callService(hat, 'light', 'turn_on', { brightness_pct: 8, color_temp_kelvin: 2200 }, { entity_id: [SALON] }); }
   function cikisYap() {
     if (!hat) return ''; var kopek = evdekiler(gunNo(Date.now())).length > 0, kar = karanlik();
+    // Çıkarken alt katta yanık olan ışıklar not edilir; dönüşte aynı hâlleriyle yeniden yanarlar.
+    var uyeler = (EV[SALON] && EV[SALON].attributes.entity_id) || [], yanik = [LAMBADER].concat(uyeler).filter(function (id) { return evDurum(id) === 'on'; })
+      .map(function (id) { var a = EV[id].attributes || {}; return [id, a.brightness || null, a.color_temp_kelvin || null]; });
     window.HAWS.callService(hat, 'light', 'turn_off', {}, { entity_id: [LAMBADER, AVIZE] });
     if (kopek && kar) dinlenmeYak(); else window.HAWS.callService(hat, 'light', 'turn_off', {}, { entity_id: [SALON] });
-    kuyrukYaz([]); yukariYaz(0); disariYaz({ t: Date.now(), i: kopek && kar ? 1 : 0, k: kopek ? 1 : 0 }); kayit('Evden çıkıldı');
+    kuyrukYaz([]); yukariYaz(0); disariYaz({ t: Date.now(), i: kopek && kar ? 1 : 0, k: kopek ? 1 : 0, l: yanik }); kayit('Evden çıkıldı');
     return !kopek ? 'Işıklar kapandı.' : kar ? 'Köpeklere kısık bir ışık kaldı.' : 'Işıklar kapandı. Hava kararınca köpeklere kısık bir ışık yanacak.';
   }
   function sureSoz(ms) { var dk = Math.max(1, Math.round(ms / 60000)), sa = Math.floor(dk / 60); return sa ? sa + ' saat' + (dk % 60 ? ' ' + dk % 60 + ' dk' : '') : dk + ' dk'; }
@@ -572,7 +575,10 @@ h1{font-weight:600;letter-spacing:-.03em;line-height:1.04;text-wrap:balance}
   function eveDonus(neden) {
     var d = disari(); if (!d) return; disariYaz(null); kayit('Eve dönüldü (' + neden + '), ' + sureSoz(Date.now() - d.t));
     try { localStorage.removeItem('evEkraniYokluk'); } catch (e) {}
-    if (hat && karanlik()) window.HAWS.callService(hat, 'light', 'turn_on', { brightness_pct: 50, color_temp_kelvin: 2700 }, { entity_id: [HOL] });
+    var geri = hat ? (d.l || []).filter(function (x) { return x[0] !== AVIZE; }) : [];
+    geri.forEach(function (x) { var v = {}; if (x[1]) v.brightness = x[1]; if (x[2]) v.color_temp_kelvin = x[2]; window.HAWS.callService(hat, 'light', 'turn_on', v, { entity_id: x[0] }); });
+    if (geri.length) kayit('Dönüş: çıkarken yanık olan ' + geri.length + ' ışık yeniden yandı');
+    if (hat && karanlik() && !geri.some(function (x) { return x[0] === HOL; })) window.HAWS.callService(hat, 'light', 'turn_on', { brightness_pct: 50, color_temp_kelvin: 2700 }, { entity_id: [HOL] });
     if (Date.now() - d.t < 10 * 60000) { tamKapat(); return; }  // kısa çıkış ya da yanlış dokunuş: anlatacak bir şey yok
     yokkenAc(d);
   }
