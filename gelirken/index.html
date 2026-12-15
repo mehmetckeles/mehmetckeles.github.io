@@ -71,14 +71,15 @@
 .bz .saat input[type=time]{font-family:var(--display);font-size:var(--t-metin);color:var(--ink);background:var(--paper);border:1px solid var(--rule);border-radius:6px;padding:10px 12px;min-height:46px}
 #bz-konak .btn{margin-top:14px}
 #bz-konak .ipucu{font-size:var(--t-kucuk);color:var(--muted);margin-top:10px}
-.bz .saat-kart{background:var(--ink);color:var(--paper);border-color:var(--ink)}
-.bz .saat-kart .label{color:var(--paper);opacity:.7}
-.bz .saat-kart p{color:var(--paper)}
-.bz .saat-kart input[type=time]{background:var(--paper);color:var(--ink);border-color:var(--paper);color-scheme:light}
-.bz .saat-kart .btn{background:var(--hl);color:var(--hl-ink);border-color:var(--hl)}
+/* koyu kutu her iki temada da koyu kalır */
+.bz .saat-kart{background:#151515;color:#F6F6F2;border-color:#151515}
+.bz .saat-kart .label{color:#F6F6F2;opacity:.7}
+.bz .saat-kart p{color:#F6F6F2}
+.bz .saat-kart input[type=time]{background:#F6F6F2;color:#151515;border-color:#F6F6F2;color-scheme:light}
+.bz .saat-kart .btn{background:#F3FF53;color:#151515;border-color:#F3FF53}
 .bz .saat-kart .btn:disabled{opacity:.6}
 .bz .saat-durum{margin-top:12px;font-family:var(--display);font-size:var(--t-metin);line-height:1.5}
-.bz .saat-durum a{color:var(--hl)}
+.bz .saat-durum a{color:#F3FF53;text-decoration:underline}
 .hz .yapistir{margin-top:18px}
 .hz .yapistir .hint{margin-top:4px}
 [hidden]{display:none!important}
@@ -282,7 +283,7 @@
      ("Ev Ekranı · geliş saati: 14.30"); Çalışma Merkezi ve Ev Ekranı oradan okur. Mesaj göndermeye gerek yok. */
   var a_=a;
   var GELIS='https://script.google.com/macros/s/AKfycbwKtB63l09gq7bLoSmVAFuQLSMHf54G9StF38-EkFIHp2IwLJDZESgdLMna8PoAlIDb/exec';
-  var anahtar='mck-gelis-'+location.hash.slice(1,40), durum=$('bz-saat-durum');
+  var anahtar='mck-gelis-'+location.hash.slice(1), durum=$('bz-saat-durum');
   function yaz(t){ durum.textContent=''; if(typeof t==='string') durum.textContent=t; else durum.appendChild(t); durum.hidden=false; }
   try{ var eski=localStorage.getItem(anahtar); if(eski){ $('bz-saat').value=eski; yaz('Kaydettim: '+eski.replace(':','.')+' civarında bekliyorum. Değişirse yeni saati seçip yeniden kaydedebilirsiniz.'); } }catch(e){}
   $('bz-kaydet').addEventListener('click',function(){

@@ -612,16 +612,19 @@ function gelisSaati(p) {
   })[0];
   if (!ev) return cevap({ ok: false, neden: 'kayit' });
   var satir = 'Ev Ekranı · geliş saati: ' + ('0' + saat[1]).slice(-2) + '.' + saat[2];
-  var RE = /^Ev Ekranı · geliş saati: \d{1,2}\.\d{2}( \((geldi)\))?$/;
+  var RE = /^Ev Ekranı · geliş saati: \d{1,2}\.\d{2}$/;
   var lock = LockService.getScriptLock(); lock.waitLock(10000);
   try {
-    var acik = ev.getDescription() || '', l = acik ? acik.split('\n') : [], i = -1;
-    for (var j = 0; j < l.length; j++) {
-      var y = RE.exec(l[j].replace(/<[^>]*>/g, '').replace(/&nbsp;/g, ' ').trim());
-      if (y) { if (y[1]) return cevap({ ok: true, zaten: 1 }); i = j; }
-    }
-    if (i >= 0) l[i] = satir; else l.push(satir);
-    ev.setDescription(l.join('\n'));
+    var acik = ev.getDescription() || '';
+    var duz = function (x) { return x.replace(/<[^>]*>/g, '').replace(/&nbsp;/g, ' ').trim(); };
+    // köpek gelmiş olarak işaretlendiyse (açıklama düz yazı da olsa HTML de olsa) hiçbir şeye dokunma
+    if (/Ev Ekranı · geliş saati: \d{1,2}\.\d{2} \(geldi\)/.test(acik.replace(/<[^>]*>/g, ' ').replace(/&nbsp;/g, ' '))) return cevap({ ok: true, zaten: 1 });
+    // satırlar \n ya da <br> ile ayrılır; ayırıcılar olduğu gibi korunur, yalnız plan satırı değişir
+    var p = acik ? acik.split(/(\r?\n|<br\s*\/?>)/i) : [], i = -1;
+    for (var j = 0; j < p.length; j += 2) if (RE.test(duz(p[j]))) i = j;
+    if (i >= 0) p[i] = satir;
+    else { if (p.length) p.push(/<br\s*\/?>/i.test(acik) ? '<br>' : '\n'); p.push(satir); }
+    ev.setDescription(p.join(''));
   } finally { lock.releaseLock(); }
   return cevap({ ok: true, saat: ('0' + saat[1]).slice(-2) + '.' + saat[2] });
 }
