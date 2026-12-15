@@ -166,7 +166,7 @@
 <script src="../js/site.js"></script>
 <script>
 (function(){
-  /* fiyatlar js/hesap.js ile aynı olmalı: Ocak 2027 güncellemesinde ikisi birlikte değişir */
+  /* fiyatlar js/hesap.js ve gelirken/index.html ile aynı olmalı: Ocak 2027 güncellemesinde üçü birlikte değişir */
   var F={gece:2550,gunduz:1900,kopek:function(n){return n>=3?15:(n===2?10:0)},gecelik:function(g){return g>=10?10:(g>=5?5:0)}};
   var AY=['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
   var tl=function(x){return x.toLocaleString('tr-TR')+' TL'}, tarih=/^\d{4}-\d{2}-\d{2}$/;
