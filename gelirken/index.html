@@ -66,7 +66,7 @@
 .bz .liste{list-style:none;margin-top:2px}
 .bz .liste li{position:relative;padding:7px 0 7px 26px;color:var(--ink-2);line-height:1.55;border-top:1px solid var(--rule)}
 .bz .liste li:first-child{border-top:none}
-.bz .liste li::before{content:"";position:absolute;left:2px;top:.95em;width:12px;height:12px;border:1.5px solid var(--ink);border-radius:3px}
+.bz .liste li::before{content:"";position:absolute;left:4px;top:1.15em;width:7px;height:7px;background:var(--ink);border-radius:50%}
 .bz .saat{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:14px}
 .bz .saat input[type=time]{font-family:var(--display);font-size:var(--t-metin);color:var(--ink);background:var(--paper);border:1px solid var(--rule);border-radius:6px;padding:10px 12px;min-height:46px}
 #bz-konak .btn{margin-top:14px}
@@ -122,13 +122,13 @@
         <div id="bz-ikinci"><p class="label">Alacağınız gün</p><p class="gun" id="bz-g2"></p></div>
         <p class="sure" id="bz-sure"></p>
       </div>
-      <div class="kart">
-        <p class="label">Yanınızda getirin</p>
+      <div class="kart" id="bz-liste-kart">
+        <p class="label">Yanınızda getirmeniz gerekenler</p>
         <ul class="liste" id="bz-liste"></ul>
       </div>
-      <div class="kart">
+      <div class="kart" id="bz-saat-kart">
         <p class="label">Getireceğiniz saat</p>
-        <p id="bz-saat-yazi">Saati bana yazarsanız sizi kapıda karşılarım.</p>
+        <p id="bz-saat-yazi">Getireceğiniz saati bana yazarsanız ona göre hazır olurum.</p>
         <div class="saat"><input type="time" id="bz-saat" step="900" aria-label="Getireceğiniz saat"><a class="btn ghost" id="bz-wa">WhatsApp'tan yazın <span class="ar">→</span></a></div>
       </div>
       <div class="kart" id="bz-konak" hidden>
@@ -218,7 +218,9 @@
     if(r.gd) satir.push((r.g>=10?'10':'5')+' gece ve üzeri indirimi %'+r.gd);
     return {g:r.g,tutar:r.tot,satir:satir,fark:r.g>0?r.tot-sabah.tot:0};
   }
-  function buyuk(s){return s.trim().split(/\s+/).map(function(k){return k?k.charAt(0).toLocaleUpperCase('tr-TR')+k.slice(1):k}).join(' ')}
+  /* "pamuk ve mia" → "Pamuk ve Mia" */
+  function buyuk(s){return s.trim().split(/\s+/).map(function(k){var x=k.toLocaleLowerCase('tr-TR');return (x==='ve'||x==='ile')?x:(k?k.charAt(0).toLocaleUpperCase('tr-TR')+k.slice(1):k)}).join(' ')}
+  function kucukBas(t){return t.charAt(0).toLocaleLowerCase('tr-TR')+t.slice(1)}
   /* ek için son ünlü: Pamuk'un, Mia'nın; Pamuk'u, Mia'yı */
   function unlu(ad){var kucuk=ad.toLocaleLowerCase('tr-TR'), yi=/[^aeıioöuü]y$/.test(kucuk), v=yi?'i':(kucuk.match(/[aeıioöuü]/g)||['e']).pop(), son=yi?'i':kucuk.slice(-1);return {u:{a:'ı',ı:'ı',e:'i',i:'i',o:'u',u:'u',ö:'ü',ü:'ü'}[v],sesli:/[aeıioöuü]/.test(son)}}
   function in_(ad){var x=unlu(ad);return ad+"'"+(x.sesli?'n':'')+x.u+'n'}
@@ -241,18 +243,20 @@
   var u=new URLSearchParams(location.search);
   if(u.has('hazirla')){ hazirla(); return; }
   var o=location.hash.length>1?ac(location.hash.slice(1)):null;
-  if(!o) return;
+  if(!o){ var bz=document.getElementById('bz'); bz.innerHTML='<h1>Bu bağlantı <b>eksik açıldı.</b></h1><p class="karsi">Bana WhatsApp\'tan yazarsanız yenisini hemen gönderirim.</p><p style="margin-top:22px"><a class="btn ghost" href="https://wa.me/905052806448">WhatsApp <span class="ar">→</span></a></p>'; return; }
   var k=(o.k||'').trim().slice(0,30), a=o.g, b=tarih.test(o.c)&&o.c>=a?o.c:a, n=Math.min(10,Math.max(1,parseInt(o.n,10)||1)), kime=(o.a||'').trim().slice(0,40);
   var $=function(i){return document.getElementById(i)};
-  var ad=k?buyuk(k):'', kopekAd=ad||'Köpeğiniz', konak=a!==b, z=zaman(a);
+  var ad=k?buyuk(k):'', cok=n>1, kopekAd=ad||(cok?'Köpekleriniz':'Köpeğiniz'), konak=a!==b, z=zaman(a), bitti=bugun()>b;
+  var onu=ad?i_(ad):(cok?'Köpeklerinizi':'Köpeğinizi'), onun=ad?in_(ad):(cok?'Köpeklerinizin':'Köpeğinizin');
   if(kime){ $('bz-selam').textContent='Merhaba '+buyuk(kime)+','; $('bz-selam').hidden=false; }
   var h=$('bz-baslik'), bb=document.createElement('b');
   if(z.d>=0){
-    h.textContent=(ad?i_(ad):'Köpeğinizi')+' '; bb.textContent=z.ne+' bekliyoruz.';
+    h.textContent=onu+' '; bb.textContent=z.ne+' bekliyoruz.';
     $('bz-kalan').textContent=z.kalan; $('bz-kalan').hidden=false;
   } else {
-    var ar=aralik(a,b); h.textContent=kopekAd+' '+ar+de(ar)+' '; bb.textContent='ikinci evinde.';
-    $('bz-karsi').hidden=true;
+    /* bağlantı misafirlik başladıktan sonra açıldı: hatırlatma kartları gizlenir */
+    var ar=aralik(a,b); h.textContent=kopekAd+' '+ar+de(ar)+' '; bb.textContent=bitti?'ikinci evindeydi.':'ikinci evinde.';
+    ['bz-karsi','bz-liste-kart','bz-saat-kart'].forEach(function(i){$(i).hidden=true});
   }
   h.appendChild(bb);
   $('bz-g1').textContent=uzun(a);
@@ -260,18 +264,19 @@
   else $('bz-g2').textContent=uzun(b);
   /* yanınızda getirin: konaklama sayfasındaki "Yanınızda getirmeniz gerekenler" ile aynı */
   var L=konak
-    ? [(ad?in_(ad):'Köpeğinizin')+' aşı karnesi','Alıştığı mama ve günlük porsiyonu','Varsa ilaçları ve nasıl verileceği','İsterseniz evden, onun kokusunu taşıyan bir eşya ya da oyuncak']
-    : ['Gün içinde bir öğün yiyorsa maması','Varsa ilaçları ve nasıl verileceği'];
+    ? (cok?[onun+' aşı karneleri','Alıştıkları mama ve günlük porsiyonları','Varsa ilaçları ve nasıl verileceği','İsterseniz evden, onların kokusunu taşıyan bir eşya ya da oyuncak']
+          :[onun+' aşı karnesi','Alıştığı mama ve günlük porsiyonu','Varsa ilaçları ve nasıl verileceği','İsterseniz evden, onun kokusunu taşıyan bir eşya ya da oyuncak'])
+    : [cok?'Gün içinde bir öğün yiyorlarsa mamaları':'Gün içinde bir öğün yiyorsa maması','Varsa ilaçları ve nasıl verileceği'];
   L.forEach(function(t){ var li=document.createElement('li'); li.textContent=t; $('bz-liste').appendChild(li); });
   /* saat: WhatsApp'a hazır mesaj */
   var gunYazi=uzun(a).replace(',','');
-  function waMetin(){ var s=$('bz-saat').value; return 'Merhaba, '+(ad?i_(ad):'köpeğimi')+' '+gunYazi+' saat '+(s?s.replace(':','.'):'…')+' gibi getireceğim.'; }
+  function waMetin(){ var s=$('bz-saat').value; return 'Merhaba, '+(ad?i_(ad):(cok?'köpeklerimi':'köpeğimi'))+' '+gunYazi+(s?' saat '+s.replace(':','.')+' gibi getireceğim.':' getireceğim. Saat: '); }
   function waYol(){ $('bz-wa').href=WA+encodeURIComponent(waMetin()); }
   $('bz-saat').addEventListener('input',waYol); $('bz-saat').addEventListener('change',waYol); waYol();
   /* konaklamada: acil durumda aranacak kişi */
-  if(konak){
+  if(konak&&z.d>=0){
     $('bz-konak').hidden=false;
-    var kim='Merhaba, '+(ad?ad+' için':'köpeğim için');
+    var kim='Merhaba, '+(ad?ad+' için':(cok?'köpeklerim için':'köpeğim için'));
     var rehber=('contacts' in navigator)&&('ContactsManager' in window);
     if(!rehber) $('bz-ipucu').hidden=false;
     $('bz-acil').addEventListener('click',function(){
@@ -288,7 +293,7 @@
   $('bz-tutar').textContent=tl(r.tutar);
   $('bz-dokum').textContent=r.satir.join(' · ');
   if(r.fark){ $('bz-not').textContent='Alış saatinize göre bu tutar değişebilir.'; $('bz-not').hidden=false; }
-  document.title=(ad?i_(ad)+' bekliyoruz':'Köpeğinizi bekliyoruz')+' · Mehmet Cihat Keleş';
+  document.title=(z.d>=0?onu+' bekliyoruz':kopekAd+(bitti?' ikinci evindeydi':' ikinci evinde'))+' · Mehmet Cihat Keleş';
   var oq='giris='+a+'&cikis='+b+(konak?'&saat=19:00':'')+(n>1?'&kopek='+n:'')+(kime?'&ad='+encodeURIComponent(kime).replace(/%20/g,'+'):'');
   $('bz-ucret').href='/odeme/#'+btoa(unescape(encodeURIComponent(oq))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 
@@ -315,11 +320,11 @@
       var kime=$('hz-kime').value.trim(), k=$('hz-kopek').value.trim(), g=$('hz-g').value, c=$('hz-c').value||g;
       var sel=kime?'Merhaba '+buyuk(kime)+',':'Merhaba,';
       if(!tarih.test(g)) return sel;
-      var ad=k?buyuk(k):'', z=zaman(g), ne=c>g?'konaklamasına':'gündüz misafirliğine', cumle;
-      if(z.d>=2) cumle=(ad?in_(ad):'Köpeğinizin')+' '+ne+' '+z.d+' gün kaldı.';
-      else if(z.d>=0) cumle=(ad?i_(ad):'Köpeğinizi')+' '+z.ne+' bekliyoruz.';
+      var ad=k?buyuk(k):'', cok=(parseInt($('hz-n').value,10)||1)>1, z=zaman(g), ne=c>g?(cok?'konaklamalarına':'konaklamasına'):(cok?'gündüz misafirliklerine':'gündüz misafirliğine'), cumle;
+      if(z.d>=2) cumle=(ad?in_(ad):kucukBas(cok?'Köpeklerinizin':'Köpeğinizin'))+' '+ne+' '+z.d+' gün kaldı.';
+      else if(z.d>=0) cumle=(ad?i_(ad):kucukBas(cok?'Köpeklerinizi':'Köpeğinizi'))+' '+z.ne+' bekliyoruz.';
       else cumle='';
-      return sel+' '+(cumle?cumle+' ':'')+'Gelmeden önce küçük bir hatırlatma bıraktım:';
+      return sel+' '+(cumle?cumle+' Gelmeden':'gelmeden')+' önce küçük bir hatırlatma bıraktım:';
     }
     function goster(){ var l=link(); if(!elle) $('hz-mesaj').value=mesaj(); $('hz-link').textContent=l||'Köpeğin adını ve günleri girin.'; $('hz-onizle').hidden=!l; if(l) $('hz-onizle').href=l; $('hz-kopyala').disabled=$('hz-paylas').disabled=!l; }
     ['hz-kime','hz-kopek','hz-g','hz-c','hz-n'].forEach(function(i){$(i).addEventListener('input',goster);$(i).addEventListener('change',goster)});
