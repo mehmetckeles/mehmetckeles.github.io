@@ -208,6 +208,7 @@ function gunTarihi(d) { return new Date(d.y, d.a - 1, d.g); }
 
 /* "Takvime işle" bağlantısı: yalnızca Mehmet'in hesabıyla açılır (web uygulaması, erişim: yalnızca ben). */
 function doGet(e) {
+  if (e.parameter.gelis) return gelisSaati(e.parameter);
   if (e.parameter.misafir) return misafirlerJson();
   if (e.parameter.profil) return profilJson(String(e.parameter.profil));
   var satir = parseInt(e.parameter.s, 10);
@@ -578,4 +579,55 @@ function profilJson(istek) {
     on.put(anahtar, veri, 600);
   }
   return ContentService.createTextOutput(veri).setMimeType(ContentService.MimeType.JSON);
+}
+
+/* ---------- Hatırlatma sayfası (/gelirken/): ailenin bildirdiği yaklaşık geliş saati ----------
+   Herkese açık dağıtımdan ?gelis=1&k=KOD&saat=14:30 ile çağrılır. KOD, aileye giden bağlantının # sonrası
+   ("köpek|kime|bırakış|alış|n", base64url). Misafirler takviminde o gün başlayan ve başlığı köpeğin adıyla açılan
+   kaydı bulur, açıklamasına Ev Ekranı ile ortak plan satırını yazar: "Ev Ekranı · geliş saati: 14.30"
+   (parantezsiz = plan). Aynı türden satır varsa yalnız o satır değişir; "(geldi)" yazılmışsa hiçbir şeye dokunmaz.
+   Aile adı, telefon ya da başka bilgi yazılmaz, geri de dönmez. */
+function gelisSaati(p) {
+  var cevap = function (o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); };
+  var saat = String(p.saat || '').match(/^(\d{1,2})[:.](\d{2})$/);
+  if (!saat || +saat[1] > 23 || +saat[2] > 59) return cevap({ ok: false, neden: 'saat' });
+  var t;
+  try {
+    var b = String(p.k || '').replace(/-/g, '+').replace(/_/g, '/');
+    while (b.length % 4) b += '=';
+    t = Utilities.newBlob(Utilities.base64Decode(b)).getDataAsString('UTF-8').split('|');
+  } catch (x) { return cevap({ ok: false, neden: 'kod' }); }
+  var ad = String(t[0] || '').trim(), g = t[2];
+  if (!ad || !/^\d{4}-\d{2}-\d{2}$/.test(g || '')) return cevap({ ok: false, neden: 'kod' });
+  var bugun = Utilities.formatDate(new Date(), 'Europe/Istanbul', 'yyyy-MM-dd');
+  var fark = Math.round((new Date(g + 'T12:00:00') - new Date(bugun + 'T12:00:00')) / 864e5);
+  if (fark < 0 || fark > 60) return cevap({ ok: false, neden: 'tarih' });
+  var c = CalendarApp.getCalendarsByName(TAKVIM_MISAFIR)[0];
+  if (!c) return cevap({ ok: false, neden: 'takvim' });
+  var ilk = function (x) { return sade(String(x || '').split('·')[0].replace(/\s+(ve|&|ile)\s.*$/i, '')); };
+  var aranan = ilk(ad);
+  var ev = c.getEventsForDay(new Date(g + 'T12:00:00')).filter(function (x) {
+    var bas = x.isAllDayEvent() ? Utilities.formatDate(x.getAllDayStartDate(), 'Europe/Istanbul', 'yyyy-MM-dd') : '';
+    return bas === g && !/^\s*İPTAL/i.test(x.getTitle() || '') && ilk(x.getTitle()) === aranan;
+  })[0];
+  if (!ev) return cevap({ ok: false, neden: 'kayit' });
+  var satir = 'Ev Ekranı · geliş saati: ' + ('0' + saat[1]).slice(-2) + '.' + saat[2];
+  var RE = /^Ev Ekranı · geliş saati: \d{1,2}\.\d{2}$/;
+  var lock = LockService.getScriptLock(); lock.waitLock(10000);
+  try {
+    var acik = ev.getDescription() || '';
+    var duz = function (x) { return x.replace(/<[^>]*>/g, '').replace(/&nbsp;/g, ' ').trim(); };
+    // köpek gelmiş olarak işaretlendiyse (açıklama düz yazı da olsa HTML de olsa) hiçbir şeye dokunma
+    if (/Ev Ekranı · geliş saati: \d{1,2}\.\d{2} \(geldi\)/.test(acik.replace(/<[^>]*>/g, ' ').replace(/&nbsp;/g, ' '))) return cevap({ ok: true, zaten: 1 });
+    // satırlar \n ya da <br> ile ayrılır; ayırıcılar olduğu gibi korunur, yalnız plan satırı değişir
+    var p = acik ? acik.split(/(\r?\n|<br\s*\/?>)/i) : [], i = -1;
+    for (var j = 0; j < p.length; j += 2) if (RE.test(duz(p[j]))) i = j;
+    if (i >= 0) p[i] = satir;
+    else { if (p.length) p.push(/<br\s*\/?>/i.test(acik) ? '<br>' : '\n'); p.push(satir); }
+    // CalendarApp açıklamayı yazarken varsayılan hatırlatıcıları kapatıyor (15 Ara denemesinde görüldü); öyleyse geri aç
+    var varsayilan = !ev.getPopupReminders().length && !ev.getEmailReminders().length;
+    ev.setDescription(p.join(''));
+    if (varsayilan) ev.resetRemindersToDefault();
+  } finally { lock.releaseLock(); }
+  return cevap({ ok: true, saat: ('0' + saat[1]).slice(-2) + '.' + saat[2] });
 }
