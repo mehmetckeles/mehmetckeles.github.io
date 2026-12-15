@@ -77,10 +77,13 @@
 .bz .saat-kart p{color:#F6F6F2}
 .bz .saat-kart input[type=time]{background:#F6F6F2;color:#151515;border-color:#F6F6F2;color-scheme:light;width:100%;box-sizing:border-box}
 .bz .saat-alan{position:relative;flex:1;min-width:0;display:block}
-.bz .saat-ipucu{position:absolute;left:13px;top:50%;transform:translateY(-50%);font-family:var(--display);font-size:var(--t-metin);color:#151515;opacity:.55;pointer-events:none;display:none}
+.bz .saat-ipucu{position:absolute;left:13px;top:50%;transform:translateY(-50%);font-family:var(--display);font-size:var(--t-metin);color:#151515;opacity:.65;pointer-events:none;display:none}
 .bz .saat-alan.bos .saat-ipucu{display:block}
-.bz .saat-alan.bos input{color:transparent}
-.bz .saat-alan.bos input::-webkit-datetime-edit{opacity:0}
+.bz .saat-alan.bos:focus-within .saat-ipucu{display:none}
+.bz .saat-alan input{text-align:left}
+.bz .saat-alan input::-webkit-date-and-time-value{text-align:left}
+.bz .saat-alan.bos:not(:focus-within) input{color:transparent}
+.bz .saat-alan.bos:not(:focus-within) input::-webkit-datetime-edit{opacity:0}
 .bz .saat-kart .saat .btn{flex:none;margin:0}
 .bz .belirsiz{margin-top:14px;background:none;border:0;padding:6px 0;min-height:44px;font-family:var(--display);font-size:var(--t-kucuk);color:#F6F6F2;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .bz .belirsiz::after{content:" ▾";text-decoration:none;display:inline-block;margin-left:4px;transition:transform .15s}
@@ -318,7 +321,7 @@
   function acKapa(x){ $('bz-dilimler').hidden=!x; ac.setAttribute('aria-expanded',x?'true':'false'); }
   ac.addEventListener('click',function(){ acKapa($('bz-dilimler').hidden); });
   saatG.addEventListener('input',function(){ bos(); if(this.value) dilimSec(''); });
-  saatG.addEventListener('change',bos);
+  saatG.addEventListener('change',function(){ bos(); if(this.value) dilimSec(''); });
   function tamam(v){ return DILIM[v]?'Kaydettim, '+DILIM[v]+' bekliyorum. Saat belli olunca seçip kaydedebilirsiniz.':'Kaydettim: '+v.replace(':','.')+' civarında bekliyorum. Değişirse yeni saati seçip yeniden kaydedebilirsiniz.'; }
   try{ var eski=localStorage.getItem(anahtar); if(eski){ if(DILIM[eski]){ dilimSec(eski); acKapa(true); } else saatG.value=eski; yaz(tamam(eski)); } }catch(e){}
   bos();
@@ -326,7 +329,7 @@
     fetch(GELIS+'?gelis=1&k='+encodeURIComponent(location.hash.slice(1))+(d?'&dilim='+d:'&saat='+encodeURIComponent(s))).then(function(r){return r.json()}).then(function(v){
       if(!v||!v.ok) throw 0;
       try{ localStorage.setItem(anahtar,d||s); }catch(e){}
-      if(d){ dilimSec(d); saatG.value=''; bos(); }
+      if(d){ dilimSec(d); saatG.value=''; bos(); } else dilimSec('');
       yaz(v.zaten?'Geldiğinizi zaten işaretlemişim; teşekkür ederim.':tamam(d||s));
     }).catch(function(){
       var sp=document.createElement('span'), a=document.createElement('a');
@@ -335,15 +338,17 @@
       a.textContent='WhatsApp →'; sp.appendChild(a); yaz(sp);
     }).then(bitti);
   }
+  /* bir kayıt sürerken Kaydet de seçenekler de kilitli: iki kayıt karışmasın */
+  function kilit(x){ kaydet.disabled=x; dugmeler.forEach(function(b){ b.disabled=x; }); }
   kaydet.addEventListener('click',function(){
     var s=saatG.value;
     if(!/^\d{2}:\d{2}$/.test(s)){ yaz('Önce saati seçin.'); saatG.focus(); return; }
-    kaydet.disabled=true; kaydet.textContent='Kaydediliyor…';
-    gonder('',s,function(){ kaydet.disabled=false; kaydet.textContent='Kaydet'; });
+    kilit(true); yaz('Kaydediliyor…');
+    gonder('',s,function(){ kilit(false); });
   });
   dugmeler.forEach(function(b){ b.addEventListener('click',function(){
-    var d=b.getAttribute('data-d'); dugmeler.forEach(function(x){ x.disabled=true; }); yaz('Kaydediliyor…');
-    gonder(d,'',function(){ dugmeler.forEach(function(x){ x.disabled=false; }); });
+    var d=b.getAttribute('data-d'); kilit(true); yaz('Kaydediliyor…');
+    gonder(d,'',function(){ kilit(false); });
   }); });
   /* konaklamada: acil durumda aranacak kişi */
   if(konak&&z.d>=0){
