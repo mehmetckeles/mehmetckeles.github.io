@@ -24,6 +24,11 @@
   <p id="durum">Açılıyor…</p>
   <a id="ac" href="https://claude.ai/artifact/X8USmxFAmfoXPSGisie3vp">Aç</a>
 <script>
+  // Bu kapı açıldığı tarayıcıyı ziyaret sayımından çıkarır (eski panelin işi; js/say.js mck-ben işaretine bakar).
+  try{localStorage.setItem('mck-ben','1')}catch(e){}
+  try{if(/(^|\.)mehmetcihatkeles\.com$/.test(location.hostname))document.cookie='mck-ben=1; domain=.mehmetcihatkeles.com; path=/; max-age=315360000; SameSite=Lax; Secure'}catch(e){}
+</script>
+<script>
   // Ana ekrandaki simgeden açılınca doğrudan uygulamaya geçer;
   // tarayıcıda açılınca bekler ki ⋮ menüsünden "Uygulamayı yükle" seçilebilsin.
   var hedef=document.getElementById('ac').href;
