@@ -112,7 +112,8 @@ body{padding-bottom:48px}
       {ad:'Tanışma formu',yol:'/tanisma-gorusmesi/'},
       {ad:'Ön rezervasyon formu',yol:'/on-rezervasyon/'},
       {ad:'Ödeme',yol:'/odeme/',ek:{yazi:'Hesabı hazırlayıp gönder →',yol:'/odeme/?hazirla'}},
-      {ad:'Misafirliği hazırla',yol:'/bizde/?hazirla',hazirla:true}
+      {ad:'Misafirliği hazırla',yol:'/bizde/?hazirla',hazirla:true,aciklama:'Ailelere gideceği günleri ve tahmini ücreti yazan sayfa'},
+      {ad:'Hatırlatma hazırla',yol:'/gelirken/?hazirla',hazirla:true,aciklama:'Konaklaması yaklaşan aileye: kalan gün, yanında getirecekleri, saat'}
     ],
     'g-oku':[
       {ad:'Köpeksel Bilgiler Okulası',yol:'/okula/'},
@@ -141,7 +142,7 @@ body{padding-bottom:48px}
       else kopyala(this,d.dataset.url);
     });
     d.querySelector('.kop').addEventListener('click',function(){ if(d.dataset.url) kopyala(this,d.dataset.url); });
-    if(k.hazirla){ var dg=d.querySelector('.dugmeler'); dg.innerHTML='<a class="git">Hazırla →</a>'; dg.firstChild.href=k.yol; d.querySelector('.yol').textContent='Ailelere gideceği günleri ve tahmini ücreti yazan sayfa'; }
+    if(k.hazirla){ var dg=d.querySelector('.dugmeler'); dg.innerHTML='<a class="git">Hazırla →</a>'; dg.firstChild.href=k.yol; d.querySelector('.yol').textContent=k.aciklama||''; }
     if(k.ek){ var e=document.createElement('div'); e.className='ek'; e.innerHTML='<a class="git"></a>'; e.firstChild.textContent=k.ek.yazi; e.firstChild.href=k.ek.yol; d.appendChild(e); }
     return d;
   }
@@ -170,7 +171,7 @@ body{padding-bottom:48px}
     {k:'finansal',ad:'Finansal',tam:'Finansal Bilgiler Okulası'},
     {k:'hepsi',ad:'Hepsi',tam:'Dört site birlikte'}
   ];
-  var ADLAR={'/':'Ana sayfa','/index.html':'Ana sayfa','/konaklama.html':'Konaklama ve ücret','/ucret/':'Ücret','/odeme/':'Ödeme','/bizde/':'Misafirlik sayfası','/planla/':'Planla','/on-rezervasyon/':'Ön rezervasyon formu','/tanisma-gorusmesi/':'Tanışma formu','/uyum/':'Konu formu','/tut.html':'Temel Uyum Terapisi','/cv.html':'CV','/yazilar.html':'Yazılar','/okullar.html':'Okullar','/kopek/':'Köpek profili','/ev-hali/':'Ev hâli','/okula/':'Okula · giriş','/tarihten/':'Tarihten · giriş','/finansal/':'Finansal · giriş'};
+  var ADLAR={'/':'Ana sayfa','/index.html':'Ana sayfa','/konaklama.html':'Konaklama ve ücret','/ucret/':'Ücret','/odeme/':'Ödeme','/bizde/':'Misafirlik sayfası','/gelirken/':'Hatırlatma sayfası','/planla/':'Planla','/on-rezervasyon/':'Ön rezervasyon formu','/tanisma-gorusmesi/':'Tanışma formu','/uyum/':'Konu formu','/tut.html':'Temel Uyum Terapisi','/cv.html':'CV','/yazilar.html':'Yazılar','/okullar.html':'Okullar','/kopek/':'Köpek profili','/ev-hali/':'Ev hâli','/okula/':'Okula · giriş','/tarihten/':'Tarihten · giriş','/finansal/':'Finansal · giriş'};
   var sec=document.getElementById('istatistik'), sek=sec.querySelector('.ist-sek'), veri=null, secili='ana';
   try{ secili=sessionStorage.getItem('mck-ist')||'ana'; }catch(e){}
   S.forEach(function(x){

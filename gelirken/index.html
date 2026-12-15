@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gelirken · Mehmet Cihat Keleş</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="Köpeğinizi getirmeden önce küçük bir hatırlatma.">
+<meta property="og:title" content="Köpeğinizi bekliyoruz · Mehmet Cihat Keleş">
+<meta property="og:image" content="https://mehmetcihatkeles.com/img/paylasim.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:site_name" content="Mehmet Cihat Keleş">
+<meta property="og:locale" content="tr_TR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#F6F6F2">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;1,400&family=Poppins:ital,wght@0,300;0,400;0,500;0,600;1,300&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="../css/site.css">
+<link rel="stylesheet" href="../css/form.css">
+<style>
+.bz{max-width:36rem}
+.bz .selam{font-family:var(--display);font-size:var(--t-metin);color:var(--ink-2);margin-bottom:10px}
+.bz .sure{font-family:var(--mono);font-size:var(--t-etiket);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-top:14px}
+.bz .karsi{font-family:var(--display);font-size:clamp(1.15rem,4.6vw,1.4rem);color:var(--ink);margin-top:14px;line-height:1.4}
+.bz .tarihler{margin-top:26px;background:var(--hl);color:var(--hl-ink);border-radius:16px;padding:18px 20px;display:grid;grid-template-columns:1fr 1fr;gap:6px 16px}
+.bz .tarihler .label{color:var(--hl-ink);opacity:.7}
+.bz .tarihler .gun{font-family:var(--display);font-weight:600;font-size:clamp(1.15rem,5vw,1.4rem);line-height:1.25;margin-top:4px}
+.bz .tarihler .sure{grid-column:1/-1;color:var(--hl-ink);opacity:.75;margin-top:8px}
+.bz .tarihler.tek{grid-template-columns:1fr}
+.bz .ucret-ince{display:grid;grid-template-columns:1fr auto;gap:2px 12px;align-items:baseline;margin-top:36px;padding-top:16px;border-top:1px solid var(--rule);color:var(--ink-2);text-decoration:none}
+.bz .ucret-ince .ui-sol{display:flex;flex-direction:column;gap:4px}
+.bz .ucret-ince .alt{font-size:var(--t-kucuk);color:var(--muted)}
+.bz .ucret-ince strong{font-family:var(--display);font-weight:500;font-size:var(--t-metin);color:var(--ink)}
+.bz .ucret-ince i{font-style:normal;color:var(--muted)}
+.bz .ucret-ince .not{grid-column:1/-1}
+.bz .konak{margin-top:14px;padding-top:14px;border-top:1px solid var(--rule)}
+.bz .konak p+p{margin-top:8px}
+.bz .konak .btn{margin-top:14px}
+.bz .konak .ipucu{font-size:var(--t-kucuk);color:var(--muted);margin-top:10px}
+.bz .kart{margin-top:28px;border:1px solid var(--rule);border-radius:16px;padding:18px 20px}
+.bz .kart .label{margin-bottom:8px}
+.bz .kart p{color:var(--ink-2);line-height:1.7}
+.bz .ucret{background:var(--hl);color:var(--hl-ink);border-color:var(--hl)}
+.bz .ucret{display:block;text-decoration:none}
+.bz .ucret .label{color:var(--hl-ink);opacity:.7;display:flex;justify-content:space-between}
+.bz .ucret .label i{font-style:normal;font-family:var(--display);font-size:1.2rem;opacity:.9;line-height:1}
+.bz a.ucret:active{transform:scale(.99)}
+.bz .ucret strong{display:block;font-family:var(--display);font-weight:600;font-size:clamp(1.9rem,7vw,2.4rem);letter-spacing:-.02em;line-height:1.1}
+.bz .ucret .not{margin-top:2px}
+.bz .ucret .alt{color:var(--hl-ink);opacity:.75;margin-top:6px;font-size:var(--t-kucuk)}
+.bz .imza{margin-top:28px;font-family:var(--display);color:var(--ink-2)}
+.bz .bos{color:var(--muted)}
+/* hazırlama */
+.hz{max-width:36rem}
+.hz .form-grid{margin-top:18px}
+.hz .sonuc{margin-top:24px;border:1px dashed var(--ink);border-radius:12px;padding:18px}
+.hz .sonuc textarea{width:100%;min-height:7rem}
+.hz .link{font-family:var(--mono);font-size:var(--t-etiket);color:var(--muted);word-break:break-all;margin-top:8px}
+.hz .kopyalar{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.bz .kalan{font-family:var(--mono);font-size:var(--t-etiket);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:10px}
+.bz .liste{list-style:none;margin-top:2px}
+.bz .liste li{position:relative;padding:7px 0 7px 26px;color:var(--ink-2);line-height:1.55;border-top:1px solid var(--rule)}
+.bz .liste li:first-child{border-top:none}
+.bz .liste li::before{content:"";position:absolute;left:4px;top:1.15em;width:7px;height:7px;background:var(--ink);border-radius:50%}
+.bz .saat{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:14px}
+.bz .saat input[type=time]{font-family:var(--display);font-size:var(--t-metin);color:var(--ink);background:var(--paper);border:1px solid var(--rule);border-radius:6px;padding:10px 12px;min-height:46px}
+#bz-konak .btn{margin-top:14px}
+#bz-konak .ipucu{font-size:var(--t-kucuk);color:var(--muted);margin-top:10px}
+.hz .yapistir{margin-top:18px}
+.hz .yapistir .hint{margin-top:4px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header class="top" id="top">
+  <div class="wrap">
+    <a class="brand" href="../index.html">Mehmet Cihat Keleş</a>
+    <nav class="main" aria-label="Ana menü">
+      <a href="../konaklama.html" aria-current="page">Konaklama</a>
+      <a href="../okullar.html">Okullar</a>
+      <a href="../tut.html">Temel Uyum Terapisi</a>
+      <a href="../yazilar.html">Yazılar</a>
+      <a href="../cv.html">CV</a>
+      <button class="theme" type="button" data-theme-toggle>Gece</button>
+    </nav>
+    <div class="sag"><a class="planla-btn" href="/planla/">Planla</a><button class="menu-btn" type="button" aria-expanded="false" aria-controls="sheet" data-menu>Menü</button></div>
+  </div>
+</header>
+
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="Menü">
+  <div class="sheet-top">
+    <a class="brand" href="../index.html">Mehmet Cihat Keleş</a>
+    <button class="menu-btn" type="button" data-menu-close style="display:inline-block">Kapat</button>
+  </div>
+  <ol>
+    <li><a href="../konaklama.html" data-close><small>01</small>Konaklama</a></li>
+    <li><a href="../okullar.html" data-close><small>02</small>Okullar</a></li>
+    <li><a href="../tut.html" data-close><small>03</small>Temel Uyum Terapisi</a></li>
+    <li><a href="../yazilar.html" data-close><small>04</small>Yazılar</a></li>
+    <li><a href="../cv.html" data-close><small>05</small>CV</a></li>
+  </ol>
+  <div class="sheet-foot">
+    <span class="label">Ataşehir · İstanbul</span>
+    <button class="theme" type="button" data-theme-toggle>Gece</button>
+  </div>
+</div>
+
+<main class="form-page">
+  <div class="wrap">
+    <section class="bz" id="bz">
+      <p class="selam" id="bz-selam" hidden></p>
+      <p class="kalan" id="bz-kalan" hidden></p>
+      <h1 id="bz-baslik">Köpeğinizi <b>bekliyoruz.</b></h1>
+      <p class="karsi" id="bz-karsi">Gelmeden önce küçük bir hatırlatma bırakıyorum.</p>
+      <div class="tarihler">
+        <div><p class="label">Getireceğiniz gün</p><p class="gun" id="bz-g1"></p></div>
+        <div id="bz-ikinci"><p class="label">Alacağınız gün</p><p class="gun" id="bz-g2"></p></div>
+        <p class="sure" id="bz-sure"></p>
+      </div>
+      <div class="kart" id="bz-liste-kart">
+        <p class="label">Yanınızda getirmeniz gerekenler</p>
+        <ul class="liste" id="bz-liste"></ul>
+      </div>
+      <div class="kart" id="bz-saat-kart">
+        <p class="label">Getireceğiniz saat</p>
+        <p id="bz-saat-yazi">Getireceğiniz saati bana yazarsanız ona göre hazır olurum.</p>
+        <div class="saat"><input type="time" id="bz-saat" step="900" aria-label="Getireceğiniz saat"><a class="btn ghost" id="bz-wa">WhatsApp'tan yazın <span class="ar">→</span></a></div>
+      </div>
+      <div class="kart" id="bz-konak" hidden>
+        <p class="label">Acil bir durumda</p>
+        <p>Olur da size ulaşamazsam diye arayabileceğim bir yakınınızı henüz paylaşmadıysanız, buradan gönderebilirsiniz.</p>
+        <button class="btn ghost" type="button" id="bz-acil">Bir yakınınızı paylaşın <span class="ar">→</span></button>
+        <p class="ipucu" id="bz-ipucu" hidden>WhatsApp açıldığında ataç simgesine, ardından “Kişi”ye dokunarak rehberinizden seçebilirsiniz.</p>
+      </div>
+      <p class="imza">Görüşmek üzere,<br>Mehmet Cihat Keleş</p>
+      <a class="ucret-ince" id="bz-ucret">
+        <span class="ui-sol"><span class="label">Tahmini ücret</span><span class="alt" id="bz-dokum"></span></span>
+        <span class="ui-sag"><strong id="bz-tutar"></strong> <i>→</i></span>
+        <span class="alt not" id="bz-not" hidden></span>
+      </a>
+    </section>
+
+    <section class="hz" id="hz" hidden>
+      <p class="label">Yalnızca sen görüyorsun</p>
+      <h1>Hatırlatma <b>hazırla.</b></h1>
+      <div class="field yapistir"><label for="hz-yap">Misafirlik bağlantısı <em>(varsa)</em></label><input id="hz-yap" placeholder="mehmetcihatkeles.com/bizde/#…" autocomplete="off"><p class="hint">Aileye daha önce gönderdiğin misafirlik bağlantısını yapıştırırsan aşağısı kendiliğinden dolar.</p></div>
+      <div class="form-grid">
+        <div class="field"><label for="hz-kime">Kime</label><input id="hz-kime" placeholder="Ali Bey" maxlength="40" autocomplete="off"></div>
+        <div class="field"><label for="hz-kopek">Köpeğin adı</label><input id="hz-kopek" placeholder="Pamuk" maxlength="30" autocomplete="off"></div>
+        <div class="field"><label for="hz-g">Bırakacağı gün</label><input id="hz-g" type="date"></div>
+        <div class="field"><label for="hz-c">Alacağı gün</label><input id="hz-c" type="date"></div>
+        <div class="field"><label for="hz-n">Kaç köpek</label><input id="hz-n" type="number" min="1" max="10" value="1" inputmode="numeric"></div>
+      </div>
+      <div class="sonuc">
+        <div class="field"><label for="hz-mesaj">WhatsApp'a gidecek mesaj</label><textarea id="hz-mesaj" rows="4"></textarea></div>
+        <p class="link" id="hz-link">Köpeğin adını ve günleri girin.</p>
+        <div class="kopyalar"><button class="btn primary" type="button" id="hz-paylas" hidden>Paylaş</button><button class="btn ghost" type="button" id="hz-kopyala">Kopyala</button><a class="btn ghost" id="hz-onizle" target="_blank" rel="noopener">Ailenin göreceği sayfa</a></div>
+      </div>
+    </section>
+  </div>
+</main>
+<footer id="iletisim">
+  <div class="wrap">
+    <div class="reach">
+      <p class="label" style="margin-bottom:18px">İletişim</p>
+      <h2>Bir sorunuz varsa <b>yazmanız yeterli.</b></h2>
+      <p>Instagram'dan ya da WhatsApp'tan yazabilirsiniz; size kendim dönerim.</p>
+      <div class="actions">
+        <a class="btn ghost" href="https://www.instagram.com/mehmetckeles">Instagram <span class="ar">→</span></a>
+        <a class="btn ghost" href="https://wa.me/905052806448">WhatsApp <span class="ar">→</span></a>
+      </div>
+    </div>
+    <div class="foot">
+      <nav aria-label="Alt menü"><a href="../index.html">Ana sayfa</a><a href="../konaklama.html">Konaklama</a><a href="../okullar.html">Okullar</a><a href="../tut.html">Temel Uyum Terapisi</a><a href="../yazilar.html">Yazılar</a><a href="../cv.html">CV</a><a href="https://www.linkedin.com/in/mckeles/" rel="noopener">LinkedIn</a></nav>
+      <small>© 2026 Mehmet Cihat Keleş · Powered and secured by Randle Patrick McMurphy</small>
+    </div>
+  </div>
+</footer>
+<script src="../js/site.js"></script>
+<script>
+/* Hatırlatma: konaklaması ya da gündüz misafirliği yaklaşan aileye, gelmeden önce gönderilen sayfa.
+   Bağlantı /bizde/ ile aynı biçimde taşınır (# sonrası, "köpek|kime|giriş|çıkış|n"); ad görünmez, kayıt tutulmaz.
+   Panelde "Hatırlatma hazırla" → /gelirken/?hazirla. */
+(function(){
+  /* fiyatlar js/hesap.js ve bizde/index.html ile aynı olmalı: Ocak 2027 güncellemesinde üçü birlikte değişir */
+  var F={gece:2550,gunduz:1900,kopek:function(n){return n>=3?15:(n===2?10:0)},gecelik:function(g){return g>=10?10:(g>=5?5:0)}};
+  var AY=['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
+  var GUN=['Pazar','Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartesi'];
+  var tl=function(x){return x.toLocaleString('tr-TR')+' TL'}, tarih=/^\d{4}-\d{2}-\d{2}$/;
+  var WA='https://wa.me/905052806448?text=';
+  function gun(s){var p=s.split('-');return {y:+p[0],m:+p[1]-1,d:+p[2]}}
+  function aralik(a,b){
+    var A=gun(a),B=gun(b);
+    if(a===b) return A.d+' '+AY[A.m];
+    if(A.m===B.m&&A.y===B.y) return A.d+'–'+B.d+' '+AY[A.m];
+    return A.d+' '+AY[A.m]+' – '+B.d+' '+AY[B.m];
+  }
+  function geceSay(a,b){return Math.round((new Date(b+'T12:00')-new Date(a+'T12:00'))/864e5)}
+  function bugun(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+  function uzun(x){var d=new Date(x+'T12:00');return d.getDate()+' '+AY[d.getMonth()]+', '+GUN[d.getDay()]}
+  function hesap(a,b,n){
+    function top(aksam){
+      var g=geceSay(a,b), per=g>0?g*F.gece+(aksam?F.gunduz:0):F.gunduz, sub=per*n, tot=sub;
+      var kd=F.kopek(n), gd=g>0?F.gecelik(g):0;
+      if(kd) tot-=Math.round(sub*kd/100);
+      if(gd) tot-=Math.round(sub*gd/100);
+      return {g:g,tot:tot,kd:kd,gd:gd};
+    }
+    var r=top(true), sabah=top(false), satir=[];
+    satir.push(r.g>0?r.g+' gece + gündüz misafirliği':'Gündüz misafirliği');
+    if(n>1) satir.push(n+' köpek');
+    if(r.kd) satir.push(n>=3?'3+ köpek indirimi %'+r.kd:'2 köpek indirimi %'+r.kd);
+    if(r.gd) satir.push((r.g>=10?'10':'5')+' gece ve üzeri indirimi %'+r.gd);
+    return {g:r.g,tutar:r.tot,satir:satir,fark:r.g>0?r.tot-sabah.tot:0};
+  }
+  /* "pamuk ve mia" → "Pamuk ve Mia" */
+  function buyuk(s){return s.trim().split(/\s+/).map(function(k){var x=k.toLocaleLowerCase('tr-TR');return (x==='ve'||x==='ile')?x:(k?k.charAt(0).toLocaleUpperCase('tr-TR')+k.slice(1):k)}).join(' ')}
+  function kucukBas(t){return t.charAt(0).toLocaleLowerCase('tr-TR')+t.slice(1)}
+  /* ek için son ünlü: Pamuk'un, Mia'nın; Pamuk'u, Mia'yı */
+  function unlu(ad){var kucuk=ad.toLocaleLowerCase('tr-TR'), yi=/[^aeıioöuü]y$/.test(kucuk), v=yi?'i':(kucuk.match(/[aeıioöuü]/g)||['e']).pop(), son=yi?'i':kucuk.slice(-1);return {u:{a:'ı',ı:'ı',e:'i',i:'i',o:'u',u:'u',ö:'ü',ü:'ü'}[v],sesli:/[aeıioöuü]/.test(son)}}
+  function in_(ad){var x=unlu(ad);return ad+"'"+(x.sesli?'n':'')+x.u+'n'}
+  function i_(ad){var x=unlu(ad);return ad+"'"+(x.sesli?'y':'')+x.u}
+  /* "8–16 Aralık'ta" */
+  var AYDA={Ocak:"'ta",Şubat:"'ta",Mart:"'ta",Nisan:"'da",Mayıs:"'ta",Haziran:"'da",Temmuz:"'da",Ağustos:"'ta",Eylül:"'de",Ekim:"'de",Kasım:"'da",Aralık:"'ta"};
+  function de(z){return AYDA[z.split(' ').pop()]||''}
+  /* kaç gün kaldı ve başlıkta ne zaman: "yarın", "perşembe", "28 Aralık'ta" */
+  function zaman(a){
+    var d=geceSay(bugun(),a), gn=new Date(a+'T12:00');
+    if(d<0) return {d:d};
+    if(d===0) return {d:0,ne:'bugün',kalan:'Bugün'};
+    if(d===1) return {d:1,ne:'yarın',kalan:'Yarın'};
+    if(d<=6) return {d:d,ne:GUN[gn.getDay()].toLocaleLowerCase('tr-TR'),kalan:d+' gün kaldı'};
+    var z=gn.getDate()+' '+AY[gn.getMonth()]; return {d:d,ne:z+de(z),kalan:d+' gün kaldı'};
+  }
+  function sar(o){ var t=[o.k||'',o.a||'',o.g,o.c,o.n||1].join('|'); return btoa(unescape(encodeURIComponent(t))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''); }
+  function ac(h){ try{ var b=h.replace(/-/g,'+').replace(/_/g,'/'); var t=decodeURIComponent(escape(atob(b))).split('|'); if(t.length<4||!tarih.test(t[2])) return null; return {k:t[0],a:t[1],g:t[2],c:t[3],n:t[4]}; }catch(e){ return null; } }
+
+  var u=new URLSearchParams(location.search);
+  if(u.has('hazirla')){ hazirla(); return; }
+  var o=location.hash.length>1?ac(location.hash.slice(1)):null;
+  if(!o){ var bz=document.getElementById('bz'); bz.innerHTML='<h1>Bu bağlantı <b>eksik açıldı.</b></h1><p class="karsi">Bana WhatsApp\'tan yazarsanız yenisini hemen gönderirim.</p><p style="margin-top:22px"><a class="btn ghost" href="https://wa.me/905052806448">WhatsApp <span class="ar">→</span></a></p>'; return; }
+  var k=(o.k||'').trim().slice(0,30), a=o.g, b=tarih.test(o.c)&&o.c>=a?o.c:a, n=Math.min(10,Math.max(1,parseInt(o.n,10)||1)), kime=(o.a||'').trim().slice(0,40);
+  var $=function(i){return document.getElementById(i)};
+  var ad=k?buyuk(k):'', cok=n>1, kopekAd=ad||(cok?'Köpekleriniz':'Köpeğiniz'), konak=a!==b, z=zaman(a), bitti=bugun()>b;
+  var onu=ad?i_(ad):(cok?'Köpeklerinizi':'Köpeğinizi'), onun=ad?in_(ad):(cok?'Köpeklerinizin':'Köpeğinizin');
+  if(kime){ $('bz-selam').textContent='Merhaba '+buyuk(kime)+','; $('bz-selam').hidden=false; }
+  var h=$('bz-baslik'), bb=document.createElement('b');
+  if(z.d>=0){
+    h.textContent=onu+' '; bb.textContent=z.ne+' bekliyoruz.';
+    $('bz-kalan').textContent=z.kalan; $('bz-kalan').hidden=false;
+  } else {
+    /* bağlantı misafirlik başladıktan sonra açıldı: hatırlatma kartları gizlenir */
+    var ar=aralik(a,b); h.textContent=kopekAd+' '+ar+de(ar)+' '; bb.textContent=bitti?'ikinci evindeydi.':'ikinci evinde.';
+    ['bz-karsi','bz-liste-kart','bz-saat-kart'].forEach(function(i){$(i).hidden=true});
+  }
+  h.appendChild(bb);
+  $('bz-g1').textContent=uzun(a);
+  if(!konak){ $('bz-ikinci').hidden=true; document.querySelector('.tarihler').classList.add('tek'); }
+  else $('bz-g2').textContent=uzun(b);
+  /* yanınızda getirin: konaklama sayfasındaki "Yanınızda getirmeniz gerekenler" ile aynı */
+  var L=konak
+    ? (cok?[onun+' aşı karneleri','Alıştıkları mama ve günlük porsiyonları','Varsa ilaçları ve nasıl verileceği','İsterseniz evden, onların kokusunu taşıyan bir eşya ya da oyuncak']
+          :[onun+' aşı karnesi','Alıştığı mama ve günlük porsiyonu','Varsa ilaçları ve nasıl verileceği','İsterseniz evden, onun kokusunu taşıyan bir eşya ya da oyuncak'])
+    : [cok?'Gün içinde bir öğün yiyorlarsa mamaları':'Gün içinde bir öğün yiyorsa maması','Varsa ilaçları ve nasıl verileceği'];
+  L.forEach(function(t){ var li=document.createElement('li'); li.textContent=t; $('bz-liste').appendChild(li); });
+  /* saat: WhatsApp'a hazır mesaj */
+  var gunYazi=uzun(a).replace(',','');
+  function waMetin(){ var s=$('bz-saat').value; return 'Merhaba, '+(ad?i_(ad):(cok?'köpeklerimi':'köpeğimi'))+' '+gunYazi+(s?' saat '+s.replace(':','.')+' gibi getireceğim.':' getireceğim. Saat: '); }
+  function waYol(){ $('bz-wa').href=WA+encodeURIComponent(waMetin()); }
+  $('bz-saat').addEventListener('input',waYol); $('bz-saat').addEventListener('change',waYol); waYol();
+  /* konaklamada: acil durumda aranacak kişi */
+  if(konak&&z.d>=0){
+    $('bz-konak').hidden=false;
+    var kim='Merhaba, '+(ad?ad+' için':(cok?'köpeklerim için':'köpeğim için'));
+    var rehber=('contacts' in navigator)&&('ContactsManager' in window);
+    if(!rehber) $('bz-ipucu').hidden=false;
+    $('bz-acil').addEventListener('click',function(){
+      if(rehber){
+        navigator.contacts.select(['name','tel'],{multiple:false}).then(function(l){
+          if(!l||!l.length) return; var c=l[0], cad=(c.name&&c.name[0])||'', tel=(c.tel&&c.tel[0])||'';
+          location.href=WA+encodeURIComponent(kim+' acil durumda ulaşabileceğiniz kişi: '+cad+(tel?' · '+tel:''));
+        }).catch(function(){ location.href=WA+encodeURIComponent(kim+' acil durumda ulaşabileceğiniz kişiyi paylaşıyorum:'); });
+      } else location.href=WA+encodeURIComponent(kim+' acil durumda ulaşabileceğiniz kişiyi paylaşıyorum:');
+    });
+  }
+  var r=hesap(a,b,n);
+  $('bz-sure').textContent=r.g>0?r.g+' gece':'Gündüz misafirliği';
+  $('bz-tutar').textContent=tl(r.tutar);
+  $('bz-dokum').textContent=r.satir.join(' · ');
+  if(r.fark){ $('bz-not').textContent='Alış saatinize göre bu tutar değişebilir.'; $('bz-not').hidden=false; }
+  document.title=(z.d>=0?onu+' bekliyoruz':kopekAd+(bitti?' ikinci evindeydi':' ikinci evinde'))+' · Mehmet Cihat Keleş';
+  var oq='giris='+a+'&cikis='+b+(konak?'&saat=19:00':'')+(n>1?'&kopek='+n:'')+(kime?'&ad='+encodeURIComponent(kime).replace(/%20/g,'+'):'');
+  $('bz-ucret').href='/odeme/#'+btoa(unescape(encodeURIComponent(oq))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+
+  function hazirla(){
+    var $=function(i){return document.getElementById(i)}, elle=false;
+    $('bz').hidden=true; $('hz').hidden=false;
+    if(navigator.share) $('hz-paylas').hidden=false;
+    $('hz-g').addEventListener('change',function(){ if(!$('hz-c').value||$('hz-c').value<$('hz-g').value) $('hz-c').value=$('hz-g').value; });
+    $('hz-mesaj').addEventListener('input',function(){elle=true});
+    /* misafirlik ya da hatırlatma bağlantısı yapıştırılınca alanlar dolar */
+    $('hz-yap').addEventListener('input',function(){
+      var v=this.value.trim(), i=v.indexOf('#'), x=i>=0?ac(v.slice(i+1)):null;
+      if(!x){ this.setCustomValidity(v?'Bu bağlantı okunamadı':''); return; }
+      this.setCustomValidity('');
+      $('hz-kopek').value=x.k||''; $('hz-kime').value=x.a||''; $('hz-g').value=x.g; $('hz-c').value=tarih.test(x.c)?x.c:x.g; $('hz-n').value=parseInt(x.n,10)||1;
+      elle=false; goster();
+    });
+    function link(){
+      var g=$('hz-g').value, c=$('hz-c').value||g; if(!tarih.test(g)) return null;
+      var n=parseInt($('hz-n').value,10);
+      return location.origin+location.pathname+'#'+sar({k:$('hz-kopek').value.trim(),a:$('hz-kime').value.trim(),g:g,c:c<g?g:c,n:n>1?n:1});
+    }
+    function mesaj(){
+      var kime=$('hz-kime').value.trim(), k=$('hz-kopek').value.trim(), g=$('hz-g').value, c=$('hz-c').value||g;
+      var sel=kime?'Merhaba '+buyuk(kime)+',':'Merhaba,';
+      if(!tarih.test(g)) return sel;
+      var ad=k?buyuk(k):'', cok=(parseInt($('hz-n').value,10)||1)>1, z=zaman(g), ne=c>g?(cok?'konaklamalarına':'konaklamasına'):(cok?'gündüz misafirliklerine':'gündüz misafirliğine'), cumle;
+      if(z.d>=2) cumle=(ad?in_(ad):kucukBas(cok?'Köpeklerinizin':'Köpeğinizin'))+' '+ne+' '+z.d+' gün kaldı.';
+      else if(z.d>=0) cumle=(ad?i_(ad):kucukBas(cok?'Köpeklerinizi':'Köpeğinizi'))+' '+z.ne+' bekliyoruz.';
+      else cumle='';
+      return sel+' '+(cumle?cumle+' Gelmeden':'gelmeden')+' önce küçük bir hatırlatma bıraktım:';
+    }
+    function goster(){ var l=link(); if(!elle) $('hz-mesaj').value=mesaj(); $('hz-link').textContent=l||'Köpeğin adını ve günleri girin.'; $('hz-onizle').hidden=!l; if(l) $('hz-onizle').href=l; $('hz-kopyala').disabled=$('hz-paylas').disabled=!l; }
+    ['hz-kime','hz-kopek','hz-g','hz-c','hz-n'].forEach(function(i){$(i).addEventListener('input',goster);$(i).addEventListener('change',goster)});
+    function metin(){var l=link();return l?$('hz-mesaj').value.trim()+'\n'+l+'\n\nGörüşmek üzere.':null}
+    $('hz-kopyala').addEventListener('click',function(){var t=metin(),btn=this,y=btn.textContent;if(!t)return;navigator.clipboard.writeText(t).then(function(){btn.textContent='Kopyalandı';setTimeout(function(){btn.textContent=y},1600)})});
+    $('hz-paylas').addEventListener('click',function(){var t=metin();if(t)navigator.share({text:t}).catch(function(){})});
+    goster();
+  }
+})();
+</script>
+<script src="/js/say.js" defer></script>
+</body>
+</html>
