@@ -624,7 +624,10 @@ function gelisSaati(p) {
     for (var j = 0; j < p.length; j += 2) if (RE.test(duz(p[j]))) i = j;
     if (i >= 0) p[i] = satir;
     else { if (p.length) p.push(/<br\s*\/?>/i.test(acik) ? '<br>' : '\n'); p.push(satir); }
+    // CalendarApp açıklamayı yazarken varsayılan hatırlatıcıları kapatıyor (15 Ara denemesinde görüldü); öyleyse geri aç
+    var varsayilan = !ev.getPopupReminders().length && !ev.getEmailReminders().length;
     ev.setDescription(p.join(''));
+    if (varsayilan) ev.resetRemindersToDefault();
   } finally { lock.releaseLock(); }
   return cevap({ ok: true, saat: ('0' + saat[1]).slice(-2) + '.' + saat[2] });
 }
