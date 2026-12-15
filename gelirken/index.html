@@ -78,6 +78,11 @@
 .bz .saat-kart input[type=time]{background:#F6F6F2;color:#151515;border-color:#F6F6F2;color-scheme:light}
 .bz .saat-kart .btn{background:#F3FF53;color:#151515;border-color:#F3FF53}
 .bz .saat-kart .btn:disabled{opacity:.6}
+.bz .saat-kart .dilim-baslik{margin-top:16px;font-size:var(--t-kucuk);opacity:.75}
+.bz .dilimler{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.bz .dilim{font-family:var(--display);font-size:var(--t-kucuk);background:transparent;color:#F6F6F2;border:1px solid rgba(246,246,242,.45);border-radius:999px;padding:10px 14px;min-height:44px;cursor:pointer}
+.bz .dilim[aria-pressed="true"]{background:#F6F6F2;color:#151515;border-color:#F6F6F2}
+.bz .saat-kart .kaydet{margin-top:16px}
 .bz .saat-durum{margin-top:12px;font-family:var(--display);font-size:var(--t-metin);line-height:1.5}
 .bz .saat-durum a{color:#F3FF53;text-decoration:underline}
 .hz .yapistir{margin-top:18px}
@@ -133,8 +138,16 @@
       </div>
       <div class="kart saat-kart" id="bz-saat-kart">
         <p class="label">Geliş saatiniz</p>
-        <p id="bz-saat-yazi">Planınız belliyse yaklaşık kaçta geleceğinizi buradan seçer misiniz? Ona göre hazır olurum.</p>
-        <div class="saat"><input type="time" id="bz-saat" step="900" aria-label="Yaklaşık geliş saatiniz"><button class="btn" type="button" id="bz-kaydet">Kaydet</button></div>
+        <p id="bz-saat-yazi">Planınız belliyse geliş saatinizi buradan seçer misiniz?</p>
+        <div class="saat"><input type="time" id="bz-saat" step="900" aria-label="Geliş saatiniz"></div>
+        <p class="dilim-baslik" id="bz-dilim-baslik">Belli değilse:</p>
+        <div class="dilimler" id="bz-dilimler" role="group" aria-labelledby="bz-dilim-baslik">
+          <button type="button" class="dilim" data-d="sabah" aria-pressed="false">Sabah</button>
+          <button type="button" class="dilim" data-d="ogle" aria-pressed="false">Öğle</button>
+          <button type="button" class="dilim" data-d="oglesonra" aria-pressed="false">Öğleden sonra</button>
+          <button type="button" class="dilim" data-d="aksam" aria-pressed="false">Akşam</button>
+        </div>
+        <button class="btn kaydet" type="button" id="bz-kaydet">Kaydet</button>
         <p class="saat-durum" id="bz-saat-durum" role="status" hidden></p>
       </div>
       <div class="kart" id="bz-liste-kart">
@@ -285,19 +298,27 @@
   var GELIS='https://script.google.com/macros/s/AKfycbwKtB63l09gq7bLoSmVAFuQLSMHf54G9StF38-EkFIHp2IwLJDZESgdLMna8PoAlIDb/exec';
   var anahtar='mck-gelis-'+location.hash.slice(1), durum=$('bz-saat-durum');
   function yaz(t){ durum.textContent=''; if(typeof t==='string') durum.textContent=t; else durum.appendChild(t); durum.hidden=false; }
-  try{ var eski=localStorage.getItem(anahtar); if(eski){ $('bz-saat').value=eski; yaz('Kaydettim: '+eski.replace(':','.')+' civarında bekliyorum. Değişirse yeni saati seçip yeniden kaydedebilirsiniz.'); } }catch(e){}
+  /* belli değilse gün dilimi: Sabah, Öğle, Öğleden sonra, Akşam (saat seçilince dilim, dilim seçilince saat temizlenir) */
+  var DILIM={sabah:'sabah',ogle:'öğlen',oglesonra:'öğleden sonra',aksam:'akşam'};  /* cümle içinde */
+  var dugmeler=[].slice.call(document.querySelectorAll('#bz-dilimler .dilim'));
+  function dilimSec(d){ dugmeler.forEach(function(b){ b.setAttribute('aria-pressed',b.getAttribute('data-d')===d?'true':'false'); }); }
+  function seciliDilim(){ var b=dugmeler.filter(function(x){return x.getAttribute('aria-pressed')==='true'})[0]; return b?b.getAttribute('data-d'):''; }
+  dugmeler.forEach(function(b){ b.addEventListener('click',function(){ var d=b.getAttribute('data-d'); dilimSec(seciliDilim()===d?'':d); if(seciliDilim()) $('bz-saat').value=''; }); });
+  $('bz-saat').addEventListener('input',function(){ if(this.value) dilimSec(''); });
+  function tamam(v){ return DILIM[v]?'Kaydettim, '+DILIM[v]+' bekliyorum. Saat belli olunca seçip yeniden kaydedebilirsiniz.':'Kaydettim: '+v.replace(':','.')+' civarında bekliyorum. Değişirse yeni saati seçip yeniden kaydedebilirsiniz.'; }
+  try{ var eski=localStorage.getItem(anahtar); if(eski){ if(DILIM[eski]) dilimSec(eski); else $('bz-saat').value=eski; yaz(tamam(eski)); } }catch(e){}
   $('bz-kaydet').addEventListener('click',function(){
-    var s=$('bz-saat').value, btn=this;
-    if(!/^\d{2}:\d{2}$/.test(s)){ yaz('Önce yaklaşık saati seçin.'); $('bz-saat').focus(); return; }
+    var d=seciliDilim(), s=d?'':$('bz-saat').value, btn=this;
+    if(!d&&!/^\d{2}:\d{2}$/.test(s)){ yaz('Önce saati ya da aşağıdan bir seçeneği seçin.'); $('bz-saat').focus(); return; }
     btn.disabled=true; btn.textContent='Kaydediliyor…';
-    fetch(GELIS+'?gelis=1&k='+encodeURIComponent(location.hash.slice(1))+'&saat='+encodeURIComponent(s)).then(function(r){return r.json()}).then(function(v){
+    fetch(GELIS+'?gelis=1&k='+encodeURIComponent(location.hash.slice(1))+(d?'&dilim='+d:'&saat='+encodeURIComponent(s))).then(function(r){return r.json()}).then(function(v){
       if(!v||!v.ok) throw 0;
-      try{ localStorage.setItem(anahtar,s); }catch(e){}
-      yaz(v.zaten?'Geldiğinizi zaten işaretlemişim; teşekkür ederim.':'Kaydettim: '+s.replace(':','.')+' civarında bekliyorum. Değişirse yeni saati seçip yeniden kaydedebilirsiniz.');
+      try{ localStorage.setItem(anahtar,d||s); }catch(e){}
+      yaz(v.zaten?'Geldiğinizi zaten işaretlemişim; teşekkür ederim.':tamam(d||s));
     }).catch(function(){
       var sp=document.createElement('span'), a=document.createElement('a');
-      sp.textContent='Şu an kaydedemedim. Saati bana WhatsApp\'tan yazabilirsiniz: ';
-      a.href=WA+encodeURIComponent('Merhaba, '+(ad?i_(ad):(cok?'köpeklerimi':'köpeğimi'))+' '+uzun(a_).replace(',','')+' saat '+s.replace(':','.')+' gibi getireceğim.');
+      sp.textContent='Şu an kaydedemedim. '+(d?'Bana':'Saati bana')+' WhatsApp\'tan yazabilirsiniz: ';
+      a.href=WA+encodeURIComponent('Merhaba, '+(ad?i_(ad):(cok?'köpeklerimi':'köpeğimi'))+' '+uzun(a_).replace(',','')+' '+(d?DILIM[d]:'saat '+s.replace(':','.')+' gibi')+' getireceğim.');
       a.textContent='WhatsApp →'; sp.appendChild(a); yaz(sp);
     }).then(function(){ btn.disabled=false; btn.textContent='Kaydet'; });
   });

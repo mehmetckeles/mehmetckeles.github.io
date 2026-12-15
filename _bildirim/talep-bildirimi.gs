@@ -589,8 +589,12 @@ function profilJson(istek) {
    Aile adı, telefon ya da başka bilgi yazılmaz, geri de dönmez. */
 function gelisSaati(p) {
   var cevap = function (o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); };
-  var saat = String(p.saat || '').match(/^(\d{1,2})[:.](\d{2})$/);
-  if (!saat || +saat[1] > 23 || +saat[2] > 59) return cevap({ ok: false, neden: 'saat' });
+  // saati belli olmayan aile gün dilimi seçer: sabah, öğle, öğleden sonra, akşam
+  var DILIM = { sabah: 'sabah', ogle: 'öğle', oglesonra: 'öğleden sonra', aksam: 'akşam' };
+  var dilim = p.dilim && Object.prototype.hasOwnProperty.call(DILIM, String(p.dilim)) ? DILIM[String(p.dilim)] : null;
+  var saat = dilim ? null : String(p.saat || '').match(/^(\d{1,2})[:.](\d{2})$/);
+  if (p.dilim && !dilim) return cevap({ ok: false, neden: 'saat' });
+  if (!dilim && (!saat || +saat[1] > 23 || +saat[2] > 59)) return cevap({ ok: false, neden: 'saat' });
   var t;
   try {
     var b = String(p.k || '').replace(/-/g, '+').replace(/_/g, '/');
@@ -611,8 +615,11 @@ function gelisSaati(p) {
     return bas === g && !/^\s*İPTAL/i.test(x.getTitle() || '') && ilk(x.getTitle()) === aranan;
   })[0];
   if (!ev) return cevap({ ok: false, neden: 'kayit' });
-  var satir = 'Ev Ekranı · geliş saati: ' + ('0' + saat[1]).slice(-2) + '.' + saat[2];
-  var RE = /^Ev Ekranı · geliş saati: \d{1,2}\.\d{2}$/;
+  // saat → Ev Ekranı plan satırı (biçimi değişmez); dilim → ayrı "Aile · geliş: akşam" satırı (Ev Ekranı onu okumaz).
+  // Saat kaydedilince ailenin dilim satırı kalkar; dilim kaydedilince Ev Ekranı satırına dokunulmaz (o satırlar silinmez).
+  var satir = dilim ? 'Aile · geliş: ' + dilim : 'Ev Ekranı · geliş saati: ' + ('0' + saat[1]).slice(-2) + '.' + saat[2];
+  var RE = dilim ? /^Aile · geliş: .+$/ : /^Ev Ekranı · geliş saati: \d{1,2}\.\d{2}$/;
+  var AILE = /^Aile · geliş: .+$/;
   var lock = LockService.getScriptLock(); lock.waitLock(10000);
   try {
     var acik = ev.getDescription() || '';
@@ -624,10 +631,11 @@ function gelisSaati(p) {
     for (var j = 0; j < p.length; j += 2) if (RE.test(duz(p[j]))) i = j;
     if (i >= 0) p[i] = satir;
     else { if (p.length) p.push(/<br\s*\/?>/i.test(acik) ? '<br>' : '\n'); p.push(satir); }
+    if (!dilim) for (var k = p.length - 1; k >= 0; k -= 2) if (AILE.test(duz(p[k]))) p.splice(k ? k - 1 : 0, k ? 2 : (p.length > 1 ? 2 : 1));
     // CalendarApp açıklamayı yazarken varsayılan hatırlatıcıları kapatıyor (15 Ara denemesinde görüldü); öyleyse geri aç
     var varsayilan = !ev.getPopupReminders().length && !ev.getEmailReminders().length;
     ev.setDescription(p.join(''));
     if (varsayilan) ev.resetRemindersToDefault();
   } finally { lock.releaseLock(); }
-  return cevap({ ok: true, saat: ('0' + saat[1]).slice(-2) + '.' + saat[2] });
+  return cevap(dilim ? { ok: true, dilim: dilim } : { ok: true, saat: ('0' + saat[1]).slice(-2) + '.' + saat[2] });
 }
