@@ -67,7 +67,7 @@
 .bz .liste li{position:relative;padding:7px 0 7px 26px;color:var(--ink-2);line-height:1.55;border-top:1px solid var(--rule)}
 .bz .liste li:first-child{border-top:none}
 .bz .liste li::before{content:"";position:absolute;left:4px;top:1.15em;width:7px;height:7px;background:var(--ink);border-radius:50%}
-.bz .saat{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:14px}
+.bz .saat{display:flex;gap:10px;align-items:stretch;margin-top:14px}
 .bz .saat input[type=time]{font-family:var(--display);font-size:var(--t-metin);color:var(--ink);background:var(--paper);border:1px solid var(--rule);border-radius:6px;padding:10px 12px;min-height:46px}
 #bz-konak .btn{margin-top:14px}
 #bz-konak .ipucu{font-size:var(--t-kucuk);color:var(--muted);margin-top:10px}
@@ -75,14 +75,23 @@
 .bz .saat-kart{background:#151515;color:#F6F6F2;border-color:#151515}
 .bz .saat-kart .label{color:#F6F6F2;opacity:.7}
 .bz .saat-kart p{color:#F6F6F2}
-.bz .saat-kart input[type=time]{background:#F6F6F2;color:#151515;border-color:#F6F6F2;color-scheme:light}
+.bz .saat-kart input[type=time]{background:#F6F6F2;color:#151515;border-color:#F6F6F2;color-scheme:light;width:100%;box-sizing:border-box}
+.bz .saat-alan{position:relative;flex:1;min-width:0;display:block}
+.bz .saat-ipucu{position:absolute;left:13px;top:50%;transform:translateY(-50%);font-family:var(--display);font-size:var(--t-metin);color:#151515;opacity:.55;pointer-events:none;display:none}
+.bz .saat-alan.bos .saat-ipucu{display:block}
+.bz .saat-alan.bos input{color:transparent}
+.bz .saat-alan.bos input::-webkit-datetime-edit{opacity:0}
+.bz .saat-kart .saat .btn{flex:none;margin:0}
+.bz .belirsiz{margin-top:14px;background:none;border:0;padding:6px 0;min-height:44px;font-family:var(--display);font-size:var(--t-kucuk);color:#F6F6F2;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.bz .belirsiz::after{content:" ▾";text-decoration:none;display:inline-block;margin-left:4px;transition:transform .15s}
+.bz .belirsiz[aria-expanded="true"]::after{transform:rotate(180deg)}
+.bz .dilim:disabled{opacity:.6}
 .bz .saat-kart .btn{background:#F3FF53;color:#151515;border-color:#F3FF53}
 .bz .saat-kart .btn:disabled{opacity:.6}
-.bz .saat-kart .dilim-baslik{margin-top:16px;font-size:var(--t-kucuk);opacity:.75}
-.bz .dilimler{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.bz .dilimler{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px}
+.bz .dilimler[hidden]{display:none}
 .bz .dilim{font-family:var(--display);font-size:var(--t-kucuk);background:transparent;color:#F6F6F2;border:1px solid rgba(246,246,242,.45);border-radius:999px;padding:10px 14px;min-height:44px;cursor:pointer}
 .bz .dilim[aria-pressed="true"]{background:#F6F6F2;color:#151515;border-color:#F6F6F2}
-.bz .saat-kart .kaydet{margin-top:16px}
 .bz .saat-durum{margin-top:12px;font-family:var(--display);font-size:var(--t-metin);line-height:1.5}
 .bz .saat-durum a{color:#F3FF53;text-decoration:underline}
 .hz .yapistir{margin-top:18px}
@@ -139,15 +148,17 @@
       <div class="kart saat-kart" id="bz-saat-kart">
         <p class="label">Geliş saatiniz</p>
         <p id="bz-saat-yazi">Planınız belliyse geliş saatinizi buradan seçer misiniz?</p>
-        <div class="saat"><input type="time" id="bz-saat" step="900" aria-label="Geliş saatiniz"></div>
-        <p class="dilim-baslik" id="bz-dilim-baslik">Belli değilse:</p>
-        <div class="dilimler" id="bz-dilimler" role="group" aria-labelledby="bz-dilim-baslik">
+        <div class="saat">
+          <label class="saat-alan bos" id="bz-saat-alan"><span class="saat-ipucu" aria-hidden="true">Saat seçin</span><input type="time" id="bz-saat" step="900" aria-label="Geliş saatiniz"></label>
+          <button class="btn kaydet" type="button" id="bz-kaydet">Kaydet</button>
+        </div>
+        <button type="button" class="belirsiz" id="bz-belirsiz" aria-expanded="false" aria-controls="bz-dilimler">Henüz belli değil mi?</button>
+        <div class="dilimler" id="bz-dilimler" role="group" aria-label="Yaklaşık ne zaman" hidden>
           <button type="button" class="dilim" data-d="sabah" aria-pressed="false">Sabah</button>
           <button type="button" class="dilim" data-d="ogle" aria-pressed="false">Öğle</button>
           <button type="button" class="dilim" data-d="oglesonra" aria-pressed="false">Öğleden sonra</button>
           <button type="button" class="dilim" data-d="aksam" aria-pressed="false">Akşam</button>
         </div>
-        <button class="btn kaydet" type="button" id="bz-kaydet">Kaydet</button>
         <p class="saat-durum" id="bz-saat-durum" role="status" hidden></p>
       </div>
       <div class="kart" id="bz-liste-kart">
@@ -298,30 +309,42 @@
   var GELIS='https://script.google.com/macros/s/AKfycbwKtB63l09gq7bLoSmVAFuQLSMHf54G9StF38-EkFIHp2IwLJDZESgdLMna8PoAlIDb/exec';
   var anahtar='mck-gelis-'+location.hash.slice(1), durum=$('bz-saat-durum');
   function yaz(t){ durum.textContent=''; if(typeof t==='string') durum.textContent=t; else durum.appendChild(t); durum.hidden=false; }
-  /* belli değilse gün dilimi: Sabah, Öğle, Öğleden sonra, Akşam (saat seçilince dilim, dilim seçilince saat temizlenir) */
+  /* saat: alan boşken "Saat seçin" yazar; Kaydet yanında. Saati belli olmayan "Henüz belli değil mi?"ye dokunur,
+     seçenekler olduğu yerde açılır; seçeneğe dokunmak kaydeder (ikinci bir Kaydet yok). */
   var DILIM={sabah:'sabah',ogle:'öğlen',oglesonra:'öğleden sonra',aksam:'akşam'};  /* cümle içinde */
-  var dugmeler=[].slice.call(document.querySelectorAll('#bz-dilimler .dilim'));
+  var dugmeler=[].slice.call(document.querySelectorAll('#bz-dilimler .dilim')), saatG=$('bz-saat'), kaydet=$('bz-kaydet'), ac=$('bz-belirsiz');
+  function bos(){ $('bz-saat-alan').classList.toggle('bos',!saatG.value); }
   function dilimSec(d){ dugmeler.forEach(function(b){ b.setAttribute('aria-pressed',b.getAttribute('data-d')===d?'true':'false'); }); }
-  function seciliDilim(){ var b=dugmeler.filter(function(x){return x.getAttribute('aria-pressed')==='true'})[0]; return b?b.getAttribute('data-d'):''; }
-  dugmeler.forEach(function(b){ b.addEventListener('click',function(){ var d=b.getAttribute('data-d'); dilimSec(seciliDilim()===d?'':d); if(seciliDilim()) $('bz-saat').value=''; }); });
-  $('bz-saat').addEventListener('input',function(){ if(this.value) dilimSec(''); });
-  function tamam(v){ return DILIM[v]?'Kaydettim, '+DILIM[v]+' bekliyorum. Saat belli olunca seçip yeniden kaydedebilirsiniz.':'Kaydettim: '+v.replace(':','.')+' civarında bekliyorum. Değişirse yeni saati seçip yeniden kaydedebilirsiniz.'; }
-  try{ var eski=localStorage.getItem(anahtar); if(eski){ if(DILIM[eski]) dilimSec(eski); else $('bz-saat').value=eski; yaz(tamam(eski)); } }catch(e){}
-  $('bz-kaydet').addEventListener('click',function(){
-    var d=seciliDilim(), s=d?'':$('bz-saat').value, btn=this;
-    if(!d&&!/^\d{2}:\d{2}$/.test(s)){ yaz('Önce saati ya da aşağıdan bir seçeneği seçin.'); $('bz-saat').focus(); return; }
-    btn.disabled=true; btn.textContent='Kaydediliyor…';
+  function acKapa(x){ $('bz-dilimler').hidden=!x; ac.setAttribute('aria-expanded',x?'true':'false'); }
+  ac.addEventListener('click',function(){ acKapa($('bz-dilimler').hidden); });
+  saatG.addEventListener('input',function(){ bos(); if(this.value) dilimSec(''); });
+  saatG.addEventListener('change',bos);
+  function tamam(v){ return DILIM[v]?'Kaydettim, '+DILIM[v]+' bekliyorum. Saat belli olunca seçip kaydedebilirsiniz.':'Kaydettim: '+v.replace(':','.')+' civarında bekliyorum. Değişirse yeni saati seçip yeniden kaydedebilirsiniz.'; }
+  try{ var eski=localStorage.getItem(anahtar); if(eski){ if(DILIM[eski]){ dilimSec(eski); acKapa(true); } else saatG.value=eski; yaz(tamam(eski)); } }catch(e){}
+  bos();
+  function gonder(d,s,bitti){
     fetch(GELIS+'?gelis=1&k='+encodeURIComponent(location.hash.slice(1))+(d?'&dilim='+d:'&saat='+encodeURIComponent(s))).then(function(r){return r.json()}).then(function(v){
       if(!v||!v.ok) throw 0;
       try{ localStorage.setItem(anahtar,d||s); }catch(e){}
+      if(d){ dilimSec(d); saatG.value=''; bos(); }
       yaz(v.zaten?'Geldiğinizi zaten işaretlemişim; teşekkür ederim.':tamam(d||s));
     }).catch(function(){
       var sp=document.createElement('span'), a=document.createElement('a');
       sp.textContent='Şu an kaydedemedim. '+(d?'Bana':'Saati bana')+' WhatsApp\'tan yazabilirsiniz: ';
       a.href=WA+encodeURIComponent('Merhaba, '+(ad?i_(ad):(cok?'köpeklerimi':'köpeğimi'))+' '+uzun(a_).replace(',','')+' '+(d?DILIM[d]:'saat '+s.replace(':','.')+' gibi')+' getireceğim.');
       a.textContent='WhatsApp →'; sp.appendChild(a); yaz(sp);
-    }).then(function(){ btn.disabled=false; btn.textContent='Kaydet'; });
+    }).then(bitti);
+  }
+  kaydet.addEventListener('click',function(){
+    var s=saatG.value;
+    if(!/^\d{2}:\d{2}$/.test(s)){ yaz('Önce saati seçin.'); saatG.focus(); return; }
+    kaydet.disabled=true; kaydet.textContent='Kaydediliyor…';
+    gonder('',s,function(){ kaydet.disabled=false; kaydet.textContent='Kaydet'; });
   });
+  dugmeler.forEach(function(b){ b.addEventListener('click',function(){
+    var d=b.getAttribute('data-d'); dugmeler.forEach(function(x){ x.disabled=true; }); yaz('Kaydediliyor…');
+    gonder(d,'',function(){ dugmeler.forEach(function(x){ x.disabled=false; }); });
+  }); });
   /* konaklamada: acil durumda aranacak kişi */
   if(konak&&z.d>=0){
     $('bz-konak').hidden=false;
