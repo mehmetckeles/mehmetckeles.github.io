@@ -299,15 +299,15 @@
   $('bz-ucret').href='/odeme/#'+btoa(unescape(encodeURIComponent(oq))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 
   function hazirla(){
-    var $=function(i){return document.getElementById(i)}, elle=false;
+    var $=function(i){return document.getElementById(i)}, elle=false, alisBekle=false;
     $('bz').hidden=true; $('hz').hidden=false;
     if(navigator.share) $('hz-paylas').hidden=false;
     $('hz-g').addEventListener('change',function(){ if(!$('hz-c').value||$('hz-c').value<$('hz-g').value) $('hz-c').value=$('hz-g').value; });
     $('hz-mesaj').addEventListener('input',function(){elle=true});
     /* hitap: yalnız ilk ad geldiyse sık adlardan Hanım/Bey tahmini (talep bildirimi betiğindeki listeler) */
     var KADIN='ayşe fatma emine hatice zeynep elif merve büşra esra özge özlem gamze gizem derya ebru ece eda ela elçin esin ezgi gül gülay gülşen hande hülya ipek irem kübra leyla melek melike meltem merve nazlı neslihan nihan nil nilay nilüfer nur nuray nurcan pelin pınar rabia seda selin selma serap sevgi sevil sevim sibel sinem şeyma şule tuba tuğba tülay yasemin yeşim zehra zerrin aslı aysun aylin aynur bahar banu başak berna betül beyza burcu canan cansu ceren cemre damla defne dilek dilara didem duygu dilan ecem elvan emel esma feride figen filiz funda gonca gökçe hilal ilknur ilayda işıl kader lale mine mehtap müge naz nazan nermin nesrin oya özden reyhan rukiye sema semra serpil sevda songül şebnem şirin tuğçe türkan yağmur yıldız zuhal açelya aleyna arzu asena aybike aysel azra bengü berrak buse cennet çiğdem ece elanur fadime feyza gülsüm hacer hale havva jale kevser lerzan mediha nalan necla nergis nevin perihan saadet sanem selda serra simge sude şenay tijen ümran yeliz zübeyde melis melisa beril bilge ayten aynur ayşegül ebrar ilknur gülsen'.split(' '), ERKEK='ahmet mehmet mustafa ali hüseyin hasan ibrahim ismail osman yusuf murat ömer ramazan halil süleyman abdullah mahmut recep salih fatih kadir emre burak serkan kemal cem can onur tolga volkan erkan erdem ercan erhan ozan oğuz orhan okan hakan kaan kerem koray kubilay levent metin mert mesut necati nihat nuri orçun serdar sinan tuncay tarık tamer taner tayfun uğur ufuk yavuz yasin yiğit yunus zafer bülent cengiz cihan cihat çağlar çağatay doğan engin enes eren ertuğrul faruk ferhat furkan gökhan güven harun ilker ilhan kenan kürşat batuhan baran barış berk berkay bora caner emir emirhan erol ersin göktuğ görkem hamza hikmet ilyas kamil kazım koray mehmetcan muhammed musa nazım oktay özgür rıza sami sedat selim semih sercan şahin şükrü tahsin turgut tuncer turan utku vedat veli yalçın yılmaz zeki adem alper arda atakan aydın bekir burhan cüneyt dursun egemen eyüp ferdi gürkan hilmi ihsan irfan kutay mithat nedim necip nevzat oğuzhan önder rüştü sadık sait sefa selçuk sertaç tufan ümit taylan yasir yener'.split(' ');
-    function hitap(a){ a=(a||'').trim(); if(!a||/\s/.test(a)) return a; var k=a.toLocaleLowerCase('tr-TR'); return KADIN.indexOf(k)>-1?buyuk(a)+' Hanım':ERKEK.indexOf(k)>-1?buyuk(a)+' Bey':buyuk(a); }
-    function doldur(x){ $('hz-kopek').value=x.k?buyuk(x.k):''; $('hz-kime').value=hitap(x.a); $('hz-g').value=x.g; $('hz-c').value=tarih.test(x.c)&&x.c>=x.g?x.c:x.g; $('hz-n').value=parseInt(x.n,10)||1; elle=false; }
+    function hitap(a){ a=(a||'').trim(); if(!a||/\s(hanım|bey)$/i.test(a)) return a; a=a.split(/\s+/)[0]; var k=a.toLocaleLowerCase('tr-TR'); return KADIN.indexOf(k)>-1?buyuk(a)+' Hanım':ERKEK.indexOf(k)>-1?buyuk(a)+' Bey':buyuk(a); }
+    function doldur(x){ $('hz-kopek').value=x.k?buyuk(x.k):''; $('hz-kime').value=hitap(x.a); $('hz-g').value=x.g; alisBekle=x.c===''; $('hz-c').value=tarih.test(x.c)&&x.c>=x.g?x.c:(alisBekle?'':x.g); $('hz-n').value=parseInt(x.n,10)||1; elle=false; }
     /* misafirlik ya da hatırlatma bağlantısı yapıştırılınca alanlar dolar */
     $('hz-yap').addEventListener('input',function(){
       var v=this.value.trim(), i=v.indexOf('#'), x=i>=0?ac(v.slice(i+1)):null;
@@ -319,6 +319,8 @@
     if(gelen){ doldur(gelen); $('hz-yap').closest('.field').hidden=true; }
     function link(){
       var g=$('hz-g').value, c=$('hz-c').value||g; if(!tarih.test(g)) return null;
+      /* konaklamanın alış günü kayıtta yoksa bağlantı alış günü girilene kadar çıkmaz */
+      if(alisBekle&&!$('hz-c').value) return null;
       var n=parseInt($('hz-n').value,10);
       return location.origin+location.pathname+'#'+sar({k:$('hz-kopek').value.trim(),a:$('hz-kime').value.trim(),g:g,c:c<g?g:c,n:n>1?n:1});
     }
@@ -332,7 +334,7 @@
       else cumle='';
       return sel+' '+(cumle?cumle+' Gelmeden':'gelmeden')+' önce küçük bir hatırlatma bıraktım:';
     }
-    function goster(){ var l=link(); if(!elle) $('hz-mesaj').value=mesaj(); $('hz-link').textContent=l||'Köpeğin adını ve günleri girin.'; $('hz-onizle').hidden=!l; if(l) $('hz-onizle').href=l; $('hz-kopyala').disabled=$('hz-paylas').disabled=!l; }
+    function goster(){ var l=link(); if(!elle) $('hz-mesaj').value=mesaj(); $('hz-link').textContent=l||(alisBekle&&!$('hz-c').value?'Kayıtta alış günü yok: alacağı günü girin.':'Köpeğin adını ve günleri girin.'); $('hz-onizle').hidden=!l; if(l) $('hz-onizle').href=l; $('hz-kopyala').disabled=$('hz-paylas').disabled=!l; }
     ['hz-kime','hz-kopek','hz-g','hz-c','hz-n'].forEach(function(i){$(i).addEventListener('input',goster);$(i).addEventListener('change',goster)});
     function metin(){var l=link();return l?$('hz-mesaj').value.trim()+'\n'+l+'\n\nGörüşmek üzere.':null}
     $('hz-kopyala').addEventListener('click',function(){var t=metin(),btn=this,y=btn.textContent;if(!t)return;navigator.clipboard.writeText(t).then(function(){btn.textContent='Kopyalandı';setTimeout(function(){btn.textContent=y},1600)})});
