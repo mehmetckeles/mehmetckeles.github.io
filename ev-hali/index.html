@@ -25,11 +25,9 @@
 .akis-k{flex:0 0 calc((100% - 20px) / 3);scroll-snap-align:start;border:1px solid rgba(0,0,0,.1);border-radius:14px;padding:11px 12px 12px;background:rgba(255,255,255,.55)}
 .akis-k b{display:block;font-family:var(--mono);font-size:10.5px;font-weight:500;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:7px}
 .akis-k span{display:block;font-size:.82rem;line-height:1.35}
-/* Tasarım (16 Aralık 2026): cümlenin önünde halka saatteki rengiyle küçük nokta; sakin dilim soluk ve eğik; dilim başlığında saat aralığı; geçmiş kartlar çizgisiz, şimdiki kart çerçeveli */
+/* Tasarım (16 Aralık 2026): cümlenin önünde halka saatteki rengiyle küçük nokta; sakin dilim soluk ve eğik; dilim geçmiş kartlar çizgisiz, şimdiki kart çerçeveli */
 .akis-k span i{display:inline-block;width:6px;height:6px;border-radius:50%;margin:0 7px 0 0;vertical-align:middle;transform:translateY(-1px)}
 .akis-k span.sakin{color:var(--muted);font-style:italic}
-.akis-k b{white-space:nowrap}
-.akis-k b small{font-size:inherit;letter-spacing:0;opacity:.7;margin-left:5px}
 .akis-k span{padding-left:13px;text-indent:-13px}
 .akis-k span+span{margin-top:6px;padding-top:6px;border-top:1px solid rgba(0,0,0,.07)}
 .akis-k{border-color:transparent}
@@ -299,15 +297,19 @@ h1{font-family:var(--display);font-weight:500;font-size:1.75rem;line-height:1.08
         var bitis = i + 1 < liste.length ? liste[i + 1].z : son;
         kartlar.forEach(function (d) { if (k.z < d.s && bitis > d.b && (k.z >= d.b || bitis - d.b >= 30 * DK)) { var c = GECMIS[k.c] || k.c; if (d.c.indexOf(c) < 0) d.c.push(c); } });
       });
-      kutu.hidden = AN || !liste.length; if (kutu.hidden) return;
+      // Gerçekleşen olaylar (16 Aralık 2026, Mehmet): halka saatteki dönemler o dilime düştüyse kartta bir satır olarak da yazılır; aynı cümle zaten varsa tekrar edilmez.
+      [[muz, 'Evde müzik çaldı.', 'müzik çal'], [tem, 'Temizlik yapıldı.', 'Temizlik'], [BAH, 'Bahçe partisi yapıldı.', 'Bahçe partisi'], [pen, 'Ev havalandırıldı.', 'havalandır'], [SES ? SES.donem : [], 'Ev hareketlendi.', 'hareketlen']].forEach(function (o) {
+        (o[0] || []).forEach(function (p) { kartlar.forEach(function (d) { if (Math.min(p.son, d.s) - Math.max(p.bas, d.b) >= 5 * DK && !d.c.some(function (x) { return x.indexOf(o[2]) >= 0; })) d.c.push(o[1]); }); });
+      });
+      kutu.hidden = AN || !kartlar.some(function (d) { return d.c.length; }); if (kutu.hidden) return;
       var imza = bas + '|' + kartlar.map(function (d) { return d.c.join('/'); }).join('|'); if (serit.dataset.imza === imza) return; serit.dataset.imza = imza;
       serit.textContent = '';
       var simdiki = null;
       kartlar.forEach(function (d) {
         var k = document.createElement('div'), su = !GUNSEC && son >= d.b && son < d.s; k.className = 'akis-k' + (su ? ' simdi' : '');
-        var b = document.createElement('b'); b.textContent = d.ad; var ar = document.createElement('small'); ar.textContent = saatDk(d.b).slice(0, 2) + '–' + saatDk(d.s).slice(0, 2); b.appendChild(ar); k.appendChild(b);
+        var b = document.createElement('b'); b.textContent = d.ad; k.appendChild(b);
         if (!d.c.length) { var sk = document.createElement('span'); sk.className = 'sakin'; sk.textContent = 'Sakin geçti.'; k.appendChild(sk); }
-        d.c.forEach(function (c) { var sp = document.createElement('span'), rk = /müzik/.test(c) ? R.muz : /Bahçe/.test(c) ? R.bah : /havalandır/.test(c) ? R.hava : /hareketlen/.test(c) ? R.ses : null; var nk = document.createElement('i'); nk.style.background = rk || 'var(--rule)'; sp.appendChild(nk); sp.appendChild(document.createTextNode(c)); k.appendChild(sp); });
+        d.c.forEach(function (c) { var sp = document.createElement('span'), rk = /müzik/.test(c) ? R.muz : /Temizlik/.test(c) ? R.tem : /Bahçe/.test(c) ? R.bah : /havalandır/.test(c) ? R.hava : /hareketlen/.test(c) ? R.ses : null; var nk = document.createElement('i'); nk.style.background = rk || 'var(--rule)'; sp.appendChild(nk); sp.appendChild(document.createTextNode(c)); k.appendChild(sp); });
         serit.appendChild(k); if (su) simdiki = k;
       });
       // Şimdiki dilim şeridin sağ ucuna oturur; önceki dilimler solunda tam görünür (kart genişlikleri sütuna tam bölündüğü için kesik kalmaz).
