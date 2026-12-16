@@ -43,9 +43,18 @@
     var p = []; acik.filter(function (a) { return a[1] > bas && a[0] <= son; }).forEach(function (a) { var d = p[p.length - 1]; if (d && a[0] - d.son <= 5 * DK) d.son = Math.max(d.son, a[1]); else p.push({ bas: a[0], son: a[1] }); });
     return p;
   }
+  // Alt kat kameraları (salon, mutfak, çalışma odası) son 20 dakikada kişi ya da köpek gördüyse ev alt kattadır.
+  // Kamera, cihaz okumasının (TV, klima) önüne geçer: 16 Aralık 2026 sabahı üst kat TV'si kapalıyken açık okundu ve sayfa "film saati" dedi.
+  // Takılı kalmış bir kamera (son bir saatte hep aynı, sıfırdan büyük değer) sayılmaz. Aynı kural sayfada ve hal.js'te var.
+  function altKatta(hepsi, simdi) {
+    var d = hepsi.filter(function (q) { return q.z > simdi - 60 * DK && q.z <= simdi && q.sa !== null; });
+    function takili(k) { var a = d.filter(function (q) { return q[k] !== null; }); return a.length >= 10 && a[0][k] > 0 && a.every(function (q) { return q[k] === a[0][k]; }); }
+    var odalar = ['sa', 'mu', 'co'].filter(function (k) { return !takili(k); });
+    return d.filter(function (q) { return q.z > simdi - 20 * DK && odalar.some(function (k) { return q[k] > 0; }); }).length >= 2;
+  }
   function odaHali(hepsi, simdi, muzik, s) {
-    // Üst kattaki televizyon açıksa ev sahibi yukarıdadır; alt kattaki bir kamera işareti bunun önüne geçmez.
-    if (s && s.tv_ust === 'acik') return null;
+    // Üst kattaki televizyon açık görünüyorsa ve alt kat kameraları kimseyi görmüyorsa ev yukarıdadır.
+    if (s && s.tv_ust === 'acik' && !altKatta(hepsi, simdi)) return null;
     var w = hepsi.filter(function (q) { return q.z > simdi - 45 * DK && q.z <= simdi; });
     // Kamera işaretleri donmuşsa (son bir saatte üç oda da hiç değişmediyse) cümle kurulmaz: gerçek kullanımda algı hep kıpırdar
     var d = hepsi.filter(function (q) { return q.z > simdi - 60 * DK && q.z <= simdi && q.sa !== null; });
@@ -82,12 +91,13 @@
     var oh = odaHali(hepsi, simdi, s.muzik === 'caliyor', s);
     if (kapiAcik(bahceDonemleri(o.bahce, bas, simdi), simdi)) return kapiCumle(oh);
     if (oh) return oh;
-    if (s.klima_yatak === 'acik') return 'Ev uykuya geçti.';
-    if (s.tv_ust === 'acik') return 'Üst katta film saati; köpekler de orada.';
-    if (s.klima_ust === 'acik') return 'Ev üst katta toplandı.';
+    var alt = altKatta(hepsi, simdi);
+    if (!alt && s.klima_yatak === 'acik') return 'Ev uykuya geçti.';
+    if (!alt && s.tv_ust === 'acik') return 'Üst katta film saati; köpekler de orada.';
+    if (!alt && s.klima_ust === 'acik') return 'Ev üst katta toplandı.';
     if (s.projektor === 'acik') return 'Alt katta sinema saati.';
     if (bahceDonemleri(o.bahce, bas, simdi).some(function (d) { return simdi - d.son <= 10 * DK; })) return 'Bahçe partisi zamanı.';
-    if (simdi >= aksam) return hepsi.some(function (q) { return q.z >= aksam && (q.tv === 1 || q.ku === 1 || q.ky === 1); }) ? 'Ev uykuya geçti.' : 'Akşam oldu, köpekler üst katta.';
+    if (simdi >= aksam && !alt) return hepsi.some(function (q) { return q.z >= aksam && (q.tv === 1 || q.ku === 1 || q.ky === 1); }) ? 'Ev uykuya geçti.' : 'Akşam oldu, köpekler üst katta.';
     if (s.pencere === 'acik') return 'Ev şu an havalandırılıyor.';
     if (s.muzik === 'caliyor') return 'Evde müzik çalıyor.';
     if (sesDonemleri(o.ses, hepsi, bas, simdi).some(function (d) { return simdi - d.son <= 5 * DK; })) return 'Ev şu an hareketli.';
