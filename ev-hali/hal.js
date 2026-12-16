@@ -16,11 +16,31 @@
     return (Jt + w / (2 * Math.PI) - 2440587.5) * 86400000;
   }
   function gunBasi(t) { var d = new Date(t + TZ); d.setUTCHours(7, 0, 0, 0); var b = d.getTime() - TZ; return b > t ? b - 24 * SA : b; }
-  // Tatil günleri (Mehmet evde değil; evde köpeklere başkası bakıyor). Bu aralıkta: kamerada görülen kişi Cihat sayılmaz,
+  // Tatil günleri (Mehmet ve evdeki köpekler evde değil). Bu aralıkta: kamerada görülen kişi Cihat sayılmaz,
   // çalışma odası cümlesi susar; üst kat TV ve klima okumaları (16 Aralık'ta TV takılı 'açık' okunuyordu) cümle kurmaz.
-  // Sayfada tatil hiç yazmaz: herkese açık sayfa evin sahipsiz olduğunu duyurmaz. Aynı liste sayfada ve hal.js'te var.
-  var TATIL = [['2026-12-17T00:00:00+03:00', '2026-12-21T00:00:00+03:00']];
-  function tatilde(t) { return TATIL.some(function (a) { return t >= Date.parse(a[0]) && t < Date.parse(a[1]); }); }
+  // Tatil boyunca bant ve sayfa tatili, tarihleri ve dönüşe kalan süreyi söyler (16 Aralık 2026, Mehmet: "Tarih ve dönüş saati yazsın").
+  // Liste yalnızca burada durur; sayfa (ev-hali/index.html) EvHal.tatil ile okur. bas: çıkış, son: dönüş.
+  var TATIL = [{ bas: '2026-12-17T10:00:00+03:00', son: '2026-12-20T15:00:00+03:00' }];
+  var AYLAR = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
+  function tatil(t) {
+    for (var i = 0; i < TATIL.length; i++) { var b = Date.parse(TATIL[i].bas), s = Date.parse(TATIL[i].son); if (t >= b && t < s) return { bas: b, son: s }; }
+    return null;
+  }
+  function tatilde(t) { return !!tatil(t); }
+  function gunAy(t) { var d = new Date(t + TZ); return { g: d.getUTCDate(), a: AYLAR[d.getUTCMonth()], s: String(d.getUTCHours()).padStart(2, '0') + '.' + String(d.getUTCMinutes()).padStart(2, '0') }; }
+  function kalanYazi(ms) {
+    var dk = Math.max(1, Math.round(ms / DK)), g = Math.floor(dk / 1440), s = Math.floor((dk % 1440) / 60), d = dk % 60;
+    if (g) return g + ' gün' + (s ? ' ' + s + ' saat' : '');
+    if (s) return s + ' saat' + (s < 3 && d ? ' ' + d + ' dakika' : '');
+    return d + ' dakika';
+  }
+  // Uzun: sayfanın açılış cümlesi; kısa: sitenin canlı bandı
+  function tatilSoz(t, uzun) {
+    var T = tatil(t); if (!T) return null;
+    var b = gunAy(T.bas), s = gunAy(T.son), aralik = b.a === s.a ? b.g + '–' + s.g + ' ' + s.a : b.g + ' ' + b.a + ' – ' + s.g + ' ' + s.a;
+    return uzun ? aralik + ' arası tatildeyiz. Tatilin bitmesine ' + kalanYazi(T.son - t) + ' kaldı; ' + s.g + ' ' + s.a + ' ' + s.s + ' gibi evdeyiz.'
+      : 'Tatildeyiz; ' + s.g + ' ' + s.a + ' ' + s.s + ' gibi dönüyoruz.';
+  }
   function muzikDonemleri(r) {
     var d = [], a = null;
     r.forEach(function (q, i) { var ac = q.m === 1; if (ac) { if (!a) a = { son: q.z }; a.son = q.z; } if (a && (!ac || i === r.length - 1)) { d.push(a); a = null; } });
@@ -93,6 +113,7 @@
   function kapiCumle(oda) { return 'Bahçe partisi! Köpekler bahçeyle ev arasında serbest dolaşıyor.'; }
   function cumle(o, simdi) {
     simdi = simdi || Date.now();
+    var ts = tatilSoz(simdi); if (ts) return ts;
     var s = (o && o.simdi) || {}, alindi = zmn(o && o.alindi);
     if (tatilde(simdi)) s = Object.assign({}, s, { tatil: 1, tv_ust: 'kapali', klima_ust: 'kapali', klima_yatak: 'kapali' });
     if (alindi === null || simdi - alindi > 15 * DK) return null;
@@ -122,7 +143,7 @@
     simdi = simdi || Date.now();
     if (bas == null) bas = gunBasi(simdi);
     var ac = function (v) { return v === 1 ? 'acik' : 'kapali'; };
-    var r = ((o && o.satirlar) || []).map(function (x) { return { x: x, z: zmn(x.z) }; }).filter(function (q) { return q.z !== null && q.z > bas && q.z <= simdi; }).sort(function (a, b) { return a.z - b.z; });
+    var r = ((o && o.satirlar) || []).map(function (x) { return { x: x, z: zmn(x.z) }; }).filter(function (q) { return q.z !== null && q.z > bas && q.z <= simdi && !tatilde(q.z); }).sort(function (a, b) { return a.z - b.z; });
     var d = [];
     r.forEach(function (q) {
       var x = q.x, c = cumle({ alindi: x.z, satirlar: o.satirlar, bahce: o.bahce, ses: o.ses, simdi: { muzik: x.m === 1 ? 'caliyor' : 'durdu', pencere: x.p > 0 ? 'acik' : 'kapali', projektor: ac(x.pj), tv_ust: ac(x.tv), klima_ust: ac(x.ku), klima_yatak: ac(x.ky) } }, q.z);
@@ -137,7 +158,7 @@
     });
     return a;
   }
-  window.EvHal = { cumle: cumle, akis: akis };
+  window.EvHal = { cumle: cumle, akis: akis, tatil: tatil, tatilSoz: tatilSoz, kalanYazi: kalanYazi };
   // Bant ve noktalar: site.js bantı kurar, bu dosya evden gelen cümleyi yazar
   if (!window.EvHalTest) fetch(KAYNAK + '/ozet', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (o) {
     var c = cumle(o);

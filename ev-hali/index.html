@@ -145,6 +145,35 @@ h1{font-family:var(--display);font-weight:500;font-size:1.75rem;line-height:1.08
     r.forEach(function (q, i) { var ac = f(q); if (ac) { if (!a) a = { bas: basla ? basla(q) : q.z - 5 * DK, son: q.z, ms: 0 }; a.son = q.z; a.ms += basla ? q.p * 1000 : 5 * DK; } if (a && (!ac || i === r.length - 1)) { d.push(a); a = null; } });
     return d;
   }
+  // Tatil saati (16 Aralık 2026, Mehmet'in fikri): halkalar sarıya döner; gün saatinin günü dolaşması gibi, halkalar da
+  // çıkıştan (tepede) dönüşe doğru dolar. İbre bugünü gösterir, ortada tatilin bitmesine kalan süre yazar. Ölçümler aşağıda sürer.
+  var TATIL_RENK = '#E2B33C';
+  function tatilCiz(T, simdi) {
+    var cx = 150, cy = 150, g = document.createElementNS(NS, 'svg'); g.setAttribute('viewBox', '-14 -8 328 316');
+    var halkalar = [130, 115, 100, 85, 70, 55], k = 10, top = T.son - T.bas, p = Math.max(0, Math.min(1, (simdi - T.bas) / top));
+    var a = function (t) { return ((t - T.bas) / top) * 2 * Math.PI - Math.PI / 2; };
+    halkalar.forEach(function (r, i) {
+      el(g, 'circle', { cx: cx, cy: cy, r: r, fill: 'none', stroke: TATIL_RENK, 'stroke-width': k, opacity: .16 });
+      if (p > 0) el(g, 'path', { d: yay(cx, cy, r, -Math.PI / 2, a(simdi)), stroke: TATIL_RENK, 'stroke-width': k, opacity: 1 - i * .12, fill: 'none' });
+    });
+    // gün sınırları (gece yarıları) ve gün adları
+    var GA = ['Paz', 'Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt'], gy = function (t) { var d = new Date(t + TZ); d.setUTCHours(0, 0, 0, 0); return d.getTime() - TZ; };
+    for (var t = gy(T.bas); t < T.son; t += 24 * SA) {
+      var b0 = Math.max(t, T.bas), b1 = Math.min(t + 24 * SA, T.son), am = a((b0 + b1) / 2);
+      if (t > T.bas) { var ac = a(t); el(g, 'line', { x1: cx + 48 * Math.cos(ac), y1: cy + 48 * Math.sin(ac), x2: cx + 136 * Math.cos(ac), y2: cy + 136 * Math.sin(ac), stroke: 'var(--ink)', 'stroke-width': 1, opacity: .18 }); }
+      if (b1 - b0 >= 6 * SA) el(g, 'text', { x: cx + 146 * Math.cos(am), y: cy + 146 * Math.sin(am) + 3, 'text-anchor': 'middle', 'font-size': 9 }, GA[new Date(b0 + TZ).getUTCDay()]);
+    }
+    // çıkış ve dönüş tepede buluşur
+    el(g, 'line', { x1: cx, y1: cy - 140, x2: cx, y2: cy - 48, stroke: 'var(--ink)', 'stroke-width': 1, opacity: .35 });
+    el(g, 'text', { x: cx, y: cy - 146, 'text-anchor': 'middle', 'font-size': 8 }, 'dönüş ' + saatDk(T.son));
+    var ai = a(simdi);
+    el(g, 'line', { x1: cx + 48 * Math.cos(ai), y1: cy + 48 * Math.sin(ai), x2: cx + 140 * Math.cos(ai), y2: cy + 140 * Math.sin(ai), stroke: 'var(--ink)', 'stroke-width': 1.4, 'stroke-linecap': 'round' });
+    el(g, 'circle', { cx: cx + 140 * Math.cos(ai), cy: cy + 140 * Math.sin(ai), r: 3, fill: 'var(--ink)' });
+    var kalan = T.son - simdi, gun = Math.floor(kalan / (24 * SA)), sa = Math.floor((kalan % (24 * SA)) / SA);
+    el(g, 'text', { x: cx, y: cy + 4, 'text-anchor': 'middle', 'font-size': 22, style: 'fill:var(--ink);font-family:var(--display)' }, gun ? gun + ' gün' : sa ? sa + ' saat' : Math.max(1, Math.round(kalan / DK)) + ' dk');
+    el(g, 'text', { x: cx, y: cy + 18, 'text-anchor': 'middle', 'font-size': 8 }, gun && sa ? sa + ' saat · tatilin sonuna' : 'tatilin sonuna');
+    return g;
+  }
   // Bir günün saati (büyük ya da küçük)
   function saatCiz(r, bas, simdi, aksam, buyuk, etiket, sesB, bahB) {
     var W = 300, cx = 150, cy = 150, g = document.createElementNS(NS, 'svg'); g.setAttribute('viewBox', '-14 -8 328 316');
@@ -219,11 +248,9 @@ h1{font-family:var(--display);font-weight:500;font-size:1.75rem;line-height:1.08
   // Alt kat kameraları (salon, mutfak, çalışma odası) son 20 dakikada kişi ya da köpek gördüyse ev alt kattadır.
   // Kamera, cihaz okumasının (TV, klima) önüne geçer: 16 Aralık 2026 sabahı üst kat TV'si kapalıyken açık okundu ve sayfa "film saati" dedi.
   // Takılı kalmış bir kamera (son bir saatte hep aynı, sıfırdan büyük değer) sayılmaz. Aynı kural sayfada ve hal.js'te var.
-  // Tatil günleri (Mehmet evde değil; evde köpeklere başkası bakıyor). Bu aralıkta: kamerada görülen kişi Cihat sayılmaz,
-  // çalışma odası cümlesi susar; üst kat TV ve klima okumaları (16 Aralık'ta TV takılı 'açık' okunuyordu) cümle kurmaz.
-  // Sayfada tatil hiç yazmaz: herkese açık sayfa evin sahipsiz olduğunu duyurmaz. Aynı liste sayfada ve hal.js'te var.
-  var TATIL = [['2026-12-17T00:00:00+03:00', '2026-12-21T00:00:00+03:00']];
-  function tatilde(t) { return TATIL.some(function (a) { return t >= Date.parse(a[0]) && t < Date.parse(a[1]); }); }
+  // Tatil: liste ev-hali/hal.js'te (EvHal.tatil). Tatilde çalışma odası cümlesi ve TV/klima okuması susar; saat tatil saatine döner.
+  function tatil(t) { return window.EvHal && window.EvHal.tatil ? window.EvHal.tatil(t) : null; }
+  function tatilde(t) { return !!tatil(t); }
   function altKatta(hepsi, simdi) {
     var d = hepsi.filter(function (q) { return q.z > simdi - 60 * DK && q.z <= simdi && q.sa !== null; });
     function takili(k) { var a = d.filter(function (q) { return q[k] !== null; }); return a.length >= 10 && a[0][k] > 0 && a.every(function (q) { return q[k] === a[0][k]; }); }
@@ -326,7 +353,9 @@ h1{font-family:var(--display);font-weight:500;font-size:1.75rem;line-height:1.08
     var AK = altKatta(hepsi, simdi);
     $('lede').textContent = (AN || GUNSEC) ? (GUNSEC && !AN ? GUNSEC.ad + ' evde böyle geçti.' : saatDk(simdi) + ' itibarıyla ev böyleydi.') : !canli ? 'Şu an evden ölçüm gelmiyor.' : odaHali(hepsi, simdi, s.muzik === 'caliyor', s) ? odaHali(hepsi, simdi, s.muzik === 'caliyor', s) : !AK && s.klima_yatak === 'acik' ? 'Ev uykuya geçti.' : !AK && s.tv_ust === 'acik' ? 'Üst katta film saati; köpekler de orada.' : !AK && s.klima_ust === 'acik' ? 'Ev üst katta toplandı.' : s.projektor === 'acik' ? 'Alt katta sinema saati.' : BAH.some(function (d) { return gercek - d.son <= 10 * DK; }) ? 'Bahçe partisi zamanı.' : simdi >= aksam && !AK && !s.tatil ? (hepsi.some(function (q) { return q.z >= aksam && (q.tv === 1 || q.ku === 1 || q.ky === 1); }) ? 'Ev uykuya geçti.' : 'Akşam oldu, köpekler üst katta.') : s.pencere === 'acik' ? 'Ev şu an havalandırılıyor.' : s.muzik === 'caliyor' ? 'Evde müzik çalıyor.' : (SES && SES.donem.some(function (d) { return gercek - d.son <= 5 * DK; })) ? 'Ev şu an hareketli.' : (sonM && simdi - sonM.son > 30 * DK ? 'Evde sessiz saat.' : 'Evde gün sakin ilerliyor.');
     if (!AN && !GUNSEC && canli && kapiAcik(BAH, simdi)) $('lede').textContent = kapiCumle(odaHali(hepsi, simdi, s.muzik === 'caliyor', s));
-    $('saat').replaceChildren(saatCiz(r, bas, simdi, aksam, true, GUNSEC ? (AN ? [saatDk(simdi), GUNSEC.ad.toLocaleLowerCase('tr')] : [GUNSEC.ad, '']) : null, SES, BAH));
+    if (!AN && !GUNSEC && tatil(simdi)) $('lede').textContent = window.EvHal.tatilSoz(simdi, true);
+    var TT = !AN && !GUNSEC ? tatil(simdi) : null;
+    if (TT) $('saat').replaceChildren(tatilCiz(TT, simdi)); else $('saat').replaceChildren(saatCiz(r, bas, simdi, aksam, true, GUNSEC ? (AN ? [saatDk(simdi), GUNSEC.ad.toLocaleLowerCase('tr')] : [GUNSEC.ad, '']) : null, SES, BAH));
     var uc = hepsi.filter(function (q) { return q.t !== null && q.z >= simdi - 3 * SA && q.z <= simdi; }).map(function (q) { return q.t; });
     var sat = [];
     if (GUNSEC && !AN) { var gt = r.filter(function (q) { return q.t !== null && q.z < aksam; }).map(function (q) { return q.t; }); if (gt.length) sat.push(['sic', 'Sıcaklık', (function (a, b) { return a === b ? 'gün boyu ' + a + '°' : 'gün boyu ' + a + '–' + b + '°'; })(Math.round(Math.min.apply(null, gt)), Math.round(Math.max.apply(null, gt))), 'Holde, köpeklerin boyu hizasında bir Tapo sensörü duruyor. Hol evin ortası; sıcaklıktaki değişim en önce burada belli olur. Ev serinlediğinde halkanın rengi maviye döner.']); }
