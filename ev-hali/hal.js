@@ -16,6 +16,11 @@
     return (Jt + w / (2 * Math.PI) - 2440587.5) * 86400000;
   }
   function gunBasi(t) { var d = new Date(t + TZ); d.setUTCHours(7, 0, 0, 0); var b = d.getTime() - TZ; return b > t ? b - 24 * SA : b; }
+  // Tatil günleri (Mehmet evde değil; evde köpeklere başkası bakıyor). Bu aralıkta: kamerada görülen kişi Cihat sayılmaz,
+  // çalışma odası cümlesi susar; üst kat TV ve klima okumaları (16 Aralık'ta TV takılı 'açık' okunuyordu) cümle kurmaz.
+  // Sayfada tatil hiç yazmaz: herkese açık sayfa evin sahipsiz olduğunu duyurmaz. Aynı liste sayfada ve hal.js'te var.
+  var TATIL = [['2026-12-17T00:00:00+03:00', '2026-12-21T00:00:00+03:00']];
+  function tatilde(t) { return TATIL.some(function (a) { return t >= Date.parse(a[0]) && t < Date.parse(a[1]); }); }
   function muzikDonemleri(r) {
     var d = [], a = null;
     r.forEach(function (q, i) { var ac = q.m === 1; if (ac) { if (!a) a = { son: q.z }; a.son = q.z; } if (a && (!ac || i === r.length - 1)) { d.push(a); a = null; } });
@@ -75,6 +80,7 @@
       if (!(s && s.somine === 'yaniyor')) return null; // salonda biri var ama etiket yok: çalışma odası cümlesine de düşmez, sıradaki kurallar konuşur
       return muzik ? 'Salonda şömine yanıyor, müzik çalıyor; ateş başı vakti.' : 'Salonda şömine yanıyor; ateş başı vakti.';
     }
+    if (s && s.tatil) return null; // tatilde çalışma odasındaki kişi Cihat değil
     if (co && w.some(function (q) { return q.co === 1 || q.co === 3; })) {
       var kopek = w.filter(function (q) { return q.co >= 2; }).length >= 2;
       return (muzik ? 'Cihat çalışma odasında, müzik eşliğinde çalışıyor' : 'Cihat çalışma odasında, bilgisayar başında') + (kopek ? '; köpekler de yanında.' : '.');
@@ -88,6 +94,7 @@
   function cumle(o, simdi) {
     simdi = simdi || Date.now();
     var s = (o && o.simdi) || {}, alindi = zmn(o && o.alindi);
+    if (tatilde(simdi)) s = Object.assign({}, s, { tatil: 1, tv_ust: 'kapali', klima_ust: 'kapali', klima_yatak: 'kapali' });
     if (alindi === null || simdi - alindi > 15 * DK) return null;
     var bas = gunBasi(simdi), aksam = gunBatimi(bas + 12 * SA);
     var hepsi = ((o && o.satirlar) || []).map(function (x) { return { z: zmn(x.z), m: sayi(x.m), p: sayi(x.p), pj: sayi(x.pj), tv: sayi(x.tv), ku: sayi(x.ku), ky: sayi(x.ky), sa: sayi(x.sa), mu: sayi(x.mu), co: sayi(x.co) }; }).filter(function (x) { return x.z !== null; }).sort(function (a, b) { return a.z - b.z; });
@@ -102,7 +109,7 @@
     if (!alt && s.klima_ust === 'acik') return 'Ev üst katta toplandı.';
     if (s.projektor === 'acik') return 'Alt katta sinema saati.';
     if (bahceDonemleri(o.bahce, bas, simdi).some(function (d) { return simdi - d.son <= 10 * DK; })) return 'Bahçe partisi zamanı.';
-    if (simdi >= aksam && !alt) return hepsi.some(function (q) { return q.z >= aksam && (q.tv === 1 || q.ku === 1 || q.ky === 1); }) ? 'Ev uykuya geçti.' : 'Akşam oldu, köpekler üst katta.';
+    if (simdi >= aksam && !alt && !s.tatil) return hepsi.some(function (q) { return q.z >= aksam && (q.tv === 1 || q.ku === 1 || q.ky === 1); }) ? 'Ev uykuya geçti.' : 'Akşam oldu, köpekler üst katta.';
     if (s.pencere === 'acik') return 'Ev şu an havalandırılıyor.';
     if (s.muzik === 'caliyor') return 'Evde müzik çalıyor.';
     if (sesDonemleri(o.ses, hepsi, bas, simdi).some(function (d) { return simdi - d.son <= 5 * DK; })) return 'Ev şu an hareketli.';
