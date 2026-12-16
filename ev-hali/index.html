@@ -17,11 +17,11 @@
 .eh{max-width:34rem;margin:0 auto;padding:18px 20px 60px}
 .label{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
 .ust{display:flex;align-items:center;gap:8px;margin:0}
-.akis{margin:34px -20px 0}
-.akis .label{margin:0 20px 10px}
-.akis-serit{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x proximity;padding:0 20px 8px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
-.akis-serit::-webkit-scrollbar{display:none}
-.akis-k{flex:0 0 44%;max-width:176px;scroll-snap-align:start;scroll-margin-left:20px;border:1px solid rgba(0,0,0,.1);border-radius:14px;padding:11px 12px 12px;background:rgba(255,255,255,.55)}
+.akis{margin:34px 0 0}
+.akis .label{margin:0 0 10px}
+/* Kartlar yana kaymaz, alt alta sarılır: hiçbir kart kenardan kesik görünmez (16 Aralık 2026, Mehmet) */
+.akis-serit{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;padding:0 0 8px}
+.akis-k{border:1px solid rgba(0,0,0,.1);border-radius:14px;padding:11px 12px 12px;background:rgba(255,255,255,.55)}
 .akis-k b{display:block;font-family:var(--mono);font-size:10.5px;font-weight:500;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:7px}
 .akis-k span{display:block;font-size:.82rem;line-height:1.35}
 .akis-k span+span{margin-top:6px;padding-top:6px;border-top:1px solid rgba(0,0,0,.07)}
@@ -300,9 +300,6 @@ h1{font-family:var(--display);font-weight:500;font-size:1.75rem;line-height:1.08
         (d.c.length ? d.c : ['Sakin geçti.']).forEach(function (c) { var sp = document.createElement('span'); sp.textContent = c; k.appendChild(sp); });
         serit.appendChild(k); if (su) simdiki = k;
       });
-      // Şimdiki dilim zaten görünüyorsa kaydırılmaz; sağda taşıyorsa yalnızca görünecek kadar kaydırılır (ilk kartlar gereksiz yere soldan kesilmesin).
-      var kaydir = function () { if (!simdiki) { serit.scrollLeft = 0; return; } var s = serit.getBoundingClientRect(), k = simdiki.getBoundingClientRect(); serit.scrollLeft = Math.max(0, k.right - s.left + serit.scrollLeft + 20 - serit.clientWidth); };
-      kaydir(); requestAnimationFrame(kaydir); setTimeout(kaydir, 400);
     })();
     var AK = altKatta(hepsi, simdi);
     $('lede').textContent = (AN || GUNSEC) ? (GUNSEC && !AN ? GUNSEC.ad + ' evde böyle geçti.' : saatDk(simdi) + ' itibarıyla ev böyleydi.') : !canli ? 'Şu an evden ölçüm gelmiyor.' : odaHali(hepsi, simdi, s.muzik === 'caliyor', s) ? odaHali(hepsi, simdi, s.muzik === 'caliyor', s) : !AK && s.klima_yatak === 'acik' ? 'Ev uykuya geçti.' : !AK && s.tv_ust === 'acik' ? 'Üst katta film saati; köpekler de orada.' : !AK && s.klima_ust === 'acik' ? 'Ev üst katta toplandı.' : s.projektor === 'acik' ? 'Alt katta sinema saati.' : BAH.some(function (d) { return gercek - d.son <= 10 * DK; }) ? 'Bahçe partisi zamanı.' : simdi >= aksam && !AK ? (hepsi.some(function (q) { return q.z >= aksam && (q.tv === 1 || q.ku === 1 || q.ky === 1); }) ? 'Ev uykuya geçti.' : 'Akşam oldu, köpekler üst katta.') : s.pencere === 'acik' ? 'Ev şu an havalandırılıyor.' : s.muzik === 'caliyor' ? 'Evde müzik çalıyor.' : (SES && SES.donem.some(function (d) { return gercek - d.son <= 5 * DK; })) ? 'Ev şu an hareketli.' : (sonM && simdi - sonM.son > 30 * DK ? 'Evde sessiz saat.' : 'Evde gün sakin ilerliyor.');
