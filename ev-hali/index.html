@@ -43,6 +43,10 @@
 h1{font-family:var(--display);font-weight:500;font-size:1.75rem;line-height:1.08;letter-spacing:-.025em;margin:10px 0 0}
 .lede{font-family:var(--display);font-size:1.05rem;margin:6px 0 0;color:var(--muted)}
 .saat{margin:14px auto 0;max-width:360px}
+/* Tatil (16 Aralık 2026, Mehmet): sade açılış, birlikte gidilen köpeğin yüzüyle; tarih ve dönüş saatin altında küçük */
+h1 .tatil-yuz{display:inline-block;width:1.25em;height:1.25em;vertical-align:-.28em;margin-right:.3em;transform:rotate(-6deg);filter:drop-shadow(0 2px 0 rgba(0,0,0,.18))}
+h1 .tatil-yuz svg{width:100%;height:100%;display:block}
+.tatil-not{font-family:var(--mono);font-size:11.5px;letter-spacing:.04em;color:var(--muted);text-align:center;margin:4px 0 18px}
 .saat svg{display:block;width:100%;height:auto}
 .saat text{font-family:var(--mono);fill:var(--muted)}
 .okuma{list-style:none;margin:6px 0 0;padding:0;border-top:1px solid var(--rule)}
@@ -99,9 +103,10 @@ h1{font-family:var(--display);font-weight:500;font-size:1.75rem;line-height:1.08
 
 <main class="eh">
   <p class="label ust"><i class="nokta"></i><span id="ust">Canlı</span></p>
-  <h1>İkinci Ev'e hoş geldiniz.</h1>
+  <h1 id="baslik">İkinci Ev'e hoş geldiniz.</h1>
   <p class="lede" id="lede"></p>
   <div class="saat" id="saat"></div>
+  <p class="tatil-not" id="tatilNot" hidden></p>
   <button class="geri" id="geri" hidden>Şimdiye dön</button>
   <ul class="okuma" id="okuma"></ul>
   <div class="gecmis" id="gecmis"></div>
@@ -110,6 +115,7 @@ h1{font-family:var(--display);font-weight:500;font-size:1.75rem;line-height:1.08
     <div class="akis-serit" id="akisSerit"></div>
   </section>
 </main>
+<script src="/js/misafir.js?v=10"></script>
 <script src="/ev-hali/hal.js"></script>
 <script>
 (function () {
@@ -353,7 +359,15 @@ h1{font-family:var(--display);font-weight:500;font-size:1.75rem;line-height:1.08
     var AK = altKatta(hepsi, simdi);
     $('lede').textContent = (AN || GUNSEC) ? (GUNSEC && !AN ? GUNSEC.ad + ' evde böyle geçti.' : saatDk(simdi) + ' itibarıyla ev böyleydi.') : !canli ? 'Şu an evden ölçüm gelmiyor.' : odaHali(hepsi, simdi, s.muzik === 'caliyor', s) ? odaHali(hepsi, simdi, s.muzik === 'caliyor', s) : !AK && s.klima_yatak === 'acik' ? 'Ev uykuya geçti.' : !AK && s.tv_ust === 'acik' ? 'Üst katta film saati; köpekler de orada.' : !AK && s.klima_ust === 'acik' ? 'Ev üst katta toplandı.' : s.projektor === 'acik' ? 'Alt katta sinema saati.' : BAH.some(function (d) { return gercek - d.son <= 10 * DK; }) ? 'Bahçe partisi zamanı.' : simdi >= aksam && !AK && !s.tatil ? (hepsi.some(function (q) { return q.z >= aksam && (q.tv === 1 || q.ku === 1 || q.ky === 1); }) ? 'Ev uykuya geçti.' : 'Akşam oldu, köpekler üst katta.') : s.pencere === 'acik' ? 'Ev şu an havalandırılıyor.' : s.muzik === 'caliyor' ? 'Evde müzik çalıyor.' : (SES && SES.donem.some(function (d) { return gercek - d.son <= 5 * DK; })) ? 'Ev şu an hareketli.' : (sonM && simdi - sonM.son > 30 * DK ? 'Evde sessiz saat.' : 'Evde gün sakin ilerliyor.');
     if (!AN && !GUNSEC && canli && kapiAcik(BAH, simdi)) $('lede').textContent = kapiCumle(odaHali(hepsi, simdi, s.muzik === 'caliyor', s));
-    if (!AN && !GUNSEC && tatil(simdi)) $('lede').textContent = window.EvHal.tatilSoz(simdi, true);
+    var TS = !AN && !GUNSEC ? tatil(simdi) : null, bh = $('baslik');
+    if (TS) {
+      var yz = TS.kim && window.mckYuz ? '<span class="tatil-yuz" aria-hidden="true">' + window.mckYuz(TS.kim) + '</span>' : '';
+      bh.innerHTML = yz; bh.appendChild(document.createTextNode(window.EvHal.tatilSoz(simdi, 'baslik')));
+      $('lede').textContent = ''; $('lede').hidden = true;
+      $('tatilNot').textContent = window.EvHal.tatilSoz(simdi, 'bilgi'); $('tatilNot').hidden = false;
+    } else {
+      bh.textContent = "İkinci Ev'e hoş geldiniz."; $('lede').hidden = false; $('tatilNot').hidden = true;
+    }
     var TT = !AN && !GUNSEC ? tatil(simdi) : null;
     if (TT) $('saat').replaceChildren(tatilCiz(TT, simdi)); else $('saat').replaceChildren(saatCiz(r, bas, simdi, aksam, true, GUNSEC ? (AN ? [saatDk(simdi), GUNSEC.ad.toLocaleLowerCase('tr')] : [GUNSEC.ad, '']) : null, SES, BAH));
     var uc = hepsi.filter(function (q) { return q.t !== null && q.z >= simdi - 3 * SA && q.z <= simdi; }).map(function (q) { return q.t; });

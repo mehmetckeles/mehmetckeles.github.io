@@ -20,10 +20,11 @@
   // çalışma odası cümlesi susar; üst kat TV ve klima okumaları (16 Aralık'ta TV takılı 'açık' okunuyordu) cümle kurmaz.
   // Tatil boyunca bant ve sayfa tatili, tarihleri ve dönüşe kalan süreyi söyler (16 Aralık 2026, Mehmet: "Tarih ve dönüş saati yazsın").
   // Liste yalnızca burada durur; sayfa (ev-hali/index.html) EvHal.tatil ile okur. bas: çıkış, son: dönüş.
-  var TATIL = [{ bas: '2026-12-17T10:00:00+03:00', son: '2026-12-20T15:00:00+03:00' }];
+  // kim: tatile birlikte gidilen köpek (Mehmet'in isteği: "Cedric'le tatildeyiz"); açılışta yüzüyle görünür.
+  var TATIL = [{ bas: '2026-12-17T10:00:00+03:00', son: '2026-12-20T15:00:00+03:00', kim: 'Cedric' }];
   var AYLAR = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
   function tatil(t) {
-    for (var i = 0; i < TATIL.length; i++) { var b = Date.parse(TATIL[i].bas), s = Date.parse(TATIL[i].son); if (t >= b && t < s) return { bas: b, son: s }; }
+    for (var i = 0; i < TATIL.length; i++) { var b = Date.parse(TATIL[i].bas), s = Date.parse(TATIL[i].son); if (t >= b && t < s) return { bas: b, son: s, kim: TATIL[i].kim || '' }; }
     return null;
   }
   function tatilde(t) { return !!tatil(t); }
@@ -34,12 +35,15 @@
     if (s) return s + ' saat' + (s < 3 && d ? ' ' + d + ' dakika' : '');
     return d + ' dakika';
   }
-  // Uzun: sayfanın açılış cümlesi; kısa: sitenin canlı bandı
-  function tatilSoz(t, uzun) {
+  // baslik: sayfanın sade açılışı; bilgi: saatin altındaki küçük satır; ötekisi: sitenin canlı bandı
+  var GUNAD = ['Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi'];
+  function tatilSoz(t, tur) {
     var T = tatil(t); if (!T) return null;
     var b = gunAy(T.bas), s = gunAy(T.son), aralik = b.a === s.a ? b.g + '–' + s.g + ' ' + s.a : b.g + ' ' + b.a + ' – ' + s.g + ' ' + s.a;
-    return uzun ? aralik + ' arası tatildeyiz. Tatilin bitmesine ' + kalanYazi(T.son - t) + ' kaldı; ' + s.g + ' ' + s.a + ' ' + s.s + ' gibi evdeyiz.'
-      : 'Tatildeyiz; ' + s.g + ' ' + s.a + ' ' + s.s + ' gibi dönüyoruz.';
+    var gun = GUNAD[new Date(T.son + TZ).getUTCDay()], kimle = T.kim ? T.kim + "'le tatildeyiz" : 'Tatildeyiz';
+    if (tur === 'baslik') return kimle + '.';
+    if (tur === 'bilgi') return aralik + ' · dönüş ' + gun + ' ' + s.s + ' gibi';
+    return kimle + '; ' + s.g + ' ' + s.a + ' ' + s.s + ' gibi dönüyoruz.';
   }
   function muzikDonemleri(r) {
     var d = [], a = null;
