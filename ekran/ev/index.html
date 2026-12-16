@@ -135,7 +135,7 @@ h1{font-weight:600;letter-spacing:-.03em;line-height:1.04;text-wrap:balance}
 <script>
 (function () {
   try { localStorage.setItem('mck-theme', 'dark'); } catch (e) {}
-  var SURUM = '0.34';  // her yayında değişir; ekran kendi sürümünü sunulan dosyayla karşılaştırır
+  var SURUM = '0.35';  // her yayında değişir; ekran kendi sürümünü sunulan dosyayla karşılaştırır
   var KAYNAK = 'https://evhali.cihatk.workers.dev';
   var $ = function (i) { return document.getElementById(i); };
   var GUN = 86400000, SA = 3600000;
@@ -471,6 +471,11 @@ h1{font-weight:600;letter-spacing:-.03em;line-height:1.04;text-wrap:balance}
   var HOL = 'light.oturma_odasi_hue_essential_lamp_1', sonDokunus = 0;
   function yukari() { try { return +localStorage.getItem('evEkraniYukari') || 0; } catch (e) { return 0; } }
   function yukariYaz(z) { try { if (z) localStorage.setItem('evEkraniYukari', z); else { localStorage.removeItem('evEkraniYukari'); localStorage.removeItem('evEkraniInis'); } } catch (e) {} }
+  // Tatil (16 Aralık 2026): Mehmet ve Cedric evde değil, kuş salonda tek ve serbest. Tatilde ekran salona hiç dokunmaz
+  // (salonun ışığı Hue'daki gün doğumu programıyla kalır), gece inişi yol ışığı yakmaz, Çıkıyorum köpek varsaymaz ve dönüşte ışık geri yakmaz.
+  // Aynı tarihler sitede ev-hali/hal.js içinde (TATIL); biri değişirse öteki de değişmeli.
+  var TATIL = [['2026-12-17T10:00:00+03:00', '2026-12-20T15:00:00+03:00']];
+  function tatilde() { var t = Date.now(); return TATIL.some(function (a) { return t >= Date.parse(a[0]) && t < Date.parse(a[1]); }); }
   function karanlik() { var g = EV['sun.sun'], h = new Date().getHours(); return g ? g.state === 'below_horizon' : (h >= 17 || h < 7); }
   function sabahKaranlik() { var h = new Date().getHours(); return karanlik() && h >= 4 && h < 10; }
   function dinlenmede() { return kuyruk().some(function (q) { return !q.alt && q.is[1] === 'turn_off' && (q.is[3][0] === HOL || q.is[3][0] === SALON); }); }
@@ -481,7 +486,7 @@ h1{font-weight:600;letter-spacing:-.03em;line-height:1.04;text-wrap:balance}
     if (y && h >= 7 && h < 16 && !inis) { yukariYaz(0); y = 0; }
     // Gece görünümü: yukarıdayken ve hava karanlıkken ekran kısılır; dokununca bir dakikalığına açılır.
     document.body.classList.toggle('gece', (!!y && karanlik() || !!disari()) && !tamNe && Date.now() - sonDokunus > 60000);
-    if (!y || !hat) return;
+    if (!y || !hat || tatilde()) return;
     // Gece inişi: yukarıdayken alt katta kişi görülürse yalnızca hol lambası kısık yanar; kişi gidince eski hâline döner.
     var var_ = altKisi(y);
     if (var_ && !inis && karanlik()) {
@@ -549,13 +554,15 @@ h1{font-weight:600;letter-spacing:-.03em;line-height:1.04;text-wrap:balance}
   }
   function dinlenmeYak() { window.HAWS.callService(hat, 'light', 'turn_off', {}, { entity_id: salonHolsuz() }); window.HAWS.callService(hat, 'light', 'turn_on', { brightness_pct: 8, color_temp_kelvin: 2200 }, { entity_id: [HOL] }); }
   function cikisYap() {
-    if (!hat) return ''; var kopek = evdekiler(gunNo(Date.now())).length > 0, kar = karanlik();
+    if (!hat) return ''; var tt = tatilde(), kopek = !tt && evdekiler(gunNo(Date.now())).length > 0, kar = karanlik();
     // Çıkarken alt katta yanık olan ışıklar not edilir; dönüşte aynı hâlleriyle yeniden yanarlar.
     var uyeler = (EV[SALON] && EV[SALON].attributes.entity_id) || [], yanik = [LAMBADER].concat(uyeler).filter(function (id) { return evDurum(id) === 'on'; })
       .map(function (id) { var a = EV[id].attributes || {}; return [id, a.brightness || null, a.color_temp_kelvin || null]; });
+    if (tt) yanik = [];
     window.HAWS.callService(hat, 'light', 'turn_off', {}, { entity_id: [LAMBADER, AVIZE] });
-    if (kopek && kar) dinlenmeYak(); else window.HAWS.callService(hat, 'light', 'turn_off', {}, { entity_id: [SALON] });
+    if (kopek && kar) dinlenmeYak(); else if (!tt) window.HAWS.callService(hat, 'light', 'turn_off', {}, { entity_id: [SALON] });
     kuyrukYaz([]); yukariYaz(0); disariYaz({ t: Date.now(), i: kopek && kar ? 1 : 0, k: kopek ? 1 : 0, l: yanik }); kayit('Evden çıkıldı');
+    if (tt) return 'İyi tatiller. Salonun ışığı kuşun düzeninde kalıyor.';
     return !kopek ? 'Işıklar kapandı.' : kar ? 'Köpeklere kısık bir ışık kaldı.' : 'Işıklar kapandı. Hava kararınca köpeklere kısık bir ışık yanacak.';
   }
   function sureSoz(ms) { var dk = Math.max(1, Math.round(ms / 60000)), sa = Math.floor(dk / 60); return sa ? sa + ' saat' + (dk % 60 ? ' ' + dk % 60 + ' dk' : '') : dk + ' dk'; }
