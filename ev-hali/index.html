@@ -27,6 +27,11 @@
 .akis-k span+span{margin-top:6px;padding-top:6px;border-top:1px solid rgba(0,0,0,.07)}
 .akis-k.simdi{border-color:#2C6658}
 .akis-k.simdi b{color:#2C6658}
+/* Gece teması: kart zemini ve çizgiler temadan gelir (16 Aralık 2026: beyaz yarı saydam zemin gecede gri ve okunmaz görünüyordu) */
+:root[data-theme="dark"] .akis-k{background:var(--paper-2);border-color:var(--rule)}
+:root[data-theme="dark"] .akis-k span+span{border-top-color:var(--rule)}
+:root[data-theme="dark"] .akis-k.simdi{border-color:#6FB3A0}
+:root[data-theme="dark"] .akis-k.simdi b{color:#6FB3A0}
 .nokta{width:8px;height:8px;border-radius:50%;background:#2E9E4F;display:inline-block}
 h1{font-family:var(--display);font-weight:500;font-size:1.75rem;line-height:1.08;letter-spacing:-.025em;margin:10px 0 0}
 .lede{font-family:var(--display);font-size:1.05rem;margin:6px 0 0;color:var(--muted)}
@@ -295,7 +300,8 @@ h1{font-family:var(--display);font-weight:500;font-size:1.75rem;line-height:1.08
         (d.c.length ? d.c : ['Sakin geçti.']).forEach(function (c) { var sp = document.createElement('span'); sp.textContent = c; k.appendChild(sp); });
         serit.appendChild(k); if (su) simdiki = k;
       });
-      var kaydir = function () { serit.scrollLeft = simdiki ? Math.max(0, simdiki.getBoundingClientRect().left - serit.getBoundingClientRect().left + serit.scrollLeft - 20) : 0; };
+      // Şimdiki dilim zaten görünüyorsa kaydırılmaz; sağda taşıyorsa yalnızca görünecek kadar kaydırılır (ilk kartlar gereksiz yere soldan kesilmesin).
+      var kaydir = function () { if (!simdiki) { serit.scrollLeft = 0; return; } var s = serit.getBoundingClientRect(), k = simdiki.getBoundingClientRect(); serit.scrollLeft = Math.max(0, k.right - s.left + serit.scrollLeft + 20 - serit.clientWidth); };
       kaydir(); requestAnimationFrame(kaydir); setTimeout(kaydir, 400);
     })();
     var AK = altKatta(hepsi, simdi);
