@@ -135,7 +135,7 @@ h1{font-weight:600;letter-spacing:-.03em;line-height:1.04;text-wrap:balance}
 <script>
 (function () {
   try { localStorage.setItem('mck-theme', 'dark'); } catch (e) {}
-  var SURUM = '0.36';  // her yayında değişir; ekran kendi sürümünü sunulan dosyayla karşılaştırır
+  var SURUM = '0.37';  // her yayında değişir; ekran kendi sürümünü sunulan dosyayla karşılaştırır
   var KAYNAK = 'https://evhali.cihatk.workers.dev';
   var $ = function (i) { return document.getElementById(i); };
   var GUN = 86400000, SA = 3600000;
@@ -1007,11 +1007,18 @@ h1{font-weight:600;letter-spacing:-.03em;line-height:1.04;text-wrap:balance}
     if (!KUS.acik || KUS.simdi === 'sus') return false;
     if (KUS.simdi === 'cal') return true;
     var d = new Date(), dk = d.getHours() * 60 + d.getMinutes(), b = kusDk(KUS.bas), s = kusDk(KUS.son);
-    return tatilde() && b !== null && s !== null && dk >= b && dk < s;
+    return tatilde() && b !== null && s !== null && dk >= b && dk < s && kusKat() > 0;
+  }
+  // Program (Mehmet, 17 Aralık): sürekli aynı seste müzik kuşu yorar. bas'tan başlayarak her saat programdaki kat uygulanır
+  // ve program başa döner; ör. [1, 0.5, 0, 0.5] → tam, yarım, sessiz, yarım, tam… "simdi": "cal" programı atlar, tam seste çalar.
+  function kusKat() {
+    if (KUS.simdi === 'cal' || !Array.isArray(KUS.program) || !KUS.program.length) return 1;
+    var d = new Date(), b = kusDk(KUS.bas) || 0, saat = Math.floor((d.getHours() * 60 + d.getMinutes() - b) / 60);
+    var k = +KUS.program[((saat % KUS.program.length) + KUS.program.length) % KUS.program.length]; return isFinite(k) ? Math.max(0, Math.min(1, k)) : 1;
   }
   function kusUygula() {
     var ol = kusCalmali();
-    kusSes.volume = typeof KUS.ses === 'number' ? Math.max(0, Math.min(1, KUS.ses)) : 0.7;
+    kusSes.volume = (typeof KUS.ses === 'number' ? Math.max(0, Math.min(1, KUS.ses)) : 0.7) * kusKat();
     if (ol && (kusSes.paused || !kusIstek)) {
       kusIstek = true; if (!kusSes.src || kusSes.src.indexOf(kusKaynak()) !== 0) kusSes.src = kusKaynak();
       kusSes.play().then(function () { kayit('Kuş müziği başladı'); }).catch(function (e) { kusIstek = false; kayit('Kuş müziği başlayamadı: ' + (e && e.name)); });
