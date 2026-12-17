@@ -135,7 +135,7 @@ h1{font-weight:600;letter-spacing:-.03em;line-height:1.04;text-wrap:balance}
 <script>
 (function () {
   try { localStorage.setItem('mck-theme', 'dark'); } catch (e) {}
-  var SURUM = '0.35';  // her yayında değişir; ekran kendi sürümünü sunulan dosyayla karşılaştırır
+  var SURUM = '0.36';  // her yayında değişir; ekran kendi sürümünü sunulan dosyayla karşılaştırır
   var KAYNAK = 'https://evhali.cihatk.workers.dev';
   var $ = function (i) { return document.getElementById(i); };
   var GUN = 86400000, SA = 3600000;
@@ -995,6 +995,38 @@ h1{font-weight:600;letter-spacing:-.03em;line-height:1.04;text-wrap:balance}
       if (m && m[1] !== SURUM && !tamNe) location.replace(location.pathname + '?s=' + Date.now());
     }).catch(function () {});
   }, 90000);
+  // Kuş müziği (17 Aralık 2026, tatil): Mehmet'in Spotify'ından bağımsız. Tablet, tarayıcının kendi sesiyle bir internet radyosu çalar
+  // (Bluetooth hoparlöre çıkar). Ne zaman çalacağını sitedeki /ekran/kus-muzik.json söyler; o dosya değişince ekran yeniden yüklenmeden uyar.
+  // acik: false → hiç çalmaz. simdi: "cal" → saat ve tatil fark etmeksizin çalar; "sus" → susar. Yoksa yalnızca tatilde, bas–son arası çalar.
+  var KUS = { acik: false }, kusSes = new Audio(), kusKaynakI = 0, kusIstek = false;
+  var KUS_KAYNAK = ['https://stream.srg-ssr.ch/m/rsc_de/mp3_128', 'https://stream.srg-ssr.ch/m/rsc_fr/mp3_128', 'https://stream.srg-ssr.ch/m/rsc_it/mp3_128'];
+  kusSes.preload = 'none';
+  function kusKaynak() { var l = (KUS.kaynak ? [KUS.kaynak] : []).concat(KUS_KAYNAK); return l[kusKaynakI % l.length]; }
+  function kusDk(x) { var m = /^(\d{1,2}):(\d{2})$/.exec(x || ''); return m ? +m[1] * 60 + +m[2] : null; }
+  function kusCalmali() {
+    if (!KUS.acik || KUS.simdi === 'sus') return false;
+    if (KUS.simdi === 'cal') return true;
+    var d = new Date(), dk = d.getHours() * 60 + d.getMinutes(), b = kusDk(KUS.bas), s = kusDk(KUS.son);
+    return tatilde() && b !== null && s !== null && dk >= b && dk < s;
+  }
+  function kusUygula() {
+    var ol = kusCalmali();
+    kusSes.volume = typeof KUS.ses === 'number' ? Math.max(0, Math.min(1, KUS.ses)) : 0.7;
+    if (ol && (kusSes.paused || !kusIstek)) {
+      kusIstek = true; if (!kusSes.src || kusSes.src.indexOf(kusKaynak()) !== 0) kusSes.src = kusKaynak();
+      kusSes.play().then(function () { kayit('Kuş müziği başladı'); }).catch(function (e) { kusIstek = false; kayit('Kuş müziği başlayamadı: ' + (e && e.name)); });
+    } else if (!ol && kusIstek) { kusIstek = false; kusSes.pause(); kusSes.removeAttribute('src'); kusSes.load(); kayit('Kuş müziği sustu'); }
+  }
+  // Yayın koparsa bir sonraki kaynağa geçip yeniden dener.
+  kusSes.addEventListener('error', function () { if (!kusIstek) return; kusKaynakI++; kusIstek = false; setTimeout(kusUygula, 20000); });
+  kusSes.addEventListener('ended', function () { kusIstek = false; setTimeout(kusUygula, 5000); });
+  function kusOku() {
+    fetch('https://mehmetcihatkeles.com/ekran/kus-muzik.json?s=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); })
+      .then(function (j) { if (j && typeof j === 'object') KUS = j; kusUygula(); }).catch(function () { kusUygula(); });
+  }
+  // Tarayıcı sesi ilk dokunuşla açar: her dokunuşta ses hazırlanır, çalma zamanıysa başlar.
+  document.addEventListener('pointerup', function () { if (kusCalmali() && kusSes.paused) { kusIstek = false; kusUygula(); } }, true);
+  kusOku(); setInterval(kusOku, 60000);
   window.__ekran = { surum: SURUM };
 })();
 </script>
