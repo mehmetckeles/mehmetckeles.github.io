@@ -135,7 +135,7 @@ h1{font-weight:600;letter-spacing:-.03em;line-height:1.04;text-wrap:balance}
 <script>
 (function () {
   try { localStorage.setItem('mck-theme', 'dark'); } catch (e) {}
-  var SURUM = '0.37';  // her yayında değişir; ekran kendi sürümünü sunulan dosyayla karşılaştırır
+  var SURUM = '0.38';  // her yayında değişir; ekran kendi sürümünü sunulan dosyayla karşılaştırır
   var KAYNAK = 'https://evhali.cihatk.workers.dev';
   var $ = function (i) { return document.getElementById(i); };
   var GUN = 86400000, SA = 3600000;
@@ -505,6 +505,7 @@ h1{font-weight:600;letter-spacing:-.03em;line-height:1.04;text-wrap:balance}
     x.is.forEach(function (k) { window.HAWS.callService(hat, k[0], k[1], k[2], { entity_id: k[3] }); });
     window.HAWS.callService(hat, 'logbook', 'log', { name: 'Ev Ekranı', message: 'An: ' + x.ad });
     yukariYaz(0);
+    if (x.ad === 'Sinema' || x.ad === 'Uyku') holSusYaz();
     kuyrukYaz((x.sonra || []).map(function (q) { return { z: Date.now() + q.dk * 60000, t: Date.now(), alt: !!q.alt, din: !!q.din, is: q.is }; }));
   }
   // Soru ekranı: bir ânın ardından tek bir teklif. Cevapsız kalırsa yirmi saniyede kendisi kapanır, hiçbir şey yapmaz.
@@ -923,7 +924,7 @@ h1{font-weight:600;letter-spacing:-.03em;line-height:1.04;text-wrap:balance}
     var svg = d && d.querySelector('.saat svg');
     if (svg && svg.outerHTML !== sonSvg) { sonSvg = svg.outerHTML; $('halka').innerHTML = sonSvg; halkaSaati(); }
     var n = new Date(); $('tarih').textContent = n.getDate() + ' ' + AY[n.getMonth()] + ', ' + bas(GUNAD[n.getDay()]);
-    yoklukIzle(); disariIsle(); kuyrukIsle(false); gece();
+    yoklukIzle(); disariIsle(); kuyrukIsle(false); gece(); holAksam();
     kartlar(); yiginCiz('ust'); yiginCiz('alt'); if (solYuz) benimCiz();
     listeGozle();
     if (tamNe === 'muzik') { var iz = [spoCaliyor(), EV[SPO] && EV[SPO].attributes.media_playlist, listeler.length].join('|'); if (iz !== muzikIz) { muzikIz = iz; muzikCiz(); } else if ($('cubuk') && !document.querySelector('#cubuk:active')) $('cubuk').querySelector('.dolu').style.height = sesOran() + '%'; }
@@ -995,6 +996,35 @@ h1{font-weight:600;letter-spacing:-.03em;line-height:1.04;text-wrap:balance}
       if (m && m[1] !== SURUM && !tamNe) location.replace(location.pathname + '?s=' + Date.now());
     }).catch(function () {});
   }, 90000);
+  // Akşam hol ışığı (20 Aralık 2026, Mehmet): hol lambası açık olunca köpeklerin içi rahat eder. Hava kararınca hol lambası yanar ve
+  // akşam boyunca açık tutulur; bir şey söndürürse ekran bir dakika içinde yeniden yakar. Salona dokunmaz (15 Aralık, "A": kuş salonda).
+  // Durduğu yerler: Sinema ya da Uyku seçilince o akşam için biter; yukarıdayken ve dışarıdayken ekranın kendi gece ve dinlenme ışığı işler.
+  // Ayarlar sitedeki /ekran/hol-isik.json dosyasında: acik (false → hiç karışmaz), son ("00:00" gibi; o saatte biter, ışığa dokunmaz),
+  // parlaklik (yüzde), renk (kelvin), simdi ("yak" → saat ve karanlık fark etmeksizin açık tut; "birak" → karışma).
+  var HOLA = { acik: true, son: '00:00', parlaklik: 35, renk: 2400 }, holSon = 0;
+  function holAksamGun() { var d = new Date(); if (d.getHours() < 12) d.setDate(d.getDate() - 1); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
+  function holSusYaz() { try { localStorage.setItem('evEkraniHolSus', holAksamGun()); } catch (e) {} }
+  function holSus() { try { return localStorage.getItem('evEkraniHolSus') === holAksamGun(); } catch (e) { return false; } }
+  function holPencere() {
+    var d = new Date(), dk = d.getHours() * 60 + d.getMinutes(), s = kusDk(HOLA.son); if (s === null) s = 0;
+    // Akşam öğleden sonra başlar; son gece yarısından sonraysa (ör. 00.30) pencere ertesi güne taşar.
+    if (d.getHours() >= 12) return karanlik() && (s > 12 * 60 ? dk < s : true);
+    return s <= 12 * 60 && dk < s;
+  }
+  function holAksam() {
+    if (!hat || !HOLA.acik || HOLA.simdi === 'birak' || tatilde()) return;
+    var zorla = HOLA.simdi === 'yak';
+    if (!zorla && (!holPencere() || holSus() || yukari() || disari())) return;
+    if (evDurum(HOL) !== 'off' || Date.now() - holSon < 60000) return;
+    holSon = Date.now();
+    window.HAWS.callService(hat, 'light', 'turn_on', { brightness_pct: +HOLA.parlaklik || 35, color_temp_kelvin: +HOLA.renk || 2400 }, { entity_id: [HOL] });
+    kayit('Akşam hol ışığı yandı');
+  }
+  function holOku() {
+    fetch('https://mehmetcihatkeles.com/ekran/hol-isik.json?s=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); })
+      .then(function (j) { if (j && typeof j === 'object') HOLA = j; holAksam(); }).catch(function () {});
+  }
+  holOku(); setInterval(holOku, 60000);
   // Kuş müziği (17 Aralık 2026, tatil): Mehmet'in Spotify'ından bağımsız. Tablet, tarayıcının kendi sesiyle bir internet radyosu çalar
   // (Bluetooth hoparlöre çıkar). Ne zaman çalacağını sitedeki /ekran/kus-muzik.json söyler; o dosya değişince ekran yeniden yüklenmeden uyar.
   // acik: false → hiç çalmaz. simdi: "cal" → saat ve tatil fark etmeksizin çalar; "sus" → susar. Yoksa yalnızca tatilde, bas–son arası çalar.
