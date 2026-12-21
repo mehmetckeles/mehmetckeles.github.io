@@ -135,7 +135,7 @@ h1{font-weight:600;letter-spacing:-.03em;line-height:1.04;text-wrap:balance}
 <script>
 (function () {
   try { localStorage.setItem('mck-theme', 'dark'); } catch (e) {}
-  var SURUM = '0.38';  // her yayında değişir; ekran kendi sürümünü sunulan dosyayla karşılaştırır
+  var SURUM = '0.39';  // her yayında değişir; ekran kendi sürümünü sunulan dosyayla karşılaştırır
   var KAYNAK = 'https://evhali.cihatk.workers.dev';
   var $ = function (i) { return document.getElementById(i); };
   var GUN = 86400000, SA = 3600000;
@@ -330,7 +330,7 @@ h1{font-weight:600;letter-spacing:-.03em;line-height:1.04;text-wrap:balance}
   // Bahçe partisi kendiliğinden: evde köpek varken ve dışarıda değilken bahçe kapısı açılınca bir sayılır;
   // yirmi dakika içindeki açılışlar aynı partidir. Yanlış sayılan, içtimada kutu yana kaydırılarak eksiltilir.
   function bahceSay() {
-    if (disari() || !evdekiler(gunNo(Date.now())).length) return;
+    if (temizlikte() || disari() || !evdekiler(gunNo(Date.now())).length) return;
     var g = ictimaOku(); if (g.bahceSon && Date.now() - g.bahceSon < 20 * 60000) return;
     g.bahceSon = Date.now(); g.sayac.bahce = (g.sayac.bahce || 0) + 1; ictimaYaz(g); kayit('Bahçe partisi (kapıdan): ' + g.sayac.bahce);
   }
@@ -476,6 +476,12 @@ h1{font-weight:600;letter-spacing:-.03em;line-height:1.04;text-wrap:balance}
   // Aynı tarihler sitede ev-hali/hal.js içinde (TATIL); biri değişirse öteki de değişmeli.
   var TATIL = [['2026-12-17T10:00:00+03:00', '2026-12-20T15:00:00+03:00']];
   function tatilde() { var t = Date.now(); return TATIL.some(function (a) { return t >= Date.parse(a[0]) && t < Date.parse(a[1]); }); }
+  // Temizlik günü (21 Aralık 2026, 0.39): evde genel temizlik var; kapı sık açılır, alt katta temizlik yapanlar dolaşır.
+  // O gün kapı açılınca kapı ânı ve karşılama çıkmaz, bahçe partisi sayılmaz; alt kattaki kişi ya da kapı "eve dönüş" sayılmaz
+  // (dönüş yalnızca ekrana dokununca), gece inişi hol lambasını yakmaz. Gün bitince kendiliğinden kalkar.
+  // Aynı tarihler sitede ev-hali/hal.js içinde (TEMIZLIK); biri değişirse öteki de değişmeli.
+  var TEMIZLIK = [['2026-12-21T07:00:00+03:00', '2026-12-22T00:00:00+03:00']];
+  function temizlikte() { var t = Date.now(); return TEMIZLIK.some(function (a) { return t >= Date.parse(a[0]) && t < Date.parse(a[1]); }); }
   function karanlik() { var g = EV['sun.sun'], h = new Date().getHours(); return g ? g.state === 'below_horizon' : (h >= 17 || h < 7); }
   function sabahKaranlik() { var h = new Date().getHours(); return karanlik() && h >= 4 && h < 10; }
   function dinlenmede() { return kuyruk().some(function (q) { return !q.alt && q.is[1] === 'turn_off' && (q.is[3][0] === HOL || q.is[3][0] === SALON); }); }
@@ -489,7 +495,7 @@ h1{font-weight:600;letter-spacing:-.03em;line-height:1.04;text-wrap:balance}
     if (!y || !hat || tatilde()) return;
     // Gece inişi: yukarıdayken alt katta kişi görülürse yalnızca hol lambası kısık yanar; kişi gidince eski hâline döner.
     var var_ = altKisi(y);
-    if (var_ && !inis && karanlik()) {
+    if (var_ && !inis && karanlik() && !temizlikte()) {
       try { localStorage.setItem('evEkraniInis', '1'); } catch (e) {}
       window.HAWS.callService(hat, 'light', 'turn_on', { brightness_pct: 15, color_temp_kelvin: 2200 }, { entity_id: [HOL] }); kayit('Gece inişi: yol ışığı yandı');
     } else if (!var_ && inis) {
@@ -599,10 +605,10 @@ h1{font-weight:600;letter-spacing:-.03em;line-height:1.04;text-wrap:balance}
     // İlk on dakikada açılan kapı çıkıştır; ondan sonraki açılış dönüştür.
     if (kapiAn && kapiAn > d.t && kapiAn !== d.c) {
       if (!d.c && kapiAn < d.t + 10 * 60000) { d.c = kapiAn; disariYaz(d); kapiGosterilen = kapiAn; }
-      else if (kapiAn > (d.c || 0) + 60000) { kapiGosterilen = kapiAn; eveDonus('kapı'); return; }
+      else if (kapiAn > (d.c || 0) + 60000 && !temizlikte()) { kapiGosterilen = kapiAn; eveDonus('kapı'); return; }
     }
     if (0) {}
-    else if (Date.now() - d.t > 5 * 60000 && altKisi(d.t + 5 * 60000)) eveDonus('alt katta kişi');
+    else if (!temizlikte() && Date.now() - d.t > 5 * 60000 && altKisi(d.t + 5 * 60000)) eveDonus('alt katta kişi');
   }
   /* ---------- üst katta unutulanlar ---------- */
   // Ekran alt katta durur; alt kattayken göremediğin üst katı söyler. Bildirim değildir: yalnızca ekranda bir kart olarak durur.
@@ -931,7 +937,7 @@ h1{font-weight:600;letter-spacing:-.03em;line-height:1.04;text-wrap:balance}
     if (tamNe === 'isik' && $('cubuk') && !document.querySelector('#cubuk:active')) $('cubuk').querySelector('.dolu').style.height = parlaklik() + '%';
     // Geçiş ânı: kapı az önce açıldı, bütün ekran dışarıyı söyler
     if (bagli && evDurum(KAPI) === 'on' && kapiAn && kapiAn !== kapiGosterilen) {
-      kapiGosterilen = kapiAn; var ks = kapiSelam(), kd = blok('yesil', 'kapı açıldı', disSoz() || 'Kapı açık.', ks || (disSoz() || '').length > 30 ? 'orta' : '');
+      kapiGosterilen = kapiAn; if (temizlikte()) return; var ks = kapiSelam(), kd = blok('yesil', 'kapı açıldı', disSoz() || 'Kapı açık.', ks || (disSoz() || '').length > 30 ? 'orta' : '');
       // Kapının iki yüzü: bugün gelen ya da giden köpek varsa ekran ikiye bölünür; bir yanı aileye, bir yanı dışarıya bakar.
       if (ks) tamAc('kapi', blok('turuncu', 'bugün', ks, 'orta') + kd, ['1fr 1fr', '1fr'], 45000); else tamAc('kapi', kd, ['1fr', '1fr'], 45000);
     } else if (tamNe === 'kapi' && evDurum(KAPI) !== 'on') tamKapat();
