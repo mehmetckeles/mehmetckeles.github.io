@@ -226,6 +226,8 @@
   var DILIM={sabah:'sabah',ogle:'öğlen',oglesonra:'öğleden sonra',aksam:'akşam'};  /* cümle içinde */
   var dugmeler=[].slice.call(document.querySelectorAll('#bz-dilimler .dilim')), saatG=$('bz-saat'), kaydet=$('bz-kaydet'), ac=$('bz-belirsiz');
   var GECMIS='Bu saat geçmiş görünüyor. Daha ileri bir saat seçer misiniz?';
+  /* bugün için geçmiş dilimler gösterilmez */
+  if(z.d===0){ var st=new Date().getHours(), SON={sabah:12,ogle:14,oglesonra:18,aksam:24}; dugmeler.forEach(function(b){ b.hidden=st>=SON[b.getAttribute('data-d')]; }); }
   function bos(){ $('bz-saat-alan').classList.toggle('bos',!saatG.value); }
   function dilimSec(d){ dugmeler.forEach(function(b){ b.setAttribute('aria-pressed',b.getAttribute('data-d')===d?'true':'false'); }); }
   function acKapa(x){ $('bz-dilimler').hidden=!x; ac.setAttribute('aria-expanded',x?'true':'false'); }
@@ -238,6 +240,7 @@
   function gonder(d,s,bitti){
     fetch(UC+'?alis=1&k='+encodeURIComponent(location.hash.slice(1))+(d?'&dilim='+d:'&saat='+encodeURIComponent(s))).then(function(r){return r.json()}).then(function(v){
       if(v&&v.neden==='gecmis'){ yaz(GECMIS); return; }
+      if(v&&v.neden==='saatvar'){ dilimSec(''); yaz('Daha önce '+v.saat+' olarak kaydedilmiş. Planınız değiştiyse yeni bir saat seçip kaydeder misiniz?'); return; }
       if(!v||!v.ok) throw 0;
       try{ localStorage.setItem(anahtar,d||s); }catch(e){}
       if(d){ dilimSec(d); saatG.value=''; bos(); } else dilimSec('');

@@ -632,6 +632,9 @@ function gelisSaati(p) {
     var duz = function (x) { return x.replace(/<[^>]*>/g, '').replace(/&nbsp;/g, ' ').trim(); };
     // köpek gelmiş (almada: gitmiş) olarak işaretlendiyse (açıklama düz yazı da olsa HTML de olsa) hiçbir şeye dokunma
     if (new RegExp('Ev Ekranı · ' + tur + ' saati: \\d{1,2}\\.\\d{2} \\(' + olmus + '\\)').test(acik.replace(/<[^>]*>/g, ' ').replace(/&nbsp;/g, ' '))) return cevap({ ok: true, zaten: 1 });
+    // almada önce saat yazılmışsa dilim kabul edilmez: eski saat kalır, Ev Ekranı köpeği o saatten sonra gitmiş sayardı; aileden yeni saat istenir
+    var plan = alis && dilim && acik.replace(/<[^>]*>/g, ' ').match(/Ev Ekranı · gidiş saati: (\d{1,2}\.\d{2})/);
+    if (plan) return cevap({ ok: false, neden: 'saatvar', saat: plan[1] });
     // satırlar \n ya da <br> ile ayrılır; ayırıcılar olduğu gibi korunur, yalnız plan satırı değişir
     var p = acik ? acik.split(/(\r?\n|<br\s*\/?>)/i) : [], i = -1;
     for (var j = 0; j < p.length; j += 2) if (RE.test(duz(p[j]))) i = j;

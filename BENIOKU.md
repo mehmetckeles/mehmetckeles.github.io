@@ -83,7 +83,7 @@ Geliş saatinin kaydı: sayfa, talep bildirimi betiğinin herkese açık dağıt
 
 Köpeği bugün ya da yakında alınacak aileye gönderilen, yalnızca saati soran sayfa: "Pamuk'u bugün ne zaman alırsınız?", yaklaşık saat kutusu, "Henüz belli değil mi?" altında Sabah, Öğle, Öğleden sonra, Akşam. Ücret ve hesap bu sayfada geçmez. Yol: Çalışma Merkezi › Bugün › "Önümüzdeki 14 gün" › "Saat sor →" → /alirken/?hazirla#KOD (kod /bizde/ ve /gelirken/ ile aynı). Arama motorlarına kapalı.
 
-Kayıt: ?alis=1&k=KOD&saat=18:30 (ya da &dilim=…) aynı betikteki gelisSaati()'ne gider; köpeğin adıyla açılan ve son günü alma günü olan Misafirler kaydına "Ev Ekranı · gidiş saati: 18.30" (plan) ya da "Aile · gidiş: akşam" satırı yazılır. "(gitti)" yazılmışsa dokunmaz; bugün için geçmiş saat kabul edilmez, çünkü Ev Ekranı plan saatinden bir saat sonra köpeği gitmiş sayar. Kaydedemezse sayfa WhatsApp'ı önerir.
+Kayıt: ?alis=1&k=KOD&saat=18:30 (ya da &dilim=…) aynı betikteki gelisSaati()'ne gider; köpeğin adıyla açılan ve son günü alma günü olan Misafirler kaydına "Ev Ekranı · gidiş saati: 18.30" (plan) ya da "Aile · gidiş: akşam" satırı yazılır. "(gitti)" yazılmışsa dokunmaz; önceden saat yazılmışsa gün dilimi yerine yeni saat istenir; bugün için geçmiş saat kabul edilmez, çünkü Ev Ekranı plan saatinden bir saat sonra köpeği gitmiş sayar. Kaydedemezse sayfa WhatsApp'ı önerir.
 
 ## Bugünkü misafirler
 
