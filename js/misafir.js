@@ -7,11 +7,12 @@
   /* Mehmet'in söylediği görünüşler (ad küçük harfle). renk: aşağıdaki RENKLER'den biri; boy: kucuk | orta | buyuk.
      tip: 'schnauzer' → kendi çizimi (koyu gri baş, katlanan kulak, açık renk kaş ve sakal); renk ve kulak satırlarından önce gelir.
           'avustralya' → Avustralya çoban köpeği, üç renk (siyah baş, öne katlanan kulak, beyaz yüz çizgisi ve göğüs, bakır kaş ve yanak).
+          'cedric' → evin köpeği (beyaz, dik kulak, tüylü yanak ve göğüs).
      Burada olmayan köpek rastgele (adından) bir renk ve orta boy alır. */
   var KOPEK={
     'kaju':{renk:'kahverengi',boy:'orta'},
     'dobi':{renk:'beyaz-siyah',boy:'orta'}, 'dobby':{renk:'beyaz-siyah',boy:'orta'},
-    'cedric':{renk:'beyaz',boy:'orta'}, 'karamel':{renk:'kahverengi',boy:'orta',kulak:'dusuk'},
+    'cedric':{renk:'beyaz',boy:'orta',tip:'cedric'}, 'karamel':{renk:'kahverengi',boy:'orta',kulak:'dusuk'},
     'leila':{renk:'gri',boy:'kucuk',tip:'schnauzer'},
     'lucy':{renk:'siyah',boy:'buyuk',tip:'avustralya'}
   };
@@ -59,6 +60,20 @@
       +'<path d="M30 46.3 Q32 52 34 46.3Z" fill="#E86A7A"/>'
       +'</svg>';
   }
+  /* Cedric: beyaz baş, dik kulaklar, tüylü yanaklar ve göğüs */
+  function cedric(boy){
+    return '<svg class="yuz'+boy+'" viewBox="0 0 64 64" aria-hidden="true">'
+      +'<path d="M14 43 Q10 51 13 58 L18 56 L21 62 L27 59 L32 64 L37 59 L43 62 L46 56 L51 58 Q54 51 50 43Z" fill="#EFE7DA"/>'
+      +'<path d="M13 27 Q10 10 14 3 Q23 7 29 16Z" fill="#FBF8F2"/><path d="M51 27 Q54 10 50 3 Q41 7 35 16Z" fill="#FBF8F2"/>'
+      +'<path d="M15.5 21 Q14 12 15.8 7.5 Q21 11 24.5 16Z" fill="#E9B9AE"/><path d="M48.5 21 Q50 12 48.2 7.5 Q43 11 39.5 16Z" fill="#E9B9AE"/>'
+      +'<path d="M32 12 Q45 12 50 23 Q53 29 52 35 L56 39 L51.5 41 L53 46 L47.5 46.5 Q42 53 32 53 Q22 53 16.5 46.5 L11 46 L12.5 41 L8 39 L12 35 Q11 29 14 23 Q19 12 32 12Z" fill="#FFFDF9"/>'
+      +'<path d="M28 13 Q30 19 29 23 M32 12.5 Q32.5 18 32 21 M36 13 Q35 18 35.5 22" stroke="#E2D9CB" stroke-width="1.1" fill="none" stroke-linecap="round"/>'
+      +'<path d="M32 33 Q40 33 42 41 Q42 49 32 49.5 Q22 49 22 41 Q24 33 32 33Z" fill="#F1E8DA"/>'
+      +'<circle cx="24" cy="30.5" r="3.1" fill="#3A2418"/><circle cx="40" cy="30.5" r="3.1" fill="#3A2418"/><circle cx="24" cy="30.5" r="2" fill="#0E0B0A"/><circle cx="40" cy="30.5" r="2" fill="#0E0B0A"/>'
+      +'<circle cx="25" cy="29.4" r="1" fill="#fff"/><circle cx="41" cy="29.4" r="1" fill="#fff"/>'
+      +'<ellipse cx="32" cy="37.8" rx="3.9" ry="2.9" fill="#1A1512"/><path d="M32 40.5 Q32 44 28 45 M32 40.5 Q32 44 36 45" stroke="#1A1512" stroke-width="1.2" fill="none" stroke-linecap="round"/><path d="M29.8 45 Q32 51.5 34.2 45Z" fill="#E86A7A"/>'
+      +'</svg>';
+  }
   function yuz(ad,x){   /* x: takvimden gelen renk/boy (varsa tablodan önce gelir) */
     var tablo=KOPEK[ad.toLocaleLowerCase('tr-TR')]||{}, bilgi={renk:(x&&x.renk)||tablo.renk, boy:(x&&x.boy)||tablo.boy, kulak:(x&&x.kulak)||tablo.kulak}, s=sec(ad),
       kulak=bilgi.kulak==='dusuk'?3:bilgi.kulak==='dik'?1:s[1];
@@ -66,6 +81,7 @@
     var boy=bilgi.boy==='kucuk'?' kucuk':bilgi.boy==='buyuk'?' buyuk':'';
     if(tablo.tip==='schnauzer') return schnauzer(boy);
     if(tablo.tip==='avustralya') return avustralya(boy);
+    if(tablo.tip==='cedric') return cedric(boy);
     var g=koyu?'#F6F1E7':'#1A1512';
     var k = kulak===0 ? '<ellipse cx="13" cy="25" rx="7" ry="13" transform="rotate(18 13 25)" fill="'+r[1]+'"/><ellipse cx="51" cy="25" rx="7" ry="13" transform="rotate(-18 51 25)" fill="'+r[1]+'"/>'
           : kulak===1 ? '<path d="M12 22 L16 4 L28 16Z" fill="'+r[1]+'"/><path d="M52 22 L48 4 L36 16Z" fill="'+r[1]+'"/>'
@@ -91,6 +107,11 @@
       : x.tur==='gunduz' ? 'bugün gündüz misafirimiz'
       : x.kalan<=0 ? 'bu akşam evine dönüyor'
       : (x.yeni ? 'bugün geldi · ' : '')+x.kalan+' gün daha bizimle';
+  }
+  /* ana sayfadaki kartta adın altındaki kısa bilgi */
+  function kisa(x,baslik){
+    return x.yolda ? baslik.toLocaleLowerCase('tr-TR') : x.tur==='gunduz' ? 'gündüz misafiri'
+      : x.kalan<=0 ? 'bu akşam dönüyor' : x.kalan+' gün daha';
   }
   /* adına ikinci dokunuş köpeğin profilini açar (/kopek/); bunun için bir davet yazısı yok */
   var PROFIL='/kopek/#';
@@ -122,10 +143,14 @@
     [].forEach.call(document.querySelectorAll('[data-tarih]'),function(e){ e.textContent=tarih(v.tarih); });
     if(rozet){
       baslik(rozet);
-      rozet.querySelector('[data-yuzler]').innerHTML=gruplar.map(function(g){
-        return (g[0]?'<span class="m-grup">'+g[0]+'</span>':'')
-          +g[1].slice(0,5).map(function(x){return '<span class="mk">'+yuz(x.ad,x)+'<span>'+esc(x.ad)+'</span></span>'}).join('');
-      }).join('');
+      /* ev sahibi başlığın yanında, misafirler çizginin altında. Tek misafirin kalan günü de yazar; çoğalınca yalnız ad
+         (ve gelecek olanın "yarın geliyor"u) kalır ki kart uzamasın. */
+      var kisiler=[]; gruplar.forEach(function(g){ if(g[1][0]!==EV_KOPEGI) g[1].slice(0,5).forEach(function(x){ kisiler.push([x,g[0]]); }); });
+      var yer=rozet.querySelector('[data-yuzler]'), ev=rozet.querySelector('[data-ev]');
+      if(kisiler.length>2) yer.classList.add('cok');
+      yer.innerHTML=kisiler.map(function(k){ var x=k[0];
+        return '<span class="mk">'+yuz(x.ad,x)+'<span><b>'+esc(x.ad)+'</b>'+(kisiler.length===1||x.yolda?'<span>'+kisa(x,k[1])+'</span>':'')+'</span></span>'}).join('');
+      if(ev) ev.innerHTML=yuz(EV_KOPEGI.ad,EV_KOPEGI)+'<b>'+esc(EV_KOPEGI.ad)+'</b><span>ev sahibi</span>';
       rozet.hidden=false;
     }
     if(liste){
