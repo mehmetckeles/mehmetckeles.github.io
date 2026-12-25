@@ -257,4 +257,7 @@ nav.main a[aria-current]{color:var(--ink);border-bottom-color:var(--ink)}
 .m-kart li.acilir:focus-visible{outline:2px solid #F3FF53;outline-offset:2px;border-radius:6px}
 .m-kart .gelis{grid-area:gelis;justify-self:start;margin-top:6px;background:#F3FF53;color:#151515;font-family:var(--display);font-weight:600;font-size:var(--t-kucuk);white-space:nowrap;padding:3px 10px;border-radius:99px}
 .m-kart .gelis[hidden]{display:none}
+.m-yuzler .m-grup{flex-basis:100%;font-family:var(--display);font-weight:600;font-size:var(--t-kucuk)}
+.m-yuzler .mk + .m-grup{margin-top:4px;padding-top:10px;border-top:1px solid rgba(255,255,255,.22)}
+.m-kart h3.m-grup{font-family:var(--display);font-weight:600;font-size:var(--t-metin);line-height:1.3;color:#fff;margin:18px 0 10px}
 .m-yuzler .yuz.kucuk{width:27px;height:27px}.m-yuzler .yuz.buyuk{width:46px;height:46px}

@@ -1,5 +1,6 @@
 /* Bugünkü misafirler: "Misafirler" takviminden (Apps Script, herkese açık dağıtım) yalnızca köpek adı ve kalan gün gelir.
-   Ana sayfada kırmızı kart, konaklama sayfasında liste. Köpek yüzleri kodla çizilir; renk köpeğin adından seçilir. Ev boşsa ikisi de görünmez. */
+   Bugün gelecek (henüz gelmemiş) ve yarın gelecek köpekler evdekilerin altında ayrı başlıkla durur.
+   Ana sayfada kırmızı kart, konaklama sayfasında liste. Köpek yüzleri kodla çizilir; renk köpeğin adından seçilir. Evde kimse yoksa ve bugün, yarın gelen de yoksa ikisi de görünmez. */
 (function(){
   var U='https://script.google.com/macros/s/AKfycbwKtB63l09gq7bLoSmVAFuQLSMHf54G9StF38-EkFIHp2IwLJDZESgdLMna8PoAlIDb/exec?misafir=1';
   var rozet=document.querySelector('[data-misafir-rozet]'), liste=document.querySelector('[data-misafir-liste]');
@@ -44,7 +45,8 @@
       +'</svg>';
   }
   function ne(x){
-    return x.tur==='gunduz' ? 'bugün gündüz misafirimiz'
+    return x.yolda ? (x.tur==='gunduz' ? 'gündüz misafirliğine geliyor' : 'konaklamaya geliyor')
+      : x.tur==='gunduz' ? 'bugün gündüz misafirimiz'
       : x.kalan<=0 ? 'bu akşam evine dönüyor'
       : (x.yeni ? 'bugün geldi · ' : '')+x.kalan+' gün daha bizimle';
   }
@@ -60,22 +62,40 @@
   var AY=['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'], GUN=['Pazar','Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartesi'];
   function tarih(t){ var d=t?new Date(t+'T12:00'):new Date(); return d.getDate()+' '+AY[d.getMonth()]+' '+GUN[d.getDay()]; }
   function ciz(v){
-    var m=(v&&v.misafirler)||[]; if(!m.length) return;
+    var hepsi=(v&&v.misafirler)||[], evde=hepsi.filter(function(x){return !x.bekleniyor}),
+      bugun=hepsi.filter(function(x){return x.bekleniyor}), yarin=(v&&v.yarin)||[];
+    bugun.concat(yarin).forEach(function(x){ x.yolda=true; });
+    yarin.forEach(function(x){ if(!(x.gelis>1)) x.kimlik=null; });   /* ilk kez gelecek köpeğin profili henüz boş */
+    var m=evde.concat(bugun,yarin); if(!m.length) return;
+    var gruplar=[['',evde],['Bugün geliyor',bugun],['Yarın geliyor',yarin]].filter(function(g){return g[1].length});
+    /* ev boşken başlık gelecekleri söyler: "1 köpek ikinci evine geliyor"; yalnız yarın gelen varsa "1 köpek yarın ikinci evinde" */
+    function baslik(kok){
+      kok.querySelector('[data-sayi]').textContent=(evde.length?evde:bugun.length?bugun:yarin).length;
+      if(!evde.length){
+        var em=kok.querySelector('[data-hal]'), ust=kok.querySelector('[data-ust]');
+        em.textContent=em.textContent.replace(bugun.length?'evinde':'ikinci',bugun.length?'evine geliyor':'yarın ikinci');
+        if(ust) ust.textContent='Bugün';
+      }
+    }
     [].forEach.call(document.querySelectorAll('[data-tarih]'),function(e){ e.textContent=tarih(v.tarih); });
     if(rozet){
-      rozet.querySelector('[data-sayi]').textContent=m.length;
-      rozet.querySelector('[data-yuzler]').innerHTML=m.slice(0,5).map(function(x){return '<span class="mk">'+yuz(x.ad,x)+'<span>'+esc(x.ad)+'</span></span>'}).join('');
+      baslik(rozet);
+      rozet.querySelector('[data-yuzler]').innerHTML=gruplar.map(function(g){
+        return (g[0]?'<span class="m-grup">'+g[0]+'</span>':'')
+          +g[1].slice(0,5).map(function(x){return '<span class="mk">'+yuz(x.ad,x)+'<span>'+esc(x.ad)+'</span></span>'}).join('');
+      }).join('');
       rozet.hidden=false;
     }
     if(liste){
-      liste.querySelector('[data-sayi]').textContent=m.length;
-      liste.querySelector('ul').innerHTML=m.map(function(x){
+      baslik(liste);
+      liste.querySelector('[data-gruplar]').innerHTML=gruplar.map(function(g){ return (g[0]?'<h3 class="m-grup">'+g[0]+'</h3>':'')+'<ul>'+g[1].map(function(x){
         var g=gelis(x);
         return '<li'+(g?' class="acilir" tabindex="0" role="button" aria-expanded="false"':'')+'>'+yuz(x.ad,x)+'<span class="ad">'+esc(x.ad)+'</span><span class="ne">'+esc(ne(x))+'</span>'
           +(g?'<span class="gelis" hidden>'+esc(g)+'</span>':'')+'</li>';
-      }).join('');
+      }).join('')+'</ul>'; }).join('');
+      var acilan=m.filter(gelis);   /* yalnız açılır satırlar, ekrandaki sırayla */
       [].forEach.call(liste.querySelectorAll('li.acilir'),function(li,i){
-        var x=m[i];
+        var x=acilan[i];
         function ac(){
           var g=li.querySelector('.gelis'), a=g.hidden;
           if(!a&&x.kimlik){ location.href=PROFIL+encodeURIComponent(x.kimlik); return; }
@@ -98,7 +118,7 @@
   }
   window.mckYuz=yuz;   /* köpek profili sayfası da aynı yüzü çizer */
   if(!rozet&&!liste) return;
-  var k='mck-misafir8', simdi=Date.now(), bugun=new Date().toDateString();
+  var k='mck-misafir9', simdi=Date.now(), bugun=new Date().toDateString();
   try{ var o=JSON.parse(sessionStorage.getItem(k)||'null'); if(o&&o.gun===bugun&&simdi-o.t<600000){ ciz(o.v); return; } }catch(e){}
   fetch(U).then(function(r){return r.json()}).then(function(v){
     try{ sessionStorage.setItem(k,JSON.stringify({t:simdi,gun:bugun,v:v})); }catch(e){}
