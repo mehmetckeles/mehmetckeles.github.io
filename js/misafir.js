@@ -5,11 +5,13 @@
   var U='https://script.google.com/macros/s/AKfycbwKtB63l09gq7bLoSmVAFuQLSMHf54G9StF38-EkFIHp2IwLJDZESgdLMna8PoAlIDb/exec?misafir=1';
   var rozet=document.querySelector('[data-misafir-rozet]'), liste=document.querySelector('[data-misafir-liste]');
   /* Mehmet'in söylediği görünüşler (ad küçük harfle). renk: aşağıdaki RENKLER'den biri; boy: kucuk | orta | buyuk.
+     tip: 'schnauzer' → kendi çizimi (koyu gri baş, katlanan kulak, açık renk kaş ve sakal); renk ve kulak satırlarından önce gelir.
      Burada olmayan köpek rastgele (adından) bir renk ve orta boy alır. */
   var KOPEK={
     'kaju':{renk:'kahverengi',boy:'orta'},
     'dobi':{renk:'beyaz-siyah',boy:'orta'}, 'dobby':{renk:'beyaz-siyah',boy:'orta'},
-    'cedric':{renk:'beyaz',boy:'orta'}, 'karamel':{renk:'kahverengi',boy:'orta',kulak:'dusuk'}
+    'cedric':{renk:'beyaz',boy:'orta'}, 'karamel':{renk:'kahverengi',boy:'orta',kulak:'dusuk'},
+    'leila':{renk:'gri',boy:'kucuk',tip:'schnauzer'}
   };
   var RENKLER={ 'kahverengi':['#8A5A2E','#5C3818'], 'beyaz':['#FBF8F2','#E2D9CB'], 'beyaz-siyah':['#FBF8F2','#1E1A18',1],
     'siyah':['#2B2522','#151110'], 'gri':['#9A8F86','#5E554F'], 'sari':['#E0B25A','#A97A26'], 'krem':['#F1E3C8','#C9A877'], 'kizil':['#B9643A','#7A3A1C'] };
@@ -20,11 +22,26 @@
   function sec(ad){ if(secim[ad]) return secim[ad]; var h=sira(ad), k=Math.floor(h/7)%3;
     for(var i=0;i<RENK.length;i++){ var r=(h+i)%RENK.length; if(!dolu[r]){ dolu[r]=1; return secim[ad]=[r,k]; } }
     return secim[ad]=[h%RENK.length,k]; }
+  /* schnauzer: koyu gri baş, öne katlanan gri kulaklar, krem kaşlar ve geniş, ucu tüylü sakal */
+  function schnauzer(boy){
+    return '<svg class="yuz'+boy+'" viewBox="0 0 64 64" aria-hidden="true">'
+      +'<circle cx="32" cy="32" r="20" fill="#4B4644"/>'
+      +'<path d="M25 12 Q14 7 9 15 Q4 24 9 34 Q12 37 15 32 Q17 22 25 12Z" fill="#8F8882"/><path d="M39 12 Q50 7 55 15 Q60 24 55 34 Q52 37 49 32 Q47 22 39 12Z" fill="#8F8882"/>'
+      +'<path d="M28.5 33 Q32 24 35.5 33 L36 40 L28 40Z" fill="#8F8882"/>'
+      +'<path d="M15 39 Q22 34 32 37 Q42 34 49 39 Q52 48 46 54 L43 53 L41 58 L37 56 L32 61 L27 56 L23 58 L21 53 L18 54 Q12 48 15 39Z" fill="#F3E8D2"/>'
+      +'<circle cx="24.5" cy="31" r="3" fill="#1A1512"/><circle cx="39.5" cy="31" r="3" fill="#1A1512"/>'
+      +'<circle cx="25.4" cy="30" r="1" fill="#fff"/><circle cx="40.4" cy="30" r="1" fill="#fff"/>'
+      +'<path d="M18 28 Q22 21 29.5 26 Q23 25.5 18 28Z" fill="#F3E8D2"/><path d="M46 28 Q42 21 34.5 26 Q41 25.5 46 28Z" fill="#F3E8D2"/>'
+      +'<ellipse cx="32" cy="40" rx="4.2" ry="3.1" fill="#1A1512"/>'
+      +'<path d="M32 43 Q32 46.5 28 47.5 M32 43 Q32 46.5 36 47.5" stroke="#1A1512" stroke-width="1.2" fill="none" stroke-linecap="round"/>'
+      +'</svg>';
+  }
   function yuz(ad,x){   /* x: takvimden gelen renk/boy (varsa tablodan önce gelir) */
     var tablo=KOPEK[ad.toLocaleLowerCase('tr-TR')]||{}, bilgi={renk:(x&&x.renk)||tablo.renk, boy:(x&&x.boy)||tablo.boy, kulak:(x&&x.kulak)||tablo.kulak}, s=sec(ad),
       kulak=bilgi.kulak==='dusuk'?3:bilgi.kulak==='dik'?1:s[1];
     var r=(bilgi.renk&&RENKLER[bilgi.renk])||RENK[s[0]], leke=!!r[2], koyu=(r[0]==='#2B2522');
     var boy=bilgi.boy==='kucuk'?' kucuk':bilgi.boy==='buyuk'?' buyuk':'';
+    if(tablo.tip==='schnauzer') return schnauzer(boy);
     var g=koyu?'#F6F1E7':'#1A1512';
     var k = kulak===0 ? '<ellipse cx="13" cy="25" rx="7" ry="13" transform="rotate(18 13 25)" fill="'+r[1]+'"/><ellipse cx="51" cy="25" rx="7" ry="13" transform="rotate(-18 51 25)" fill="'+r[1]+'"/>'
           : kulak===1 ? '<path d="M12 22 L16 4 L28 16Z" fill="'+r[1]+'"/><path d="M52 22 L48 4 L36 16Z" fill="'+r[1]+'"/>'
