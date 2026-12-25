@@ -135,7 +135,7 @@ h1{font-weight:600;letter-spacing:-.03em;line-height:1.04;text-wrap:balance}
 <script>
 (function () {
   try { localStorage.setItem('mck-theme', 'dark'); } catch (e) {}
-  var SURUM = '0.39';  // her yayında değişir; ekran kendi sürümünü sunulan dosyayla karşılaştırır
+  var SURUM = '0.40';  // her yayında değişir; ekran kendi sürümünü sunulan dosyayla karşılaştırır
   var KAYNAK = 'https://evhali.cihatk.workers.dev';
   var $ = function (i) { return document.getElementById(i); };
   var GUN = 86400000, SA = 3600000;
@@ -425,7 +425,7 @@ h1{font-weight:600;letter-spacing:-.03em;line-height:1.04;text-wrap:balance}
     // Üst kat: avize hemen açılır, alt kat beş dakika sonra kapanır; salon kliması kapalıysa açmayı teklif eder (kendiliğinden açmaz).
     { ad: 'Yukarı çıkıyorum', renk: 'mor', is: [['light', 'turn_on', {}, [AVIZE]]], sonra: [{ dk: 5, alt: true, din: true, is: ['light', 'turn_off', {}, [SALON, LAMBADER]] }],
       sor: { soz: 'Üst kat salonunun klimasını da açayım mı?', evet: 'Aç', hayir: 'Gerek yok', is: ['climate', 'turn_on', {}, [KLIMA_UST]], gunluk: 'Üst kat salon kliması açıldı',
-             kosul: function () { var e = EV[KLIMA_UST]; return !!e && e.state === 'off'; } } },
+             kosul: function () { var e = EV[KLIMA_UST]; return !!e && (e.state === 'off' || takili(KLIMA_UST)); } } },
     // Uyku: avize yol ışığı olarak hemen açılır, alt kat beş dakika sonra kapanır, avize on beş dakika sonra kendisi söner.
     { ad: 'Uyku', renk: 'koyu', is: [['light', 'turn_on', {}, [AVIZE]]], sonra: [{ dk: 5, alt: true, is: ['light', 'turn_off', {}, [SALON, LAMBADER]] }, { dk: 15, is: ['light', 'turn_off', {}, [AVIZE]] }] },
     // Çalışma: yalnızca çalışma odasının lambaderi açılır; salona dokunmaz (kuş salonda, salonun ışığı gün doğumuna göre yanar).
@@ -527,7 +527,7 @@ h1{font-weight:600;letter-spacing:-.03em;line-height:1.04;text-wrap:balance}
   function acik(id) { var e = EV[id]; return !!e && e.state !== 'off' && e.state !== 'unavailable' && e.state !== 'unknown'; }
   // Açık kalanlar: her biri ayrı bir kutu; dokununca kapanır. Kapı yalnızca söylenir.
   var ACIK = [
-    { id: 'klimaUst', ad: 'Üst kat kliması', kosul: function () { return acik(KLIMA_UST); }, is: ['climate', 'turn_off', {}, [KLIMA_UST]] },
+    { id: 'klimaUst', ad: 'Üst kat kliması', kosul: function () { return acik(KLIMA_UST) && !takili(KLIMA_UST); }, is: ['climate', 'turn_off', {}, [KLIMA_UST]] },
     { id: 'klimaYatak', ad: 'Yatak odası kliması', kosul: function () { return acik(KLIMA_YATAK); }, is: ['climate', 'turn_off', {}, [KLIMA_YATAK]] },
     { id: 'avize', ad: 'Üst kat ışığı', kosul: function () { return evDurum(AVIZE) === 'on'; }, is: ['light', 'turn_off', {}, [AVIZE]] },
     { id: 'muzik', ad: 'Müzik', kosul: function () { return spoCaliyor() && spoTablette(); }, is: ['media_player', 'media_pause', {}, [SPO]] },
@@ -616,6 +616,28 @@ h1{font-weight:600;letter-spacing:-.03em;line-height:1.04;text-wrap:balance}
     return ['salon_kamerasi', 'mutfak_kamerasi', 'calisma_odasi'].some(function (k) { var e = EV['binary_sensor.' + k + '_person_detection']; return e && (e.state === 'on' || Date.now() - Date.parse(e.last_changed) < 15 * 60000); });
   }
   function acikSure(id) { var e = EV[id]; return e && e.last_changed ? Date.now() - Date.parse(e.last_changed) : 0; }
+  // Takılı okuma (25 Aralık 2026, 0.40): SmartThings'ten gelen üst kat kliması ve TV'si 15 Aralık'tan beri kapalıyken 'açık' okunuyordu.
+  // 12 saattir hiç değişmeyen 'açık' okumaya güvenilmez (sitedeki takiliCihaz ile aynı süre): klima "açık kalan" diye söylenmez,
+  // Yukarı çıkıyorum'daki klima sorusu susmaz. Ekran ayrıca evdeki SmartThings bağlantısını kendisi yeniden yükletir (en çok 12 saatte bir);
+  // hiçbir cihaz açılıp kapanmaz, yalnızca okuma tazelenir. Klima gerçekten açıksa yükleme sonrası süre sıfırlanır ve yeniden görünür.
+  // Yatak odası kliması bütün gece gerçekten çalışabildiği için dışarıda.
+  var TAKILI_SURE = 12 * SA, tazeleNot = '';
+  function takili(id) { return acik(id) && evDurum(id) !== 'standby' && acikSure(id) > TAKILI_SURE; }
+  function takiliTv() { return Object.keys(EV).filter(function (id) { return id.indexOf('media_player.') === 0 && (EV[id].attributes || {}).device_class === 'tv' && takili(id); }); }
+  function baglantiTazele() {
+    if (!hat || !bagli || !EV[KLIMA_UST]) return;
+    var son = 0; try { son = +localStorage.getItem('evEkraniTazele') || 0; } catch (e) {}
+    if (Date.now() - son < TAKILI_SURE) return;
+    var t = (takili(KLIMA_UST) ? [KLIMA_UST] : []).concat(takiliTv()); if (!t.length) return;
+    try { localStorage.setItem('evEkraniTazele', Date.now()); } catch (e) { return; }  // not alınamıyorsa her beş saniyede bir denemesin
+    var girdi = function (id) { return hat.sendMessagePromise({ type: 'config/entity_registry/get', entity_id: id }).then(function (r) { return r && r.config_entry_id; }); };
+    // Yalnızca klimanın bağlı olduğu bağlantı (SmartThings) yüklenir; başka bir bağlantıdan gelen TV bunu başlatmaz.
+    Promise.all([girdi(KLIMA_UST)].concat(t.map(girdi))).then(function (g) {
+      if (!g[0] || g.slice(1).indexOf(g[0]) < 0) return;
+      return hat.sendMessagePromise({ type: 'call_service', domain: 'homeassistant', service: 'reload_config_entry', service_data: { entry_id: g[0] } })
+        .then(function () { tazeleNot = ''; kayit('Takılı okuma: SmartThings bağlantısı yeniden yüklendi (' + t.join(', ') + ')'); });
+    }).catch(function (e) { tazeleNot = String(e && (e.message || e.code) || 'bağlantı').replace(/[<&]/g, ''); kayit('Takılı okuma: SmartThings bağlantısı yüklenemedi (' + tazeleNot + ')'); });
+  }
   function sus() { try { return JSON.parse(localStorage.getItem('evEkraniSus') || '{}'); } catch (e) { return {}; } }
   var UNUT = [
     { id: 'klimaYatak', soz: 'Yatak odasının kliması açık kalmış.', is: ['climate', 'turn_off', {}, [KLIMA_YATAK]],
@@ -908,7 +930,7 @@ h1{font-weight:600;letter-spacing:-.03em;line-height:1.04;text-wrap:balance}
       tamAc('topluluk', blok('turuncu', 'bugün', evdeSoz(b, 'Evde'), 'orta') + blok('sari', 'yarın', evdeSoz(b + 1, 'Yarın evde'), 'orta') + blok('koyu', 'sırada', g || 'Takvimde bekleyen yok.', 'kucuk', ' style="grid-column:1/3"'), ['1fr 1fr', '1.15fr 1fr'], 30000);
     } else if (id === 'durum') {
       var w = null, c = null; for (var k in EV) { if (!w && k.indexOf('weather.') === 0) w = k; if (!c && k.indexOf('calendar.') === 0) c = k; }
-      tamAc('durum', blok('koyu', 'ev ekranı · sürüm ' + SURUM, [bagli ? 'Evle bağlantı var.' : 'Evle bağlantı yok; yeniden deneniyor.', c ? 'Takvim okunuyor: ' + misafir.length + ' kayıt.' : 'Takvim bağlı değil.', w ? (tahmin.length ? 'Hava tahmini geliyor.' : 'Hava var, tahmin gelmedi.') : 'Hava kaynağı yok.', sonSvg ? 'Halka çiziliyor.' : 'Halka henüz gelmedi.'].join('<br>'), 'kucuk'), ['1fr', '1fr'], 15000);
+      tamAc('durum', blok('koyu', 'ev ekranı · sürüm ' + SURUM, [bagli ? 'Evle bağlantı var.' : 'Evle bağlantı yok; yeniden deneniyor.', c ? 'Takvim okunuyor: ' + misafir.length + ' kayıt.' : 'Takvim bağlı değil.', w ? (tahmin.length ? 'Hava tahmini geliyor.' : 'Hava var, tahmin gelmedi.') : 'Hava kaynağı yok.', sonSvg ? 'Halka çiziliyor.' : 'Halka henüz gelmedi.'].concat(takili(KLIMA_UST) ? ['Üst kat klimasının okuması takılı' + (tazeleNot ? '; tazelenemedi: ' + tazeleNot : '') + '.'] : []).join('<br>'), 'kucuk'), ['1fr', '1fr'], 15000);
     } else if (id === 'cikis') cikisAc();
     else if (id === 'ev') anlarAc();
     else if (id === 'muzik') muzikAc();
@@ -930,7 +952,7 @@ h1{font-weight:600;letter-spacing:-.03em;line-height:1.04;text-wrap:balance}
     var svg = d && d.querySelector('.saat svg');
     if (svg && svg.outerHTML !== sonSvg) { sonSvg = svg.outerHTML; $('halka').innerHTML = sonSvg; halkaSaati(); }
     var n = new Date(); $('tarih').textContent = n.getDate() + ' ' + AY[n.getMonth()] + ', ' + bas(GUNAD[n.getDay()]);
-    yoklukIzle(); disariIsle(); kuyrukIsle(false); gece(); holAksam();
+    yoklukIzle(); disariIsle(); kuyrukIsle(false); gece(); holAksam(); baglantiTazele();
     kartlar(); yiginCiz('ust'); yiginCiz('alt'); if (solYuz) benimCiz();
     listeGozle();
     if (tamNe === 'muzik') { var iz = [spoCaliyor(), EV[SPO] && EV[SPO].attributes.media_playlist, listeler.length].join('|'); if (iz !== muzikIz) { muzikIz = iz; muzikCiz(); } else if ($('cubuk') && !document.querySelector('#cubuk:active')) $('cubuk').querySelector('.dolu').style.height = sesOran() + '%'; }
