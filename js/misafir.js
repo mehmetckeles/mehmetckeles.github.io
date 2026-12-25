@@ -15,6 +15,10 @@
     'leila':{renk:'gri',boy:'kucuk',tip:'schnauzer'},
     'lucy':{renk:'siyah',boy:'buyuk',tip:'avustralya'}
   };
+  /* Evin kendi köpeği (25 Aralık 2026): misafir değil, ev sahibi.
+     misafir sayısına katılmaz, takvimde kaydı olsa da misafirler arasında görünmez; kartın sonunda kendi başlığıyla durur. */
+  var EV_KOPEGI={ad:'Cedric'};
+  function evinKopegi(x){ return x.ad.toLocaleLowerCase('tr-TR')===EV_KOPEGI.ad.toLocaleLowerCase('tr-TR'); }
   var RENKLER={ 'kahverengi':['#8A5A2E','#5C3818'], 'beyaz':['#FBF8F2','#E2D9CB'], 'beyaz-siyah':['#FBF8F2','#1E1A18',1],
     'siyah':['#2B2522','#151110'], 'gri':['#9A8F86','#5E554F'], 'sari':['#E0B25A','#A97A26'], 'krem':['#F1E3C8','#C9A877'], 'kizil':['#B9643A','#7A3A1C'] };
   var RENK=[['#C8873E','#8A5520'],['#F1E3C8','#C9A877'],['#2B2522','#151110'],['#9A8F86','#5E554F'],['#E0B25A','#A97A26'],['#B9643A','#7A3A1C'],['#FFFFFF','#D9D2C7']];
@@ -82,7 +86,8 @@
       +'</svg>';
   }
   function ne(x){
-    return x.yolda ? (x.tur==='gunduz' ? 'gündüz misafirliğine geliyor' : 'konaklamaya geliyor')
+    return x===EV_KOPEGI ? 'bu evde yaşıyor'
+      : x.yolda ? (x.tur==='gunduz' ? 'gündüz misafirliğine geliyor' : 'konaklamaya geliyor')
       : x.tur==='gunduz' ? 'bugün gündüz misafirimiz'
       : x.kalan<=0 ? 'bu akşam evine dönüyor'
       : (x.yeni ? 'bugün geldi · ' : '')+x.kalan+' gün daha bizimle';
@@ -99,12 +104,12 @@
   var AY=['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'], GUN=['Pazar','Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartesi'];
   function tarih(t){ var d=t?new Date(t+'T12:00'):new Date(); return d.getDate()+' '+AY[d.getMonth()]+' '+GUN[d.getDay()]; }
   function ciz(v){
-    var hepsi=(v&&v.misafirler)||[], evde=hepsi.filter(function(x){return !x.bekleniyor}),
-      bugun=hepsi.filter(function(x){return x.bekleniyor}), yarin=(v&&v.yarin)||[];
+    var misafirMi=function(x){return !evinKopegi(x)}, hepsi=((v&&v.misafirler)||[]).filter(misafirMi), evde=hepsi.filter(function(x){return !x.bekleniyor}),
+      bugun=hepsi.filter(function(x){return x.bekleniyor}), yarin=((v&&v.yarin)||[]).filter(misafirMi);
     bugun.concat(yarin).forEach(function(x){ x.yolda=true; });
     yarin.forEach(function(x){ if(!(x.gelis>1)) x.kimlik=null; });   /* ilk kez gelecek köpeğin profili henüz boş */
     var m=evde.concat(bugun,yarin); if(!m.length) return;
-    var gruplar=[['',evde],['Bugün geliyor',bugun],['Yarın geliyor',yarin]].filter(function(g){return g[1].length});
+    var gruplar=[['',evde],['Bugün geliyor',bugun],['Yarın geliyor',yarin]].filter(function(g){return g[1].length}).concat([['Ev sahibi',[EV_KOPEGI]]]);
     /* ev boşken başlık gelecekleri söyler: "1 köpek ikinci evine geliyor"; yalnız yarın gelen varsa "1 köpek yarın ikinci evinde" */
     function baslik(kok){
       kok.querySelector('[data-sayi]').textContent=(evde.length?evde:bugun.length?bugun:yarin).length;
