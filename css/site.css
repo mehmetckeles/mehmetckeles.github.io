@@ -223,17 +223,24 @@ nav.main a[aria-current]{color:var(--ink);border-bottom-color:var(--ink)}
 /* bugünkü misafirler (js/misafir.js) */
 .misafir-rozet,.m-kart{position:relative;overflow:hidden;display:grid;background:#BC002D;color:#fff;border-radius:22px;text-decoration:none;isolation:isolate}
 .m-fon{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
-.misafir-rozet{grid-template-columns:1fr auto;grid-template-areas:"ust ust" "baslik ok" "yuzler yuzler";gap:2px 12px;padding:16px 18px 14px;margin-bottom:14px}
+.misafir-rozet{grid-template-columns:1fr 60px 44px;grid-template-areas:"ust ust ust" "baslik ev ev" "cizgi cizgi cizgi" "yuzler yuzler ok";gap:6px 0;padding:16px 18px 16px;margin-bottom:14px}
+.misafir-rozet::before{content:"";grid-area:cizgi;height:1px;background:rgba(255,255,255,.24);margin:6px 0 8px}
+.misafir-rozet .m-baslik{align-self:center;font-size:1.6rem;line-height:1.3}
+.m-ev{grid-area:ev;display:flex;flex-direction:column;align-items:center;text-align:center;font-family:var(--display);font-size:var(--t-kucuk);line-height:1.3}
+.m-ev .yuz{width:84px;height:84px;margin-bottom:4px}.m-ev b,.m-yuzler b{font-weight:600;font-size:var(--t-metin);line-height:1.25}.m-ev>span,.m-yuzler b+span{opacity:.88}
 .m-ust{grid-area:ust;display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:var(--t-etiket);letter-spacing:.14em;text-transform:uppercase;opacity:.85;margin:0}
 .m-baslik{grid-area:baslik;font-family:var(--display);font-size:clamp(1.25rem,5.2vw,1.6rem);font-weight:300;line-height:1.2}
 .m-baslik b,.m-kart h2 b{font-weight:600;font-size:1.35em;vertical-align:-.04em}
 .m-baslik em,.m-kart h2 em{font-style:normal;font-weight:600;background:#F3FF53;color:#151515;padding:0 .14em;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 .m-ok{grid-area:ok;align-self:center;font-family:var(--display);font-size:1.5rem;width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.16);display:grid;place-items:center;transition:transform .2s}
 .misafir-rozet:active .m-ok{transform:translateX(3px)}
-.m-yuzler{grid-area:yuzler;display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:12px}
-.m-yuzler .mk{display:flex;align-items:center;gap:6px;font-family:var(--display);font-size:var(--t-kucuk)}
+.m-yuzler{grid-area:yuzler;display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px}
+.m-yuzler.cok{display:grid;grid-template-columns:auto auto;justify-content:start;gap:10px 16px}
+.m-yuzler .mk{display:flex;align-items:center;gap:8px;font-family:var(--display);font-size:var(--t-kucuk);line-height:1.3}
+.m-yuzler .mk>span{display:grid}
+@media (max-width:370px){.misafir-rozet .m-baslik{font-size:1.35rem}.m-yuzler.cok{grid-template-columns:auto}}
 .yuz{width:36px;height:36px;flex:none;filter:drop-shadow(0 2px 0 rgba(0,0,0,.18))}
-.m-yuzler .mk:nth-child(odd) .yuz{transform:rotate(-6deg)}.m-yuzler .mk:nth-child(even) .yuz{transform:rotate(5deg)}
+.m-yuzler .yuz{width:54px;height:54px}.m-yuzler .yuz.kucuk{width:42px;height:42px;margin:0 6px}.m-yuzler.cok .yuz{width:46px;height:46px;justify-self:center}.m-yuzler.cok .yuz.kucuk{width:36px;height:36px;margin:0 5px}
 .misafir-rozet[hidden],.misafirler[hidden]{display:none}
 .nokta{display:inline-block;width:8px;height:8px;border-radius:50%;background:#fff;box-shadow:0 0 0 3px rgba(255,255,255,.25);animation:nabiz 2.4s ease-in-out infinite}
 @keyframes nabiz{50%{opacity:.4}}
@@ -257,7 +264,4 @@ nav.main a[aria-current]{color:var(--ink);border-bottom-color:var(--ink)}
 .m-kart li.acilir:focus-visible{outline:2px solid #F3FF53;outline-offset:2px;border-radius:6px}
 .m-kart .gelis{grid-area:gelis;justify-self:start;margin-top:6px;background:#F3FF53;color:#151515;font-family:var(--display);font-weight:600;font-size:var(--t-kucuk);white-space:nowrap;padding:3px 10px;border-radius:99px}
 .m-kart .gelis[hidden]{display:none}
-.m-yuzler .m-grup{flex-basis:100%;font-family:var(--display);font-weight:600;font-size:var(--t-kucuk)}
-.m-yuzler .mk + .m-grup{margin-top:4px;padding-top:10px;border-top:1px solid rgba(255,255,255,.22)}
 .m-kart h3.m-grup{font-family:var(--display);font-weight:600;font-size:var(--t-metin);line-height:1.3;color:#fff;margin:18px 0 10px}
-.m-yuzler .yuz.kucuk{width:27px;height:27px}.m-yuzler .yuz.buyuk{width:46px;height:46px}
