@@ -132,7 +132,10 @@
       return muzik ? 'Salonda şömine yanıyor, müzik çalıyor; ateş başı vakti.' : 'Salonda şömine yanıyor; ateş başı vakti.';
     }
     if (s && s.tatil) return null; // tatilde çalışma odasındaki kişi Cihat değil
-    if (co && w.some(function (q) { return q.co === 1 || q.co === 3; })) {
+    // Cümle şimdiki zamanda: en son ölçümde de çalışma odasında kişi görülmüş olmalı. Odadan çıkınca bir sonraki ölçümde susar
+    // (25 Aralık 2026 14.55: oda boş okunurken cümle, önceki 45 dakikaya bakıp "çalışıyor" demeyi sürdürüyordu). Aynı kural sayfada ve hal.js'te var.
+    var sonCo = w.filter(function (q) { return q.co !== null; }).pop();
+    if (co && sonCo && (sonCo.co === 1 || sonCo.co === 3)) {
       var kopek = w.filter(function (q) { return q.co >= 2; }).length >= 2;
       return (muzik ? 'Cihat çalışma odasında, müzik eşliğinde çalışıyor' : 'Cihat çalışma odasında, bilgisayar başında') + (kopek ? '; köpekler de yanında.' : '.');
     }
