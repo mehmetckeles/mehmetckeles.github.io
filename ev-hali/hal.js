@@ -141,6 +141,20 @@
     }
     return null;
   }
+  // Salonda müzik: Cihat salonda otururken müzik çalıyorsa cümle havalandırmanın ve "Evde müzik çalıyor."un önüne geçer
+  // (25 Aralık 2026 18.38: üç saattir şömine başında müzik dinlerken sayfa, açık pencereye bakıp "havalandırılıyor" diyordu).
+  // Kamera ateşi görmez; cümle şömine demez, yalnızca ölçüleni söyler. Salon kamerası döndüğü için tek boş okuma yetmez:
+  // son 45 dakikada en az 5 okumada ve son 10 dakikada en az bir kez salonda kişi görülmüş olmalı.
+  // Sayfa da bu işlevi kullanır (EvHal.salonHali).
+  function salonHali(hepsi, simdi, s) {
+    if (!s || s.muzik !== 'caliyor' || s.tatil) return null;
+    var d = hepsi.filter(function (q) { return q.z > simdi - 60 * DK && q.z <= simdi && q.sa !== null; });
+    if (d.length >= 10 && d.every(function (q) { return q.sa === d[0].sa; })) return null; // takılı kalmış kamera sayılmaz
+    var w = d.filter(function (q) { return q.z > simdi - 45 * DK; });
+    var kisi = w.filter(function (q) { return q.sa === 1 || q.sa === 3; });
+    if (kisi.length < 5 || kisi[0].z > simdi - 30 * DK || kisi[kisi.length - 1].z <= simdi - 10 * DK) return null;
+    return 'Cihat salonda, müzik dinliyor' + (w.filter(function (q) { return q.sa >= 2; }).length >= 2 ? '; köpekler de yanında.' : '.');
+  }
   // Evin o anki cümlesi; ölçüm 15 dakikadan eskiyse null
   // Kapı uzun süredir (20 dk+) açıksa bu bir parti değil, serbest dolaşımdır. Aynı kural sayfada ve hal.js'te var.
   function kapiAcik(donemler, simdi) { return (donemler || []).some(function (d) { return d.bas <= simdi - 20 * DK && d.son >= simdi - 3 * DK; }); }
@@ -167,6 +181,7 @@
     if (s.projektor === 'acik') return 'Alt katta sinema saati.';
     if (bahceDonemleri(o.bahce, bas, simdi).some(function (d) { return simdi - d.son <= 10 * DK; })) return 'Bahçe partisi zamanı.';
     if (simdi >= aksam && !alt && !s.tatil) return hepsi.some(function (q) { return q.z >= aksam && (q.tv === 1 || q.ku === 1 || q.ky === 1); }) ? 'Ev uykuya geçti.' : 'Akşam oldu, köpekler üst katta.';
+    var sh = salonHali(hepsi, simdi, s); if (sh) return sh;
     if (s.pencere === 'acik') return 'Ev şu an havalandırılıyor.';
     if (s.muzik === 'caliyor') return 'Evde müzik çalıyor.';
     if (sesDonemleri(o.ses, hepsi, bas, simdi).some(function (d) { return simdi - d.son <= 5 * DK; })) return 'Ev şu an hareketli.';
@@ -194,7 +209,7 @@
     });
     return a;
   }
-  window.EvHal = { cumle: cumle, akis: akis, tatil: tatil, tatilSoz: tatilSoz, kalanYazi: kalanYazi, temizlik: temizlikte, temizlikSoz: TEMIZLIK_SOZ, takiliCihaz: takiliCihaz };
+  window.EvHal = { cumle: cumle, akis: akis, tatil: tatil, tatilSoz: tatilSoz, kalanYazi: kalanYazi, temizlik: temizlikte, temizlikSoz: TEMIZLIK_SOZ, takiliCihaz: takiliCihaz, salonHali: salonHali };
   // Bant ve noktalar: site.js bantı kurar, bu dosya evden gelen cümleyi yazar
   if (!window.EvHalTest) fetch(KAYNAK + '/ozet', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (o) {
     var c = cumle(o);
