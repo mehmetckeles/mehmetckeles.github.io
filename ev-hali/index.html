@@ -317,6 +317,7 @@ h1 .tatil-yuz svg{width:100%;height:100%;display:block}
     if (GUNSEC && !AN) simdi = bas + 24 * SA - 1;
     var hepsi = ((GUNSEC ? GUNSEC.satirlar : (o && o.satirlar)) || []).map(function (x) { return { z: zmn(x.z), t: sayi(x.t), p: sayi(x.p) || 0, m: sayi(x.m), c: sayi(x.c), pm25: sayi(x.pm25), pj: sayi(x.pj), tv: sayi(x.tv), ku: sayi(x.ku), ky: sayi(x.ky), sa: sayi(x.sa), mu: sayi(x.mu), co: sayi(x.co) }; }).filter(function (x) { return x.z !== null; }).sort(function (a, b) { return a.z - b.z; });
     tozIsaretle(hepsi); robotIsaretle(hepsi);
+    if (window.EvHal && window.EvHal.takiliCihaz) s = window.EvHal.takiliCihaz(hepsi, s, simdi); // 12 saattir hiç kapanmayan TV/klima okuması sayılmaz (kural hal.js'te)
     var r = hepsi.filter(function (q) { return q.z > bas && q.z <= simdi; });
     $('geri').hidden = !(AN || GUNSEC);
     $('ust').textContent = canli ? 'Canlı · son ölçüm ' + saatDk(alindi) : 'Şu an ölçüm gelmiyor';
