@@ -87,6 +87,27 @@
     var odalar = ['sa', 'mu', 'co'].filter(function (k) { return !takili(k); });
     return d.filter(function (q) { return q.z > simdi - 20 * DK && odalar.some(function (k) { return q[k] > 0; }); }).length >= 2;
   }
+  // Takılı cihaz okuması: üst kat TV'si ya da kliması 12 saat ve daha uzun süre hiç kapanmadan 'açık' geliyorsa okuma takılmıştır, yok sayılır
+  // (15 Aralık 2026 18.05'ten beri ikisi de kapalıyken 'açık' geliyordu; sayfa her sabah "film saati" dedi). Yatak odası kliması bütün gece
+  // gerçekten çalışabildiği için dışarıda. Okuma evde düzelip 'kapalı' gelince kendiliğinden yeniden kullanılır.
+  // Satırlardaki takılı değerleri null yapar, simdi anı takılı döneme düşüyorsa s'yi düzeltip döndürür. Sayfa EvHal.takiliCihaz ile kullanır.
+  var TAKILI_SA = 12;
+  function takiliCihaz(hepsi, s, simdi) {
+    var y = {};
+    [['tv', 'tv_ust'], ['ku', 'klima_ust']].forEach(function (c) {
+      var k = c[0], d = [];
+      function bitir() {
+        if (d.length && d[d.length - 1].z - d[0].z >= TAKILI_SA * SA) {
+          if (d[0].z <= simdi && d[d.length - 1].z >= simdi - 15 * DK) y[c[1]] = null;
+          d.forEach(function (q) { q[k] = null; });
+        }
+        d = [];
+      }
+      hepsi.forEach(function (q) { if (q[k] === 1) d.push(q); else if (q[k] === 0) bitir(); });
+      bitir();
+    });
+    return Object.assign({}, s, y);
+  }
   function odaHali(hepsi, simdi, muzik, s) {
     // Üst kattaki televizyon açık görünüyorsa ve alt kat kameraları kimseyi görmüyorsa ev yukarıdadır.
     if (s && s.tv_ust === 'acik' && !altKatta(hepsi, simdi)) return null;
@@ -130,6 +151,7 @@
     if (alindi === null || simdi - alindi > 15 * DK) return null;
     var bas = gunBasi(simdi), aksam = gunBatimi(bas + 12 * SA);
     var hepsi = ((o && o.satirlar) || []).map(function (x) { return { z: zmn(x.z), m: sayi(x.m), p: sayi(x.p), pj: sayi(x.pj), tv: sayi(x.tv), ku: sayi(x.ku), ky: sayi(x.ky), sa: sayi(x.sa), mu: sayi(x.mu), co: sayi(x.co) }; }).filter(function (x) { return x.z !== null; }).sort(function (a, b) { return a.z - b.z; });
+    s = takiliCihaz(hepsi, s, simdi);
     var r = hepsi.filter(function (q) { return q.z > bas && q.z <= simdi; });
     var muz = muzikDonemleri(r), sonM = muz.length ? muz[muz.length - 1] : null;
     var oh = odaHali(hepsi, simdi, s.muzik === 'caliyor', s);
@@ -169,7 +191,7 @@
     });
     return a;
   }
-  window.EvHal = { cumle: cumle, akis: akis, tatil: tatil, tatilSoz: tatilSoz, kalanYazi: kalanYazi, temizlik: temizlikte, temizlikSoz: TEMIZLIK_SOZ };
+  window.EvHal = { cumle: cumle, akis: akis, tatil: tatil, tatilSoz: tatilSoz, kalanYazi: kalanYazi, temizlik: temizlikte, temizlikSoz: TEMIZLIK_SOZ, takiliCihaz: takiliCihaz };
   // Bant ve noktalar: site.js bantı kurar, bu dosya evden gelen cümleyi yazar
   if (!window.EvHalTest) fetch(KAYNAK + '/ozet', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (o) {
     var c = cumle(o);
