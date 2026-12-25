@@ -6,12 +6,14 @@
   var rozet=document.querySelector('[data-misafir-rozet]'), liste=document.querySelector('[data-misafir-liste]');
   /* Mehmet'in söylediği görünüşler (ad küçük harfle). renk: aşağıdaki RENKLER'den biri; boy: kucuk | orta | buyuk.
      tip: 'schnauzer' → kendi çizimi (koyu gri baş, katlanan kulak, açık renk kaş ve sakal); renk ve kulak satırlarından önce gelir.
+          'avustralya' → Avustralya çoban köpeği, üç renk (siyah baş, öne katlanan kulak, beyaz yüz çizgisi ve göğüs, bakır kaş ve yanak).
      Burada olmayan köpek rastgele (adından) bir renk ve orta boy alır. */
   var KOPEK={
     'kaju':{renk:'kahverengi',boy:'orta'},
     'dobi':{renk:'beyaz-siyah',boy:'orta'}, 'dobby':{renk:'beyaz-siyah',boy:'orta'},
     'cedric':{renk:'beyaz',boy:'orta'}, 'karamel':{renk:'kahverengi',boy:'orta',kulak:'dusuk'},
-    'leila':{renk:'gri',boy:'kucuk',tip:'schnauzer'}
+    'leila':{renk:'gri',boy:'kucuk',tip:'schnauzer'},
+    'lucy':{renk:'siyah',boy:'buyuk',tip:'avustralya'}
   };
   var RENKLER={ 'kahverengi':['#8A5A2E','#5C3818'], 'beyaz':['#FBF8F2','#E2D9CB'], 'beyaz-siyah':['#FBF8F2','#1E1A18',1],
     'siyah':['#2B2522','#151110'], 'gri':['#9A8F86','#5E554F'], 'sari':['#E0B25A','#A97A26'], 'krem':['#F1E3C8','#C9A877'], 'kizil':['#B9643A','#7A3A1C'] };
@@ -36,12 +38,30 @@
       +'<path d="M32 43 Q32 46.5 28 47.5 M32 43 Q32 46.5 36 47.5" stroke="#1A1512" stroke-width="1.2" fill="none" stroke-linecap="round"/>'
       +'</svg>';
   }
+  /* Avustralya çoban köpeği, üç renk: siyah baş, öne katlanan tüylü kulaklar, alından buruna inen beyaz çizgi, bakır kaş ve yanaklar, beyaz göğüs tüyü */
+  function avustralya(boy){
+    return '<svg class="yuz'+boy+'" viewBox="0 0 64 64" aria-hidden="true">'
+      +'<path d="M14 42 Q10 50 13 57 L18 55 L21 61 L27 58 L32 63 L37 58 L43 61 L46 55 L51 57 Q54 50 50 42Z" fill="#FBF8F2"/>'
+      +'<circle cx="32" cy="32" r="20" fill="#2B2522"/>'
+      +'<path d="M13.5 34 Q20 34 23 41 Q25 47 24 50.3 Q15 46 13.5 34Z" fill="#B9693A"/><path d="M50.5 34 Q44 34 41 41 Q39 47 40 50.3 Q49 46 50.5 34Z" fill="#B9693A"/>'
+      +'<path d="M32 12 Q34.5 14 34.3 22 Q34.5 30 38 34.5 Q43 39 42 45 Q39 52 32 52 Q25 52 22 45 Q21 39 26 34.5 Q29.5 30 29.7 22 Q29.5 14 32 12Z" fill="#FBF8F2"/>'
+      +'<path d="M26 13 Q18 4 10 9 Q5 14 6 27 L10 25 L12 30 Q15 21 26 13Z" fill="#14100F"/><path d="M38 13 Q46 4 54 9 Q59 14 58 27 L54 25 L52 30 Q49 21 38 13Z" fill="#14100F"/>'
+      +'<ellipse cx="23.5" cy="24.8" rx="3.2" ry="2" fill="#B9693A" transform="rotate(-14 23.5 24.8)"/><ellipse cx="40.5" cy="24.8" rx="3.2" ry="2" fill="#B9693A" transform="rotate(14 40.5 24.8)"/>'
+      +'<circle cx="24" cy="31" r="3.1" fill="#7A4522"/><circle cx="40" cy="31" r="3.1" fill="#7A4522"/>'
+      +'<circle cx="24" cy="31" r="1.9" fill="#0E0B0A"/><circle cx="40" cy="31" r="1.9" fill="#0E0B0A"/>'
+      +'<circle cx="24.9" cy="30" r=".9" fill="#fff"/><circle cx="40.9" cy="30" r=".9" fill="#fff"/>'
+      +'<ellipse cx="32" cy="39.5" rx="3.8" ry="2.8" fill="#1A1512"/>'
+      +'<path d="M32 42 Q32 45 28.5 46 M32 42 Q32 45 35.5 46" stroke="#1A1512" stroke-width="1.2" fill="none" stroke-linecap="round"/>'
+      +'<path d="M30 46.3 Q32 52 34 46.3Z" fill="#E86A7A"/>'
+      +'</svg>';
+  }
   function yuz(ad,x){   /* x: takvimden gelen renk/boy (varsa tablodan önce gelir) */
     var tablo=KOPEK[ad.toLocaleLowerCase('tr-TR')]||{}, bilgi={renk:(x&&x.renk)||tablo.renk, boy:(x&&x.boy)||tablo.boy, kulak:(x&&x.kulak)||tablo.kulak}, s=sec(ad),
       kulak=bilgi.kulak==='dusuk'?3:bilgi.kulak==='dik'?1:s[1];
     var r=(bilgi.renk&&RENKLER[bilgi.renk])||RENK[s[0]], leke=!!r[2], koyu=(r[0]==='#2B2522');
     var boy=bilgi.boy==='kucuk'?' kucuk':bilgi.boy==='buyuk'?' buyuk':'';
     if(tablo.tip==='schnauzer') return schnauzer(boy);
+    if(tablo.tip==='avustralya') return avustralya(boy);
     var g=koyu?'#F6F1E7':'#1A1512';
     var k = kulak===0 ? '<ellipse cx="13" cy="25" rx="7" ry="13" transform="rotate(18 13 25)" fill="'+r[1]+'"/><ellipse cx="51" cy="25" rx="7" ry="13" transform="rotate(-18 51 25)" fill="'+r[1]+'"/>'
           : kulak===1 ? '<path d="M12 22 L16 4 L28 16Z" fill="'+r[1]+'"/><path d="M52 22 L48 4 L36 16Z" fill="'+r[1]+'"/>'
