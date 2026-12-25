@@ -68,12 +68,12 @@
     yarin.forEach(function(x){ if(!(x.gelis>1)) x.kimlik=null; });   /* ilk kez gelecek köpeğin profili henüz boş */
     var m=evde.concat(bugun,yarin); if(!m.length) return;
     var gruplar=[['',evde],['Bugün geliyor',bugun],['Yarın geliyor',yarin]].filter(function(g){return g[1].length});
-    /* ev boşken başlık gelecekleri söyler: "1 köpek ikinci evine geliyor" */
+    /* ev boşken başlık gelecekleri söyler: "1 köpek ikinci evine geliyor"; yalnız yarın gelen varsa "1 köpek yarın ikinci evinde" */
     function baslik(kok){
-      kok.querySelector('[data-sayi]').textContent=evde.length||m.length;
+      kok.querySelector('[data-sayi]').textContent=(evde.length?evde:bugun.length?bugun:yarin).length;
       if(!evde.length){
         var em=kok.querySelector('[data-hal]'), ust=kok.querySelector('[data-ust]');
-        em.textContent=em.textContent.replace('evinde','evine geliyor');
+        em.textContent=em.textContent.replace(bugun.length?'evinde':'ikinci',bugun.length?'evine geliyor':'yarın ikinci');
         if(ust) ust.textContent='Bugün';
       }
     }
