@@ -36,7 +36,7 @@ function odemeTutar(o){window.sonOdemeTutar=o.detail;document.dispatchEvent(new 
     var gun=function(x){var p=x.split('-');return (+p[2])+' '+AY[p[1]-1]+EK[p[1]-1]+' itibaren '};  // \u00a0: rakam ile TL ayrı satıra düşmesin
     yaz('night',tl(simdi.gece)); yaz('day',tl(simdi.gunduz));
     yaz('night-next',sonra&&sonra.gece!==simdi.gece?' · '+gun(sonra.bas)+tl(sonra.gece).replace(' ','\u00a0'):'');
-    yaz('day-next',sonra&&sonra.gunduz!==simdi.gunduz?' ('+gun(sonra.bas)+tl(sonra.gunduz)+')':'');
+    yaz('day-next',sonra&&sonra.gunduz!==simdi.gunduz?' ('+gun(sonra.bas)+tl(sonra.gunduz).replace(' ','\u00a0')+')':'');
   })();
   /* tarihleri ücretine göre toplar: [{ucret:2550,adet:2},{ucret:3000,adet:3}] */
   function grupla(gunler,tur,eski){

@@ -402,7 +402,7 @@
   $('bz-dokum').textContent=r.satir.join(' · ');
   if(r.fark){ $('bz-not').textContent='Alış saatinize göre bu tutar değişebilir.'; $('bz-not').hidden=false; }
   document.title=(z.d>=0?onu+' bekliyoruz':kopekAd+(bitti?' ikinci evindeydi':' ikinci evinde'))+' · Mehmet Cihat Keleş';
-  var oq='giris='+a+'&cikis='+b+(konak?'&saat=19:00':'')+(n>1?'&kopek='+n:'')+(kime?'&ad='+encodeURIComponent(kime).replace(/%20/g,'+'):'');
+  var oq='giris='+a+'&cikis='+b+'&tarife='+(eskiMi(k,a)?2026:2027)+(konak?'&saat=19:00':'')+(n>1?'&kopek='+n:'')+(kime?'&ad='+encodeURIComponent(kime).replace(/%20/g,'+'):'');
   $('bz-ucret').href='/odeme/#'+btoa(unescape(encodeURIComponent(oq))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 
   function hazirla(){

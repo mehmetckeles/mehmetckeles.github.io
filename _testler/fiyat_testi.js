@@ -33,6 +33,8 @@ let hata=0; const ok=(ad,var_,bek)=>{const g=var_===bek; if(!g)hata++; console.l
   for(const y of ['bizde','gelirken']) for(const [g,c,n,t] of [['2026-12-27','2026-12-30',1,'9.550 TL'],['2026-12-31','2027-01-03',1,'10.800 TL'],['2027-01-10','2027-01-13',2,'20.250 TL'],['2027-01-05','2027-01-05',1,'2.250 TL']]){
     await p.goto('about:blank'); await p.goto(B+'/'+y+'/#'+Buffer.from(['pamuk','',g,c,n].join('|')).toString('base64url'));
     ok(y+' '+g+' → '+c+', '+n+' köpek',await p.locator('#bz-tutar').textContent(),t);
+    await p.goto(B+new URL(await p.locator('#bz-ucret').getAttribute('href'),B).href.slice(B.length)); await p.waitForTimeout(200);
+    ok(y+' → ödeme aynı tutarı gösterir',await p.locator('.tutar strong').first().textContent(),t);
   }
   for(const y of ['bizde','gelirken']) for(const [k,g,c,t] of [['Pamuk','2027-01-21','2027-01-31','29.025 TL']]){
     await p.goto('about:blank'); await p.goto(B+'/'+y+'/#'+Buffer.from([k,'',g,c,1].join('|')).toString('base64url'));

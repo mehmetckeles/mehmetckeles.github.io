@@ -261,7 +261,7 @@
   if(r.fark){ var nt=document.getElementById('bz-not'); nt.textContent='Alış saatinize göre bu tutar değişebilir.'; nt.hidden=false; }
   document.title=kopekAd+' ikinci evinde · Mehmet Cihat Keleş';
   /* kart ödeme sayfasına götürür: aynı tarihler, köpek sayısı ve ad dolu gelir (bilgiler gizli) */
-  var oq='giris='+a+'&cikis='+b+(a!==b?'&saat=19:00':'')+(n>1?'&kopek='+n:'')+(kime?'&ad='+encodeURIComponent(kime).replace(/%20/g,'+'):'');
+  var oq='giris='+a+'&cikis='+b+'&tarife='+(eskiMi(k,a)?2026:2027)+(a!==b?'&saat=19:00':'')+(n>1?'&kopek='+n:'')+(kime?'&ad='+encodeURIComponent(kime).replace(/%20/g,'+'):'');
   document.getElementById('bz-ucret').href='/odeme/#'+btoa(unescape(encodeURIComponent(oq))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 
   /* Paylaştıktan sonra Çalışma Merkezi'nde "Misafirlik kesinleşti mi?" kartı açılır (uygulama bağlantıdaki kodu okur). */
