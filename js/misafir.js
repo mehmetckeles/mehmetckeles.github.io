@@ -7,12 +7,12 @@
   /* Mehmet'in söylediği görünüşler (ad küçük harfle). renk: aşağıdaki RENKLER'den biri; boy: kucuk | orta | buyuk.
      tip: 'schnauzer' → kendi çizimi (koyu gri baş, katlanan kulak, açık renk kaş ve sakal); renk ve kulak satırlarından önce gelir.
           'avustralya' → Avustralya çoban köpeği, üç renk (siyah baş, öne katlanan kulak, beyaz yüz çizgisi ve göğüs, bakır kaş ve yanak).
-          'cedric' → evin köpeği (beyaz, dik kulak, tüylü yanak ve göğüs).
+          'cedric' → evin köpeği (krem, dağınık tüylü, dik kulak, beyaz yüz).
      Burada olmayan köpek rastgele (adından) bir renk ve orta boy alır. */
   var KOPEK={
     'kaju':{renk:'kahverengi',boy:'orta'},
     'dobi':{renk:'beyaz-siyah',boy:'orta'}, 'dobby':{renk:'beyaz-siyah',boy:'orta'},
-    'cedric':{renk:'beyaz',boy:'orta',tip:'cedric'}, 'karamel':{renk:'kahverengi',boy:'orta',kulak:'dusuk'},
+    'cedric':{renk:'krem',boy:'orta',tip:'cedric'}, 'karamel':{renk:'kahverengi',boy:'orta',kulak:'dusuk'},
     'leila':{renk:'gri',boy:'kucuk',tip:'schnauzer'},
     'lucy':{renk:'siyah',boy:'buyuk',tip:'avustralya'}
   };
@@ -60,18 +60,24 @@
       +'<path d="M30 46.3 Q32 52 34 46.3Z" fill="#E86A7A"/>'
       +'</svg>';
   }
-  /* Cedric: beyaz baş, dik kulaklar, tüylü yanaklar ve göğüs */
+  /* Cedric, fotoğrafından (17 Aralık 2026): krem, dağınık tüylü baş, dik ve içi koyu kulaklar, dağınık perçem, beyaz yüz, burun çevresi gri */
   function cedric(boy){
     return '<svg class="yuz'+boy+'" viewBox="0 0 64 64" aria-hidden="true">'
-      +'<path d="M14 43 Q10 51 13 58 L18 56 L21 62 L27 59 L32 64 L37 59 L43 62 L46 56 L51 58 Q54 51 50 43Z" fill="#EFE7DA"/>'
-      +'<path d="M13 27 Q10 10 14 3 Q23 7 29 16Z" fill="#FBF8F2"/><path d="M51 27 Q54 10 50 3 Q41 7 35 16Z" fill="#FBF8F2"/>'
-      +'<path d="M15.5 21 Q14 12 15.8 7.5 Q21 11 24.5 16Z" fill="#E9B9AE"/><path d="M48.5 21 Q50 12 48.2 7.5 Q43 11 39.5 16Z" fill="#E9B9AE"/>'
-      +'<path d="M32 12 Q45 12 50 23 Q53 29 52 35 L56 39 L51.5 41 L53 46 L47.5 46.5 Q42 53 32 53 Q22 53 16.5 46.5 L11 46 L12.5 41 L8 39 L12 35 Q11 29 14 23 Q19 12 32 12Z" fill="#FFFDF9"/>'
-      +'<path d="M28 13 Q30 19 29 23 M32 12.5 Q32.5 18 32 21 M36 13 Q35 18 35.5 22" stroke="#E2D9CB" stroke-width="1.1" fill="none" stroke-linecap="round"/>'
-      +'<path d="M32 33 Q40 33 42 41 Q42 49 32 49.5 Q22 49 22 41 Q24 33 32 33Z" fill="#F1E8DA"/>'
-      +'<circle cx="24" cy="30.5" r="3.1" fill="#3A2418"/><circle cx="40" cy="30.5" r="3.1" fill="#3A2418"/><circle cx="24" cy="30.5" r="2" fill="#0E0B0A"/><circle cx="40" cy="30.5" r="2" fill="#0E0B0A"/>'
-      +'<circle cx="25" cy="29.4" r="1" fill="#fff"/><circle cx="41" cy="29.4" r="1" fill="#fff"/>'
-      +'<ellipse cx="32" cy="37.8" rx="3.9" ry="2.9" fill="#1A1512"/><path d="M32 40.5 Q32 44 28 45 M32 40.5 Q32 44 36 45" stroke="#1A1512" stroke-width="1.2" fill="none" stroke-linecap="round"/><path d="M29.8 45 Q32 51.5 34.2 45Z" fill="#E86A7A"/>'
+      +'<g stroke-width="1.4" stroke-linejoin="round"><path d="M51 46.5L52.7 50.1L49.8 50.8L49.8 54.2L46.9 54.2L46.4 57.9L43 56.7L41.4 59.6L38.7 58.2L36.4 60.6L34.3 58.9L31.4 61.7L29.7 58.9L25.8 62.3L25.3 58.2L20.6 60.5L21 56.7L15.9 57.9L17.1 54.2L13.2 53.5L14.2 50.8L10.3 49.2L13 46.5L11.1 44L14.2 42.2L13.7 39.7L17.1 38.8L17.5 36.4L21 36.3L21.8 33.9L25.3 34.8L26.2 30.7L29.7 34.1L32.8 30.2L34.3 34.1L39.1 31.4L38.7 34.8L44.5 33.6L43 36.3L47.6 37L46.9 38.8L51.4 40.5L49.8 42.2L54.1 45.3L51 46.5Z" fill="#F7EFE0" stroke="#F7EFE0"/>'
+      +'<path d="M27 19L24.5 22.7L22.3 21.7L17.3 25L17.7 24.4L12.9 27.4L13.2 26.8L10 24.3L12.3 21.5L9 17.8L11.5 16.2L11 12.1L13 11L13 6.6L14.6 5.9L14.9 1.8L18 5.9L20.2 5.8L21.8 9.5L23.3 10.4L24.4 14.3L28.1 14.3L27 19Z" fill="#EBD9B8" stroke="#EBD9B8"/>'
+      +'<path d="M37 19L39.5 22.7L41.7 21.7L46.7 25L46.3 24.4L51.1 27.4L50.8 26.8L54 24.3L51.7 21.5L55 17.8L52.5 16.2L53 12.1L51 11L51 6.6L49.4 5.9L49.1 1.8L46 5.9L43.8 5.8L42.2 9.5L40.7 10.4L39.6 14.3L35.9 14.3L37 19Z" fill="#EBD9B8" stroke="#EBD9B8"/>'
+      +'<path d="M15 23Q13 13 16.2 8Q21.5 12 23.5 19Z M49 23Q51 13 47.8 8Q42.5 12 40.5 19Z" fill="#A07A78"/>'
+      +'<path d="M14 26L18.2 17L19.2 21L23.5 15L24 24Z M50 26L45.8 17L44.8 21L40.5 15L40 24Z" fill="#F3E5C9"/>'
+      +'<path d="M50.3 32.5L52.8 35.5L49.7 36.8L51 40.2L48.2 40.9L49.6 45.2L45.6 44.5L45 47.9L42.3 47.3L41.5 51.6L38.4 49.3L36.4 52.8L34.2 50.3L31.4 52.5L29.8 50.3L26.3 52.9L25.6 49.3L22.1 49.9L21.7 47.3L17.4 47.8L18.4 44.5L14.9 43.4L15.8 40.9L12.7 39.1L14.3 36.8L10.8 34.4L13.7 32.5L9.9 29.1L14.3 28.2L13.1 24.7L15.8 24.1L15.3 20.3L18.4 20.5L18.1 15.9L21.7 17.7L22.2 12.4L25.6 15.7L27.5 11.6L29.8 14.7L32.6 11.6L34.2 14.7L38 10.9L38.4 15.7L41.9 15L42.3 17.7L47.2 16.3L45.6 20.5L49.5 21.2L48.2 24.1L51.4 25.8L49.7 28.2L52.4 30.6L50.3 32.5Z" fill="#F3E5C9" stroke="#F3E5C9"/>'
+      +'<path d="M22 22L22.5 12L26 17L27.5 8.5L30.5 15.5L33 7.5L35 15.5L38.5 9.5L39 17L42.5 13L42 22Q32 27 22 22Z" fill="#F3E5C9" stroke="#F3E5C9"/>'
+      +'<path d="M27.5 13Q28.5 18 28 23M32.6 12Q32.4 18 32 22.5M37.6 14Q36 19 36.4 23" stroke="#D3B98C" stroke-width="1.1" fill="none" stroke-linecap="round"/>'
+      +'<path d="M32 31Q38 31 41 35L47.5 36L45.5 39.5L49 42.5L44.5 44L45 48L40.5 47.8L39 52L35.5 50L32 54L28.5 50L25 52L23.5 47.8L19 48L19.5 44L15 42.5L18.5 39.5L16.5 36L23 35Q26 31 32 31Z" fill="#FFFCF5" stroke="#FFFCF5"/>'
+      +'<ellipse cx="23.8" cy="31" rx="4.2" ry="3.5" fill="#BFA68A" opacity=".6"/><ellipse cx="40.2" cy="31" rx="4.2" ry="3.5" fill="#BFA68A" opacity=".6"/>'
+      +'<circle cx="24" cy="31" r="2.9" fill="#1A1210"/><circle cx="40" cy="31" r="2.9" fill="#1A1210"/><circle cx="24.9" cy="30" r=".9" fill="#fff"/><circle cx="40.9" cy="30" r=".9" fill="#fff"/>'
+      +'<path d="M18.5 28.5L20.5 25.2L22 27L24.5 24.3L25.5 26.6L28.8 25.5L27.5 29Q23 26.8 18.5 28.5Z M45.5 28.5L43.5 25.2L42 27L39.5 24.3L38.5 26.6L35.2 25.5L36.5 29Q41 26.8 45.5 28.5Z" fill="#FBF3E2" stroke="#FBF3E2" stroke-width=".6"/>'
+      +'<ellipse cx="32" cy="42.6" rx="6.2" ry="4.3" fill="#A79A90" opacity=".55"/>'
+      +'<ellipse cx="32" cy="38.8" rx="4.3" ry="3.2" fill="#16110F"/><ellipse cx="30.8" cy="37.7" rx="1.1" ry=".6" fill="#6B625E"/>'
+      +'<path d="M32 41.8Q32 45 28.3 45.8M32 41.8Q32 45 35.7 45.8" stroke="#1A1512" stroke-width="1.2" fill="none" stroke-linecap="round"/></g>'
       +'</svg>';
   }
   function yuz(ad,x){   /* x: takvimden gelen renk/boy (varsa tablodan önce gelir) */
