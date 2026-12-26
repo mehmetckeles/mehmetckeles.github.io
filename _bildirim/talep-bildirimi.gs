@@ -299,6 +299,8 @@ function talepOku(v) {
   if (/^uyum/i.test(t.tur)) {
     t.cesit = 'uyum';
     t.konu = ham.replace(/^Konu:\s*/, '');
+  } else if (/^bak[ıi]m/i.test(t.tur)) {
+    t.cesit = 'bakim';
   } else if (/^tan[ıi]şma/i.test(t.tur)) {
     t.cesit = 'tanisma';
   } else if (/^g[üu]nd[üu]z/i.test(ham)) {
@@ -321,6 +323,9 @@ function whatsappMetni(t) {
   if (t.cesit === 'uyum') {
     return t.hitap + ', ' + (t.kopekAdi ? t.kopekAdi + ' hakkında ' : '') + 'yazdıklarınızı aldım. Okuyup üzerine düşüneceğim, sonra sizi arayacağım.';
   }
+  if (t.cesit === 'bakim') {
+    return t.hitap + ', ' + icin + 'bakım notlarınızı aldım. Teşekkür ederim.';
+  }
   if (t.cesit === 'tanisma') {
     return t.hitap + ', ' + icin + 'tanışma talebinizi aldım. Uygun bir günü birlikte belirlemek için sizi arayacağım.';
   }
@@ -338,6 +343,7 @@ function whatsappMetni(t) {
 
 function ozet(t) {
   if (t.cesit === 'uyum') return 'Köpekle ilgili konu' + (t.konu ? ' · ' + t.konu : '');
+  if (t.cesit === 'bakim') return 'Bakım notu';
   if (t.cesit === 'tanisma') return 'Tanışma';
   if (t.cesit === 'gunduz') {
     var n = t.gunler ? t.gunler.length : 0;

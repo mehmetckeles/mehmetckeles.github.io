@@ -22,7 +22,7 @@
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="stylesheet" href="../css/site.css">
-<link rel="stylesheet" href="../css/form.css">
+<link rel="stylesheet" href="../css/form.css?v=3">
 <style>.form-panel.flat{display:block;border:none;padding:0;margin-top:8px}</style>
 <style>
 .gunduz[hidden]{display:none}
@@ -116,7 +116,7 @@
 </div>
             </div>
           </fieldset>
-          <fieldset>
+          <fieldset id="r-bilgi">
             <legend><span>03</span>Bilmem gerekenler</legend>
             <div class="form-grid">
               <div class="field full"><span class="lbl">Son görüşmemizden bu yana değişen bir şey var mı? <em>*</em></span><div class="choices">
@@ -125,6 +125,10 @@
               <div class="field full" id="r-degisim-alan" hidden><label for="r-degisim">Ne değişti?</label><textarea id="r-degisim" name="degisiklik" placeholder="Sağlık, davranış, ilaç, alerji ya da özel bakım…"></textarea></div>
             </div>
           </fieldset>
+          <fieldset>
+            <legend><span id="r-bakim-no">04</span>Bakım notları</legend>
+            <div class="bakim" id="r-bakim"></div>
+          </fieldset>
           <label class="hatirla"><input type="checkbox" id="r-hatirla" checked> Bilgilerimi bu telefonda hatırla <small>Yalnızca bu cihazda saklanır; bir dahaki talepte yeniden yazmanız gerekmez.</small></label>
           <p class="warn" hidden role="alert"></p>
           <div class="form-foot">
@@ -132,7 +136,7 @@
             <p>Yıldızlı sorular zorunlu. Bilgileriniz yalnızca köpeğinizin bakımı ve sizinle iletişim için kullanılır.</p>
           </div>
                   </form>
-    <div class="thanks" id="tesekkur" hidden><h2>Talebiniz bana ulaştı.</h2><p>Tarihleri kontrol edip sizi arayacağım.</p>
+    <div class="thanks" id="tesekkur" hidden><h2>Talebiniz bana ulaştı.</h2><p>Tarihleri kontrol edip sizi arayacağım.<span id="t-bakim"></span></p>
       <div class="secilen" id="t-secilen" hidden>
         <p class="label" id="t-baslik">Seçtiğiniz günler</p>
         <ul class="gunler" id="t-gunler"></ul>
@@ -167,7 +171,8 @@
   </div>
 </footer>
 <script src="../js/site.js"></script>
-<script src="../js/form.js?v=2"></script>
+<script src="../js/bakim.js"></script>
+<script src="../js/form.js?v=3"></script>
 <script src="/js/say.js" defer></script>
 </body>
 </html>
