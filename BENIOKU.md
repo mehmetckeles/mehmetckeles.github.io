@@ -11,7 +11,7 @@ Mehmet Cihat Keleş'in kişisel sitesi. GitHub Pages'te yayınlanır.
 2. `python3 build.py` çalıştır. Yazı sayfası, Yazılar listesi ve ana sayfadaki "Son yazılar" güncellenir.
 
 ## Fiyatı güncellemek
-`js/hesap.js` dosyasının başındaki `FIYATLAR` listesi. Yeni fiyat, başladığı günle (`bas`) listenin sonuna eklenir; her gece kendi tarihinin ücretiyle hesaplanır, sayfalardaki fiyat yazısı ve "… itibaren" notu kendiliğinden değişir. Aynı liste `bizde/index.html` ve `gelirken/index.html` içinde de durur; üçü birlikte değişir. Sonra `node _testler/fiyat_testi.js`.
+`js/hesap.js` dosyasının başındaki `FIYATLAR` listesi. Yeni fiyat, başladığı günle (`bas`) listenin sonuna eklenir; her gece kendi tarihinin ücretiyle hesaplanır, sayfalardaki fiyat yazısı ve "… itibaren" notu kendiliğinden değişir. Aynı liste `bizde/index.html` ve `gelirken/index.html` içinde de durur; üçü birlikte değişir. Sonra `node _testler/fiyat_testi.js`. 26 Aralık 2026'da kayıtlı olan dört rezervasyon eski ücretle sürer (`ESKI_REZERVASYON`; ödeme sayfasında bırakılan günden, bizde ve gelirken sayfalarında köpeğin adı ve bırakılan günden tanınır); hepsi bitince liste silinebilir.
 Fiyat geçmişi tablosuna yeni satır aynı dosyada, `<table class="hist">` içine eklenir.
 
 ## Formlar
@@ -37,7 +37,7 @@ Müşteriye dönük her kelime, müşterinin yerinden ve onun yaptığı işle y
 
 ## Ücret ve ödeme sistemi
 
-Bütün hesaplar `js/hesap.js` içindeki `FIYAT` bloğundan çalışır: gecelik ve gündüz ücreti, alış günü sınırları (15.00'ten sonra gündüz misafirliği, 19.00'dan sonra bir gecelik ücret; tam 19.00 gündüz sayılır, `tamGunDahil`), köpek, gece ve kreş indirimleri, ödeme sayfasındaki −%5 / +%20 ayarı. Bazı rakamlar sayfalarda düz yazı olarak da geçer (konaklama ve ücret sayfasındaki indirim satırları, ücret sayfasının açıklama satırı, fiyat geçmişi tablosu); fiyat değişince onlar da elle güncellenir. Ayrıntılı çalışma dosyası: https://claude.ai/artifact/K44dQGpXiZu4YuAqFWQL21
+Bütün hesaplar `js/hesap.js` içindeki `FIYATLAR` listesi ve `FIYAT` bloğundan çalışır: gecelik ve gündüz ücreti, alış günü sınırları (15.00'ten sonra gündüz misafirliği, 19.00'dan sonra bir gecelik ücret; tam 19.00 gündüz sayılır, `tamGunDahil`), köpek, gece ve kreş indirimleri, ödeme sayfasındaki −%5 / +%20 ayarı. Bazı rakamlar sayfalarda düz yazı olarak da geçer (konaklama ve ücret sayfasındaki indirim satırları, ücret sayfasının açıklama satırı, fiyat geçmişi tablosu); fiyat değişince onlar da elle güncellenir. Ayrıntılı çalışma dosyası: https://claude.ai/artifact/K44dQGpXiZu4YuAqFWQL21
 
 Her değişiklikten sonra uçtan uca test: depo klasöründe `python3 -m http.server 8767` açıkken `python3 _testler/hesap_testi.py` (13 Aralık 2026: 128/128).
 

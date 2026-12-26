@@ -1,7 +1,7 @@
 # Ücret hesaplama, formlar ve ödeme sayfası için uçtan uca test.
 # Çalıştırma: depo klasöründe 'python3 -m http.server 8767' açıkken 'python3 _testler/hesap_testi.py'.
 # Google Form'a gerçek talep gitmez; gönderimler test sırasında yakalanır.
-# Tarihler testin çalıştığı güne göre kurulur; fiyatlar değişirse beklenen rakamlar da güncellenmeli.
+# Tarihler 1 Haziran 2026'ya göre kurulur; fiyatlar değişirse beklenen rakamlar da güncellenmeli.
 import json, urllib.parse, datetime as dt
 from playwright.sync_api import sync_playwright
 BASE='http://localhost:8767'

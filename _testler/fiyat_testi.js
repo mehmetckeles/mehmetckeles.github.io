@@ -17,11 +17,26 @@ let hata=0; const ok=(ad,var_,bek)=>{const g=var_===bek; if(!g)hata++; console.l
   ok('Gündüz, Aralık',await top('giris=2026-12-28&cikis=2026-12-28'),'1.900 TL');
   ok('Gündüz, Ocak',await top('giris=2027-01-05&cikis=2027-01-05'),'2.250 TL');
   ok('Gündüz, Aralık + Ocak',await top('giris=2026-12-30&cikis=2026-12-30&ek=2027-01-05'),'4.150 TL');
-  await p.goto(B+'/odeme/?giris=2026-12-31&cikis=2027-01-03&saat=18:00');
-  ok('Ödeme sayfası',await p.locator('.tutar strong').first().textContent(),'10.800 TL');
+  const od=async q=>{await p.goto(B+'/odeme/?'+q);return p.locator('.tutar strong').first().textContent()};
+  ok('Ödeme, yeni rezervasyon',await od('giris=2026-12-30&cikis=2027-01-03&saat=18:00'),'13.350 TL');
+  ok('Ödeme, kayıtlı 31 Ara–3 Oca: eski ücret',await od('giris=2026-12-31&cikis=2027-01-03&saat=18:00'),'9.550 TL');
+  ok('Ödeme, kayıtlı 21–31 Oca, öğlen: eski ücret, %10',await od('giris=2027-01-21&cikis=2027-01-31&saat=12:00'),'22.950 TL');
+  ok('Ödeme, aynı gün başlayan yeni rezervasyon (tarife=2027)',await od('giris=2026-12-31&cikis=2027-01-03&saat=18:00&tarife=2027'),'10.800 TL');
+  const git=async()=>{const l=await p.locator('#bag-yazi').textContent();return Buffer.from(l.split('#')[1],'base64url').toString()};
+  await od('hazirla&giris=2027-01-21&cikis=2027-01-31&saat=19:00'); await p.waitForTimeout(100);
+  ok('Hazırlama: işaret kendiliğinden konur',await p.locator('#bag-tarife').isChecked(),true);
+  ok('Hazırlama: bağlantı eski ücreti taşır',(await git()).includes('tarife=2026'),true);
+  await p.locator('#bag-tarife').uncheck(); await p.waitForTimeout(100);
+  ok('Hazırlama: işaret kalkınca yeni ücret',[await p.locator('.tutar strong').first().textContent(),(await git()).includes('tarife=2027')].join(),'29.025 TL,true');
+  await od('hazirla&giris=2027-01-10&cikis=2027-01-12&saat=19:00'); await p.waitForTimeout(100);
+  ok('Hazırlama: yeni rezervasyonda işaret görünmez',await p.locator('#bag-tarife-kutu').isVisible(),false);
   for(const y of ['bizde','gelirken']) for(const [g,c,n,t] of [['2026-12-27','2026-12-30',1,'9.550 TL'],['2026-12-31','2027-01-03',1,'10.800 TL'],['2027-01-10','2027-01-13',2,'20.250 TL'],['2027-01-05','2027-01-05',1,'2.250 TL']]){
     await p.goto('about:blank'); await p.goto(B+'/'+y+'/#'+Buffer.from(['pamuk','',g,c,n].join('|')).toString('base64url'));
     ok(y+' '+g+' → '+c+', '+n+' köpek',await p.locator('#bz-tutar').textContent(),t);
+  }
+  for(const y of ['bizde','gelirken']) for(const [k,g,c,t] of [['Pamuk','2027-01-21','2027-01-31','29.025 TL']]){
+    await p.goto('about:blank'); await p.goto(B+'/'+y+'/#'+Buffer.from([k,'',g,c,1].join('|')).toString('base64url'));
+    ok(y+' '+k+' '+g,await p.locator('#bz-tutar').textContent(),t);
   }
   const yazi=async(y,s)=>{await p.goto(B+y);return (await p.locator(s).first().textContent()).replace(/\s+/g,' ').trim()};
   for(const [gun,buyuk,sub] of [['2026-12-31',"2.550 TLgecelik · 1 Ocak'tan itibaren 3.000 TL","Gündüz misafirliği 1.900 TL (1 Ocak'tan itibaren 2.250 TL)."],['2027-01-01','3.000 TLgecelik','Gündüz misafirliği 2.250 TL.']]){
