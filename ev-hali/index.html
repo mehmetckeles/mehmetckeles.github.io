@@ -230,7 +230,7 @@ h1 .tatil-yuz svg{width:100%;height:100%;display:block}
     var orn = gunduz.length >= 20 ? gunduz : temiz;
     if (orn.length < 20) return null;
     var sirali = orn.map(function (d) { return d[1]; }).sort(function (a, b) { return a - b; }), taban = sirali[Math.floor(sirali.length * .1)];
-    var yuk = dkS.filter(function (d) { return disari(d[0]) ? (d[2] !== null && d[3] !== null && d[2] - d[3] >= 20) : d[1] >= taban + 7; }).map(function (d) { return d[0]; });
+    var yuk = dkS.filter(function (d) { return disari(d[0]) ? (d[2] !== null && d[3] !== null && d[2] - d[3] >= 20) : d[1] >= taban + 7 && (!window.EvHal || !window.EvHal.sesBelirgin || window.EvHal.sesBelirgin(d, dkS)); }) /* yakın zemin kuralı hal.js'te */.map(function (d) { return d[0]; });
     var isaret = yuk.filter(function (t) { return yuk.filter(function (u) { return Math.abs(u - t) <= 3 * DK; }).length >= 3; });
     var donem = []; isaret.forEach(function (t) { var d = donem[donem.length - 1]; if (d && t - d.son <= 6 * DK) d.son = t; else donem.push({ bas: t - DK, son: t }); });
     donem = donem.filter(function (d) { return d.son - d.bas >= 4 * DK; });
