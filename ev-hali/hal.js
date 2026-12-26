@@ -213,7 +213,8 @@
     if (yuk && s.klima_ust === 'acik') return 'Ev üst katta toplandı.';
     if (s.projektor === 'acik') return 'Alt katta sinema saati.';
     if (bahceDonemleri(o.bahce, bas, simdi).some(function (d) { return simdi - d.son <= 10 * DK; })) return 'Bahçe partisi zamanı.';
-    if (simdi >= aksam && yuk && !s.tatil) return hepsi.some(function (q) { return q.z >= aksam && (q.tv === 1 || q.ku === 1 || q.ky === 1); }) ? 'Ev uykuya geçti.' : 'Akşam oldu, köpekler üst katta.';
+    // Gece yarısından 07.00'ye kadar "Akşam oldu" eskimiş kalıyordu; o saatlerde "Ev uykuya geçti." (26 Aralık 2026, Mehmet kartta seçti). Aynı kural sayfada.
+    if (simdi >= aksam && yuk && !s.tatil) return new Date(simdi + TZ).getUTCHours() < 7 || hepsi.some(function (q) { return q.z >= aksam && (q.tv === 1 || q.ku === 1 || q.ky === 1); }) ? 'Ev uykuya geçti.' : 'Akşam oldu, köpekler üst katta.';
     var sh = salonHali(hepsi, simdi, s); if (sh) return sh;
     if (s.pencere === 'acik') return 'Ev şu an havalandırılıyor.';
     if (s.muzik === 'caliyor') return 'Evde müzik çalıyor.';

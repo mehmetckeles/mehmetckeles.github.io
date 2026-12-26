@@ -63,6 +63,7 @@ const DURUM = [
   ['Kamera verisi yoksa akşam cümlesi yerinde', kur('2026-12-10T21:00', 24, { sa: null, mu: null, co: null }), AKSAM],
   ['Gece tek okuma uyuyan evi bozmaz', kur('2026-12-14T03:05', 100, { tv: Array(60).fill(1).concat(Array(40).fill(0)), co: dizi('200') }), UYKU],
   ['Akşam 22.20: tek kamera okuması yukarı cümlesini bozmaz', kur('2026-12-23T22:20', 24, { sa: 1, co: dizi('200') }), AKSAM],
+  ['Gece yarısından sonra "Akşam oldu" denmez', kur('2026-12-24T05:00', 24, {}), UYKU],
   ['Film akşamı: beş saatlik TV hâlâ film', kur('2026-12-11T23:00', 90, { tv: Array(60).fill(1) }), FILM],
   ['Sekiz saattir kapanmayan TV film değildir', kur('2026-12-16T02:30', 120, { tv: Array(97).fill(1) }), (c) => c !== FILM],
   ['Köpek yarım saat önce çıktıysa "yanında" denmez', kur('2026-12-22T18:40', 12, { co: dizi('333311111111') }), CO + '.'],
