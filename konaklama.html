@@ -32,8 +32,7 @@
 .k-hero h1 b{font-weight:600}
 .k-hero .lead{max-width:34rem;margin-top:26px;font-size:var(--t-giris);line-height:1.7;color:var(--ink-2)}
 .k-hero .actions{margin-top:28px}
-.tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:26px}
-.tags span{font-family:var(--mono);font-size:var(--t-etiket);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);border:1px solid var(--rule);border-radius:99px;padding:4px 10px}
+.kisaca{margin-top:18px;font-family:var(--display);font-weight:500;font-size:var(--t-metin)}
 
 .photos{display:grid;grid-auto-flow:column;grid-auto-columns:78%;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;
   padding:0 var(--pad) 6px;margin:0 calc(var(--pad)*-1);scrollbar-width:none}
@@ -61,6 +60,16 @@
 .eb-ileri{right:4px;top:50%;transform:translateY(-50%)}
 .eb-sayi{position:absolute;bottom:18px;left:0;right:0;text-align:center;color:rgba(255,255,255,.7);font-family:var(--mono);font-size:var(--t-etiket);letter-spacing:.08em}
 @media(max-width:699px){.eb-geri,.eb-ileri{display:none}}
+.ev-hepsi{display:none;margin-top:14px;width:100%;justify-content:center}
+@media(max-width:699px){.ev-izgara:not(.acik) li:nth-child(n+10){display:none}.ev-izgara:not(.acik) + .ev-hepsi{display:flex}}
+.atla{display:flex;gap:8px;overflow-x:auto;margin:26px calc(var(--pad)*-1) 0;padding:0 var(--pad) 2px;scrollbar-width:none}
+.atla::-webkit-scrollbar{display:none}
+.atla a{flex:none;font-family:var(--display);font-size:var(--t-kucuk);color:var(--ink-2);background:var(--paper-2);border-radius:99px;padding:10px 15px}
+.block{scroll-margin-top:var(--ust-h,64px)}
+.gun div{display:grid;grid-template-columns:96px 1fr;gap:14px;padding:16px 0;border-top:1px solid var(--rule)}
+.gun div:last-child{border-bottom:1px solid var(--rule)}
+.gun dt{font-family:var(--display);font-weight:500}
+.gun dd{color:var(--ink-2);line-height:1.6;max-width:34rem}
 .photo .ph span{font-family:var(--mono);font-size:var(--t-etiket);color:var(--muted);background:var(--paper);padding:3px 7px}
 
 .block{padding:clamp(48px,8vw,96px) 0;border-top:1px solid var(--rule)}
@@ -145,12 +154,13 @@ details.history[open] summary::after{content:"−"}
     <div class="wrap">
       <p class="label">Konaklama</p>
       <h1>Köpeğiniz otelde değil, <b>evde</b> <span class="hl">kalır.</span></h1>
-      <p class="lead">Ataşehir'de bahçeli bir evdeyiz. Kafes yok, ayrı oda yok; aynı anda yalnızca birkaç misafir ağırlıyoruz ve köpeğinizle günün her saati aynı kişi ilgileniyor. Köpeğiniz burada misafir, evine kendisi olarak döner.</p>
-      <div class="tags"><span>Ataşehir</span><span>Bahçeli ev</span><span>Kafessiz</span><span>5 yıldır</span></div>
+      <p class="lead">Kafes yok, ayrı oda yok. Az misafir ağırlıyoruz; köpeğinizle günün her saati aynı kişi ilgileniyor.</p>
+      <p class="kisaca">Ataşehir · Bahçeli ev · 5 yıldır</p>
       <div class="actions">
         <a class="btn primary" href="tanisma-gorusmesi/">Tanışma planla <span class="ar">→</span></a>
         <button class="btn ghost" type="button" data-open-calc>Ücreti hesapla</button>
       </div>
+      <nav class="atla" aria-label="Bu sayfada"><a href="#nasil">Nasıl başlıyoruz</a><a href="#gun">Evde bir gün</a><a href="#kimler">Kimler için</a><a href="#hazirlik">Hazırlık</a><a href="#ucret">Ücret</a></nav>
     </div>
   </section>
 
@@ -198,6 +208,7 @@ details.history[open] summary::after{content:"−"}
         <li><button type="button" data-i="28"><img src="img/ev/k29.jpg" alt="Sırtında uzanan bir köpekle" loading="lazy" width="420" height="420"></button></li>
         <li><button type="button" data-i="29"><img src="img/ev/k30.jpg" alt="Kahverengi bir köpekle burun buruna" loading="lazy" width="420" height="420"></button></li>
       </ul>
+      <button class="btn ghost ev-hepsi" type="button" data-ev-hepsi>30 fotoğrafın hepsini göster</button>
     </div>
     <div class="ev-bak" hidden data-ev-bak role="dialog" aria-modal="true" aria-label="Fotoğraf">
       <img alt="">
@@ -217,11 +228,11 @@ details.history[open] summary::after{content:"−"}
       <div class="block-body">
         <ol class="steps-list">
           <li><span class="n">01</span><h3>Tanışma</h3>
-            <p>Köpeğinizle birlikte evimize gelirsiniz. O evi, bahçeyi ve diğer misafirleri tanırken biz de onu tanırız. Acele etmeyiz; burası onun için yabancı bir yer olmaktan yavaş yavaş çıkar.</p></li>
+            <p>Köpeğinizle evimize gelirsiniz. O evi ve bahçeyi tanır, biz de onu. Acele etmeyiz.</p></li>
           <li><span class="n">02</span><h3>Gündüz misafirliği</h3>
-            <p>İlk konaklamadan önce köpeğiniz burada 3–4 saatlik bir gündüz geçirir. Ardından onu almaya geldiğinizi görür ve buraya gelmenin eve dönmekle bittiğini öğrenir.</p></li>
+            <p>İlk konaklamadan önce köpeğiniz burada 3–4 saat geçirir ve buraya gelmenin eve dönmekle bittiğini öğrenir.</p></li>
           <li><span class="n">03</span><h3>Konaklama</h3>
-            <p>Bu iki adımdan sonra köpeğiniz artık bu evin misafiri. Sonraki konaklamalar için ön rezervasyon formunu doldurmanız ya da bize yazmanız yeterli.</p></li>
+            <p>Artık bu evin misafiri. Sonraki gelişleri için ön rezervasyon formu ya da bir mesaj yeterli.</p></li>
         </ol>
       </div>
     </div>
@@ -231,11 +242,15 @@ details.history[open] summary::after{content:"−"}
     <div class="wrap">
       <div class="block-head">
         <p class="label">Evde bir gün</p>
-        <h2 id="gun-h">Sürekli oyun değil; oyunla <b>dinlenme</b> arasında bir ritim.</h2>
+        <h2 id="gun-h">Oyun da var, <b>dinlenme&nbsp;de.</b></h2>
       </div>
-      <div class="block-body prose">
-        <p>Sabahlar bahçede başlar. Gün, oyun ve dinlenme arasında akar; akşama doğru ev sakinleşir ve geceyi hep birlikte, evin içinde geçiririz. Her köpeğin alıştığı mama düzeni aynen korunur.</p>
-        <p>Köpeğiniz geldikten kısa bir süre sonra size ilk videoyu göndeririz. Gün içinde fotoğraf ve videolarla haber vermeye devam ederiz; aklınıza bir şey takıldığında istediğiniz an yazabilirsiniz.</p>
+      <div class="block-body">
+        <dl class="gun">
+          <div><dt>Sabah</dt><dd>Bahçede başlar.</dd></div>
+          <div><dt>Gün boyu</dt><dd>Oyun, sonra dinlenme. Mama düzeni evdeki gibi sürer.</dd></div>
+          <div><dt>Gece</dt><dd>Hep birlikte, evin içinde.</dd></div>
+          <div><dt>Sizin için</dt><dd>Köpeğiniz geldikten kısa bir süre sonra ilk video gelir. Gün içinde fotoğraf ve videolar sürer; istediğiniz an yazabilirsiniz.</dd></div>
+        </dl>
       </div>
     </div>
   </section>
@@ -249,22 +264,22 @@ details.history[open] summary::after{content:"−"}
       <div class="block-body">
         <div class="two">
           <div>
-            <h3>Şimdilik uygun değil</h3>
-            <ul class="checks no">
-              <li>Başka köpeklere karşı saldırgan davranan köpekler</li>
-              <li>Maması, oyuncağı ya da yeri söz konusu olduğunda gerginleşen köpekler</li>
-            </ul>
-          </div>
-          <div>
             <h3>Uygun</h3>
             <ul class="checks">
-              <li>Başka köpeklerle vakit geçirmekten hoşlanan köpekler</li>
-              <li>Aşıları ve iç-dış parazit uygulamaları güncel olanlar</li>
+              <li>Başka köpeklerle vakit geçirmeyi sevenler</li>
+              <li>Aşıları, iç ve dış parazit uygulamaları güncel olanlar</li>
               <li>Tanışma ve gündüz misafirliğini tamamlamış olanlar</li>
             </ul>
           </div>
+          <div>
+            <h3>Şimdilik uygun değil</h3>
+            <ul class="checks no">
+              <li>Başka köpeklere saldırgan davrananlar</li>
+              <li>Maması, oyuncağı ya da yeri için gerginleşenler</li>
+            </ul>
+          </div>
         </div>
-        <p class="note">Köpeğinizde böyle bir durum varsa önce konuşalım; burası aynı zamanda bir köpek eğitmeninin evi. Nasıl düşündüğümüzü merak ederseniz <a href="/okula/">Köpeksel Bilgiler Okulası</a>'ndaki yazılar iyi bir başlangıç olur.</p>
+        <p class="note">Köpeğinizde böyle bir durum varsa önce konuşalım; burası aynı zamanda bir köpek eğitmeninin evi.</p>
       </div>
     </div>
   </section>
@@ -332,7 +347,7 @@ details.history[open] summary::after{content:"−"}
               <tr><td>2026</td><td>2.550 TL</td><td>%2,3</td></tr>
             </tbody>
           </table>
-          <p class="hist-note">Yüzdeler, gecelik ücretin dört kişilik bir hanenin İstanbul'daki aylık yaşam maliyetine oranı. Kaynak: İPA (İstanbul Planlama Ajansı) İstanbul yaşam maliyeti verileri; Ocak ve Haziran 2023, Ocak ve Haziran 2024, Ocak, Haziran ve Kasım 2025. Rakamları paylaşıyoruz, çünkü ücretin nereden geldiğini bilmenizi önemsiyoruz.</p>
+          <p class="hist-note">Yüzdeler, gecelik ücretin dört kişilik bir hanenin İstanbul'daki aylık yaşam maliyetine oranı. Kaynak: İPA (İstanbul Planlama Ajansı), 2023–2025 verileri.</p>
         </details>
       </div>
     </div>
@@ -349,21 +364,21 @@ details.history[open] summary::after{content:"−"}
           <div class="path main">
             <p class="label">İlk kez geliyorsanız</p>
             <h3>Tanışma görüşmesi</h3>
-            <p>Formu birkaç dakikada doldurursunuz; okuyup sizi ararız ve uygun bir günü birlikte belirleriz.</p>
+            <p>Formu doldurun, sizi arayalım, uygun günü birlikte belirleyelim.</p>
             <div class="actions"><a class="btn primary" href="tanisma-gorusmesi/">Tanışma formunu aç <span class="ar">→</span></a></div>
           </div>
           <div class="path">
             <p class="label">Daha önce tanıştıysak</p>
             <h3>Ön rezervasyon</h3>
-            <p>Konaklama tarihlerinizi gönderin; talebiniz gelince sizi arayıp teyit ederiz.</p>
+            <p>Tarihlerinizi gönderin, sizi arayıp teyit edelim.</p>
             <div class="actions"><a class="btn ghost" href="on-rezervasyon/">Ön rezervasyon oluştur</a></div>
           </div>
           <div class="path">
             <p class="label">Yazmayı tercih ederseniz</p>
             <h3>Instagram ya da WhatsApp</h3>
-            <p>Köpeğinizi kısaca anlatın, gerisini mesajla konuşalım.</p>
-            <div class="actions"><a class="btn ghost" href="https://www.instagram.com/ikinciev.cihat">Instagram'dan yaz</a></div>
-            <small>WhatsApp · <a href="https://wa.me/905052806448">0505 280 64 48</a></small>
+            <p>Köpeğinizi kısaca anlatın, gerisini konuşalım.</p>
+            <div class="actions"><a class="btn ghost" href="https://www.instagram.com/ikinciev.cihat">Instagram'dan yaz</a><a class="btn ghost" href="https://wa.me/905052806448">WhatsApp'tan yaz</a></div>
+            <small>0505 280 64 48</small>
           </div>
         </div>
 
@@ -394,15 +409,6 @@ details.history[open] summary::after{content:"−"}
 
 <footer id="iletisim">
   <div class="wrap">
-    <div class="reach">
-      <p class="label" style="margin-bottom:18px">İletişim</p>
-      <h2>Bir sorunuz varsa <b>yazmanız yeterli.</b></h2>
-      <p>Instagram'dan ya da WhatsApp'tan yazabilirsiniz; size döneriz.</p>
-      <div class="actions">
-        <a class="btn ghost" href="https://www.instagram.com/ikinciev.cihat">Instagram <span class="ar">→</span></a>
-        <a class="btn ghost" href="https://wa.me/905052806448">WhatsApp <span class="ar">→</span></a>
-      </div>
-    </div>
     <div class="foot">
       <nav aria-label="Alt menü"><a href="index.html">Ana sayfa</a><a href="konaklama.html">Konaklama</a><a href="okullar.html">Okullar</a><a href="tut.html">Temel Uyum Terapisi</a><a href="yazilar.html">Yazılar</a><a href="cv.html">CV</a><a href="https://www.linkedin.com/in/mckeles/" rel="noopener">LinkedIn</a></nav>
       <small>© 2026 Mehmet Cihat Keleş · Powered and secured by Randle Patrick McMurphy</small>
@@ -427,6 +433,7 @@ details.history[open] summary::after{content:"−"}
 function goster(k){i=(k+n)%n;im.src='img/ev/'+String(i+1).padStart(2,'0')+'.jpg';say.textContent=(i+1)+' / '+n;}
 function ac(k){goster(k);b.hidden=false;document.body.style.overflow='hidden';}
 function kapa(){b.hidden=true;document.body.style.overflow='';}
+var hepsi=document.querySelector('[data-ev-hepsi]');hepsi.onclick=function(){hepsi.previousElementSibling.classList.add('acik')};
 document.querySelectorAll('.ev-izgara button').forEach(function(t){t.addEventListener('click',function(){ac(+t.dataset.i)})});
 b.querySelector('.eb-kapat').onclick=kapa;b.querySelector('.eb-geri').onclick=function(e){e.stopPropagation();goster(i-1)};b.querySelector('.eb-ileri').onclick=function(e){e.stopPropagation();goster(i+1)};
 b.addEventListener('click',function(e){if(e.target===b)kapa()});im.addEventListener('click',function(){goster(i+1)});

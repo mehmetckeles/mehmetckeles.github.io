@@ -264,7 +264,7 @@ document.querySelectorAll('.fn').forEach(function(btn){btn.addEventListener('cli
     <div class="wrap">
       <p class="label">Yazılar</p>
       <h1>Okuduklarım, <b>düşündüklerim.</b></h1>
-      <p class="lead">Köpeklerin dışında kalan kişisel denemelerim burada. Köpekler üzerine yazdıklarımın hepsi <a href="/okula/">Köpeksel Bilgiler Okulası</a>'nda.</p>
+      <p class="lead">Köpeklerin dışında kalan kişisel denemeler. Köpek yazıları <a href="/okula/">Köpeksel Bilgiler Okulası</a>'nda.</p>
     </div>
   </section>
   <section class="list-body">
