@@ -33,9 +33,9 @@ function odemeTutar(o){window.sonOdemeTutar=o.detail;document.dispatchEvent(new 
     var EK=["'tan","'tan","'tan","'dan","'tan","'dan","'dan","'tan","'den","'den","'dan","'tan"];
     var bu=iso(new Date()), simdi=fiyatGunu(bu), sonra=FIYATLAR.filter(function(x){return x.bas>bu})[0];
     var yaz=function(ad,metin){document.querySelectorAll('[data-price="'+ad+'"]').forEach(function(e){e.textContent=metin})};
-    var gun=function(x){var p=x.split('-');return (+p[2])+' '+AY[p[1]-1]+EK[p[1]-1]+' itibaren '};
+    var gun=function(x){var p=x.split('-');return (+p[2])+' '+AY[p[1]-1]+EK[p[1]-1]+' itibaren '};  // \u00a0: rakam ile TL ayrı satıra düşmesin
     yaz('night',tl(simdi.gece)); yaz('day',tl(simdi.gunduz));
-    yaz('night-next',sonra&&sonra.gece!==simdi.gece?' · '+gun(sonra.bas)+tl(sonra.gece):'');
+    yaz('night-next',sonra&&sonra.gece!==simdi.gece?' · '+gun(sonra.bas)+tl(sonra.gece).replace(' ','\u00a0'):'');
     yaz('day-next',sonra&&sonra.gunduz!==simdi.gunduz?' ('+gun(sonra.bas)+tl(sonra.gunduz)+')':'');
   })();
   /* tarihleri ücretine göre toplar: [{ucret:2550,adet:2},{ucret:3000,adet:3}] */
