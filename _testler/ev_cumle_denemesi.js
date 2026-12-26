@@ -1,0 +1,133 @@
+// Ev Hâli cümle denemesi: canlı bandın ve Evin saati'nin cümle kuralları (ev-hali/hal.js) değişince çalıştırılır.
+//   node _testler/ev_cumle_denemesi.js                      → yalnızca durumlar (geçmişte yanlış çıkan cümleler)
+//   node _testler/ev_cumle_denemesi.js kayit.json           → durumlar + kayıtlı günler
+//   node _testler/ev_cumle_denemesi.js --indir 14           → kayıtlı günleri servisten (/gun) indirir
+//   ... --eski eski-hal.js                                  → eski kuralla karşılaştırır, değişen saatleri yazar
+//   ... --gun 2026-12-24                                    → o günün cümlelerini saat saat yazar
+// kayit.json: D1 "evhali" sorgusunun çıktısı → SELECT anahtar, deger FROM kayit WHERE anahtar LIKE 'gun:%'
+// Kayıtlar depoya konmaz. Durumlardan biri bozulursa çıkış kodu 1 olur; kayıtlı günlerdeki çelişkiler yalnızca sayılır,
+// çünkü kayıt gerçeğin kendisi değil: 11 Aralık öncesinde kamera yok, takılı kamera okuması da "biri var" gibi görünür.
+'use strict';
+const fs = require('fs'), vm = require('vm'), path = require('path');
+const DK = 60000, SA = 3600000, TZ = 3 * SA, ODA = ['sa', 'mu', 'co'];
+const arg = process.argv.slice(2), secenek = (ad) => { const i = arg.indexOf(ad); return i < 0 ? null : arg.splice(i, 2)[1]; };
+const eskiYol = secenek('--eski'), gunSec = secenek('--gun'), indir = secenek('--indir'), kayitYol = arg[0];
+
+function halYukle(yol) {
+  const pencere = { EvHalTest: 1 };
+  vm.runInNewContext(fs.readFileSync(yol, 'utf8'), { window: pencere, Date, Math, Object, String, isFinite });
+  return pencere.EvHal;
+}
+const HAL = halYukle(path.join(__dirname, '..', 'ev-hali', 'hal.js'));
+const ist = (t) => new Date(t + TZ).toISOString().slice(0, 16).replace('T', ' ');
+const hal = (v) => (v === 1 ? 'acik' : v === 0 ? 'kapali' : null);
+const YUKARI = /uykuya geçti|[Üü]st kat/;
+
+// Bir satırın anında servisin /ozet cevabı nasıl olurdu (son 24 saat; gelecekteki ölçümler verilmez)
+function ozet(D, x) {
+  const kes = (l) => l.filter((q) => q.t > x.t - 24 * SA && q.t <= x.t);
+  return { alindi: x.z, satirlar: kes(D.satirlar), ses: kes(D.ses), bahce: kes(D.bahce),
+    simdi: { muzik: x.m === 1 ? 'caliyor' : x.m === 0 ? 'durdu' : null, pencere: x.p > 0 ? 'acik' : 'kapali', projektor: hal(x.pj), tv_ust: hal(x.tv), klima_ust: hal(x.ku), klima_yatak: hal(x.ky) } };
+}
+
+// ---------- 1. Durumlar ----------
+// kur: beş dakikalık okumalar, eskiden yeniye; sonuncusu 'saat' anında. Her alan bir dizi ya da tek değer.
+function kur(saat, n, alan) {
+  const son = Date.parse(saat + ':00+03:00'), satirlar = [];
+  for (let i = 0; i < n; i++) {
+    const t = son - (n - 1 - i) * 5 * DK, q = { z: new Date(t).toISOString(), t, m: 0, p: 0, pj: 0, tv: 0, ku: 0, ky: 0, sa: 0, mu: 0, co: 0 };
+    for (const k in alan) { const a = alan[k]; if (Array.isArray(a)) { const j = i - (n - a.length); q[k] = j < 0 ? 0 : a[j]; } else q[k] = a; }
+    satirlar.push(q);
+  }
+  return { satirlar, ses: [], bahce: [] };
+}
+const dizi = (s) => s.split('').map(Number);
+const sesli = (D, f) => { const son = D.satirlar[D.satirlar.length - 1].t; for (let i = 180; i >= 0; i--) { const v = f(i); D.ses.push({ z: new Date(son - i * DK).toISOString(), t: son - i * DK, v, e: v + 5, a: v - 2 }); } return D; };
+const FILM = 'Üst katta film saati; köpekler de orada.', AKSAM = 'Akşam oldu, köpekler üst katta.', UYKU = 'Ev uykuya geçti.';
+const CO = 'Cihat çalışma odasında, bilgisayar başında', YAN = '; köpekler de yanında.';
+const DURUM = [
+  ['PR 26: günlerdir "açık" okunan TV film cümlesi kurmaz', kur('2026-12-25T07:30', 288, { tv: 1, ku: 1 }), (c) => c !== FILM],
+  ['PR 31: oda son ölçümde boşsa çalışma cümlesi susar', kur('2026-12-25T14:55', 12, { co: dizi('113111333110') }), (c) => !c.startsWith('Cihat')],
+  ['Çalışma cümlesi: odada, köpekler yanında', kur('2026-12-23T15:10', 12, { co: dizi('113133113133') }), CO + YAN],
+  ['PR 33: açık pencere, salonda müzik dinleyenin önüne geçmez', kur('2026-12-25T16:38', 12, { m: 1, p: 300, sa: dizi('313320333133') }), 'Cihat salonda, müzik dinliyor' + YAN],
+  ['PR 36: sürekli uğultu hareket sayılmaz', sesli(kur('2026-12-24T10:26', 38, { co: dizi('2022') }), (i) => (i > 60 ? -52 : -42)), (c) => c !== 'Ev şu an hareketli.'],
+  ['Gerçek hareket hâlâ söylenir', sesli(kur('2026-12-24T10:26', 38, { co: dizi('2022') }), (i) => (i > 8 ? -50 : -36)), 'Ev şu an hareketli.'],
+  ['14 Aralık kararı: etiket yoksa şömine denmez', kur('2026-12-24T14:00', 12, { sa: dizi('313313313313') }), (c) => !/şömine/.test(c)],
+  // 26 Aralık: boş görünmek, boş olduğunu bilmek değildir
+  ['Üç kamera da takılıyken "üst katta toplandı" denmez', kur('2026-12-13T16:40', 30, { sa: 1, mu: 1, co: 3, ku: dizi('1111') }), (c) => !YUKARI.test(c)],
+  ['Alt katta projektör açıkken film cümlesi alt katındır', kur('2026-12-15T19:30', 24, { co: 2, pj: 1, tv: dizi('111111111111') }), 'Alt katta sinema saati.'],
+  ['Alt katta müzik çalarken ev uykuya geçmez', kur('2026-12-14T20:30', 24, { m: 1, ku: dizi('11') }), 'Evde müzik çalıyor.'],
+  ['On dakika önce odada görülen ev, akşam hemen yukarı çıkmaz', kur('2026-12-14T19:10', 24, { sa: 2, co: dizi('333200') }), (c) => c !== AKSAM],
+  ['Akşam kameralar boşsa cümle yerinde', kur('2026-12-24T21:55', 24, {}), AKSAM],
+  ['Bir kamera takılı, ötekiler boşsa akşam cümlesi yerinde', kur('2026-12-23T22:40', 24, { sa: 1 }), AKSAM],
+  ['Kamera verisi yoksa akşam cümlesi yerinde', kur('2026-12-10T21:00', 24, { sa: null, mu: null, co: null }), AKSAM],
+  ['Gece tek okuma uyuyan evi bozmaz', kur('2026-12-14T03:05', 100, { tv: Array(60).fill(1).concat(Array(40).fill(0)), co: dizi('200') }), UYKU],
+  ['Akşam 22.20: tek kamera okuması yukarı cümlesini bozmaz', kur('2026-12-23T22:20', 24, { sa: 1, co: dizi('200') }), AKSAM],
+  ['Film akşamı: beş saatlik TV hâlâ film', kur('2026-12-11T23:00', 90, { tv: Array(60).fill(1) }), FILM],
+  ['Sekiz saattir kapanmayan TV film değildir', kur('2026-12-16T02:30', 120, { tv: Array(97).fill(1) }), (c) => c !== FILM],
+  ['Köpek yarım saat önce çıktıysa "yanında" denmez', kur('2026-12-22T18:40', 12, { co: dizi('333311111111') }), CO + '.'],
+];
+let hata = 0;
+for (const [ad, D, bekle] of DURUM) {
+  const x = D.satirlar[D.satirlar.length - 1], c = HAL.cumle(ozet(D, x), x.t), gecti = typeof bekle === 'function' ? bekle(c || '') : c === bekle;
+  if (!gecti) hata++;
+  console.log((gecti ? 'GEÇTİ ' : 'HATA  ') + ad + ' — ' + c);
+}
+console.log(`\nDurumlar: ${DURUM.length - hata}/${DURUM.length}`);
+
+// ---------- 2. Kayıtlı günler ----------
+async function kayitOku() {
+  const D = { satirlar: [], ses: [], bahce: [] }, ekle = (l, a) => a.forEach((q) => l.push(Object.assign({ t: Date.parse(q.z) }, q)));
+  if (indir) {
+    for (let i = Number(indir) - 1; i >= 0; i--) {
+      const r = await fetch('https://evhali.cihatk.workers.dev/gun?g=' + new Date(Date.now() + TZ - i * 24 * SA).toISOString().slice(0, 10));
+      if (!r.ok) throw new Error('Servis cevap vermedi: ' + r.status);
+      const j = await r.json(); ekle(D.satirlar, j.satirlar); ekle(D.ses, j.ses); ekle(D.bahce, j.bahce);
+    }
+  } else {
+    const ham = JSON.parse(fs.readFileSync(kayitYol, 'utf8')), satir = Array.isArray(ham) && ham[0] && ham[0].results ? ham[0].results : ham;
+    satir.filter((k) => /^gun:/.test(k.anahtar)).forEach((k) => {
+      const G = JSON.parse(k.deger), bas = Date.parse(G.g + 'T00:00:00+03:00'), an = (d) => new Date(bas + d * DK).toISOString(), y = (v) => (v === undefined ? null : v);
+      ekle(D.satirlar, (G.r || []).map((a) => ({ z: a[0], p: a[2], m: a[4], pj: y(a[6]), tv: y(a[7]), ku: y(a[8]), ky: y(a[9]), sa: y(a[10]), mu: y(a[11]), co: y(a[12]) })));
+      ekle(D.ses, (G.sd || []).map((a) => ({ z: an(a[0]), v: a[1], e: y(a[2]), a: y(a[3]) })));
+      ekle(D.bahce, (G.bk || []).map((a) => ({ z: an(a[0]), s: a[1] })));
+    });
+  }
+  for (const k in D) D[k].sort((a, b) => a.t - b.t);
+  return D;
+}
+// Cümleyle aynı andaki başka bir ölçümün çeliştiği satırlar
+function celiski(D, x, c) {
+  const c0 = [], ara = (a, b) => D.satirlar.filter((q) => q.t > x.t + a * DK && q.t <= x.t + b * DK), saat = new Date(x.t + TZ).getUTCHours();
+  const h = ara(-60, 0), takili = ODA.filter((k) => { const a = h.filter((q) => q[k] !== null); return a.length >= 10 && a[0][k] > 0 && a.every((q) => q[k] === a[0][k]); });
+  if (YUKARI.test(c)) {
+    if (x.m === 1) c0.push('yukarı deniyor, alt katta müzik çalıyor');
+    if (x.pj === 1) c0.push('yukarı deniyor, alt kat projektörü açık');
+    if (takili.length === 3) c0.push('yukarı deniyor, üç kamera da takılı');
+    if (saat >= 7 && saat < 21 && ara(-20, 0).some((q) => ODA.some((k) => !takili.includes(k) && q[k] > 0))) c0.push('yukarı deniyor, alt katta 20 dakika içinde biri görüldü');
+  }
+  if (/film saati/.test(c)) { let i = D.satirlar.indexOf(x), b = x.t; while (i >= 0 && D.satirlar[i].tv !== 0) { if (D.satirlar[i].tv === 1) b = D.satirlar[i].t; i--; } if (x.t - b >= 7 * SA) c0.push('film deniyor, TV 7 saattir hiç kapanmamış'); }
+  const oda = /^Cihat salonda/.test(c) ? 'sa' : /^Cihat çalışma/.test(c) ? 'co' : null;
+  if (oda && /köpekler de/.test(c) && !ara(-20, 0).some((q) => q[oda] >= 2)) c0.push('köpekler yanında deniyor, 20 dakikadır odada köpek görülmedi');
+  if (saat < 7 && /^Akşam oldu/.test(c)) c0.push('eskiyen: gece yarısından sonra hâlâ "Akşam oldu"');
+  return c0;
+}
+(async () => {
+  if (kayitYol || indir) {
+    const D = await kayitOku(), ESKI = eskiYol ? halYukle(eskiYol) : null, say = {}, donem = [], kamera = D.satirlar.filter((q) => q.sa !== null).length;
+    console.log(`\nKayıt: ${ist(D.satirlar[0].t)} → ${ist(D.satirlar[D.satirlar.length - 1].t)}, ${D.satirlar.length} satır; kamera verisi olan ${kamera}, olmayan ${D.satirlar.length - kamera} (bu satırlarda kat ve oda cümleleri sınanamaz).`);
+    const isle = (ad, c, x) => celiski(D, x, c || '').forEach((k) => { (say[k] = say[k] || { eski: 0, yeni: 0 })[ad]++; });
+    let son = null;
+    for (const x of D.satirlar) {
+      const o = ozet(D, x), c = HAL.cumle(o, x.t), e = ESKI ? ESKI.cumle(o, x.t) : null;
+      isle('yeni', c, x); if (ESKI) isle('eski', e, x);
+      if (gunSec && ist(x.t).startsWith(gunSec)) { if (!son || son.c !== c) donem.push(son = { bas: x.t, c }); son.son = x.t; }
+      if (ESKI && e !== c) { const d = donem.fark = donem.fark || [], s = d[d.length - 1]; if (s && s.e === e && s.c === c && x.t - s.son <= 6 * DK) { s.son = x.t; s.n++; } else d.push({ bas: x.t, son: x.t, n: 1, e, c }); }
+    }
+    console.log('\nÇelişen satırlar' + (ESKI ? ' (eski → yeni)' : ''));
+    for (const k in say) console.log(`  ${ESKI ? say[k].eski + ' → ' : ''}${say[k].yeni}  ${k}`);
+    if (gunSec) { console.log('\n' + gunSec); donem.forEach((d) => console.log(`  ${ist(d.bas).slice(11)}–${ist(d.son).slice(11)}  ${d.c}`)); }
+    if (ESKI) { console.log('\nCümlesi değişen saatler'); (donem.fark || []).forEach((d) => console.log(`  ${ist(d.bas).slice(5)}–${ist(d.son).slice(11)} (${d.n})  ${d.e}  →  ${d.c}`)); }
+  }
+  process.exitCode = hata ? 1 : 0;
+})();

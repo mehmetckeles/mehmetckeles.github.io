@@ -41,6 +41,8 @@ Bütün hesaplar `js/hesap.js` içindeki `FIYAT` bloğundan çalışır: gecelik
 
 Her değişiklikten sonra uçtan uca test: depo klasöründe `python3 -m http.server 8767` açıkken `python3 _testler/hesap_testi.py` (13 Aralık 2026: 128/128).
 
+Ev Hâli cümle kuralları (`ev-hali/hal.js`) değişince: `node _testler/ev_cumle_denemesi.js`. Kayıtlı günlerle ve eski kuralla karşılaştırmak için kullanım dosyanın başında yazar.
+
 ## Panel (Çalışma Merkezi'ne taşındı)
 
 15 Aralık 2026'dan beri panelin bütün işleri Çalışma Merkezi uygulamasında (https://claude.ai/artifact/X8USmxFAmfoXPSGisie3vp): Bugün › Şu an evde'de her köpeğin "Hesap →" düğmesi ödeme sayfasını /odeme/?hazirla&giris&cikis&saat(&kopek) ile dolu açar (alış saati takvim kaydındaki "Ev Ekranı · gidiş saati" satırından, yoksa açıklamadaki "alış … 17.00"dan, o da yoksa 19.00); Bugün › "Ailelere ve okumaya" kutusunda paylaşılan sayfaların bağlantıları (Kopyala, Aç) ve hazırlama ekranları (/bizde/?hazirla, /gelirken/?hazirla, /odeme/?hazirla); Rakamlar › "Site ziyaretleri". Uygulama başka adreslere istek atamadığı için ziyaret sayılarını mck-istatistik D1 veritabanından Mehmet'in Cloudflare bağlantısıyla okur (sorgular worker.js'teki /api/ozet ile aynı; worker'daki sorgu değişirse uygulamadaki de değişir).
