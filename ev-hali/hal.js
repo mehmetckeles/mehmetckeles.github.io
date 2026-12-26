@@ -102,9 +102,20 @@
   // 1) Alt katta müzik çalıyor ya da projektör açık. 2) Üç oda kamerası da takılı: kameralar boş değil, bilmiyor.
   // 3) Son 20 dakikada takılı olmayan bir kamera tek kez bile birini gördü. 21.00–07.00 arasında tek okuma yetmez (ev o saatte
   //    yukarıdadır; tek bir kamera okuması cümleyi bozmasın), altKatta'nın iki okuması aranır. Kameradan hiç veri gelmiyorsa eski kural sürer.
+  // 4) Salon kamerası son dört saat içinde başlayıp hiç değişmeden hem kişiyi hem köpeği (3) görüyor: bu takılma değil, orada oturan insandır
+  //    (26 Aralık 2026 22.30: iki saattir salonda maç izlenirken "köpekler üst katta" yazdı). Kayıtlı günlerde gece boyu takılan salon okumaları
+  //    hep yalnız kişi (1) ya da yalnız köpek (2) idi; ikisini birlikte gösteren en uzun salon okuması 2,2 saat sürdü. Mutfak kamerası
+  //    ise bir gece boyunca 3'te takıldı; bu yüzden kural yalnızca salon için.
   // Sayfa da bu işlevi kullanır (EvHal.yukarida).
+  var OTURMA_SA = 4;
+  function oturuluyor(hepsi, simdi) {
+    var a = hepsi.filter(function (q) { return q.z <= simdi && q.sa !== null; }), i = a.length - 1;
+    if (i < 0 || a[i].sa !== 3 || a[i].z <= simdi - 15 * DK) return false;
+    while (i > 0 && a[i - 1].sa === 3) i--;
+    return simdi - a[i].z < OTURMA_SA * SA;
+  }
   function yukarida(hepsi, simdi, s) {
-    if (altKatta(hepsi, simdi) || (s && (s.muzik === 'caliyor' || s.projektor === 'acik'))) return false;
+    if (altKatta(hepsi, simdi) || oturuluyor(hepsi, simdi) || (s && (s.muzik === 'caliyor' || s.projektor === 'acik'))) return false;
     var d = hepsi.filter(function (q) { return q.z > simdi - 60 * DK && q.z <= simdi && q.sa !== null; });
     if (!d.length) return true;
     var odalar = ['sa', 'mu', 'co'].filter(function (k) { var a = d.filter(function (q) { return q[k] !== null; }); return !(a.length >= 10 && a[0][k] > 0 && a.every(function (q) { return q[k] === a[0][k]; })); });
