@@ -231,7 +231,7 @@
 </script>
 <script>
 /* hazır bağlantı (tarih taşıyan): giriş metni hesabın hazır olduğunu söyler */
-(function(){ var u=new URLSearchParams(location.search); if(u.get('giris')&&!u.has('hazirla')) { document.getElementById('odeme-giris').classList.add('kisisel'); document.getElementById('odeme-giris').textContent='Hesabınızı hazırladık. Bilgilere bir göz atın; ödemeyi size uygun bir zamanda yapabilirsiniz. Aklınıza takılan bir şey olursa yazın.';
+(function(){ var u=new URLSearchParams(location.search); if(u.get('giris')&&!u.has('hazirla')) { document.getElementById('odeme-giris').classList.add('kisisel'); document.getElementById('odeme-giris').textContent='Hesabınızı hazırladık. Bilgilere bir göz atmanızı rica ederiz; ödemeyi size uygun bir zamanda yapabilirsiniz. Aklınıza takılan bir şey olursa yazın.';
   var a1=document.getElementById('adim1'); a1.lastChild.textContent='Tarihler'; document.getElementById('adim1-not').hidden=true; } })();
 /* kişiye seslenen başlık: ?ad=Ali Bey → "Ali Bey, şimdiden teşekkürler." */
 window.baslikAdi=function(ad){
