@@ -231,8 +231,15 @@
    Bağlantı /bizde/ ile aynı biçimde taşınır (# sonrası, "köpek|kime|giriş|çıkış|n"); ad görünmez, kayıt tutulmaz.
    Panelde "Hatırlatma hazırla" → /gelirken/?hazirla. */
 (function(){
-  /* fiyatlar js/hesap.js ve bizde/index.html ile aynı olmalı: Ocak 2027 güncellemesinde üçü birlikte değişir */
-  var F={gece:2550,gunduz:1900,kopek:function(n){return n>=3?15:(n===2?10:0)},gecelik:function(g){return g>=10?10:(g>=5?5:0)}};
+  /* fiyatlar js/hesap.js ve bizde/index.html ile aynı olmalı: üçü birlikte değişir. Her gece kendi tarihinin ücretiyle hesaplanır */
+  var FIYATLAR=[{bas:'2026-01-01',gece:2550,gunduz:1900},{bas:'2027-01-01',gece:3000,gunduz:2250}];
+  /* 26 Aralık 2026'da kayıtlı olan rezervasyonlar 2026 ücretiyle devam eder (Mehmet, 26 Ara 2026).
+     Köpeğin adı ve bırakılan gün burada açık yazılmaz, özetiyle tanınır. */
+  var ESKI_REZERVASYON=[4287069562, 58078200, 2273071875, 3724836171];
+  function eskiMi(ad,g){var h=2166136261;unescape(encodeURIComponent((ad||'').trim().toLocaleLowerCase('tr-TR')+'|'+g)).split('').forEach(function(c){h=Math.imul(h^c.charCodeAt(0),16777619)>>>0});return ESKI_REZERVASYON.indexOf(h)>=0}
+  function fiyatGunu(x,eski){if(eski)return FIYATLAR[0];var f=FIYATLAR[0];FIYATLAR.forEach(function(y){if(y.bas<=x)f=y});return f}
+  function geceTop(a,g,eski){var t=0;for(var i=0;i<g;i++){var d=new Date(a+'T12:00');d.setDate(d.getDate()+i);t+=fiyatGunu(d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'),eski).gece}return t}
+  var F={kopek:function(n){return n>=3?15:(n===2?10:0)},gecelik:function(g){return g>=10?10:(g>=5?5:0)}};
   var AY=['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
   var GUN=['Pazar','Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartesi'];
   var tl=function(x){return x.toLocaleString('tr-TR')+' TL'}, tarih=/^\d{4}-\d{2}-\d{2}$/;
@@ -247,9 +254,9 @@
   function geceSay(a,b){return Math.round((new Date(b+'T12:00')-new Date(a+'T12:00'))/864e5)}
   function bugun(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
   function uzun(x){var d=new Date(x+'T12:00');return d.getDate()+' '+AY[d.getMonth()]+', '+GUN[d.getDay()]}
-  function hesap(a,b,n){
+  function hesap(a,b,n,eski){
     function top(aksam){
-      var g=geceSay(a,b), per=g>0?g*F.gece+(aksam?F.gunduz:0):F.gunduz, sub=per*n, tot=sub;
+      var g=geceSay(a,b), gunduz=fiyatGunu(b,eski).gunduz, per=g>0?geceTop(a,g,eski)+(aksam?gunduz:0):gunduz, sub=per*n, tot=sub;
       var kd=F.kopek(n), gd=g>0?F.gecelik(g):0;
       if(kd) tot-=Math.round(sub*kd/100);
       if(gd) tot-=Math.round(sub*gd/100);
@@ -389,13 +396,13 @@
       } else location.href=WA+encodeURIComponent(kim+' acil durumda ulaşabileceğiniz kişiyi paylaşıyorum:');
     });
   }
-  var r=hesap(a,b,n);
+  var r=hesap(a,b,n,eskiMi(k,a));
   $('bz-sure').textContent=r.g>0?r.g+' gece':'Gündüz misafirliği';
   $('bz-tutar').textContent=tl(r.tutar);
   $('bz-dokum').textContent=r.satir.join(' · ');
   if(r.fark){ $('bz-not').textContent='Alış saatinize göre bu tutar değişebilir.'; $('bz-not').hidden=false; }
   document.title=(z.d>=0?onu+' bekliyoruz':kopekAd+(bitti?' ikinci evindeydi':' ikinci evinde'))+' · Mehmet Cihat Keleş';
-  var oq='giris='+a+'&cikis='+b+(konak?'&saat=19:00':'')+(n>1?'&kopek='+n:'')+(kime?'&ad='+encodeURIComponent(kime).replace(/%20/g,'+'):'');
+  var oq='giris='+a+'&cikis='+b+'&tarife='+(eskiMi(k,a)?2026:2027)+(konak?'&saat=19:00':'')+(n>1?'&kopek='+n:'')+(kime?'&ad='+encodeURIComponent(kime).replace(/%20/g,'+'):'');
   $('bz-ucret').href='/odeme/#'+btoa(unescape(encodeURIComponent(oq))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 
   function hazirla(){

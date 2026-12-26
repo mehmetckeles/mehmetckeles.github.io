@@ -1,6 +1,17 @@
 /* Ücret hesaplayıcı.
-   Fiyatlar tek yerde: Ocak 2027 güncellemesinde yalnızca FIYAT değişir. */
-var FIYAT={gece:2550, gunduz:1900, teslimSiniri:"15:00",
+   Fiyatlar tarihe bağlıdır: yeni fiyat, başladığı günle birlikte FIYATLAR'ın sonuna eklenir; eskisi silinmez.
+   Her gece kendi tarihinin, gündüz misafirliği de o günün ücretiyle hesaplanır.
+   Aynı liste bizde/index.html ve gelirken/index.html içinde de durur; üçü birlikte değişir. */
+var FIYATLAR=[
+  {bas:"2026-01-01", gece:2550, gunduz:1900},
+  {bas:"2027-01-01", gece:3000, gunduz:2250}
+];
+/* 26 Aralık 2026'da kayıtlı olan rezervasyonlar 1 Ocak'tan sonra da 2026 ücretiyle devam eder (Mehmet, 26 Ara 2026).
+   Ödeme sayfası onları bırakılan günden tanır; ?tarife=2026 ya da ?tarife=2027 bu tanımanın önüne geçer.
+   Konaklama ve ücret sayfaları yeni rezervasyon içindir, bu listeye bakmaz. */
+var ESKI_REZERVASYON=["2026-12-25","2026-12-27","2026-12-31","2027-01-21"];
+function fiyatGunu(gun,eski){if(eski)return FIYATLAR[0];var f=FIYATLAR[0];FIYATLAR.forEach(function(x){if(x.bas<=gun)f=x});return f}
+var FIYAT={teslimSiniri:"15:00",
   /* alış günü: 15.00'ten sonra gündüz misafirliği, 19.00'dan sonra bir gecelik ücret (Mehmet, 13 Ara 2026).
      tamGunDahil:false → tam 19.00'da alış hâlâ gündüz misafirliği sayılır */
   tamGunSiniri:"19:00", tamGunDahil:false,
@@ -15,16 +26,34 @@ var FIYAT={gece:2550, gunduz:1900, teslimSiniri:"15:00",
 function odemeTutar(o){window.sonOdemeTutar=o.detail;document.dispatchEvent(new CustomEvent('odeme-tutar',o));}
 (function(){
   var tl=function(n){return n.toLocaleString('tr-TR')+' TL'};
-  document.querySelectorAll('[data-price="night"]').forEach(function(e){e.textContent=tl(FIYAT.gece)});
-  document.querySelectorAll('[data-price="day"]').forEach(function(e){e.textContent=tl(FIYAT.gunduz)});
   var iso=function(x){return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')};
+  /* sayfadaki fiyat yazıları: bugünün ücreti ve varsa açıklanmış bir sonraki ücret */
+  (function(){
+    var AY=['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
+    var EK=["'tan","'tan","'tan","'dan","'tan","'dan","'dan","'tan","'den","'den","'dan","'tan"];
+    var bu=iso(new Date()), simdi=fiyatGunu(bu), sonra=FIYATLAR.filter(function(x){return x.bas>bu})[0];
+    var yaz=function(ad,metin){document.querySelectorAll('[data-price="'+ad+'"]').forEach(function(e){e.textContent=metin})};
+    var gun=function(x){var p=x.split('-');return (+p[2])+' '+AY[p[1]-1]+EK[p[1]-1]+' itibaren '};  // \u00a0: rakam ile TL ayrı satıra düşmesin
+    yaz('night',tl(simdi.gece)); yaz('day',tl(simdi.gunduz));
+    yaz('night-next',sonra&&sonra.gece!==simdi.gece?' · '+gun(sonra.bas)+tl(sonra.gece).replace(' ','\u00a0'):'');
+    yaz('day-next',sonra&&sonra.gunduz!==simdi.gunduz?' ('+gun(sonra.bas)+tl(sonra.gunduz).replace(' ','\u00a0')+')':'');
+  })();
+  /* tarihleri ücretine göre toplar: [{ucret:2550,adet:2},{ucret:3000,adet:3}] */
+  function grupla(gunler,tur,eski){
+    var l=[]; gunler.forEach(function(x){var u=fiyatGunu(x,eski)[tur],s=l[l.length-1]; if(s&&s.ucret===u)s.adet++; else l.push({ucret:u,adet:1})}); return l;
+  }
+  function geceler(a,g){var l=[];for(var i=0;i<g;i++){var d=new Date(a+'T12:00');d.setDate(d.getDate()+i);l.push(iso(d))}return l}
   function nights(a,b){var A=new Date(a+'T12:00'),B=new Date(b+'T12:00');return Math.round((B-A)/864e5)}
   function row(l,v,cls){return '<div class="row'+(cls?' '+cls:'')+'"><span>'+l+'</span><span>'+v+'</span></div>'}
 
   function init(root){
     var q=function(c){return root.querySelector(c)};
     var n=1, out=q('.c-n'), res=q('.c-res'), rezLink=root.dataset.rez||'on-rezervasyon/';
-    var oran=0, odeme=('odeme' in root.dataset);
+    var oran=0, odeme=('odeme' in root.dataset), tarife=null;
+    /* yalnız ödeme sayfası: bu rezervasyon eski ücretle mi hesaplanıyor? */
+    root.kayitli=function(){return odeme&&ESKI_REZERVASYON.indexOf(q('.c-in').value)>=0};
+    root.eskiUcret=function(){return odeme&&(tarife?tarife==='2026':root.kayitli())};
+    root.tarifeSec=function(x){tarife=x;calc()};
     if(odeme) res.addEventListener('click',function(e){
       var b=e.target.closest('[data-karar]'); if(!b) return;
       oran=Math.min(FIYAT.karar.ust,Math.max(FIYAT.karar.alt,oran+(+b.dataset.karar)*FIYAT.karar.adim)); calc();
@@ -69,6 +98,7 @@ function odemeTutar(o){window.sonOdemeTutar=o.detail;document.dispatchEvent(new 
       if(!a||!b){res.innerHTML=odeme?bosAdim:'';kutu.hidden=true;if(odeme)odemeTutar({detail:null});return}
       var g=nights(a,b);
       if(g<0){if(odeme)odemeTutar({detail:null});res.innerHTML=(odeme?bosAdim:'')+'<p class="err">Alacağınız gün, bırakacağınız günden önce olamaz.</p>';return}
+      var eski=root.eskiUcret();
       var h='',per=0,sinir=FIYAT.teslimSiniri.replace(':','.');
       kutu.hidden=g!==0;
       var gunler=[a], kres=0;
@@ -76,16 +106,16 @@ function odemeTutar(o){window.sonOdemeTutar=o.detail;document.dispatchEvent(new 
         [].forEach.call(ekListe.querySelectorAll('input'),function(i){if(i.value&&gunler.indexOf(i.value)<0)gunler.push(i.value)});
         gunler.sort();
         var k=gunler.length, aralik=nights(gunler[0],gunler[k-1]);
-        per=k*FIYAT.gunduz;
-        h+=row(k===1?'Gündüz misafirliği':k+' gün kreş × '+tl(FIYAT.gunduz),tl(per));
+        grupla(gunler,'gunduz',eski).forEach(function(x){per+=x.adet*x.ucret;h+=row(k===1?'Gündüz misafirliği':x.adet+' gün kreş × '+tl(x.ucret),tl(x.adet*x.ucret))});
         kres=FIYAT.kresIndirimi(k,aralik);
         var kresNot=(k>=4&&!kres)?'<p class="fine">Dört günlük kreş indirimi, üç ay içindeki günlere uygulanır.</p>':'';
       }
       else{
-        per=g*FIYAT.gece; h+=row(g+' gece × '+tl(FIYAT.gece),tl(g*FIYAT.gece));
+        grupla(geceler(a,g),'gece',eski).forEach(function(x){per+=x.adet*x.ucret;h+=row(x.adet+' gece × '+tl(x.ucret),tl(x.adet*x.ucret))});
+        var alis=fiyatGunu(b,eski);
         var tamGun=FIYAT.tamGunDahil?t>=FIYAT.tamGunSiniri:t>FIYAT.tamGunSiniri, sinir2=FIYAT.tamGunSiniri.replace(':','.');
-        if(tamGun){per+=FIYAT.gece;h+=row(sinir2+(odeme?"'dan sonra aldınız":"'dan sonra alıyorsunuz")+" · bir gecelik ücret",tl(FIYAT.gece));}
-        else if(t>FIYAT.teslimSiniri){per+=FIYAT.gunduz;h+=row(sinir+(odeme?"'ten sonra aldınız":"'ten sonra alıyorsunuz")+" · gündüz misafirliği",tl(FIYAT.gunduz));}
+        if(tamGun){per+=alis.gece;h+=row(sinir2+(odeme?"'dan sonra aldınız":"'dan sonra alıyorsunuz")+" · bir gecelik ücret",tl(alis.gece));}
+        else if(t>FIYAT.teslimSiniri){per+=alis.gunduz;h+=row(sinir+(odeme?"'ten sonra aldınız":"'ten sonra alıyorsunuz")+" · gündüz misafirliği",tl(alis.gunduz));}
         else h+=row(sinir+(odeme?"'ten önce aldınız":"'ten önce alıyorsunuz"),'0 TL');
       }
       var sub=per*n, kd=FIYAT.kopekIndirimi(n), gd=g>0?FIYAT.geceIndirimi(g):0;
@@ -131,6 +161,7 @@ function odemeTutar(o){window.sonOdemeTutar=o.detail;document.dispatchEvent(new 
       else if(tarih.test(u.get('giris')||'')) q('.c-time').value='12:00';   /* saatsiz eski bağlantılar 12.00 ile hazırlanmıştı */
       var k=parseInt(u.get('kopek'),10); if(k>=1&&k<=10){ n=k; out.textContent=n; }
       (u.get('ek')||'').split(',').filter(function(x){return tarih.test(x)}).forEach(ekGun);
+      if(odeme&&/^202[67]$/.test(u.get('tarife')||'')) tarife=u.get('tarife');
       var o=parseInt(u.get('oran'),10);
       if(odeme&&!isNaN(o)&&o%FIYAT.karar.adim===0) oran=Math.min(FIYAT.karar.ust,Math.max(FIYAT.karar.alt,o));
     })();
@@ -144,6 +175,7 @@ function odemeTutar(o){window.sonOdemeTutar=o.detail;document.dispatchEvent(new 
       var ek=[].map.call(ekListe.querySelectorAll('input'),function(i){return i.value}).filter(Boolean);
       if(a===b&&ek.length) p.set('ek',ek.join(','));
       if(oran) p.set('oran',oran);
+      if(tarife||root.eskiUcret()) p.set('tarife',root.eskiUcret()?'2026':'2027');
       return location.origin+location.pathname+'?'+p.toString().replace(/%2C/g,',').replace(/%3A/g,':');
     };
     calc();
