@@ -327,7 +327,7 @@ h1{font-weight:600;letter-spacing:-.03em;line-height:1.04;text-wrap:balance}
   var RITIM_RENK = { calisma: '#F3FF53', mola: '#8684C8', kopek: '#D9925F', oyun: '#5B8DB8', dinlenme: '#2F5D50', gece: '#2A2F3A' };
   var benimIz = '', benimSu = null;
   /* ---------- içtima ---------- */
-  // Bahçe partisi kendiliğinden: evde köpek varken ve dışarıda değilken bahçe kapısı açılınca bir sayılır;
+  // Bahçe partisi kendiliğinden: evde köpek varken ve dışarıda değilken evin kapısı açılınca bir sayılır;
   // yirmi dakika içindeki açılışlar aynı partidir. Yanlış sayılan, içtimada kutu yana kaydırılarak eksiltilir.
   function bahceSay() {
     if (temizlikte() || disari() || !evdekiler(gunNo(Date.now())).length) return;

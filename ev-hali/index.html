@@ -199,7 +199,7 @@ h1 .tatil-yuz svg{width:100%;height:100%;display:block}
     donemler(r, function (q) { return q.m === 1; }).forEach(function (d) { el(g, 'path', { d: yay(cx, cy, halka.muz, aci(d.bas, bas), aci(d.son, bas)), stroke: R.muz, 'stroke-width': k, fill: 'none' }); });
     donemler(r, function (q) { return q.c === 1; }).forEach(function (d) { if (d.son - d.bas >= 20 * DK) { el(g, 'path', { d: yay(cx, cy, halka.tem, aci(d.bas, bas), aci(Math.min(d.son, son), bas)), stroke: R.tem, 'stroke-width': k, fill: 'none' }); return; } var a = aci((d.bas + d.son) / 2, bas); el(g, 'circle', { cx: cx + halka.tem * Math.cos(a), cy: cy + halka.tem * Math.sin(a), r: 6.5, fill: R.tem }); });
     // bahçe: kapının açıldığı her bahçe partisi kısa, yuvarlak uçlu bir iz (en az ~12 dakikalık boyda görünür)
-    // bahçe kapısı açıkken de ev havalanır: aynı ince koyu çizgi hava halkasında da görünür
+    // evin kapısı açıkken de ev havalanır: aynı ince koyu çizgi hava halkasında da görünür
     (bahB || []).forEach(function (d) { if (d.bas > son) return; el(g, 'path', { d: yay(cx, cy, halka.hava, aci(d.bas, bas), aci(Math.min(son, Math.max(d.son, d.bas + 2 * DK)), bas)), stroke: '#2C6658', 'stroke-width': 3, 'stroke-linecap': 'round', fill: 'none' }); });
     if (bahB && r.length) el(g, 'path', { d: yay(cx, cy, halka.bah, aci(r[0].z - 5 * DK, bas), aci(Math.min(son, r[r.length - 1].z), bas)), stroke: R.bah, 'stroke-width': k, opacity: .16, fill: 'none' });
     (bahB || []).forEach(function (d) { if (d.bas > son) return; var o = (d.bas + Math.min(son, d.son)) / 2, y = Math.max(12 * DK, Math.min(son, d.son) - d.bas) / 2; el(g, 'path', { d: yay(cx, cy, halka.bah, aci(o - y + 4 * DK, bas), aci(o + y - 4 * DK, bas)), stroke: R.bah, 'stroke-width': k, 'stroke-linecap': 'round', fill: 'none' }); });
@@ -236,7 +236,7 @@ h1 .tatil-yuz svg{width:100%;height:100%;display:block}
     donem = donem.filter(function (d) { return d.son - d.bas >= 4 * DK; });
     return { ilk: dkS[0][0] - DK, son: dkS[dkS.length - 1][0], donem: donem, taban: taban };
   }
-  // Bahçe partisi: bahçe kapısı açıkken parti sürer, kapanınca biter (Mehmet çıkarken açar, dönünce kapatır).
+  // Bahçe partisi: evin kapısı açıkken parti sürer, kapanınca biter (Mehmet çıkarken açar, dönünce kapatır).
   // Birkaç dakika arayla art arda açılışlar tek parti sayılır.
   function bahceHesap(olaylar, bas, son) {
     var o = (olaylar || []).map(function (x) { return [zmn(x.z), x.s]; }).filter(function (x) { return x[0] !== null; }).sort(function (a, b) { return a[0] - b[0]; });
@@ -394,7 +394,7 @@ h1 .tatil-yuz svg{width:100%;height:100%;display:block}
         // kesintisiz düşüşün başladığı an: yarım saatlik adımlarla geriye, sıcaklık yükselmeye devam ettikçe
         var yak = function (t) { var e = null; son12.forEach(function (q) { if (q.z <= t) e = q; }); return e; }, bz = simdi, bt = s3;
         for (var ad = 1; ad <= 23; ad++) { var e = yak(simdi - ad * 30 * DK); if (!e || e.t < bt - .05) break; if (e.t >= bt + .05) { bz = e.z; bt = e.t; } }
-        var tepe = bt, penc = hepsi.some(function (q) { return q.p > 0 && q.z > simdi - 45 * DK && q.z <= simdi; }) || BAH.some(function (d) { return d.son > simdi - 45 * DK && d.bas <= simdi; }); // pencere ya da bahçe kapısı yeni açıldıysa serinleme cümlesi söylenmez (sensör holde)
+        var tepe = bt, penc = hepsi.some(function (q) { return q.p > 0 && q.z > simdi - 45 * DK && q.z <= simdi; }) || BAH.some(function (d) { return d.son > simdi - 45 * DK && d.bas <= simdi; }); // pencere ya da evin kapısı yeni açıldıysa serinleme cümlesi söylenmez (sensör holde)
         if (!penc && tepe - s3 >= 1 && simdi - bz >= 2 * SA && Math.round(tepe) !== Math.round(s3)) {
           var sa = new Date(bz + TZ).getUTCHours(), ne = sa >= 5 && sa < 11 ? 'sabahtan' : sa < 17 && sa >= 11 ? 'öğleden' : sa >= 17 && sa < 23 ? 'akşamdan' : 'geceden';
           return ne + ' beri ' + Math.round(tepe) + '°\'den ' + Math.round(s3) + '°\'ye ' + (AN ? 'serinlemişti' : 'serinledi');
