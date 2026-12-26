@@ -135,7 +135,7 @@ h1{font-weight:600;letter-spacing:-.03em;line-height:1.04;text-wrap:balance}
 <script>
 (function () {
   try { localStorage.setItem('mck-theme', 'dark'); } catch (e) {}
-  var SURUM = '0.40';  // her yayında değişir; ekran kendi sürümünü sunulan dosyayla karşılaştırır
+  var SURUM = '0.41';  // her yayında değişir; ekran kendi sürümünü sunulan dosyayla karşılaştırır
   var KAYNAK = 'https://evhali.cihatk.workers.dev';
   var $ = function (i) { return document.getElementById(i); };
   var GUN = 86400000, SA = 3600000;
@@ -625,7 +625,7 @@ h1{font-weight:600;letter-spacing:-.03em;line-height:1.04;text-wrap:balance}
   function takili(id) { return acik(id) && evDurum(id) !== 'standby' && acikSure(id) > TAKILI_SURE; }
   function takiliTv() { return Object.keys(EV).filter(function (id) { return id.indexOf('media_player.') === 0 && (EV[id].attributes || {}).device_class === 'tv' && takili(id); }); }
   function baglantiTazele() {
-    if (!hat || !bagli || !EV[KLIMA_UST]) return;
+    if (!hat || !bagli || !EV[KLIMA_UST] || kuralAcik('ev_takili_okuma')) return;  // evde kuruluysa ev kendisi yapar
     var son = 0; try { son = +localStorage.getItem('evEkraniTazele') || 0; } catch (e) {}
     if (Date.now() - son < TAKILI_SURE) return;
     var t = (takili(KLIMA_UST) ? [KLIMA_UST] : []).concat(takiliTv()); if (!t.length) return;
@@ -930,7 +930,7 @@ h1{font-weight:600;letter-spacing:-.03em;line-height:1.04;text-wrap:balance}
       tamAc('topluluk', blok('turuncu', 'bugün', evdeSoz(b, 'Evde'), 'orta') + blok('sari', 'yarın', evdeSoz(b + 1, 'Yarın evde'), 'orta') + blok('koyu', 'sırada', g || 'Takvimde bekleyen yok.', 'kucuk', ' style="grid-column:1/3"'), ['1fr 1fr', '1.15fr 1fr'], 30000);
     } else if (id === 'durum') {
       var w = null, c = null; for (var k in EV) { if (!w && k.indexOf('weather.') === 0) w = k; if (!c && k.indexOf('calendar.') === 0) c = k; }
-      tamAc('durum', blok('koyu', 'ev ekranı · sürüm ' + SURUM, [bagli ? 'Evle bağlantı var.' : 'Evle bağlantı yok; yeniden deneniyor.', c ? 'Takvim okunuyor: ' + misafir.length + ' kayıt.' : 'Takvim bağlı değil.', w ? (tahmin.length ? 'Hava tahmini geliyor.' : 'Hava var, tahmin gelmedi.') : 'Hava kaynağı yok.', sonSvg ? 'Halka çiziliyor.' : 'Halka henüz gelmedi.'].concat(takili(KLIMA_UST) ? ['Üst kat klimasının okuması takılı' + (tazeleNot ? '; tazelenemedi: ' + tazeleNot : '') + '.'] : []).join('<br>'), 'kucuk'), ['1fr', '1fr'], 15000);
+      tamAc('durum', blok('koyu', 'ev ekranı · sürüm ' + SURUM, [bagli ? 'Evle bağlantı var.' : 'Evle bağlantı yok; yeniden deneniyor.', c ? 'Takvim okunuyor: ' + misafir.length + ' kayıt.' : 'Takvim bağlı değil.', w ? (tahmin.length ? 'Hava tahmini geliyor.' : 'Hava var, tahmin gelmedi.') : 'Hava kaynağı yok.', sonSvg ? 'Halka çiziliyor.' : 'Halka henüz gelmedi.'].concat(takili(KLIMA_UST) ? ['Üst kat klimasının okuması takılı' + (tazeleNot ? '; tazelenemedi: ' + tazeleNot : '') + '.'] : []).concat([kuralTamam ? 'Hol ışığı ve okuma kuralları evde kurulu.' : kuralNot ? 'Kurallar eve kurulamadı: ' + kuralNot + '.' : 'Evdeki kurallar denetleniyor.']).join('<br>'), 'kucuk'), ['1fr', '1fr'], 15000);
     } else if (id === 'cikis') cikisAc();
     else if (id === 'ev') anlarAc();
     else if (id === 'muzik') muzikAc();
@@ -952,7 +952,7 @@ h1{font-weight:600;letter-spacing:-.03em;line-height:1.04;text-wrap:balance}
     var svg = d && d.querySelector('.saat svg');
     if (svg && svg.outerHTML !== sonSvg) { sonSvg = svg.outerHTML; $('halka').innerHTML = sonSvg; halkaSaati(); }
     var n = new Date(); $('tarih').textContent = n.getDate() + ' ' + AY[n.getMonth()] + ', ' + bas(GUNAD[n.getDay()]);
-    yoklukIzle(); disariIsle(); kuyrukIsle(false); gece(); holAksam(); baglantiTazele();
+    yoklukIzle(); disariIsle(); kuyrukIsle(false); gece(); holAksam(); baglantiTazele(); evKurallari();
     kartlar(); yiginCiz('ust'); yiginCiz('alt'); if (solYuz) benimCiz();
     listeGozle();
     if (tamNe === 'muzik') { var iz = [spoCaliyor(), EV[SPO] && EV[SPO].attributes.media_playlist, listeler.length].join('|'); if (iz !== muzikIz) { muzikIz = iz; muzikCiz(); } else if ($('cubuk') && !document.querySelector('#cubuk:active')) $('cubuk').querySelector('.dolu').style.height = sesOran() + '%'; }
@@ -988,7 +988,7 @@ h1{font-weight:600;letter-spacing:-.03em;line-height:1.04;text-wrap:balance}
       loadTokens: function () { try { return Promise.resolve(JSON.parse(localStorage.getItem(anahtar) || 'null')); } catch (e) { return Promise.resolve(null); } }
     }).then(function (auth) {
       if (location.search.indexOf('auth_callback') >= 0) history.replaceState(null, '', location.pathname);
-      return H.createConnection({ auth: auth });
+      oturum = auth; return H.createConnection({ auth: auth });
     }).then(function (conn) {
       bagli = true; hat = conn; var ilk = true;
       if (conn.addEventListener) {
@@ -1042,6 +1042,7 @@ h1{font-weight:600;letter-spacing:-.03em;line-height:1.04;text-wrap:balance}
   function holAksam() {
     if (!hat || !HOLA.acik || HOLA.simdi === 'birak' || tatilde()) return;
     var zorla = HOLA.simdi === 'yak';
+    if (!zorla && kuralVar('ev_aksam_hol_isigi')) return;  // kural evde kurulu: ışığı ev yakar, ekran yalnızca susturur (evKurallari)
     if (!zorla && (!holPencere() || holSus() || yukari() || disari())) return;
     if (evDurum(HOL) !== 'off' || Date.now() - holSon < 60000) return;
     holSon = Date.now();
@@ -1050,7 +1051,57 @@ h1{font-weight:600;letter-spacing:-.03em;line-height:1.04;text-wrap:balance}
   }
   function holOku() {
     fetch('https://mehmetcihatkeles.com/ekran/hol-isik.json?s=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); })
-      .then(function (j) { if (j && typeof j === 'object') HOLA = j; holAksam(); }).catch(function () {});
+      .then(function (j) { if (j && typeof j === 'object') { HOLA = j; holOkundu = true; } holAksam(); }).catch(function () {});
+  }
+  /* ---------- evde duran kurallar ---------- */
+  // 26 Aralık 2026, 0.41 (Mehmet: "Ben kabloları pek sevmiyorum. O yüzden ara sıra şarjı bitiyor."): tablet kapanınca buradaki kurallar da duruyordu.
+  // Dokunuş istemeyen iki kural artık evin kendisinde (Home Assistant) durur; ekran açıkken onları bir kez kurar, ayar değişirse günceller.
+  // Kurulamazsa (ör. oturum yönetici değilse) ekranın kendi kuralları eskisi gibi çalışır; nedeni "Ekranın durumu"nda yazar.
+  // Susma: Sinema, Uyku, yukarıdayken, dışarıdayken ve tatilde ekran evdeki hol kuralını kapatır, bitince açar.
+  // Ekran o sırada kapanırsa sıfırlama kuralı ertesi gün 12.00'de yeniden açar.
+  var oturum = null, kuralNot = '', kuralSon = 0, kuralIs = false, kuralTamam = '', kuralSusSon = 0, holOkundu = false;
+  function kuralBul(id) { for (var k in EV) if (k.indexOf('automation.') === 0 && (EV[k].attributes || {}).id === id) return k; return null; }
+  function kuralVar(id) { var k = kuralBul(id); return !!k && EV[k].state !== 'unavailable'; }
+  function kuralAcik(id) { var k = kuralBul(id); return !!k && EV[k].state === 'on'; }
+  function kurallar() {
+    var son = (kusDk(HOLA.son) === null ? '00:00' : ('0' + HOLA.son).slice(-5)) + ':00', bul = "{{ states.automation | selectattr('attributes.id', 'eq', 'ev_aksam_hol_isigi') | map(attribute='entity_id') | list }}";
+    // SmartThings'ten gelen klima ve TV'lerden, 12 saattir hiç değişmeden 'açık' okunan var mı?
+    var takili = "{% set g = config_entry_id('" + KLIMA_UST + "') %}{% set ns = namespace(t=false) %}{% for e in [states." + KLIMA_UST + "] + states.media_player | selectattr('attributes.device_class', 'defined') | selectattr('attributes.device_class', 'eq', 'tv') | list %}{% if e and g and config_entry_id(e.entity_id) == g and e.state not in ['off', 'standby', 'unavailable', 'unknown'] and now() - e.last_changed > timedelta(hours=12) %}{% set ns.t = true %}{% endif %}{% endfor %}{{ ns.t }}";
+    return [
+      { id: 'ev_aksam_hol_isigi', alias: 'Ev · akşam hol ışığı', mode: 'single',
+        triggers: [{ trigger: 'time_pattern', minutes: '/1' }],
+        conditions: [{ condition: 'template', value_template: HOLA.acik && HOLA.simdi !== 'birak' ? '{{ true }}' : '{{ false }}' }, { condition: 'state', entity_id: 'sun.sun', state: 'below_horizon' },
+          { condition: 'time', after: '12:00:00', before: son }, { condition: 'state', entity_id: HOL, state: 'off', 'for': { minutes: 1 } }],
+        actions: [{ action: 'light.turn_on', target: { entity_id: HOL }, data: { brightness_pct: +HOLA.parlaklik || 35, color_temp_kelvin: +HOLA.renk || 2400 } }] },
+      { id: 'ev_aksam_hol_sifirla', alias: 'Ev · akşam hol ışığı, öğlen sıfırlama', mode: 'single', triggers: [{ trigger: 'time', at: '12:00:00' }], conditions: [],
+        actions: [{ action: 'automation.turn_on', target: { entity_id: bul } }] },
+      { id: 'ev_takili_okuma', alias: 'Ev · takılı klima ve TV okuması', mode: 'single', triggers: [{ trigger: 'time_pattern', minutes: '/30' }],
+        conditions: [{ condition: 'template', value_template: "{{ this.attributes.last_triggered is none or now() - this.attributes.last_triggered > timedelta(hours=12) }}" }, { condition: 'template', value_template: takili }],
+        actions: [{ action: 'homeassistant.reload_config_entry', data: { entry_id: "{{ config_entry_id('" + KLIMA_UST + "') }}" } }] }
+    ].map(function (k) { k.description = 'Ev Ekranı kurdu (ekran/ev/index.html). İmza: ' + imza(JSON.stringify(k)); return k; });
+  }
+  function imza(t) { var h = 5381; for (var i = 0; i < t.length; i++) h = (h * 33 ^ t.charCodeAt(i)) >>> 0; return h.toString(36); }
+  function evApi(yontem, id, govde) {
+    return Promise.resolve(oturum.expired ? oturum.refreshAccessToken() : null).then(function () {
+      return fetch('/api/config/automation/config/' + id, { method: yontem, headers: { Authorization: 'Bearer ' + oturum.accessToken, 'Content-Type': 'application/json' }, body: govde ? JSON.stringify(govde) : undefined });
+    }).then(function (r) { if (r.status === 404 && yontem === 'GET') return null; if (!r.ok) throw new Error('hata ' + r.status); return r.json(); });
+  }
+  function evKurallari() {
+    if (!hat || !bagli || !oturum || !holOkundu) return;
+    // Susturma: ekranın bildiği hâl ile evdeki kuralın hâli ayrıysa eşitlenir.
+    var h = kuralBul('ev_aksam_hol_isigi');
+    if (h && Date.now() - kuralSusSon > 15000) {
+      var sussun = holSus() || !!yukari() || !!disari() || tatilde();
+      if ((EV[h].state === 'on') === sussun && EV[h].state !== 'unavailable') { kuralSusSon = Date.now(); window.HAWS.callService(hat, 'automation', sussun ? 'turn_off' : 'turn_on', sussun ? { stop_actions: false } : {}, { entity_id: h }); }
+    }
+    var l = kurallar(), iz = l.map(function (k) { return k.description; }).join();
+    if (kuralIs || iz === kuralTamam || Date.now() - kuralSon < 10 * 60000) return;
+    kuralIs = true; kuralSon = Date.now();
+    l.reduce(function (p, k) {
+      return p.then(function () { return evApi('GET', k.id); }).then(function (v) { if (v && v.description === k.description) return; return evApi('POST', k.id, k).then(function () { kayit('Evde kural kuruldu: ' + k.alias); }); });
+    }, Promise.resolve()).then(function () { kuralTamam = iz; kuralNot = ''; })
+      .catch(function (e) { kuralNot = String(e && e.message || 'bağlantı').replace(/[<&]/g, ''); kayit('Evde kural kurulamadı (' + kuralNot + ')'); })
+      .then(function () { kuralIs = false; });
   }
   holOku(); setInterval(holOku, 60000);
   // Kuş müziği (17 Aralık 2026, tatil): Mehmet'in Spotify'ından bağımsız. Tablet, tarayıcının kendi sesiyle bir internet radyosu çalar
