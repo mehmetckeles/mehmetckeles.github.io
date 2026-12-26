@@ -52,8 +52,15 @@
 .facts-grid strong{display:block;font-family:var(--display);font-weight:500;font-size:var(--t-giris);letter-spacing:-.01em}
 .facts-grid span{font-family:var(--mono);font-size:var(--t-etiket);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
 
-.phase + .phase{margin-top:36px}
-.phase h3{font-family:var(--mono);font-size:var(--t-etiket);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:400;margin-bottom:6px}
+.phase{border-top:1px solid var(--rule)}
+.phase:last-child{border-bottom:1px solid var(--rule)}
+.phase summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:16px;align-items:center;padding:18px 0}
+.phase summary::-webkit-details-marker{display:none}
+.phase summary::after{content:"+";font-family:var(--display);font-weight:300;font-size:var(--t-ara);color:var(--muted);flex:none}
+.phase[open] summary::after{content:"−"}
+.phase summary strong{display:block;font-family:var(--display);font-weight:500;font-size:var(--t-ara);letter-spacing:-.015em}
+.phase summary small{display:block;margin-top:4px;font-size:var(--t-metin);line-height:1.55;color:var(--ink-2)}
+.phase .session{padding-bottom:12px}
 .session{list-style:none}
 .session li{display:grid;grid-template-columns:36px minmax(0,1fr);gap:2px 12px;padding:16px 0;border-top:1px solid var(--rule)}
 .session .n{font-family:var(--mono);font-size:var(--t-etiket);color:var(--muted);padding-top:3px}
@@ -117,10 +124,10 @@
     <div class="wrap">
       <p class="label">Temel Uyum Terapisi <span class="pause-pill">şu an ara</span></p>
       <h1>İtaat değil, <span class="hl"><b>uyum.</b></span></h1>
-      <p class="lead">Temel Uyum Terapisi, köpeğin dış dünyada sakin kalmayı, beklemeyi ve yanındaki insana güvenmeyi öğrendiği birebir bir çalışma yöntemi. Amacı komut öğretmek değil; köpekle insan arasında birlikte yürüyebilen bir ilişki kurmak.</p>
+      <p class="lead">Köpeğin dış dünyada sakin kalmayı, beklemeyi ve yanındaki insana güvenmeyi öğrendiği birebir çalışma yöntemi.</p>
       <div class="pause">
-        <strong>Şu an yeni eğitim talebi almıyorum.</strong>
-        <p>Eğitim çalışmalarıma bir süre ara verdim. Yeniden başladığımda burada duyuracağım. O zamana kadar yöntemi bu sayfada, arkasındaki düşünceyi de <a href="/okula/">Köpeksel Bilgiler Okulası</a>'nda okuyabilirsiniz.</p>
+        <strong>Şu an yeni eğitim talebi almıyoruz.</strong>
+        <p>Yeniden başladığımızda burada duyuracağız. O zamana kadar yöntemi bu sayfada, arkasındaki düşünceyi de <a href="/okula/">Köpeksel Bilgiler Okulası</a>'nda okuyabilirsiniz.</p>
       </div>
     </div>
   </section>
@@ -132,9 +139,9 @@
         <h2 id="yontem-h">Önce <b>dışarıyı</b> iyileştiriyoruz.</h2>
       </div>
       <div class="block-body prose">
-        <p>Köpek sahiplerinin en sık sorduğu soru şudur: Komutları ne zaman öğrenecek? Bu yaklaşımda soru değişir:</p>
-        <p class="pull">Birlikte yürümeyi, sakin kalmayı, dış dünyaya alışmayı ve bana güvenmeyi ne zaman öğrenecek?</p>
-        <p>Çalışmalar köpeğin gündelik hayatının geçtiği yerde, dışarıda yapılır. Köpek yeni seslere, kokulara ve zeminlere alıştıkça duyusal eşiği genişler, panik hâli azalır, dikkat süresi uzar. En önemlisi, bir insanla birlikte olmanın güvenli ve keyifli bir şey olduğunu yeniden deneyimler.</p>
+        <p>Köpek ailelerinin en sık sorduğu soru şu: Komutları ne zaman öğrenecek? Burada soru değişir:</p>
+        <p class="pull">Birlikte yürümeyi, sakin kalmayı ve güvenmeyi ne zaman öğrenecek?</p>
+        <p>Dışarıda, köpeğin gündelik hayatının geçtiği yerde çalışırız. Köpek yeni seslere, kokulara ve zeminlere alıştıkça panik azalır, dikkat süresi uzar. En önemlisi, bir insanla birlikte olmanın güvenli ve keyifli bir şey olduğunu yeniden deneyimler.</p>
         <p>Bu yüzden Temel Uyum Terapisi bir komut eğitimi değil, bir bağ kurma pratiği. Sonunda ortaya birlikte yürüyebilen, birbirine saygı duyan bir ikili çıkar: bir köpek ve bir insan.</p>
       </div>
     </div>
@@ -156,7 +163,7 @@
           <div><strong>Not defteri</strong><span>her seansın sonunda</span></div>
         </div>
         <div class="prose" style="margin-top:24px">
-          <p>Her köpek için program, onun ihtiyacına ve karakterine göre şekillenir. Seanslara yalnızca köpek katılır; köpeğiniz eğitmeniyle, dikkatini dağıtmayan güvenli bir ortamda deneyim kazanır. Gözlemlerimi ve evde yapabileceklerinizi sizinle paylaşırım.</p>
+          <p>Program köpeğin ihtiyacına ve karakterine göre şekillenir. Gözlemleri ve evde yapabileceklerinizi sizinle paylaşırız.</p>
         </div>
       </div>
     </div>
@@ -169,17 +176,17 @@
         <h2 id="seans-h">90 dakikada <b>neler yapıyoruz?</b></h2>
       </div>
       <div class="block-body">
-        <div class="phase">
-          <h3>Başlarken</h3>
+        <details class="phase">
+          <summary><span><strong>Başlarken</strong><small>Dinlemek · Güven · Araçlar · Birlikte beklemek</small></span></summary>
           <ol class="session">
             <li><span class="n">01</span><b>Dinlemek</b><p>Seansa, köpeğin bize ne anlatmak istediğini dinleyerek başlarız. Ruh hâline uyumlanır, neye ihtiyacı olduğunu anlamaya çalışırız.</p></li>
             <li><span class="n">02</span><b>Güven</b><p>Bizi tanımasına ve güvenmesine zaman tanırız. İlk adımda "yeterince iyi" biri olduğumuzu hissetmesini isteriz.</p></li>
             <li><span class="n">03</span><b>Araçlar</b><p>Hayatına dokunmadan önce, kullandığı tasmanın ve diğer araçların bedenine ne hissettirdiğine bakarız.</p></li>
             <li><span class="n">04</span><b>Birlikte beklemek</b><p>Bir yere gitmeden önce bir arada kalmayı, harekete geçmeden önce birlikte beklemeyi deneyimleriz.</p></li>
           </ol>
-        </div>
-        <div class="phase">
-          <h3>Yolda</h3>
+        </details>
+        <details class="phase">
+          <summary><span><strong>Yolda</strong><small>Birlikte yürümek · Fazla gelenler · Yön değiştirmek · Mesafe ve sınır · Sakinlik · Durmak · Koklamak · Çekmek · Farklı zeminler · Beklenmedik sesler · Dokunmak · Beden dili</small></span></summary>
           <ol class="session" start="5">
             <li><span class="n">05</span><b>Birlikte yürümek</b><p>Yürümek yalnızca adım atmak değil. Kimin önde olduğuna değil, kimin kiminle yürüyebildiğine bakarız.</p></li>
             <li><span class="n">06</span><b>Fazla gelenler</b><p>Dışarının sesleri ve görüntüleri arasında onun duyularını izler, ona fazla gelen şeyleri fark ederiz.</p></li>
@@ -194,15 +201,15 @@
             <li><span class="n">15</span><b>Dokunmak</b><p>Dokunmayı bir ödül ya da ceza olmaktan çıkarır, ilişkinin diline dönüştürürüz.</p></li>
             <li><span class="n">16</span><b>Beden dili</b><p>Jestler, bakışlar, duruşlar… Aramızda sessiz bir konuşma büyür.</p></li>
           </ol>
-        </div>
-        <div class="phase">
-          <h3>Kapanış</h3>
+        </details>
+        <details class="phase">
+          <summary><span><strong>Kapanış</strong><small>Mola · Dengeye dönüş · Not almak</small></span></summary>
           <ol class="session" start="17">
             <li><span class="n">17</span><b>Mola</b><p>Molalar yorgunluk için değil, duygusal yükü hafifletmek için. Ona düşünme ve toparlanma fırsatı verir.</p></li>
             <li><span class="n">18</span><b>Dengeye dönüş</b><p>Seansın sonunda onu duygusal dengesine geri davet ederiz.</p></li>
-            <li><span class="n">19</span><b>Not almak</b><p>Günün sonunda yalnızca davranışları değil, hissettiklerini de yazarım: Ne hissetti, ne öğrendi, neye hazır?</p></li>
+            <li><span class="n">19</span><b>Not almak</b><p>Günün sonunda yalnızca davranışları değil, hissettiklerini de yazarız: Ne hissetti, ne öğrendi, neye hazır?</p></li>
           </ol>
-        </div>
+        </details>
       </div>
     </div>
   </section>
@@ -229,7 +236,7 @@
         <details><summary>Ödül maması kullanılıyor mu?</summary>
           <p>Hayır. Ödül olarak dokunma, ses tonu ve birlikte hareket etmek gibi sosyal ve duygusal ödüller kullanılır. Amaç, köpeğin içinden gelen motivasyonu güçlendirmek.</p></details>
         <details><summary>Program bittikten sonra bana ne düşüyor?</summary>
-          <p>Sizinle paylaşacağım gözlemlere ve yönlendirmelere göre hareket etmeniz yeterli. Gerekirse evdeki rutinlerinize küçük dokunuşlar öneririm.</p></details>
+          <p>Sizinle paylaşacağımız gözlemlere ve yönlendirmelere göre hareket etmeniz yeterli. Gerekirse evdeki rutinlerinize küçük dokunuşlar öneririz.</p></details>
         <details><summary>Her köpek bu programa ihtiyaç duyar mı?</summary>
           <p>Şehirde yaşayan ve gün içinde pek çok uyaranla karşılaşan hemen her köpek bu temel çalışmadan fayda görür.</p></details>
         <details><summary>Sonrasında başka aşamalar var mı?</summary>
@@ -249,12 +256,12 @@
           <div class="aside-card">
             <p class="label">TUT + BAT 2.0</p>
             <h3>Gerektiğinde birlikte</h3>
-            <p>Korku, aşırı heyecan ya da saldırganlık gibi tepkilerde Temel Uyum Terapisi'ni Grisha Stewart'ın geliştirdiği BAT 2.0 (Behavior Adjustment Training) ile birlikte kullanıyorum. BAT, köpeğin tetikleyiciden uzaklaşmak, serbestçe hareket etmek ya da koklamak gibi işlevsel ödüllerle kendini sakinleştirmeyi öğrenmesine alan açar; mama yalnızca gerektiğinde devreye girer.</p>
+            <p>Korku, aşırı heyecan ya da saldırganlıkta yönteme Grisha Stewart'ın BAT 2.0'ı (Behavior Adjustment Training) eşlik eder. Köpek uzaklaşarak, koklayarak kendini sakinleştirmeyi öğrenir; mama yalnızca gerektiğinde devreye girer.</p>
           </div>
           <div class="aside-card">
             <p class="label">Okuma</p>
             <h3>Köpeksel Bilgiler Okulası</h3>
-            <p>Bu yöntemin arkasındaki düşünceyi Okula'daki yazılarda bulabilirsiniz. Nereden başlayacağınızı bilmiyorsanız ilk rota "Başlarken" iyi bir kapı.</p>
+            <p>Yöntemin arkasındaki düşünceyi bu yazılarda bulabilirsiniz. İlk rota "Başlarken" iyi bir kapı.</p>
             <div class="actions"><a class="btn ghost" href="/okula/">Okumaya başla <span class="ar">→</span></a></div>
           </div>
         </div>
@@ -268,7 +275,6 @@
     <div class="reach">
       <p class="label" style="margin-bottom:18px">İletişim</p>
       <h2>Bir sorunuz varsa <b>yazmanız yeterli.</b></h2>
-      <p>Instagram'dan ya da WhatsApp'tan yazabilirsiniz; size kendim dönerim.</p>
       <div class="actions">
         <a class="btn ghost" href="https://www.instagram.com/mehmetckeles">Instagram <span class="ar">→</span></a>
         <a class="btn ghost" href="https://wa.me/905052806448">WhatsApp <span class="ar">→</span></a>

@@ -135,7 +135,7 @@
   /* misafirin kendine kaydettiği her şeyin altındaki kişisel not ve iletişim bilgileri */
   function not(o){
     var kim=o.kopek?o.kopek+' için':'Köpeğiniz için';
-    return [kim+' talebiniz bana ulaştı. '+(o.gunduz?'Günleri':'Tarihleri')+' kontrol edip sizi arayacağım. Bu arada bir şey değişirse bana yazmanız yeterli.',
+    return [kim+' talebiniz bize ulaştı. '+(o.gunduz?'Günleri':'Tarihleri')+' kontrol edip sizi arayacağız. Bu arada bir şey değişirse yazmanız yeterli.',
       '','Görüşmek üzere,','',
       'Mehmet Cihat Keleş','Hokairi Köpek Evi · Ataşehir, İstanbul','Telefon ve WhatsApp: 0505 280 64 48','Instagram: @ikinciev.cihat','mehmetcihatkeles.com'].join('\n');
   }
@@ -245,8 +245,8 @@
         yaz(f);
         if(f.querySelector('#r-bakim')){
           var vardi=Bakim.kayitli();
-          document.getElementById('t-bakim').textContent=Bakim.oku()&&!vardi?' Bakım notlarınızı da aldım, bir dahaki sefere yeniden yazmanız gerekmeyecek.':Bakim.sonra()?' Bakım notlarını, gelmeden önce göndereceğim hatırlatmada yazabilirsiniz.':'';
-          var h=document.getElementById('r-hatirla'); if(!h.checked) document.getElementById('t-bakim').textContent=Bakim.oku()?' Bakım notlarınızı da aldım.':document.getElementById('t-bakim').textContent;
+          document.getElementById('t-bakim').textContent=Bakim.oku()&&!vardi?' Bakım notlarınızı da aldık, bir dahaki sefere yeniden yazmanız gerekmeyecek.':Bakim.sonra()?' Bakım notlarını, gelmeden önce göndereceğimiz hatırlatmada yazabilirsiniz.':'';
+          var h=document.getElementById('r-hatirla'); if(!h.checked) document.getElementById('t-bakim').textContent=Bakim.oku()?' Bakım notlarınızı da aldık.':document.getElementById('t-bakim').textContent;
           Bakim.sakla(f.querySelector('[name="kopek"]').value,h.checked);
         }
         if(ozet) tesekkurGoster(ozet);

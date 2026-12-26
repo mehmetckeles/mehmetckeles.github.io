@@ -104,7 +104,7 @@
     <section class="bz" id="bz">
       <p class="selam" id="bz-selam" hidden></p>
       <h1 id="bz-baslik">Köpeğiniz <b>ikinci evinde.</b></h1>
-      <p class="karsi" id="bz-karsi">Rezervasyonunuzu yaptım.</p>
+      <p class="karsi" id="bz-karsi">Rezervasyonunuzu yaptık.</p>
       <div class="tarihler">
         <div><p class="label" id="bz-l1">Getireceğiniz gün</p><p class="gun" id="bz-g1"></p></div>
         <div id="bz-ikinci"><p class="label">Alacağınız gün</p><p class="gun" id="bz-g2"></p></div>
@@ -112,10 +112,10 @@
       </div>
       <div class="kart">
         <p class="label">Gelmeden önce</p>
-        <p id="bz-getir">Getireceğiniz saat kesinleştiğinde bana haber vermeniz yeterli.</p>
+        <p id="bz-getir">Getireceğiniz saat kesinleşince haber vermeniz yeterli.</p>
         <div class="konak" id="bz-konak" hidden>
-          <p id="bz-karne">Köpeğinizin aşı karnesini de yanınızda getirmenizi rica ederim.</p>
-          <p>Olur da size ulaşamazsam diye, acil bir durumda arayabileceğim bir yakınınızın bilgilerini benimle paylaşırsanız çok sevinirim.</p>
+          <p id="bz-karne">Köpeğinizin aşı karnesini de yanınızda getirmenizi rica ederiz.</p>
+          <p>Olur da size ulaşamazsak diye, acil bir durumda arayabileceğimiz bir yakınınızın bilgilerini paylaşırsanız çok seviniriz.</p>
           <button class="btn ghost" type="button" id="bz-acil">Bir yakınınızı paylaşın <span class="ar">→</span></button>
           <p class="ipucu" id="bz-ipucu" hidden>WhatsApp açıldığında ataç simgesine, ardından “Kişi”ye dokunarak rehberinizden seçebilirsiniz.</p>
         </div>
@@ -151,7 +151,6 @@
     <div class="reach">
       <p class="label" style="margin-bottom:18px">İletişim</p>
       <h2>Bir sorunuz varsa <b>yazmanız yeterli.</b></h2>
-      <p>Instagram'dan ya da WhatsApp'tan yazabilirsiniz; size kendim dönerim.</p>
       <div class="actions">
         <a class="btn ghost" href="https://www.instagram.com/mehmetckeles">Instagram <span class="ar">→</span></a>
         <a class="btn ghost" href="https://wa.me/905052806448">WhatsApp <span class="ar">→</span></a>
@@ -237,11 +236,11 @@
   document.getElementById('bz-g1').textContent=uzun(a);
   if(a===b){ document.getElementById('bz-ikinci').hidden=true; document.querySelector('.tarihler').classList.add('tek'); document.getElementById('bz-l1').textContent='Getireceğiniz gün'; }
   else document.getElementById('bz-g2').textContent=uzun(b);
-  document.getElementById('bz-karsi').textContent='Rezervasyonunuzu yaptım. '+(k?i_(kopekAd):'Köpeğinizi')+' bekliyoruz.';
+  document.getElementById('bz-karsi').textContent='Rezervasyonunuzu yaptık. '+(k?i_(kopekAd):'Köpeğinizi')+' bekliyoruz.';
   /* konaklamada: aşı karnesi ve acil durumda aranacak kişi */
   if(a!==b){
     document.getElementById('bz-konak').hidden=false;
-    if(k) document.getElementById('bz-karne').textContent=in_(kopekAd)+' aşı karnesini de yanınızda getirmenizi rica ederim.';
+    if(k) document.getElementById('bz-karne').textContent=in_(kopekAd)+' aşı karnesini de yanınızda getirmenizi rica ederiz.';
     var WA='https://wa.me/905052806448?text=', kim='Merhaba, '+(k?kopekAd+' için':'köpeğim için');
     var rehber=('contacts' in navigator)&&('ContactsManager' in window);
     if(!rehber) document.getElementById('bz-ipucu').hidden=false;

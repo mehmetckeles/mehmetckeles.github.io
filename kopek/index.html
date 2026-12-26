@@ -85,7 +85,7 @@
 <main class="form-page">
   <div class="wrap">
     <div class="kp" data-profil>
-      <p class="bos" data-yukleniyor>Kayıtlara bakıyorum…</p>
+      <p class="bos" data-yukleniyor>Kayıtlara bakılıyor…</p>
     </div>
   </div>
 </main>
@@ -94,7 +94,6 @@
     <div class="reach">
       <p class="label" style="margin-bottom:18px">İletişim</p>
       <h2>Bir sorunuz varsa <b>yazmanız yeterli.</b></h2>
-      <p>Instagram'dan ya da WhatsApp'tan yazabilirsiniz; size kendim dönerim.</p>
       <div class="actions">
         <a class="btn ghost" href="https://www.instagram.com/mehmetckeles">Instagram <span class="ar">→</span></a>
         <a class="btn ghost" href="https://wa.me/905052806448">WhatsApp <span class="ar">→</span></a>
@@ -116,9 +115,9 @@
   function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
   function tr(d,yil){var p=d.split('-');return +p[2]+' '+AY[+p[1]-1]+(yil===false?'':' '+p[0]);}
   function bos(m){kok.innerHTML='<p class="bos">'+m+'</p><a class="geri" href="../konaklama.html">← Konaklama</a>';}
-  if(!k){bos('Hangi köpeğe bakacağımı bilemedim.');return;}
+  if(!k){bos('Hangi köpeği aradığınızı anlayamadık.');return;}
   fetch(U+encodeURIComponent(k)).then(function(r){return r.json()}).then(function(v){
-    if(!v||!v.gelis){bos('Bu adla bir kayıt bulamadım.');return;}
+    if(!v||!v.gelis){bos('Bu adla bir kayıt bulamadık.');return;}
     document.title=v.ad+' · Mehmet Cihat Keleş';
     var l=v.liste, ilk=l[0].gun, yillar={};
     l.forEach(function(x){(yillar[x.gun.slice(0,4)]=yillar[x.gun.slice(0,4)]||[]).push(x);});
@@ -137,7 +136,7 @@
       }).join('')
       +'<a class="geri" href="../konaklama.html">← Konaklama</a>';
     kok.innerHTML=h;
-  }).catch(function(){bos('Şu an kayıtlara ulaşamadım. Biraz sonra yeniden deneyin.');});
+  }).catch(function(){bos('Şu an kayıtlara ulaşamadık. Biraz sonra yeniden deneyin.');});
 })();
 </script>
 <script src="/js/say.js" defer></script>

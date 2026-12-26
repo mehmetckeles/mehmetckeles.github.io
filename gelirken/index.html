@@ -142,7 +142,7 @@
       <p class="selam" id="bz-selam" hidden></p>
       <p class="kalan" id="bz-kalan" hidden></p>
       <h1 id="bz-baslik">Köpeğinizi <b>bekliyoruz.</b></h1>
-      <p class="karsi" id="bz-karsi">Gelmeden önce küçük bir hatırlatma bırakıyorum.</p>
+      <p class="karsi" id="bz-karsi">Gelmeden önce küçük bir hatırlatma bırakıyoruz.</p>
       <div class="tarihler">
         <div><p class="label">Getireceğiniz gün</p><p class="gun" id="bz-g1"></p></div>
         <div id="bz-ikinci"><p class="label">Alacağınız gün</p><p class="gun" id="bz-g2"></p></div>
@@ -176,7 +176,7 @@
       </div>
       <div class="kart" id="bz-konak" hidden>
         <p class="label">Acil bir durumda</p>
-        <p>Olur da size ulaşamazsam diye arayabileceğim bir yakınınızı henüz paylaşmadıysanız, buradan gönderebilirsiniz.</p>
+        <p>Size ulaşamazsak arayabileceğimiz bir yakınınızı henüz paylaşmadıysanız buradan gönderebilirsiniz.</p>
         <button class="btn ghost" type="button" id="bz-acil">Bir yakınınızı paylaşın <span class="ar">→</span></button>
         <p class="ipucu" id="bz-ipucu" hidden>WhatsApp açıldığında ataç simgesine, ardından “Kişi”ye dokunarak rehberinizden seçebilirsiniz.</p>
       </div>
@@ -212,7 +212,6 @@
     <div class="reach">
       <p class="label" style="margin-bottom:18px">İletişim</p>
       <h2>Bir sorunuz varsa <b>yazmanız yeterli.</b></h2>
-      <p>Instagram'dan ya da WhatsApp'tan yazabilirsiniz; size kendim dönerim.</p>
       <div class="actions">
         <a class="btn ghost" href="https://www.instagram.com/mehmetckeles">Instagram <span class="ar">→</span></a>
         <a class="btn ghost" href="https://wa.me/905052806448">WhatsApp <span class="ar">→</span></a>
@@ -294,7 +293,7 @@
   var u=new URLSearchParams(location.search);
   if(u.has('hazirla')){ hazirla(); return; }
   var o=location.hash.length>1?ac(location.hash.slice(1)):null;
-  if(!o){ var bz=document.getElementById('bz'); bz.innerHTML='<h1>Bu bağlantı <b>eksik açıldı.</b></h1><p class="karsi">Bana WhatsApp\'tan yazarsanız yenisini hemen gönderirim.</p><p style="margin-top:22px"><a class="btn ghost" href="https://wa.me/905052806448">WhatsApp <span class="ar">→</span></a></p>'; return; }
+  if(!o){ var bz=document.getElementById('bz'); bz.innerHTML='<h1>Bu bağlantı <b>eksik açıldı.</b></h1><p class="karsi">WhatsApp\'tan yazarsanız yenisini hemen göndeririz.</p><p style="margin-top:22px"><a class="btn ghost" href="https://wa.me/905052806448">WhatsApp <span class="ar">→</span></a></p>'; return; }
   var k=(o.k||'').trim().slice(0,30), a=o.g, b=tarih.test(o.c)&&o.c>=a?o.c:a, n=Math.min(10,Math.max(1,parseInt(o.n,10)||1)), kime=(o.a||'').trim().slice(0,40);
   var $=function(i){return document.getElementById(i)};
   var ad=k?buyuk(k):'', cok=n>1, kopekAd=ad||(cok?'Köpekleriniz':'Köpeğiniz'), konak=a!==b, z=zaman(a), bitti=bugun()>b;
@@ -324,7 +323,7 @@
       p.append('entry.130478542',aralik(a,b)); p.append('entry.71232531',m);
       dg.disabled=true;
       (/[?&]deneme\b/.test(location.search)?Promise.resolve():fetch('https://docs.google.com/forms/d/e/1FAIpQLSdfu0jZr6BJRK3GxRTbwdAbm5t7yUwNxJz2gHfAoy1aWvlW6g/formResponse',{method:'POST',mode:'no-cors',body:p})).then(function(){
-        Bakim.sakla(ad,true); el.hidden=dg.hidden=true; dr.textContent='Notlarınızı aldım, teşekkür ederim.'; dr.hidden=false;
+        Bakim.sakla(ad,true); el.hidden=dg.hidden=true; dr.textContent='Notlarınızı aldık, teşekkür ederiz.'; dr.hidden=false;
       }).catch(function(){ dg.disabled=false; dr.textContent='Şu an gönderilemedi, biraz sonra yeniden dener misiniz?'; dr.hidden=false; });
     });
   })();
@@ -353,7 +352,7 @@
   ac.addEventListener('click',function(){ acKapa($('bz-dilimler').hidden); });
   saatG.addEventListener('input',function(){ bos(); if(this.value) dilimSec(''); });
   saatG.addEventListener('change',function(){ bos(); if(this.value) dilimSec(''); });
-  function tamam(v){ return DILIM[v]?'Kaydettim, '+DILIM[v]+' bekliyorum. Saat belli olunca seçip kaydedebilirsiniz.':'Kaydettim: '+v.replace(':','.')+' civarında bekliyorum. Değişirse yeni saati seçip yeniden kaydedebilirsiniz.'; }
+  function tamam(v){ return DILIM[v]?'Kaydettik, '+DILIM[v]+' bekliyoruz. Saat belli olunca seçip kaydedebilirsiniz.':'Kaydettik: '+v.replace(':','.')+' civarında bekliyoruz. Değişirse yeni saati seçip yeniden kaydedebilirsiniz.'; }
   try{ var eski=localStorage.getItem(anahtar); if(eski){ if(DILIM[eski]){ dilimSec(eski); acKapa(true); } else saatG.value=eski; yaz(tamam(eski)); } }catch(e){}
   bos();
   function gonder(d,s,bitti){
@@ -361,10 +360,10 @@
       if(!v||!v.ok) throw 0;
       try{ localStorage.setItem(anahtar,d||s); }catch(e){}
       if(d){ dilimSec(d); saatG.value=''; bos(); } else dilimSec('');
-      yaz(v.zaten?'Geldiğinizi zaten işaretlemişim; teşekkür ederim.':tamam(d||s));
+      yaz(v.zaten?'Geldiğinizi zaten işaretlemişiz; teşekkür ederiz.':tamam(d||s));
     }).catch(function(){
       var sp=document.createElement('span'), a=document.createElement('a');
-      sp.textContent='Şu an kaydedemedim. '+(d?'Bana':'Saati bana')+' WhatsApp\'tan yazabilirsiniz: ';
+      sp.textContent='Şu an kaydedilemedi. '+(d?'Bize':'Saati bize')+' WhatsApp\'tan yazabilirsiniz: ';
       a.href=WA+encodeURIComponent('Merhaba, '+(ad?i_(ad):(cok?'köpeklerimi':'köpeğimi'))+' '+uzun(a_).replace(',','')+' '+(d?DILIM[d]:'saat '+s.replace(':','.')+' gibi')+' getireceğim.');
       a.textContent='WhatsApp →'; sp.appendChild(a); yaz(sp);
     }).then(bitti);

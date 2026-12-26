@@ -114,7 +114,7 @@
 <div class="wrap">
 <p class="label">Ödeme</p>
 <h1 id="odeme-baslik">Şimdiden <b>teşekkürler.</b></h1>
-<p class="lead" id="odeme-giris">Tutarı aşağıda tarihlerinize göre hesaplayabilir, ödemeyi size uygun bir zamanda yapabilirsiniz. Aklınıza takılan bir şey olursa bana yazın.</p>
+<p class="lead" id="odeme-giris">Tarihleri girin, tutarı görün. Ödemeyi size uygun bir zamanda yapabilirsiniz.</p>
 
 <div class="odeme-grid">
 <form class="calc" novalidate data-calc data-odeme onsubmit="return false">
@@ -159,7 +159,6 @@
     <div class="reach">
       <p class="label" style="margin-bottom:18px">İletişim</p>
       <h2>Bir sorunuz varsa <b>yazmanız yeterli.</b></h2>
-      <p>Instagram'dan ya da WhatsApp'tan yazabilirsiniz; size kendim dönerim.</p>
       <div class="actions">
         <a class="btn ghost" href="https://www.instagram.com/mehmetckeles">Instagram <span class="ar">→</span></a>
         <a class="btn ghost" href="https://wa.me/905052806448">WhatsApp <span class="ar">→</span></a>
@@ -232,7 +231,7 @@
 </script>
 <script>
 /* hazır bağlantı (tarih taşıyan): giriş metni hesabın hazır olduğunu söyler */
-(function(){ var u=new URLSearchParams(location.search); if(u.get('giris')&&!u.has('hazirla')) { document.getElementById('odeme-giris').classList.add('kisisel'); document.getElementById('odeme-giris').textContent='Hesabınızı sizin için hazırladım. Bilgilere bir göz atmanızı rica ederim; ödemeyi size uygun bir zamanda yapabilirsiniz. Aklınıza takılan bir şey olursa bana yazın.';
+(function(){ var u=new URLSearchParams(location.search); if(u.get('giris')&&!u.has('hazirla')) { document.getElementById('odeme-giris').classList.add('kisisel'); document.getElementById('odeme-giris').textContent='Hesabınızı hazırladık. Bilgilere bir göz atmanızı rica ederiz; ödemeyi size uygun bir zamanda yapabilirsiniz. Aklınıza takılan bir şey olursa yazın.';
   var a1=document.getElementById('adim1'); a1.lastChild.textContent='Tarihler'; document.getElementById('adim1-not').hidden=true; } })();
 /* kişiye seslenen başlık: ?ad=Ali Bey → "Ali Bey, şimdiden teşekkürler." */
 window.baslikAdi=function(ad){
