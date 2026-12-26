@@ -8,7 +8,8 @@
   function gonder(f){
     var fd=new FormData(f), tur=f.dataset.form==='tanisma'?'Tanışma':'Ön rezervasyon', satir=[];
     Object.keys(ETIKET).forEach(function(k){var v=(fd.get(k)||'').toString().trim(); if(v) satir.push(ETIKET[k]+': '+v)});
-    if(fd.get('degisti')==='hayir') satir.push(ETIKET.degisiklik+': yok');
+    if(fd.get('degisti')==='hayir'||fd.get('b_ayni')==='evet') satir.push(ETIKET.degisiklik+': yok');
+    if(f.querySelector('#r-bakim')){var bn=Bakim.satir(); if(bn) satir.push(bn)}
     var ek=fd.getAll('ek_gun').filter(Boolean).map(trTarih);
     var ayniGun=tur!=='Tanışma'&&fd.get('giris')&&fd.get('giris')===fd.get('cikis');
     var tarih=tur==='Tanışma'?(fd.get('konaklama_tarihleri')||''):(ayniGun?('Gündüz: '+[trTarih(fd.get('giris'))].concat(ek).join(', ')):(trTarih(fd.get('giris'))+' → '+trTarih(fd.get('cikis'))));
@@ -93,6 +94,19 @@
     [((o.ad||'')+' '+(o.soyad||'')).trim(), o.telefon+' · '+o.kopek].forEach(function(t){var sp=document.createElement('span'); sp.textContent=t; ozet.appendChild(sp)});
     kart.hidden=false; kisi.hidden=true; kopekAlan.hidden=true;
     document.getElementById('r-degistir').addEventListener('click',function(){kart.hidden=true; kisi.hidden=false; kopekAlan.hidden=false; f.querySelector('[name="ad"]').focus({preventScroll:true})});
+  })();
+
+  /* bakım notları: köpeğin notu bu cihazda kayıtlıysa "Son görüşmemizden bu yana…" sorusunun yerini "Bakım notları aynı mı?" alır */
+  (function(){
+    var el=document.getElementById('r-bakim'); if(!el) return;
+    var k=document.querySelector('[name="kopek"]'), bilgi=document.getElementById('r-bilgi');
+    function uygula(){
+      var v=Bakim.kayitli(); bilgi.hidden=v;
+      bilgi.querySelectorAll('[name="degisti"]').forEach(function(r){r.required=!v&&r.value==='hayir'; if(v) r.checked=false});
+      document.getElementById('r-bakim-no').textContent=v?'03':'04';
+    }
+    Bakim.kur(el,k.value); uygula();
+    k.addEventListener('change',function(){Bakim.kopek(k.value); uygula()});
   })();
 
   /* Teşekkür ekranı (ön rezervasyon): seçilen günler görünür, misafir onları
@@ -229,6 +243,12 @@
       var ozet=f.dataset.form==='rezervasyon'?ozetle(f):null;
       gonder(f).then(function(){
         yaz(f);
+        if(f.querySelector('#r-bakim')){
+          var vardi=Bakim.kayitli();
+          document.getElementById('t-bakim').textContent=Bakim.oku()&&!vardi?' Bakım notlarınızı da aldım, bir dahaki sefere yeniden yazmanız gerekmeyecek.':Bakim.sonra()?' Bakım notlarını, gelmeden önce göndereceğim hatırlatmada yazabilirsiniz.':'';
+          var h=document.getElementById('r-hatirla'); if(!h.checked) document.getElementById('t-bakim').textContent=Bakim.oku()?' Bakım notlarınızı da aldım.':document.getElementById('t-bakim').textContent;
+          Bakim.sakla(f.querySelector('[name="kopek"]').value,h.checked);
+        }
         if(ozet) tesekkurGoster(ozet);
         f.hidden=true;
         var ok=document.getElementById('tesekkur'); ok.hidden=false;

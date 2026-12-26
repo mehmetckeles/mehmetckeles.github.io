@@ -21,7 +21,7 @@
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="stylesheet" href="../css/site.css">
-<link rel="stylesheet" href="../css/form.css">
+<link rel="stylesheet" href="../css/form.css?v=3">
 <style>
 .bz{max-width:36rem}
 .bz .selam{font-family:var(--display);font-size:var(--t-metin);color:var(--ink-2);margin-bottom:10px}
@@ -168,6 +168,12 @@
         <p class="label">Yanınızda getirmeniz gerekenler</p>
         <ul class="liste" id="bz-liste"></ul>
       </div>
+      <div class="kart" id="bz-bakim-kart">
+        <p class="label">Bakım notları</p>
+        <div id="bz-bakim-ic" class="bakim" data-sonra="yok"></div>
+        <button class="btn ghost" type="button" id="bz-bakim-gonder" style="margin-top:18px" hidden>Notları gönder <span class="ar">→</span></button>
+        <p id="bz-bakim-durum" role="status" style="margin-top:12px" hidden></p>
+      </div>
       <div class="kart" id="bz-konak" hidden>
         <p class="label">Acil bir durumda</p>
         <p>Olur da size ulaşamazsam diye arayabileceğim bir yakınınızı henüz paylaşmadıysanız, buradan gönderebilirsiniz.</p>
@@ -219,6 +225,7 @@
   </div>
 </footer>
 <script src="../js/site.js"></script>
+<script src="../js/bakim.js"></script>
 <script>
 /* Hatırlatma: konaklaması ya da gündüz misafirliği yaklaşan aileye, gelmeden önce gönderilen sayfa.
    Bağlantı /bizde/ ile aynı biçimde taşınır (# sonrası, "köpek|kime|giriş|çıkış|n"); ad görünmez, kayıt tutulmaz.
@@ -294,9 +301,26 @@
   } else {
     /* bağlantı misafirlik başladıktan sonra açıldı: hatırlatma kartları gizlenir */
     var ar=aralik(a,b); h.textContent=kopekAd+' '+ar+de(ar)+' '; bb.textContent=bitti?'ikinci evindeydi.':'ikinci evinde.';
-    ['bz-karsi','bz-liste-kart','bz-saat-kart'].forEach(function(i){$(i).hidden=true});
+    ['bz-karsi','bz-liste-kart','bz-saat-kart','bz-bakim-kart'].forEach(function(i){$(i).hidden=true});
   }
   h.appendChild(bb);
+  /* bakım notları: ön rezervasyonda "Sonra yazayım" diyen aile burada yazar; aynı Google Form'a "Bakım notu" olarak gider */
+  (function(){
+    var el=$('bz-bakim-ic'), dg=$('bz-bakim-gonder'), dr=$('bz-bakim-durum');
+    Bakim.kur(el,ad);
+    if(Bakim.kayitli()){ $('bz-bakim-kart').hidden=true; return; }
+    el.addEventListener('change',function(){dg.hidden=false});
+    dg.addEventListener('click',function(){
+      var m=Bakim.satir(); if(!m){ dr.textContent='Önce bir şey yazar ya da seçer misiniz?'; dr.hidden=false; return; }
+      var p=new URLSearchParams();
+      p.append('entry.1679659265','Bakım notu'); p.append('entry.1228144126',kime||'Aile'); p.append('entry.1329993373','-'); p.append('entry.2127242662',ad||'-');
+      p.append('entry.130478542',aralik(a,b)); p.append('entry.71232531',m);
+      dg.disabled=true;
+      (/[?&]deneme\b/.test(location.search)?Promise.resolve():fetch('https://docs.google.com/forms/d/e/1FAIpQLSdfu0jZr6BJRK3GxRTbwdAbm5t7yUwNxJz2gHfAoy1aWvlW6g/formResponse',{method:'POST',mode:'no-cors',body:p})).then(function(){
+        Bakim.sakla(ad,true); el.hidden=dg.hidden=true; dr.textContent='Notlarınızı aldım, teşekkür ederim.'; dr.hidden=false;
+      }).catch(function(){ dg.disabled=false; dr.textContent='Şu an gönderilemedi, biraz sonra yeniden dener misiniz?'; dr.hidden=false; });
+    });
+  })();
   $('bz-g1').textContent=uzun(a);
   if(!konak){ $('bz-ikinci').hidden=true; document.querySelector('.tarihler').classList.add('tek'); }
   else $('bz-g2').textContent=uzun(b);

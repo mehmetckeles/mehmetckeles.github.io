@@ -184,3 +184,19 @@ a.ne-kart:active{transform:scale(.99)}
   .ah-kivilcim path{animation:none;opacity:1}
   .ah-konfeti{display:none}
 }
+
+/* bakım notları (js/bakim.js) */
+.bakim .bk-giris{color:var(--ink-2);margin-bottom:14px}
+.bakim #bk-dokun{margin-top:26px}.bakim #bk-dokun[hidden],.bakim [hidden]{display:none}
+.bakim #bk-yapistir{margin-top:14px}
+.bakim textarea,.bakim input[type=text]{margin-top:2px}
+.bakim #bk-ilac,.bakim #bk-alerji{margin-top:8px}
+.bk-saat{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}
+.field .bk-saat label{font-size:var(--t-kucuk);font-weight:400;color:var(--muted)}
+.bk-kart{border:1px solid var(--rule);border-radius:16px;margin-top:16px}
+.bk-kart>div{padding:13px 18px;border-top:1px solid var(--rule)}
+.bk-kart>div:first-child{border-top:0}
+.bk-kart dt{font-family:var(--display);font-weight:500;font-size:var(--t-metin)}
+.bk-kart dd{color:var(--ink-2);white-space:pre-line}
+.bk-kart textarea{font:inherit;font-size:var(--t-metin);color:var(--ink);background:var(--paper);border:1px solid var(--rule);border-radius:6px;padding:10px 12px;width:100%;min-height:76px;margin-top:6px;resize:vertical}
+.bakim #bk-ek{margin-top:20px}
