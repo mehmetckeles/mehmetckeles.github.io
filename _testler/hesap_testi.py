@@ -14,10 +14,12 @@ def val(f,label):
         t=r.inner_text().split('\n')
         if t[0].startswith(label): return t[-1]
     return None
-TODAY=dt.date.today(); D=lambda n:(TODAY+dt.timedelta(days=n)).isoformat()
+TODAY=dt.date(2026,6,1);  # saat sabit: beklenen rakamlar 2026 fiyatlarıyla; yıl geçişi fiyat_testi.js'te
+D=lambda n:(TODAY+dt.timedelta(days=n)).isoformat()
 with sync_playwright() as p:
     b=p.chromium.launch(executable_path='/usr/bin/google-chrome')
     ctx=b.new_context(viewport={'width':390,'height':844},permissions=['clipboard-read','clipboard-write'])
+    ctx.clock.set_fixed_time(dt.datetime(2026,6,1,12))
     ctx.add_init_script("try{localStorage.removeItem('mck-aile')}catch(e){}")  # tanıyan-aile kaydı ayrı bağlamda sınanır
     errs=[]
     def page():

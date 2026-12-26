@@ -1,6 +1,13 @@
 /* Ücret hesaplayıcı.
-   Fiyatlar tek yerde: Ocak 2027 güncellemesinde yalnızca FIYAT değişir. */
-var FIYAT={gece:2550, gunduz:1900, teslimSiniri:"15:00",
+   Fiyatlar tarihe bağlıdır: yeni fiyat, başladığı günle birlikte FIYATLAR'ın sonuna eklenir; eskisi silinmez.
+   Her gece kendi tarihinin, gündüz misafirliği de o günün ücretiyle hesaplanır.
+   Aynı liste bizde/index.html ve gelirken/index.html içinde de durur; üçü birlikte değişir. */
+var FIYATLAR=[
+  {bas:"2026-01-01", gece:2550, gunduz:1900},
+  {bas:"2027-01-01", gece:3000, gunduz:2250}
+];
+function fiyatGunu(gun){var f=FIYATLAR[0];FIYATLAR.forEach(function(x){if(x.bas<=gun)f=x});return f}
+var FIYAT={teslimSiniri:"15:00",
   /* alış günü: 15.00'ten sonra gündüz misafirliği, 19.00'dan sonra bir gecelik ücret (Mehmet, 13 Ara 2026).
      tamGunDahil:false → tam 19.00'da alış hâlâ gündüz misafirliği sayılır */
   tamGunSiniri:"19:00", tamGunDahil:false,
@@ -15,9 +22,23 @@ var FIYAT={gece:2550, gunduz:1900, teslimSiniri:"15:00",
 function odemeTutar(o){window.sonOdemeTutar=o.detail;document.dispatchEvent(new CustomEvent('odeme-tutar',o));}
 (function(){
   var tl=function(n){return n.toLocaleString('tr-TR')+' TL'};
-  document.querySelectorAll('[data-price="night"]').forEach(function(e){e.textContent=tl(FIYAT.gece)});
-  document.querySelectorAll('[data-price="day"]').forEach(function(e){e.textContent=tl(FIYAT.gunduz)});
   var iso=function(x){return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')};
+  /* sayfadaki fiyat yazıları: bugünün ücreti ve varsa açıklanmış bir sonraki ücret */
+  (function(){
+    var AY=['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
+    var EK=["'tan","'tan","'tan","'dan","'tan","'dan","'dan","'tan","'den","'den","'dan","'tan"];
+    var bu=iso(new Date()), simdi=fiyatGunu(bu), sonra=FIYATLAR.filter(function(x){return x.bas>bu})[0];
+    var yaz=function(ad,metin){document.querySelectorAll('[data-price="'+ad+'"]').forEach(function(e){e.textContent=metin})};
+    var gun=function(x){var p=x.split('-');return (+p[2])+' '+AY[p[1]-1]+EK[p[1]-1]+' itibaren '};
+    yaz('night',tl(simdi.gece)); yaz('day',tl(simdi.gunduz));
+    yaz('night-next',sonra&&sonra.gece!==simdi.gece?' · '+gun(sonra.bas)+tl(sonra.gece):'');
+    yaz('day-next',sonra&&sonra.gunduz!==simdi.gunduz?' ('+gun(sonra.bas)+tl(sonra.gunduz)+')':'');
+  })();
+  /* tarihleri ücretine göre toplar: [{ucret:2550,adet:2},{ucret:3000,adet:3}] */
+  function grupla(gunler,tur){
+    var l=[]; gunler.forEach(function(x){var u=fiyatGunu(x)[tur],s=l[l.length-1]; if(s&&s.ucret===u)s.adet++; else l.push({ucret:u,adet:1})}); return l;
+  }
+  function geceler(a,g){var l=[];for(var i=0;i<g;i++){var d=new Date(a+'T12:00');d.setDate(d.getDate()+i);l.push(iso(d))}return l}
   function nights(a,b){var A=new Date(a+'T12:00'),B=new Date(b+'T12:00');return Math.round((B-A)/864e5)}
   function row(l,v,cls){return '<div class="row'+(cls?' '+cls:'')+'"><span>'+l+'</span><span>'+v+'</span></div>'}
 
@@ -76,16 +97,16 @@ function odemeTutar(o){window.sonOdemeTutar=o.detail;document.dispatchEvent(new 
         [].forEach.call(ekListe.querySelectorAll('input'),function(i){if(i.value&&gunler.indexOf(i.value)<0)gunler.push(i.value)});
         gunler.sort();
         var k=gunler.length, aralik=nights(gunler[0],gunler[k-1]);
-        per=k*FIYAT.gunduz;
-        h+=row(k===1?'Gündüz misafirliği':k+' gün kreş × '+tl(FIYAT.gunduz),tl(per));
+        grupla(gunler,'gunduz').forEach(function(x){per+=x.adet*x.ucret;h+=row(k===1?'Gündüz misafirliği':x.adet+' gün kreş × '+tl(x.ucret),tl(x.adet*x.ucret))});
         kres=FIYAT.kresIndirimi(k,aralik);
         var kresNot=(k>=4&&!kres)?'<p class="fine">Dört günlük kreş indirimi, üç ay içindeki günlere uygulanır.</p>':'';
       }
       else{
-        per=g*FIYAT.gece; h+=row(g+' gece × '+tl(FIYAT.gece),tl(g*FIYAT.gece));
+        grupla(geceler(a,g),'gece').forEach(function(x){per+=x.adet*x.ucret;h+=row(x.adet+' gece × '+tl(x.ucret),tl(x.adet*x.ucret))});
+        var alis=fiyatGunu(b);
         var tamGun=FIYAT.tamGunDahil?t>=FIYAT.tamGunSiniri:t>FIYAT.tamGunSiniri, sinir2=FIYAT.tamGunSiniri.replace(':','.');
-        if(tamGun){per+=FIYAT.gece;h+=row(sinir2+(odeme?"'dan sonra aldınız":"'dan sonra alıyorsunuz")+" · bir gecelik ücret",tl(FIYAT.gece));}
-        else if(t>FIYAT.teslimSiniri){per+=FIYAT.gunduz;h+=row(sinir+(odeme?"'ten sonra aldınız":"'ten sonra alıyorsunuz")+" · gündüz misafirliği",tl(FIYAT.gunduz));}
+        if(tamGun){per+=alis.gece;h+=row(sinir2+(odeme?"'dan sonra aldınız":"'dan sonra alıyorsunuz")+" · bir gecelik ücret",tl(alis.gece));}
+        else if(t>FIYAT.teslimSiniri){per+=alis.gunduz;h+=row(sinir+(odeme?"'ten sonra aldınız":"'ten sonra alıyorsunuz")+" · gündüz misafirliği",tl(alis.gunduz));}
         else h+=row(sinir+(odeme?"'ten önce aldınız":"'ten önce alıyorsunuz"),'0 TL');
       }
       var sub=per*n, kd=FIYAT.kopekIndirimi(n), gd=g>0?FIYAT.geceIndirimi(g):0;

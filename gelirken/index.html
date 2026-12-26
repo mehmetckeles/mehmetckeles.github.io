@@ -231,8 +231,11 @@
    Bağlantı /bizde/ ile aynı biçimde taşınır (# sonrası, "köpek|kime|giriş|çıkış|n"); ad görünmez, kayıt tutulmaz.
    Panelde "Hatırlatma hazırla" → /gelirken/?hazirla. */
 (function(){
-  /* fiyatlar js/hesap.js ve bizde/index.html ile aynı olmalı: Ocak 2027 güncellemesinde üçü birlikte değişir */
-  var F={gece:2550,gunduz:1900,kopek:function(n){return n>=3?15:(n===2?10:0)},gecelik:function(g){return g>=10?10:(g>=5?5:0)}};
+  /* fiyatlar js/hesap.js ve bizde/index.html ile aynı olmalı: üçü birlikte değişir. Her gece kendi tarihinin ücretiyle hesaplanır */
+  var FIYATLAR=[{bas:'2026-01-01',gece:2550,gunduz:1900},{bas:'2027-01-01',gece:3000,gunduz:2250}];
+  function fiyatGunu(x){var f=FIYATLAR[0];FIYATLAR.forEach(function(y){if(y.bas<=x)f=y});return f}
+  function geceTop(a,g){var t=0;for(var i=0;i<g;i++){var d=new Date(a+'T12:00');d.setDate(d.getDate()+i);t+=fiyatGunu(d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')).gece}return t}
+  var F={kopek:function(n){return n>=3?15:(n===2?10:0)},gecelik:function(g){return g>=10?10:(g>=5?5:0)}};
   var AY=['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
   var GUN=['Pazar','Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartesi'];
   var tl=function(x){return x.toLocaleString('tr-TR')+' TL'}, tarih=/^\d{4}-\d{2}-\d{2}$/;
@@ -249,7 +252,7 @@
   function uzun(x){var d=new Date(x+'T12:00');return d.getDate()+' '+AY[d.getMonth()]+', '+GUN[d.getDay()]}
   function hesap(a,b,n){
     function top(aksam){
-      var g=geceSay(a,b), per=g>0?g*F.gece+(aksam?F.gunduz:0):F.gunduz, sub=per*n, tot=sub;
+      var g=geceSay(a,b), gunduz=fiyatGunu(b).gunduz, per=g>0?geceTop(a,g)+(aksam?gunduz:0):gunduz, sub=per*n, tot=sub;
       var kd=F.kopek(n), gd=g>0?F.gecelik(g):0;
       if(kd) tot-=Math.round(sub*kd/100);
       if(gd) tot-=Math.round(sub*gd/100);

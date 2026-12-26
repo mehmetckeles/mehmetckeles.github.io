@@ -1,0 +1,33 @@
+// Yıl geçişinde fiyatlar: her gece kendi tarihinin ücretiyle mi hesaplanıyor?
+// Çalıştırma: depo klasöründe 'python3 -m http.server 8767' açıkken 'node _testler/fiyat_testi.js' (playwright gerekir).
+const {chromium}=require('playwright'), B='http://localhost:8767';
+let hata=0; const ok=(ad,var_,bek)=>{const g=var_===bek; if(!g)hata++; console.log((g?'GEÇTİ ':'HATA  ')+ad+' — '+var_+(g?'':' (beklenen '+bek+')'))};
+(async()=>{
+  const b=await chromium.launch();
+  const sayfa=async(gun)=>{const c=await b.newContext({viewport:{width:390,height:844},locale:'tr-TR',timezoneId:'Europe/Istanbul'});await c.clock.setFixedTime(new Date(gun+'T12:00:00+03:00'));
+    await c.route(u=>u.hostname!=='localhost',r=>r.abort());const p=await c.newPage();p.on('pageerror',e=>{hata++;console.log('HATA  betik: '+e)});return p};
+  let p=await sayfa('2026-12-27');
+  const top=async(q,yol='/ucret/')=>{await p.goto(B+yol+'?'+q);return (await p.locator('form.calc .c-res .row.total span').last().textContent())};
+  ok('Yalnız Aralık, 3 gece öğlen',await top('giris=2026-12-27&cikis=2026-12-30&saat=12:00'),'7.650 TL');
+  ok('31 Ara gecesi eski ücret, 1 Ocak öğlen alış',await top('giris=2026-12-31&cikis=2027-01-01&saat=12:00'),'2.550 TL');
+  ok('31 Ara–3 Oca: 2.550 + 2×3.000, akşam +2.250',await top('giris=2026-12-31&cikis=2027-01-03&saat=18:00'),'10.800 TL');
+  ok('31 Ara–3 Oca, 19.15: + bir gece 3.000',await top('giris=2026-12-31&cikis=2027-01-03&saat=19:15'),'11.550 TL');
+  ok('30 Ara–4 Oca: 5 gece, %5',await top('giris=2026-12-30&cikis=2027-01-04&saat=12:00'),'13.395 TL');
+  ok('Ocak, 2 köpek 3 gece, %10',await top('giris=2027-01-10&cikis=2027-01-13&saat=12:00&kopek=2'),'16.200 TL');
+  ok('Gündüz, Aralık',await top('giris=2026-12-28&cikis=2026-12-28'),'1.900 TL');
+  ok('Gündüz, Ocak',await top('giris=2027-01-05&cikis=2027-01-05'),'2.250 TL');
+  ok('Gündüz, Aralık + Ocak',await top('giris=2026-12-30&cikis=2026-12-30&ek=2027-01-05'),'4.150 TL');
+  await p.goto(B+'/odeme/?giris=2026-12-31&cikis=2027-01-03&saat=18:00');
+  ok('Ödeme sayfası',await p.locator('.tutar strong').first().textContent(),'10.800 TL');
+  for(const y of ['bizde','gelirken']) for(const [g,c,n,t] of [['2026-12-27','2026-12-30',1,'9.550 TL'],['2026-12-31','2027-01-03',1,'10.800 TL'],['2027-01-10','2027-01-13',2,'20.250 TL'],['2027-01-05','2027-01-05',1,'2.250 TL']]){
+    await p.goto('about:blank'); await p.goto(B+'/'+y+'/#'+Buffer.from(['pamuk','',g,c,n].join('|')).toString('base64url'));
+    ok(y+' '+g+' → '+c+', '+n+' köpek',await p.locator('#bz-tutar').textContent(),t);
+  }
+  const yazi=async(y,s)=>{await p.goto(B+y);return (await p.locator(s).first().textContent()).replace(/\s+/g,' ').trim()};
+  for(const [gun,buyuk,sub] of [['2026-12-31',"2.550 TLgecelik · 1 Ocak'tan itibaren 3.000 TL","Gündüz misafirliği 1.900 TL (1 Ocak'tan itibaren 2.250 TL)."],['2027-01-01','3.000 TLgecelik','Gündüz misafirliği 2.250 TL.']]){
+    p=await sayfa(gun);
+    ok(gun+' ana sayfa',await yazi('/','.stay-body .price'),buyuk);
+    for(const y of ['/konaklama.html','/ucret/']){ ok(gun+' '+y,await yazi(y,'.price-big'),buyuk); ok(gun+' '+y+' gündüz',(await yazi(y,'.price-sub')).startsWith(sub),true); }
+  }
+  await b.close(); console.log(hata?hata+' HATA':'Hepsi geçti'); process.exit(hata?1:0);
+})();
