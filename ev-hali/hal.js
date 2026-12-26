@@ -56,6 +56,16 @@
     r.forEach(function (q, i) { var ac = q.m === 1; if (ac) { if (!a) a = { son: q.z }; a.son = q.z; } if (a && (!ac || i === r.length - 1)) { d.push(a); a = null; } });
     return d;
   }
+  // Sesin yakın zemini: hareket, evin günlük tabanını (+7 dB) aşmakla kalmaz, son 30 dakikanın arka planının (ortanca) da en az 5 dB üstüne çıkar.
+  // 26 Aralık 2026 10.26: sabah çok sessizdi, sonra evde sürekli bir uğultu başladı; köpekler yatarken uğultu tek başına "hareketli" sayılıyordu.
+  // d: sıralı dakikalar [zaman, orta, en yüksek, arka plan]. Arka plan ölçümü 10'dan azsa (eski kayıtlar) yalnızca günlük taban konuşur.
+  // Sayfa da bu işlevi kullanır (EvHal.sesBelirgin).
+  function sesBelirgin(d, liste) {
+    var a = liste.filter(function (u) { return u[3] !== null && u[0] > d[0] - 30 * DK && u[0] <= d[0]; }).map(function (u) { return u[3]; }).sort(function (x, y) { return x - y; });
+    if (a.length < 10) return true;
+    var n = a.length, orta = n % 2 ? a[(n - 1) / 2] : (a[n / 2 - 1] + a[n / 2]) / 2;
+    return d[1] >= orta + 5;
+  }
   function sesDonemleri(liste, hepsi, bas, simdi) {
     var dkS = (liste || []).map(function (d) { return [zmn(d.z), sayi(d.v), sayi(d.e), sayi(d.a)]; }).filter(function (d) { return d[0] !== null && d[1] !== null && d[0] > bas && d[0] <= simdi; });
     if (!dkS.length) return [];
@@ -65,7 +75,7 @@
     var orn = gunduz.length >= 20 ? gunduz : temiz;
     if (orn.length < 20) return [];
     var sirali = orn.map(function (d) { return d[1]; }).sort(function (a, b) { return a - b; }), taban = sirali[Math.floor(sirali.length * .1)];
-    var yuk = dkS.filter(function (d) { return disari(d[0]) ? (d[2] !== null && d[3] !== null && d[2] - d[3] >= 20) : d[1] >= taban + 7; }).map(function (d) { return d[0]; });
+    var yuk = dkS.filter(function (d) { return disari(d[0]) ? (d[2] !== null && d[3] !== null && d[2] - d[3] >= 20) : d[1] >= taban + 7 && sesBelirgin(d, dkS); }).map(function (d) { return d[0]; });
     var isaret = yuk.filter(function (t) { return yuk.filter(function (u) { return Math.abs(u - t) <= 3 * DK; }).length >= 3; });
     var donem = []; isaret.forEach(function (t) { var d = donem[donem.length - 1]; if (d && t - d.son <= 6 * DK) d.son = t; else donem.push({ bas: t - DK, son: t }); });
     return donem.filter(function (d) { return d.son - d.bas >= 4 * DK; });
@@ -209,7 +219,7 @@
     });
     return a;
   }
-  window.EvHal = { cumle: cumle, akis: akis, tatil: tatil, tatilSoz: tatilSoz, kalanYazi: kalanYazi, temizlik: temizlikte, temizlikSoz: TEMIZLIK_SOZ, takiliCihaz: takiliCihaz, salonHali: salonHali };
+  window.EvHal = { cumle: cumle, akis: akis, tatil: tatil, tatilSoz: tatilSoz, kalanYazi: kalanYazi, temizlik: temizlikte, temizlikSoz: TEMIZLIK_SOZ, takiliCihaz: takiliCihaz, salonHali: salonHali, sesBelirgin: sesBelirgin };
   // Bant ve noktalar: site.js bantı kurar, bu dosya evden gelen cümleyi yazar
   if (!window.EvHalTest) fetch(KAYNAK + '/ozet', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (o) {
     var c = cumle(o);
