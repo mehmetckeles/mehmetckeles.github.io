@@ -115,9 +115,9 @@
   function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
   function tr(d,yil){var p=d.split('-');return +p[2]+' '+AY[+p[1]-1]+(yil===false?'':' '+p[0]);}
   function bos(m){kok.innerHTML='<p class="bos">'+m+'</p><a class="geri" href="../konaklama.html">← Konaklama</a>';}
-  if(!k){bos('Hangi köpeğe bakılacağı anlaşılamadı.');return;}
+  if(!k){bos('Hangi köpeği aradığınızı anlayamadık.');return;}
   fetch(U+encodeURIComponent(k)).then(function(r){return r.json()}).then(function(v){
-    if(!v||!v.gelis){bos('Bu adla bir kayıt bulamadım.');return;}
+    if(!v||!v.gelis){bos('Bu adla bir kayıt bulamadık.');return;}
     document.title=v.ad+' · Mehmet Cihat Keleş';
     var l=v.liste, ilk=l[0].gun, yillar={};
     l.forEach(function(x){(yillar[x.gun.slice(0,4)]=yillar[x.gun.slice(0,4)]||[]).push(x);});
@@ -136,7 +136,7 @@
       }).join('')
       +'<a class="geri" href="../konaklama.html">← Konaklama</a>';
     kok.innerHTML=h;
-  }).catch(function(){bos('Şu an kayıtlara ulaşamadım. Biraz sonra yeniden deneyin.');});
+  }).catch(function(){bos('Şu an kayıtlara ulaşamadık. Biraz sonra yeniden deneyin.');});
 })();
 </script>
 <script src="/js/say.js" defer></script>
