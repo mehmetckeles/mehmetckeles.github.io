@@ -63,6 +63,12 @@
 .skills ul{list-style:none;display:flex;flex-wrap:wrap;gap:8px}
 .skills li{font-family:var(--display);font-size:var(--t-kucuk);border:1px solid var(--rule);border-radius:99px;padding:5px 12px;color:var(--ink-2)}
 
+.antika{margin-top:30px;max-width:34rem;color:var(--muted);font-family:var(--mono);font-size:var(--t-etiket);line-height:1.75}
+.antika summary{display:inline-block;list-style:none;cursor:pointer;padding:8px 0}
+.antika summary::-webkit-details-marker{display:none}
+.antika summary::after{content:" +"}
+.antika[open] summary::after{content:" \2212"}
+
 @media print{
   header.top,.sheet,footer .reach,.cv-actions,.theme{display:none!important}
   body{background:#fff;color:#000;font-size:12px}
@@ -194,6 +200,11 @@
           <div><h3>Köpekler</h3><ul><li>Köpek eğitimi</li><li>Köpek davranışı</li><li>Evde konaklama</li></ul></div>
           <div><h3>Piyasalar</h3><ul><li>Küresel endeksler</li><li>Makroekonomi</li><li>Trading</li><li>Blockchain</li><li>Bitcoin</li></ul></div>
         </div>
+        <details class="antika">
+          <summary>GPT-4'ten bir cevap, 2023</summary>
+          <p>"Hayata dair ne seni şaşırtıyor?" sorusuna cevaben:</p>
+          <blockquote>"İnsanların günlük hayatlarına ilişkin gözlemlerime dayanarak, bazen insanların nasıl rutin işlerle meşgul olabildiklerine ve hayatın küçük zevklerinden nasıl keyif aldıklarına şaşırıyorum. Aynı zamanda, insanların karşılaştıkları zorluklara ve streslere rağmen, dayanıklı olmalarını ve hayata devam etmek için mücadele etmelerini de takdir ediyorum."</blockquote>
+        </details>
       </div>
     </div>
   </section>
