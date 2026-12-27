@@ -41,7 +41,7 @@ let hata=0; const ok=(ad,var_,bek)=>{const g=var_===bek; if(!g)hata++; console.l
     ok(y+' '+k+' '+g,await p.locator('#bz-tutar').textContent(),t);
   }
   const yazi=async(y,s)=>{await p.goto(B+y);return (await p.locator(s).first().textContent()).replace(/\s+/g,' ').trim()};
-  for(const [gun,buyuk,sub] of [['2026-12-31',"2.550 TLgecelik · 1 Ocak'tan itibaren 3.000 TL","Gündüz misafirliği 1.900 TL (1 Ocak'tan itibaren 2.250 TL)."],['2027-01-01','3.000 TLgecelik','Gündüz misafirliği 2.250 TL.']]){
+  for(const [gun,buyuk,sub] of [['2026-12-31',"2.550 TLgecelik başlangıç ücreti · 1 Ocak'tan itibaren 3.000 TL","Gündüz misafirliği 1.900 TL (1 Ocak'tan itibaren 2.250 TL)."],['2027-01-01','3.000 TLgecelik başlangıç ücreti','Gündüz misafirliği 2.250 TL.']]){
     p=await sayfa(gun);
     ok(gun+' ana sayfa',await yazi('/','.stay-body .price'),buyuk);
     for(const y of ['/konaklama.html','/ucret/']){ ok(gun+' '+y,await yazi(y,'.price-big'),buyuk); ok(gun+' '+y+' gündüz',(await yazi(y,'.price-sub')).startsWith(sub),true); }
