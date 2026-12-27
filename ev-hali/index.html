@@ -103,7 +103,7 @@ h1 .tatil-yuz svg{width:100%;height:100%;display:block}
 
 <main class="eh">
   <p class="label ust"><i class="nokta"></i><span id="ust">Canlı</span></p>
-  <h1 id="baslik">İkinci Ev'e hoş geldiniz.</h1>
+  <h1 id="baslik">İkinci evinize hoş geldiniz.</h1>
   <p class="lede" id="lede"></p>
   <div class="saat" id="saat"></div>
   <p class="tatil-not" id="tatilNot" hidden></p>
@@ -378,7 +378,7 @@ h1 .tatil-yuz svg{width:100%;height:100%;display:block}
       $('lede').textContent = ''; $('lede').hidden = true;
       $('tatilNot').textContent = window.EvHal.tatilSoz(simdi, 'bilgi'); $('tatilNot').hidden = false;
     } else {
-      bh.textContent = "İkinci Ev'e hoş geldiniz."; $('lede').hidden = false; $('tatilNot').hidden = true;
+      bh.textContent = "İkinci evinize hoş geldiniz."; $('lede').hidden = false; $('tatilNot').hidden = true;
     }
     var TT = !AN && !GUNSEC ? tatil(simdi) : null;
     if (TT) $('saat').replaceChildren(tatilCiz(TT, simdi)); else $('saat').replaceChildren(saatCiz(r, bas, simdi, aksam, true, GUNSEC ? (AN ? [saatDk(simdi), GUNSEC.ad.toLocaleLowerCase('tr')] : [GUNSEC.ad, '']) : null, SES, BAH));
