@@ -449,7 +449,7 @@ function bugunkuMisafirler() {
    Bir gece, kaydın ilk gününden alış gününden önceki güne kadar sayılır; tek günlük kayıt (gündüz) sayılmaz.
    Cedric evin köpeği olduğu için sayılmaz. "gizli" kayıt sitede görünmez ama köpek evdedir, sayılır.
    İPTAL ve ÇİFT KAYIT başlıkları sayılmaz; aynı gece aynı ad (ya da Kimlik) bir kez sayılır. */
-var EV_KOPEGI = 'cedric', KADEME_BASI = '2026-12-28T00:00:00+03:00';   // kademeli ücretin yayına girdiği an
+var EV_KOPEGI = 'cedric', KADEME_BASI = '2026-12-27T14:36:00+03:00';   // kademeli ücretin yayına girdiği an
 function geceSayilariJson(p) {
   var cevap = function (x) { return ContentService.createTextOutput(x).setMimeType(ContentService.MimeType.JSON); };
   var g = String(p.giris || ''), c = String(p.cikis || ''), tarih = /^\d{4}-\d{2}-\d{2}$/;
