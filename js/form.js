@@ -64,6 +64,19 @@
     (u.get('ek')||'').split(',').filter(function(x){return /^\d{4}-\d{2}-\d{2}$/.test(x)}).forEach(ekle);
   }
 
+  /* seçilen gecelerde ev doluysa (en çok 8 köpek) ön rezervasyon alınmaz; bilgi gelmezse form olduğu gibi çalışır */
+  var yerKutu=document.getElementById('r-yer'), geceSayi=null;
+  function yerYok(){
+    if(!yerKutu||!gIn.value||!gOut.value||gIn.value>=gOut.value) return false;
+    var ad=document.querySelector('[name="kopek"]').value, n=/\sve\s/i.test(ad)?2:1;
+    return !Geceler.yerVar(geceSayi,gIn.value,gOut.value,n);
+  }
+  function yerBak(){ var y=yerYok(); yerKutu.hidden=!y; yerKutu.textContent=y?Geceler.YER_YOK:''; }
+  if(yerKutu&&window.Geceler&&gIn&&gOut){
+    [gIn,gOut,document.querySelector('[name="kopek"]')].forEach(function(el){el.addEventListener('change',yerBak);el.addEventListener('input',yerBak)});
+    Geceler.getir(function(v){geceSayi=v;yerBak()});
+  }
+
   /* "değişen bir şey var mı?": Evet seçilirse ne değiştiği sorulur */
   document.querySelectorAll('input[name="degisti"]').forEach(function(r){
     r.addEventListener('change',function(){
@@ -238,6 +251,7 @@
         warn.textContent=bad.length===1?'Bir soru eksik kaldı; işaretli soruya bakar mısınız?':bad.length+' soru eksik kaldı; işaretli sorulara bakar mısınız?';
         return;
       }
+      if(f.dataset.form==='rezervasyon'&&yerYok()){warn.hidden=false;warn.textContent=Geceler.YER_YOK;return}
       warn.hidden=true;
       var btn=f.querySelector('button[type=submit]'); btn.disabled=true;
       var ozet=f.dataset.form==='rezervasyon'?ozetle(f):null;
