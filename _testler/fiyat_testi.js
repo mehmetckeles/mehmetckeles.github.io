@@ -49,7 +49,8 @@ let hata=0; const ok=(ad,var_,bek)=>{const g=var_===bek; if(!g)hata++; console.l
     for(const y of ['/konaklama.html','/ucret/']){
       ok(gun+' '+y,await yazi(y,'.price-big'),buyuk);
       ok(gun+' '+y+' gündüz',await yazi(y,'[data-price="day"]'),gunduz);
-      ok(gun+' '+y+' sonraki ücret',[await yazi(y,'[data-price="next"]'),await p.locator('[data-price="next"]').isVisible()].join('|'),not+'|'+!!not);
+      for(const d of await p.locator('.bilgi summary').all()) await d.click();   // ücret sayfasında kapalı soruların içinde
+      ok(gun+' '+y+' sonraki ücret',[(await p.locator('[data-price="next"]').textContent()).replace(/\s+/g,' ').trim(),await p.locator('[data-price="next"]').isVisible()].join('|'),not+'|'+!!not);
     }
   }
   await b.close(); console.log(hata?hata+' HATA':'Hepsi geçti'); process.exit(hata?1:0);
