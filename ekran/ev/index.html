@@ -135,7 +135,7 @@ h1{font-weight:600;letter-spacing:-.03em;line-height:1.04;text-wrap:balance}
 <script>
 (function () {
   try { localStorage.setItem('mck-theme', 'dark'); } catch (e) {}
-  var SURUM = '0.41';  // her yayında değişir; ekran kendi sürümünü sunulan dosyayla karşılaştırır
+  var SURUM = '0.42';  // her yayında değişir; ekran kendi sürümünü sunulan dosyayla karşılaştırır
   var KAYNAK = 'https://evhali.cihatk.workers.dev';
   var $ = function (i) { return document.getElementById(i); };
   var GUN = 86400000, SA = 3600000;
@@ -144,7 +144,7 @@ h1{font-weight:600;letter-spacing:-.03em;line-height:1.04;text-wrap:balance}
   var tahmin = [], misafir = [];
   var KAPI = 'binary_sensor.bahce_kapisi', PENCERE = 'binary_sensor.contact_sensor';  // salon penceresi
   var SALON = 'light.oturma_odasi_oturma_odasi', LAMBADER = 'light.calisma_odasi_lambader', AVIZE = 'light.cihat_avize_lambasi';
-  var KLIMA_YATAK = 'climate.aile_odasi_uyku_odasi', KLIMA_UST = 'climate.oturma_odasi_cihat_in_salonu';
+  var KLIMA_YATAK = 'climate.aile_odasi_uyku_odasi', KLIMA_UST = 'climate.oturma_odasi_cihat_in_salonu', TV_UST = 'media_player.oturma_odasi_65_mini_led';
 
   /* ---------- söz üretimi ---------- */
   var SAYI = ['', 'Bir', 'İki', 'Üç', 'Dört', 'Beş', 'Altı', 'Yedi', 'Sekiz', 'Dokuz', 'On', 'On bir', 'On iki'];
@@ -422,10 +422,12 @@ h1{font-weight:600;letter-spacing:-.03em;line-height:1.04;text-wrap:balance}
     { ad: 'Ateş başı', renk: 'turuncu', is: [['light', 'turn_on', { brightness_pct: 25, color_temp_kelvin: 2200 }, [SALON]]] },
     { ad: 'Sinema', renk: 'mavi', is: [['light', 'turn_off', {}, [SALON]]] },
     // Ekran alt katta: bir âna basan yukarı çıkacak. Gideceği yer hemen aydınlanır, bıraktığı yer beş dakika sonra kararır.
-    // Üst kat: avize hemen açılır, alt kat beş dakika sonra kapanır; salon kliması kapalıysa açmayı teklif eder (kendiliğinden açmaz).
-    { ad: 'Yukarı çıkıyorum', renk: 'mor', is: [['light', 'turn_on', {}, [AVIZE]]], sonra: [{ dk: 5, alt: true, din: true, is: ['light', 'turn_off', {}, [SALON, LAMBADER]] }],
+    // Üst kat: avize ve televizyon hemen açılır, alt kat beş dakika sonra kapanır. Dışarısı soğuksa klima da ısıtmada açılır
+    // (27 Aralık 2026, Mehmet: "Televizyon açık olsun, ışık açık olsun, klima açılsın"); soğuk değilse eskisi gibi sorulur.
+    { ad: 'Yukarı çıkıyorum', renk: 'mor', is: [['light', 'turn_on', {}, [AVIZE]], ['media_player', 'turn_on', {}, [TV_UST]]],
+      ek: function () { return soguk() && (!acik(KLIMA_UST) || takili(KLIMA_UST)) ? [['climate', 'set_temperature', { temperature: KLIMA_ISI, hvac_mode: 'heat' }, [KLIMA_UST]]] : []; }, sonra: [{ dk: 5, alt: true, din: true, is: ['light', 'turn_off', {}, [SALON, LAMBADER]] }],
       sor: { soz: 'Üst kat salonunun klimasını da açayım mı?', evet: 'Aç', hayir: 'Gerek yok', is: ['climate', 'turn_on', {}, [KLIMA_UST]], gunluk: 'Üst kat salon kliması açıldı',
-             kosul: function () { var e = EV[KLIMA_UST]; return !!e && (e.state === 'off' || takili(KLIMA_UST)); } } },
+             kosul: function () { var e = EV[KLIMA_UST]; return !!e && !soguk() && (e.state === 'off' || takili(KLIMA_UST)); } } },
     // Uyku: avize yol ışığı olarak hemen açılır, alt kat beş dakika sonra kapanır, avize on beş dakika sonra kendisi söner.
     { ad: 'Uyku', renk: 'koyu', is: [['light', 'turn_on', {}, [AVIZE]]], sonra: [{ dk: 5, alt: true, is: ['light', 'turn_off', {}, [SALON, LAMBADER]] }, { dk: 15, is: ['light', 'turn_off', {}, [AVIZE]] }] },
     // Çalışma: yalnızca çalışma odasının lambaderi açılır; salona dokunmaz (kuş salonda, salonun ışığı gün doğumuna göre yanar).
@@ -506,9 +508,38 @@ h1{font-weight:600;letter-spacing:-.03em;line-height:1.04;text-wrap:balance}
   }
   document.addEventListener('pointerdown', function () { sonDokunus = Date.now(); document.body.classList.remove('gece'); var d = disari(); if (d && Date.now() - d.t > 60000) eveDonus('dokunuş'); }, true);
   function altBekliyor() { return kuyruk().some(function (q) { return q.alt; }); }
+  /* ---------- komut ve cevabı ---------- */
+  // 27 Aralık 2026, 0.42: ekran komutu yollayıp olmuş sayıyordu; Samsung bağlantısı koptuğunda "kapandı" dediği klima açık kalabilirdi.
+  // Artık her düğmeden sonra cihazın hâline bakılır. On iki saniyede istenen hâle geçmeyen cihaz ekranda adıyla söylenir.
+  var CEVAP_SURE = 12000, KLIMA_ISI = 22, CIHAZ_AD = {};
+  CIHAZ_AD[AVIZE] = 'Üst kat ışığı'; CIHAZ_AD[TV_UST] = 'Televizyon'; CIHAZ_AD[KLIMA_UST] = 'Üst kat kliması'; CIHAZ_AD[KLIMA_YATAK] = 'Yatak odası kliması'; CIHAZ_AD[LAMBADER] = 'Çalışma odası ışığı'; CIHAZ_AD[SALON] = 'Salon ışığı';
+  function kopuk(id) { return !EV[id] || ['unavailable', 'unknown'].indexOf(EV[id].state) >= 0; }
+  function soguk() { var h = havaV(), d = h && typeof h.attributes.temperature === 'number' ? h.attributes.temperature : disIsi, ay = new Date().getMonth(); return typeof d === 'number' ? d < 15 : ay < 3 || ay > 9; }
+  // Takılı "açık" okuması cevap sayılmaz.
+  function oldumu(id, kapali) { if (kopuk(id)) return false; var k = ['off', 'standby'].indexOf(EV[id].state) >= 0; return kapali ? k : !k && !takili(id); }
+  function komut(isler, sonuc) {
+    var bek = [];
+    isler.forEach(function (k) {
+      try { var p = window.HAWS.callService(hat, k[0], k[1], k[2], { entity_id: k[3] }); if (p && p.catch) p.catch(function () {}); } catch (e) {}
+      k[3].forEach(function (id) { if (CIHAZ_AD[id]) bek.push({ id: id, kapali: k[1] === 'turn_off' }); });
+    });
+    // Zaten bağlı olmayan cihaz beklenmeden söylenir: Yukarı çıkıyorum'a basan, on iki saniye sonra ekranın başında değildir.
+    var kop = bek.filter(function (b) { return kopuk(b.id); });
+    if (kop.length && !sonuc) setTimeout(function () { if (!tamNe || tamNe === 'anlar' || tamNe === 'unut') cevapsizAc(kop); }, 1200);
+    setTimeout(function () {
+      var yok = bek.filter(function (b) { return !oldumu(b.id, b.kapali); });
+      if (yok.length) kayit('Cevap yok: ' + yok.map(function (b) { return CIHAZ_AD[b.id]; }).join(', '));
+      if (sonuc) sonuc(!yok.length); else if (yok.length && (!tamNe || tamNe === 'cevapsiz')) cevapsizAc(yok);
+    }, CEVAP_SURE);
+  }
+  function cevapsizAc(yok) {
+    var ad = ve(yok.map(function (b, i) { var a = CIHAZ_AD[b.id]; return i ? a.charAt(0).toLocaleLowerCase('tr') + a.slice(1) : a; }));
+    var kumanda = yok.every(function (b) { return /^(climate|media_player)/.test(b.id); });
+    tamAc('cevapsiz', blok('kirmizi', 'cevap yok', ad + ' cevap vermiyor.' + (kumanda ? ' Kumandadan ' + (yok[0].kapali ? 'kapat.' : 'aç.') : ''), 'orta'), ['1fr', '1fr'], 60000);
+  }
   function anYap(x) {
     if (!hat) return;
-    x.is.forEach(function (k) { window.HAWS.callService(hat, k[0], k[1], k[2], { entity_id: k[3] }); });
+    komut(x.is.concat(x.ek ? x.ek() : []));
     window.HAWS.callService(hat, 'logbook', 'log', { name: 'Ev Ekranı', message: 'An: ' + x.ad });
     yukariYaz(0);
     if (x.ad === 'Sinema' || x.ad === 'Uyku') holSusYaz();
@@ -551,7 +582,7 @@ h1{font-weight:600;letter-spacing:-.03em;line-height:1.04;text-wrap:balance}
       + blok('mavi', 'dışarısı', disSoz() || 'Dışarısı bilinmiyor.', 'orta', ' style="grid-column:2/14;grid-row:1/2"')
       + blok('turuncu', 'evde', kalanSoz(), 'kucuk', ' style="grid-row:2/3;grid-column:span ' + sp + '"')
       + (y ? blok('yesil', 'sen yokken', sureSoz(y.z - y.t) + (yokSoz ? ', ' + yokSoz.charAt(0).toLocaleLowerCase('tr') + yokSoz.slice(1).replace(/;.*$/, '.') : '.'), 'kucuk', ' style="grid-row:2/3;grid-column:span ' + sp + '" data-cikis="yokken"') : '')
-      + tum.map(function (x) { var k = !!cikisKapanan[x.id]; return blok(k ? 'koyu' : 'kirmizi', k ? 'kapandı' : 'açık', x.ad, 'kucuk', ' style="grid-row:2/3;grid-column:span ' + sp + '"' + (x.is && !k ? ' data-cikis="kapat:' + x.id + '"' : '')); }).join('')
+      + tum.map(function (x) { var k = cikisKapanan[x.id], son = k === 'kapandı' || k === 'kapatılıyor'; return blok(son ? 'koyu' : 'kirmizi', k || 'açık', x.ad, 'kucuk', ' style="grid-row:2/3;grid-column:span ' + sp + '"' + (x.is && !son ? ' data-cikis="kapat:' + x.id + '"' : '')); }).join('')
       + '<section class="b koyu" data-cikis="durum" style="grid-column:2/14;grid-row:3/4"><h1>Ekranın durumu</h1></section>';
     $('tam').innerHTML = h;
   }
@@ -657,7 +688,7 @@ h1{font-weight:600;letter-spacing:-.03em;line-height:1.04;text-wrap:balance}
   function unutYap(ne) {
     var u = UNUT.filter(function (q) { return q.id === $('tam').getAttribute('data-u'); })[0]; if (!u) return;
     if (ne !== 'kapat') kayit('Kalsın denildi: ' + u.soz);
-    if (ne === 'kapat' && hat) { window.HAWS.callService(hat, u.is[0], u.is[1], u.is[2], { entity_id: u.is[3] }); window.HAWS.callService(hat, 'logbook', 'log', { name: 'Ev Ekranı', message: 'Kapatıldı: ' + u.soz }); }
+    if (ne === 'kapat' && hat) { komut([u.is]); kayit('Kapat denildi: ' + u.soz); }
     var su = sus(); su[u.id] = gunNo(Date.now()); try { localStorage.setItem('evEkraniSus', JSON.stringify(su)); } catch (e) {}
   }
 
@@ -720,7 +751,8 @@ h1{font-weight:600;letter-spacing:-.03em;line-height:1.04;text-wrap:balance}
         if (ne === 'yokken') { var yk = yokluk(); if (yk) { kayit('Sen yokken açıldı'); yokkenAc(yk); } return; }
         if (ne.indexOf('kapat:') === 0) {
           var ak = ACIK.filter(function (q) { return 'kapat:' + q.id === ne; })[0]; if (!ak || !hat) return;
-          window.HAWS.callService(hat, ak.is[0], ak.is[1], ak.is[2], { entity_id: ak.is[3] }); kayit('Kapatıldı: ' + ak.ad); cikisKapanan[ak.id] = 1; cikisCiz(); tamUzat(); return;
+          var kp = cikisKapanan; kayit('Kapat denildi: ' + ak.ad); kp[ak.id] = CIHAZ_AD[ak.is[3][0]] ? 'kapatılıyor' : 'kapandı'; cikisCiz(); tamUzat();
+          komut([ak.is], function (oldu) { if (kp !== cikisKapanan) return; kp[ak.id] = oldu ? 'kapandı' : 'cevap yok'; if (tamNe === 'cikis') cikisCiz(); }); return;
         }
         var cs = cikisYap(); cb.classList.add('oldu');
         setTimeout(function () { if (cs) tamAc('cikti', blok('yesil', 'ev', cs, 'orta'), ['1fr', '1fr'], 8000); else tamKapat(); ciz(); }, 600); return;
@@ -736,7 +768,7 @@ h1{font-weight:600;letter-spacing:-.03em;line-height:1.04;text-wrap:balance}
       if (tamNe === 'soru') {
         var sb = e.target.closest('[data-soru]'); if (!sb) { tamKapat(); return; }
         soruCevap = true; if (sb.getAttribute('data-soru') !== 'evet' && soru) kayit('Teklif geçildi: ' + soru.soz);
-        if (sb.getAttribute('data-soru') === 'evet' && soru && hat) { window.HAWS.callService(hat, soru.is[0], soru.is[1], soru.is[2], { entity_id: soru.is[3] }); window.HAWS.callService(hat, 'logbook', 'log', { name: 'Ev Ekranı', message: soru.gunluk }); }
+        if (sb.getAttribute('data-soru') === 'evet' && soru && hat) { komut([soru.is]); window.HAWS.callService(hat, 'logbook', 'log', { name: 'Ev Ekranı', message: soru.gunluk }); }
         sb.classList.add('oldu'); setTimeout(tamKapat, 600); return;
       }
       if (tamNe === 'unut') {
@@ -922,7 +954,7 @@ h1{font-weight:600;letter-spacing:-.03em;line-height:1.04;text-wrap:balance}
     if (id === 'saatiki') { var gi = ictimaOku(); gi.rutin.r_iki = true; ictimaYaz(gi); if (spoCaliyor()) spoYap('media_pause').catch(function () {}); kayit('Saat iki: müzik kapandı, kuş kafeste, camlar açık'); setTimeout(ciz, 1200); return; }
     if (id === 'muziksonra') { var gs = ictimaOku(); gs.anlar.muziksonra = 1; ictimaYaz(gs); spoYap('media_pause').catch(function () {}); kayit('Uzayan müzik kapandı'); setTimeout(ciz, 1200); return; }
     if (id === 'yukari') { var ua = ANLAR.filter(function (x) { return x.ad === 'Yukarı çıkıyorum'; })[0]; anYap(ua); kayit('Yukarı çıkıyorum'); if (ua.sor && ua.sor.kosul()) setTimeout(function () { soruAc(ua.sor); }, 300); setTimeout(ciz, 1500); return; }
-    if (id === 'calisma') { if (hat) window.HAWS.callService(hat, 'light', 'turn_on', {}, { entity_id: [LAMBADER] }); kayit('Çalışma odası ışığı açıldı'); setTimeout(ciz, 1500); return; }
+    if (id === 'calisma') { if (hat) komut([['light', 'turn_on', {}, [LAMBADER]]]); kayit('Çalışma odası ışığı açıldı'); setTimeout(ciz, 1500); return; }
     if (id === 'dis' || id === 'sonra') tamAc('dis', blok('mavi', 'dışarısı', disSoz(), 'orta') + blok('lacivert', 'birazdan', sonraSoz() || 'Önümüzdeki saatler böyle.', 'orta'), ['1fr 1fr', '1fr']);
     else if (id === 'siradaki' && gruplar(b).length) saatAc(gruplar(b)[0]);
     else if (id === 'siradaki' || id === 'evde') {
@@ -930,7 +962,7 @@ h1{font-weight:600;letter-spacing:-.03em;line-height:1.04;text-wrap:balance}
       tamAc('topluluk', blok('turuncu', 'bugün', evdeSoz(b, 'Evde'), 'orta') + blok('sari', 'yarın', evdeSoz(b + 1, 'Yarın evde'), 'orta') + blok('koyu', 'sırada', g || 'Takvimde bekleyen yok.', 'kucuk', ' style="grid-column:1/3"'), ['1fr 1fr', '1.15fr 1fr'], 30000);
     } else if (id === 'durum') {
       var w = null, c = null; for (var k in EV) { if (!w && k.indexOf('weather.') === 0) w = k; if (!c && k.indexOf('calendar.') === 0) c = k; }
-      tamAc('durum', blok('koyu', 'ev ekranı · sürüm ' + SURUM, [bagli ? 'Evle bağlantı var.' : 'Evle bağlantı yok; yeniden deneniyor.', c ? 'Takvim okunuyor: ' + misafir.length + ' kayıt.' : 'Takvim bağlı değil.', w ? (tahmin.length ? 'Hava tahmini geliyor.' : 'Hava var, tahmin gelmedi.') : 'Hava kaynağı yok.', sonSvg ? 'Halka çiziliyor.' : 'Halka henüz gelmedi.'].concat(takili(KLIMA_UST) ? ['Üst kat klimasının okuması takılı' + (tazeleNot ? '; tazelenemedi: ' + tazeleNot : '') + '.'] : []).concat([kuralTamam ? 'Hol ışığı ve okuma kuralları evde kurulu.' : kuralNot ? 'Kurallar eve kurulamadı: ' + kuralNot + '.' : 'Evdeki kurallar denetleniyor.']).join('<br>'), 'kucuk'), ['1fr', '1fr'], 15000);
+      tamAc('durum', blok('koyu', 'ev ekranı · sürüm ' + SURUM, [bagli ? 'Evle bağlantı var.' : 'Evle bağlantı yok; yeniden deneniyor.', c ? 'Takvim okunuyor: ' + misafir.length + ' kayıt.' : 'Takvim bağlı değil.', w ? (tahmin.length ? 'Hava tahmini geliyor.' : 'Hava var, tahmin gelmedi.') : 'Hava kaynağı yok.', sonSvg ? 'Halka çiziliyor.' : 'Halka henüz gelmedi.'].concat(takili(KLIMA_UST) ? ['Üst kat klimasının okuması takılı' + (tazeleNot ? '; tazelenemedi: ' + tazeleNot : '') + '.'] : []).concat(bagli && Object.keys(CIHAZ_AD).some(kopuk) ? ['Eve bağlı değil: ' + Object.keys(CIHAZ_AD).filter(kopuk).map(function (k) { return CIHAZ_AD[k]; }).join(', ') + '.'] : []).concat([kuralTamam ? 'Hol ışığı ve okuma kuralları evde kurulu.' : kuralNot ? 'Kurallar eve kurulamadı: ' + kuralNot + '.' : 'Evdeki kurallar denetleniyor.']).join('<br>'), 'kucuk'), ['1fr', '1fr'], 15000);
     } else if (id === 'cikis') cikisAc();
     else if (id === 'ev') anlarAc();
     else if (id === 'muzik') muzikAc();
@@ -1077,7 +1109,10 @@ h1{font-weight:600;letter-spacing:-.03em;line-height:1.04;text-wrap:balance}
         actions: [{ action: 'automation.turn_on', target: { entity_id: bul } }] },
       { id: 'ev_takili_okuma', alias: 'Ev · takılı klima ve TV okuması', mode: 'single', triggers: [{ trigger: 'time_pattern', minutes: '/30' }],
         conditions: [{ condition: 'template', value_template: "{{ this.attributes.last_triggered is none or now() - this.attributes.last_triggered > timedelta(hours=12) }}" }, { condition: 'template', value_template: takili }],
-        actions: [{ action: 'homeassistant.reload_config_entry', data: { entry_id: "{{ config_entry_id('" + KLIMA_UST + "') }}" } }] }
+        actions: [{ action: 'homeassistant.reload_config_entry', data: { entry_id: "{{ config_entry_id('" + KLIMA_UST + "') }}" } }] },
+      // Güvenlik sınırı: "Yukarı çıkıyorum" klimayı kendiliğinden açtığı için, unutulursa ev üç saat sonra kapatır. Tablet kapalıyken de çalışır.
+      { id: 'ev_ust_klima_siniri', alias: 'Ev · üst kat kliması en çok üç saat', mode: 'single', triggers: [{ trigger: 'state', entity_id: KLIMA_UST, to: 'heat', 'for': { hours: 3 } }], conditions: [],
+        actions: [{ action: 'climate.turn_off', target: { entity_id: KLIMA_UST } }] }
     ].map(function (k) { k.description = 'Ev Ekranı kurdu (ekran/ev/index.html). İmza: ' + imza(JSON.stringify(k)); return k; });
   }
   function imza(t) { var h = 5381; for (var i = 0; i < t.length; i++) h = (h * 33 ^ t.charCodeAt(i)) >>> 0; return h.toString(36); }
