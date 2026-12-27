@@ -444,6 +444,8 @@ function bugunkuMisafirler() {
    ?geceler=1&giris=…&cikis=…    → o günlerde kayıtlı rezervasyonun yapıldığı andaki sayılar: kendisi ve ondan sonra
                                    takvime yazılanlar sayılmaz. KADEME_BASI'ndan önce yazılmış kayıtta boş döner (normal ücret).
                                    Kayıt bulunamazsa yeni rezervasyon gibi herkes sayılır.
+   Kayıtta "Gece artışı: 0,10,20" satırı varsa (ön rezervasyon formu yazar) ailenin gördüğü artış aynen döner: {"artis":{…}}.
+   &k=köpeğin adı verilirse aynı gün gelen köpekler adıyla ayrılır.
    Bir gece, kaydın ilk gününden alış gününden önceki güne kadar sayılır; tek günlük kayıt (gündüz) sayılmaz.
    Cedric evin köpeği olduğu için sayılmaz. "gizli" kayıt sitede görünmez ama köpek evdedir, sayılır.
    İPTAL ve ÇİFT KAYIT başlıkları sayılmaz; aynı gece aynı ad (ya da Kimlik) bir kez sayılır. */
@@ -455,9 +457,9 @@ function geceSayilariJson(p) {
     var gece = tarih.test(g) && tarih.test(c) ? (new Date(c + 'T12:00:00Z') - new Date(g + 'T12:00:00Z')) / 864e5 : 0;
     if (!(gece > 0 && gece <= 120)) return cevap('{"geceler":null}');
   }
-  var on = CacheService.getScriptCache(), k = 'geceler2-' + Utilities.formatDate(new Date(), 'Europe/Istanbul', 'yyyyMMdd') + g + c;
+  var ad = sade(p.k || '').slice(0, 40), on = CacheService.getScriptCache(), k = 'geceler2-' + Utilities.formatDate(new Date(), 'Europe/Istanbul', 'yyyyMMdd') + g + c + ad;
   var veri = on.get(k);
-  if (!veri) { veri = JSON.stringify({ geceler: g ? rezervasyonSayilari(g, c) : geceSayilari() }); on.put(k, veri, 600); }
+  if (!veri) { veri = JSON.stringify(g ? rezervasyonSayilari(g, c, ad) : { geceler: geceSayilari() }); on.put(k, veri, 600); }
   return cevap(veri);
 }
 function gunYazi(d) { return Utilities.formatDate(d, 'Europe/Istanbul', 'yyyy-MM-dd'); }
@@ -476,6 +478,8 @@ function konaklamaKayitlari(bas, son) {
     for (var i = adlar.length; m && i < +m[1]; i++) adlar.push(adlar[0] + '#' + (i + 1));
     // bitiş takvimde alış gününün ertesi günüdür; son gece alış gününden önceki gecedir
     var k = { bas: gunYazi(ev.getAllDayStartDate()), alis: gunYazi(new Date(ev.getAllDayEndDate().getTime() - 12 * 36e5)), adlar: adlar, yazildi: ev.getDateCreated().getTime() };
+    var ar = acik.match(/Gece artışı: ((?:0|10|20|30)(?:,(?:0|10|20|30))*)/);
+    if (ar) k.artis = ar[1].split(',').map(Number);
     if (k.bas < k.alis) liste.push(k);
   });
   return liste;
@@ -495,16 +499,27 @@ function geceSayilari() {
   var simdi = new Date(), son = new Date(simdi.getTime() + 400 * 864e5);
   return geceleriSay(konaklamaKayitlari(simdi, son), gunYazi(simdi), gunYazi(son));
 }
-function rezervasyonSayilari(giris, cikis) {
+function rezervasyonSayilari(giris, cikis, ad) {
   var liste = konaklamaKayitlari(new Date(giris + 'T00:00:00+03:00'), new Date(cikis + 'T00:00:00+03:00'));
   var ayni = liste.filter(function (k) { return k.bas === giris; }), tam = ayni.filter(function (k) { return k.alis === cikis; });
+  if (ad) {
+    var adlar = ad.split(/\s+(?:ve|ile)\s+|\s*[&,+]\s*/).filter(String);
+    var adli = function (k) { return k.adlar.some(function (a) { return adlar.some(function (x) { return a === x || a.indexOf(x + '-') === 0; }); }); };
+    ayni = ayni.filter(adli); tam = tam.filter(adli);
+  }
   // aynı günlerde iki kayıt varsa önce yazılan esas alınır (aile için düşük olan)
   var ben = (tam.length ? tam : ayni).sort(function (a, b) { return a.yazildi - b.yazildi; })[0];
   if (ben) {
-    if (ben.yazildi < new Date(KADEME_BASI).getTime()) return {};
+    if (ben.yazildi < new Date(KADEME_BASI).getTime()) return { geceler: {} };
+    if (ben.artis) {
+      // artış satırı kaydın ilk gecesinden başlar; sonradan uzatılan geceler normal ücretle kalır
+      var artis = {}, d = new Date(giris + 'T12:00:00+03:00');
+      ben.artis.forEach(function (y) { if (y) artis[gunYazi(d)] = y; d = new Date(d.getTime() + 864e5); });
+      return { artis: artis };
+    }
     liste = liste.filter(function (k) { return k.yazildi < ben.yazildi && !k.adlar.some(function (a) { return ben.adlar.indexOf(a) > -1; }); });
   }
-  return geceleriSay(liste, giris, cikis);
+  return { geceler: geceleriSay(liste, giris, cikis) };
 }
 
 /* Bugün gelecek köpek geldi mi? "(geldi)" yazılmışsa ya da planlanan saat geçtiyse evet (Çalışma Merkezi de böyle sayar).

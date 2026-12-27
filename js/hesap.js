@@ -56,7 +56,7 @@ function odemeTutar(o){window.sonOdemeTutar=o.detail;document.dispatchEvent(new 
   function init(root){
     var q=function(c){return root.querySelector(c)};
     var n=1, out=q('.c-n'), res=q('.c-res'), rezLink=root.dataset.rez||'on-rezervasyon/';
-    var oran=0, odeme=('odeme' in root.dataset), tarife=null;
+    var oran=0, odeme=('odeme' in root.dataset), tarife=null, kopekAdi=odeme?(new URLSearchParams(location.search).get('kd')||''):'';
     if(!odeme) Geceler.getir(function(){});   /* sayılar tarih seçilmeden hazır olsun */
     /* yalnız ödeme sayfası: bu rezervasyon eski ücretle mi hesaplanıyor? */
     root.kayitli=function(){return odeme&&ESKI_REZERVASYON.indexOf(q('.c-in').value)>=0};
@@ -109,7 +109,7 @@ function odemeTutar(o){window.sonOdemeTutar=o.detail;document.dispatchEvent(new 
       var eski=root.eskiUcret(), artan=false, sayilar=null;
       if(g>0&&!eski){
         /* bilgi sonradan gelirse ve tarihler değişmediyse yeniden hesaplanır */
-        var ilk=true, hazir=Geceler.getir(function(v){sayilar=v;if(!ilk&&q('.c-in').value===a&&q('.c-out').value===b)calc()},odeme?a:null,b);
+        var ilk=true, hazir=Geceler.getir(function(v){sayilar=v;if(!ilk&&q('.c-in').value===a&&q('.c-out').value===b)calc()},odeme?a:null,b,kopekAdi);
         ilk=false;
         if(!hazir){kutu.hidden=true;res.innerHTML=(odeme?'<div class="tutar-blok"><p class="adim"><span>2</span>Ödeyeceğiniz tutar</p><p class="tutar-bos">Ücret hesaplanıyor…</p></div>':'<p class="fine">Ücret hesaplanıyor…</p>');if(odeme)odemeTutar({detail:null});return}
         if(!odeme&&!Geceler.yerVar(sayilar,a,b,n)){kutu.hidden=true;res.innerHTML='<p class="err yer-yok">'+Geceler.YER_YOK+'</p><div class="actions"><a class="btn ghost" href="https://wa.me/905052806448">WhatsApp\'tan yazın <span class="ar">→</span></a></div>';return}
@@ -159,10 +159,10 @@ function odemeTutar(o){window.sonOdemeTutar=o.detail;document.dispatchEvent(new 
         odemeTutar({detail:{tutar:son,yazi:tl(son)}});
       }
       if(g===0&&kresNot) h+=kresNot;
-      if(artan&&!odeme) h+='<p class="fine artan">Her köpeğe özel vakit ayırabilmek için sınırlı sayıda misafir ağırlıyoruz. Bu tarihlerde yerimiz azaldığı için gecelik ücret biraz daha yüksek.</p>';
+      if(artan&&!odeme) h+='<p class="fine artan">Her köpeğe özel vakit ayırabilmek için sınırlı sayıda misafir ağırlıyoruz. Bu tarihlerde yerimiz azaldığı için gecelik ücret daha yüksek.</p>';
       if(!('odeme' in root.dataset)) h+='<p class="fine">Tutarı ön rezervasyondan sonra telefonda birlikte teyit ederiz.</p>';
       var ekq=(g===0&&gunler.length>1)?'&ek='+gunler.filter(function(x){return x!==a}).join(','):'';
-      if(!('odeme' in root.dataset)) h+='<div class="actions"><a class="btn ghost" href="'+rezLink+'?giris='+a+'&cikis='+b+ekq+'">'+(g>0?'Bu tarihlerle ön rezervasyon':(gunler.length>1?'Bu günler için ön rezervasyon':'Bu gün için ön rezervasyon'))+' <span class="ar">→</span></a></div>';
+      if(!('odeme' in root.dataset)) h+='<div class="actions"><a class="btn ghost" href="'+rezLink+'?giris='+a+'&cikis='+b+ekq+(n>1?'&kopek='+n:'')+'">'+(g>0?'Bu tarihlerle ön rezervasyon':(gunler.length>1?'Bu günler için ön rezervasyon':'Bu gün için ön rezervasyon'))+' <span class="ar">→</span></a></div>';
       var dk=res.querySelector('.dokum'), dkAcik=dk&&dk.open;
       res.innerHTML=h;
       if(dkAcik&&res.querySelector('.dokum')) res.querySelector('.dokum').open=true;
@@ -190,6 +190,7 @@ function odemeTutar(o){window.sonOdemeTutar=o.detail;document.dispatchEvent(new 
       if(n>1) p.set('kopek',n);
       var ek=[].map.call(ekListe.querySelectorAll('input'),function(i){return i.value}).filter(Boolean);
       if(a===b&&ek.length) p.set('ek',ek.join(','));
+      if(kopekAdi) p.set('kd',kopekAdi);
       if(oran) p.set('oran',oran);
       if(tarife||root.eskiUcret()) p.set('tarife',root.eskiUcret()?'2026':'2027');
       return location.origin+location.pathname+'?'+p.toString().replace(/%2C/g,',').replace(/%3A/g,':');
