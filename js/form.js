@@ -14,6 +14,11 @@
     var ayniGun=tur!=='Tanışma'&&fd.get('giris')&&fd.get('giris')===fd.get('cikis');
     var tarih=tur==='Tanışma'?(fd.get('konaklama_tarihleri')||''):(ayniGun?('Gündüz: '+[trTarih(fd.get('giris'))].concat(ek).join(', ')):(trTarih(fd.get('giris'))+' → '+trTarih(fd.get('cikis'))));
     if(ayniGun&&ek.length) satir.unshift('Gündüz misafirliği günleri: '+[trTarih(fd.get('giris'))].concat(ek).join(', '));
+    /* ailenin gördüğü artış kayıtla birlikte saklanır; ödeme ve aile sayfaları sonradan bunu okur */
+    if(tur!=='Tanışma'&&!ayniGun&&fd.get('giris')&&fd.get('cikis')){
+      var kn=kacKopek(); if(kn>1) satir.push(kn+' köpek');
+      if(geceSayi) satir.push('Gece artışı: '+Geceler.gunler(fd.get('giris'),fd.get('cikis')).map(function(x){return Geceler.artis(geceSayi,x,kn)}).join(','));
+    }
     var p=new URLSearchParams();
     p.append(ALAN.tur,tur);
     p.append(ALAN.ad,((fd.get('ad')||'')+' '+(fd.get('soyad')||'')).trim());
@@ -62,6 +67,20 @@
     }
     document.getElementById('r-ekle').addEventListener('click',function(){ekle()});
     (u.get('ek')||'').split(',').filter(function(x){return /^\d{4}-\d{2}-\d{2}$/.test(x)}).forEach(ekle);
+  }
+
+  /* seçilen gecelerde ev doluysa (en çok 8 köpek) ön rezervasyon alınmaz; bilgi gelmezse form olduğu gibi çalışır */
+  var yerKutu=document.getElementById('r-yer'), geceSayi=null;
+  /* köpek sayısı: hesaplayıcıdan geldiyse o, yoksa "Pamuk ve Boncuk" gibi yazılmış iki ad */
+  function kacKopek(){ var h=parseInt(u.get('kopek'),10)||1; return Math.max(h,/ ve /.test(kopekAdi(document.querySelector('[name="kopek"]').value))?2:1); }
+  function yerYok(){
+    if(!yerKutu||!gIn.value||!gOut.value||gIn.value>=gOut.value) return false;
+    return !Geceler.yerVar(geceSayi,gIn.value,gOut.value,kacKopek());
+  }
+  function yerBak(){ var y=yerYok(); yerKutu.hidden=!y; yerKutu.textContent=y?Geceler.YER_YOK:''; }
+  if(yerKutu&&window.Geceler&&gIn&&gOut){
+    [gIn,gOut,document.querySelector('[name="kopek"]')].forEach(function(el){el.addEventListener('change',yerBak);el.addEventListener('input',yerBak)});
+    Geceler.getir(function(v){geceSayi=v;yerBak()});
   }
 
   /* "değişen bir şey var mı?": Evet seçilirse ne değiştiği sorulur */
@@ -238,6 +257,7 @@
         warn.textContent=bad.length===1?'Bir soru eksik kaldı; işaretli soruya bakar mısınız?':bad.length+' soru eksik kaldı; işaretli sorulara bakar mısınız?';
         return;
       }
+      if(f.dataset.form==='rezervasyon'&&yerYok()){warn.hidden=false;warn.textContent=Geceler.YER_YOK;return}
       warn.hidden=true;
       var btn=f.querySelector('button[type=submit]'); btn.disabled=true;
       var ozet=f.dataset.form==='rezervasyon'?ozetle(f):null;

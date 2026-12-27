@@ -72,7 +72,7 @@
 /* form sayfaları */
 .field.bad input,.field.bad textarea{border-color:var(--ink);box-shadow:0 0 0 3px color-mix(in srgb,var(--hl) 70%,transparent)}
 .field.bad .lbl::after,.field.bad label:first-child::after{content:" · eksik";font-family:var(--mono);font-size:var(--t-etiket);font-weight:400;color:var(--ink);background:var(--hl);padding:1px 6px;margin-left:6px;color:var(--hl-ink)}
-.warn{margin-top:4px;padding:12px 14px;border-left:3px solid var(--hl);background:var(--paper-2);font-size:var(--t-metin);color:var(--ink)}
+.warn,.yer-uyari{margin-top:4px;padding:12px 14px;border-left:3px solid var(--hl);background:var(--paper-2);font-size:var(--t-metin);color:var(--ink)}
 .form-page{padding:clamp(28px,6vw,64px) 0 clamp(48px,8vw,96px)}
 .form-page .back{display:inline-block;font-family:var(--display);font-size:var(--t-kucuk);color:var(--muted);margin-bottom:22px;border-bottom:1px solid var(--rule)}
 .form-page h1{font-family:var(--display);font-weight:300;font-size:var(--t-sayfa);line-height:1.08;letter-spacing:-.025em}

@@ -22,7 +22,7 @@
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="stylesheet" href="../css/site.css">
-<link rel="stylesheet" href="../css/form.css?v=3">
+<link rel="stylesheet" href="../css/form.css?v=4">
 <style>.form-panel.flat{display:block;border:none;padding:0;margin-top:8px}</style>
 <style>
 .gunduz[hidden]{display:none}
@@ -108,6 +108,7 @@
               <div class="field full"><label for="r-kopek">Köpeğinizin adı ve cinsi <em>*</em></label><input id="r-kopek" name="kopek" required></div>
               <div class="field"><label for="r-in">Bırakacağınız gün <em>*</em></label><input id="r-in" name="giris" type="date" required></div>
               <div class="field"><label for="r-out">Alacağınız gün <em>*</em></label><input id="r-out" name="cikis" type="date" required></div>
+<p class="yer-uyari full" id="r-yer" role="status" hidden></p>
 <div class="field full gunduz" id="r-gunduz" hidden>
 <span class="lbl">Gündüz misafirliği</span>
 <span class="hint">Bırakacağınız ve alacağınız gün aynı: köpeğiniz akşam evine dönüyor. Başka günler de gelecekse buraya ekleyebilirsiniz.</span>
@@ -171,7 +172,8 @@
 </footer>
 <script src="../js/site.js"></script>
 <script src="../js/bakim.js"></script>
-<script src="../js/form.js?v=3"></script>
+<script src="../js/geceler.js"></script>
+<script src="../js/form.js?v=5"></script>
 <script src="/js/say.js" defer></script>
 </body>
 </html>
