@@ -20,7 +20,13 @@ var FIYAT={teslimSiniri:"15:00",
   /* ödeme sayfasında kişinin kendi kararı: %5'lik adımlarla −%5 ile +%20 arası */
   karar:{adim:5,alt:-5,ust:20},
   kopekIndirimi:function(n){return n>=3?15:(n===2?10:0)},
-  geceIndirimi:function(g){return g>=10?10:(g>=5?5:0)}};
+  geceIndirimi:function(g){return g>=10?10:(g>=5?5:0)},
+  /* evde misafir çoğaldıkça gecelik ücret artar (Mehmet, 27 Ara 2026, deneme): o gece evdeki köpek sayısı,
+     yeni gelenle birlikte 6 olunca %10, 7'de %20, 8 ve üzerinde %30. Yalnız geceler; gündüz misafirliği değişmez. */
+  kalabalikArtisi:function(kopek){return kopek>=8?30:(kopek===7?20:(kopek===6?10:0))}};
+/* Gece gece evdeki misafir sayısı: "Misafirler" takviminden, yalnız sayı gelir (betikte geceSayilariJson; Cedric sayılmaz).
+   Yalnız yeni rezervasyon hesaplayıcıları okur; ödeme sayfası okumaz. Bilgi gelmezse normal ücret gösterilir. */
+var GECE_SAYILARI_URL='https://script.google.com/macros/s/AKfycbwKtB63l09gq7bLoSmVAFuQLSMHf54G9StF38-EkFIHp2IwLJDZESgdLMna8PoAlIDb/exec?geceler=1';
 
 /* ödeme sayfasının 3. adımı son tutarı buradan okur */
 function odemeTutar(o){window.sonOdemeTutar=o.detail;document.dispatchEvent(new CustomEvent('odeme-tutar',o));}
@@ -42,6 +48,20 @@ function odemeTutar(o){window.sonOdemeTutar=o.detail;document.dispatchEvent(new 
   function grupla(gunler,tur,eski){
     var l=[]; gunler.forEach(function(x){var u=fiyatGunu(x,eski)[tur],s=l[l.length-1]; if(s&&s.ucret===u)s.adet++; else l.push({ucret:u,adet:1})}); return l;
   }
+  /* geceleri o geceki ücretine göre toplar; n: birlikte gelecek köpek sayısı */
+  function geceGrupla(gunler,n,sayilar,eski){
+    var l=[]; gunler.forEach(function(x){
+      var artis=sayilar?FIYAT.kalabalikArtisi((sayilar[x]||0)+n):0, u=Math.round(fiyatGunu(x,eski).gece*(100+artis)/100), s=l[l.length-1];
+      if(s&&s.ucret===u)s.adet++; else l.push({ucret:u,adet:1,artis:artis})}); return l;
+  }
+  /* sayılar sayfa açılırken bir kez istenir; en çok 6 saniye beklenir */
+  var sayilar=null, bekliyor=false, bekleyenler=[];
+  function sayilariGetir(){
+    if(bekliyor||sayilar) return; bekliyor=true;
+    var bitti=function(v){ if(!bekliyor) return; bekliyor=false; sayilar=v; bekleyenler.forEach(function(f){f()}); };
+    setTimeout(function(){bitti(null)},6000);
+    fetch(GECE_SAYILARI_URL).then(function(r){return r.json()}).then(function(v){bitti(v&&v.geceler||null)}).catch(function(){bitti(null)});
+  }
   function geceler(a,g){var l=[];for(var i=0;i<g;i++){var d=new Date(a+'T12:00');d.setDate(d.getDate()+i);l.push(iso(d))}return l}
   function nights(a,b){var A=new Date(a+'T12:00'),B=new Date(b+'T12:00');return Math.round((B-A)/864e5)}
   function row(l,v,cls){return '<div class="row'+(cls?' '+cls:'')+'"><span>'+l+'</span><span>'+v+'</span></div>'}
@@ -50,6 +70,7 @@ function odemeTutar(o){window.sonOdemeTutar=o.detail;document.dispatchEvent(new 
     var q=function(c){return root.querySelector(c)};
     var n=1, out=q('.c-n'), res=q('.c-res'), rezLink=root.dataset.rez||'on-rezervasyon/';
     var oran=0, odeme=('odeme' in root.dataset), tarife=null;
+    if(!odeme){ bekleyenler.push(function(){calc()}); sayilariGetir(); }
     /* yalnız ödeme sayfası: bu rezervasyon eski ücretle mi hesaplanıyor? */
     root.kayitli=function(){return odeme&&ESKI_REZERVASYON.indexOf(q('.c-in').value)>=0};
     root.eskiUcret=function(){return odeme&&(tarife?tarife==='2026':root.kayitli())};
@@ -98,7 +119,8 @@ function odemeTutar(o){window.sonOdemeTutar=o.detail;document.dispatchEvent(new 
       if(!a||!b){res.innerHTML=odeme?bosAdim:'';kutu.hidden=true;if(odeme)odemeTutar({detail:null});return}
       var g=nights(a,b);
       if(g<0){if(odeme)odemeTutar({detail:null});res.innerHTML=(odeme?bosAdim:'')+'<p class="err">Alacağınız gün, bırakacağınız günden önce olamaz.</p>';return}
-      var eski=root.eskiUcret();
+      if(!odeme&&g>0&&bekliyor){kutu.hidden=true;res.innerHTML='<p class="fine">Ücret hesaplanıyor…</p>';return}
+      var eski=root.eskiUcret(), kalabalik=false;
       var h='',per=0,sinir=FIYAT.teslimSiniri.replace(':','.');
       kutu.hidden=g!==0;
       var gunler=[a], kres=0;
@@ -111,7 +133,7 @@ function odemeTutar(o){window.sonOdemeTutar=o.detail;document.dispatchEvent(new 
         var kresNot=(k>=4&&!kres)?'<p class="fine">Dört günlük kreş indirimi, üç ay içindeki günlere uygulanır.</p>':'';
       }
       else{
-        grupla(geceler(a,g),'gece',eski).forEach(function(x){per+=x.adet*x.ucret;h+=row(x.adet+' gece × '+tl(x.ucret),tl(x.adet*x.ucret))});
+        geceGrupla(geceler(a,g),n,odeme?null:sayilar,eski).forEach(function(x){if(x.artis)kalabalik=true;per+=x.adet*x.ucret;h+=row(x.adet+' gece × '+tl(x.ucret),tl(x.adet*x.ucret))});
         var alis=fiyatGunu(b,eski);
         var tamGun=FIYAT.tamGunDahil?t>=FIYAT.tamGunSiniri:t>FIYAT.tamGunSiniri, sinir2=FIYAT.tamGunSiniri.replace(':','.');
         if(tamGun){per+=alis.gece;h+=row(sinir2+(odeme?"'dan sonra aldınız":"'dan sonra alıyorsunuz")+" · bir gecelik ücret",tl(alis.gece));}
@@ -144,6 +166,7 @@ function odemeTutar(o){window.sonOdemeTutar=o.detail;document.dispatchEvent(new 
         odemeTutar({detail:{tutar:son,yazi:tl(son)}});
       }
       if(g===0&&kresNot) h+=kresNot;
+      if(kalabalik) h+='<p class="fine kalabalik">Bu tarihlerde evde daha çok misafirimiz olacak. Her köpeğe aynı özeni gösterebilmek için bu gecelerin ücreti biraz daha yüksek.</p>';
       if(!('odeme' in root.dataset)) h+='<p class="fine">Tutarı ön rezervasyondan sonra telefonda birlikte teyit ederiz.</p>';
       var ekq=(g===0&&gunler.length>1)?'&ek='+gunler.filter(function(x){return x!==a}).join(','):'';
       if(!('odeme' in root.dataset)) h+='<div class="actions"><a class="btn ghost" href="'+rezLink+'?giris='+a+'&cikis='+b+ekq+'">'+(g>0?'Bu tarihlerle ön rezervasyon':(gunler.length>1?'Bu günler için ön rezervasyon':'Bu gün için ön rezervasyon'))+' <span class="ar">→</span></a></div>';

@@ -39,6 +39,8 @@ Müşteriye dönük her kelime, müşterinin yerinden ve onun yaptığı işle y
 
 Bütün hesaplar `js/hesap.js` içindeki `FIYATLAR` listesi ve `FIYAT` bloğundan çalışır: gecelik ve gündüz ücreti, alış günü sınırları (15.00'ten sonra gündüz misafirliği, 19.00'dan sonra bir gecelik ücret; tam 19.00 gündüz sayılır, `tamGunDahil`), köpek, gece ve kreş indirimleri, ödeme sayfasındaki −%5 / +%20 ayarı. Bazı rakamlar sayfalarda düz yazı olarak da geçer (konaklama ve ücret sayfasındaki indirim satırları, ücret sayfasının açıklama satırı, fiyat geçmişi tablosu); fiyat değişince onlar da elle güncellenir. Ayrıntılı çalışma dosyası: https://claude.ai/artifact/K44dQGpXiZu4YuAqFWQL21
 
+Kalabalık geceler (27 Aralık 2026, deneme): o gece evdeki misafir sayısı yeni gelen köpekle birlikte 6 olunca gecelik ücret %10, 7'de %20, 8 ve üzerinde %30 artar (`FIYAT.kalabalikArtisi`). Her gece kendi sayısıyla hesaplanır, Cedric sayılmaz, gündüz misafirliği ve akşam alış eki değişmez. Sayılar bildirim betiğindeki `geceSayilariJson()`'dan (`?geceler=1`, herkese açık dağıtım, yalnız sayı) gelir; bilgi gelmezse normal ücret gösterilir. Yalnız Konaklama ve Ücret sayfalarındaki hesaplayıcı okur; ödeme, bizde ve gelirken sayfaları okumaz. Test: `node _testler/kalabalik_testi.js`.
+
 Her değişiklikten sonra uçtan uca test: depo klasöründe `python3 -m http.server 8767` açıkken `python3 _testler/hesap_testi.py` (13 Aralık 2026: 128/128).
 
 Ev Hâli cümle kuralları (`ev-hali/hal.js`) değişince: `node _testler/ev_cumle_denemesi.js`. Kayıtlı günlerle ve eski kuralla karşılaştırmak için kullanım dosyanın başında yazar.

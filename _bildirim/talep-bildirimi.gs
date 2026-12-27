@@ -210,6 +210,7 @@ function gunTarihi(d) { return new Date(d.y, d.a - 1, d.g); }
 function doGet(e) {
   if (e.parameter.gelis || e.parameter.alis) return gelisSaati(e.parameter);
   if (e.parameter.misafir) return misafirlerJson();
+  if (e.parameter.geceler) return geceSayilariJson();
   if (e.parameter.profil) return profilJson(String(e.parameter.profil));
   var satir = parseInt(e.parameter.s, 10);
   if (!satir || e.parameter.k !== imza(satir)) return sayfaYaz('Bağlantı geçersiz', 'Bu bağlantı tanınmadı.');
@@ -435,6 +436,46 @@ function bugunkuMisafirler() {
   // yarın gelecekler için siteye ad, tür, görünüş ve geliş sayısı yeter; tarih ve gün sayısı çıkmaz
   yarin.forEach(function (x) { delete x.giris; delete x.cikis; delete x.alis; delete x.kalan; delete x.yeni; });
   return { tarih: Utilities.formatDate(new Date(), 'Europe/Istanbul', 'yyyy-MM-dd'), misafirler: liste, yarin: yarin };
+}
+
+/* ---------- Gece gece evdeki misafir sayısı ----------
+   ?geceler=1 — sitedeki ücret hesaplayıcı okur: {"geceler":{"2026-12-31":3}}. Yalnız sayı çıkar; ad, aile, saat çıkmaz.
+   Bir gece, kaydın ilk gününden alış gününden önceki güne kadar sayılır; tek günlük kayıt (gündüz) sayılmaz.
+   Cedric evin köpeği olduğu için sayılmaz. "gizli" kayıt sitede görünmez ama köpek evdedir, sayılır.
+   İPTAL ve ÇİFT KAYIT başlıkları sayılmaz; aynı gece aynı ad (ya da Kimlik) bir kez sayılır. */
+var EV_KOPEGI = 'cedric';
+function geceSayilariJson() {
+  var on = CacheService.getScriptCache(), k = 'geceler1-' + Utilities.formatDate(new Date(), 'Europe/Istanbul', 'yyyyMMdd');
+  var veri = on.get(k);
+  if (!veri) { veri = JSON.stringify({ geceler: geceSayilari() }); on.put(k, veri, 600); }
+  return ContentService.createTextOutput(veri).setMimeType(ContentService.MimeType.JSON);
+}
+function geceSayilari() {
+  var c = CalendarApp.getCalendarsByName(TAKVIM_MISAFIR)[0], evde = {}, sayi = {};
+  if (!c) throw new Error('Misafirler takvimi bulunamadı');   // site bu durumda normal ücreti gösterir
+  var gunYaz = function (d) { return Utilities.formatDate(d, 'Europe/Istanbul', 'yyyy-MM-dd'); };
+  var bugun = gunYaz(new Date()), simdi = new Date();
+  c.getEvents(simdi, new Date(simdi.getTime() + 400 * 864e5)).forEach(function (ev) {
+    var baslik = ev.getTitle() || '', acik = ev.getDescription() || '';
+    if (/^\s*İPTAL/i.test(baslik) || /ÇİFT KAYIT/i.test(baslik) || !ev.isAllDayEvent()) return;
+    var ilk = baslik.split('·')[0].trim(), km = acik.match(/(?:^|\n|<br>)\s*kimlik\s*:\s*([^\n<]+)/i);
+    if (!ilk || sade(ilk) === EV_KOPEGI) return;
+    var adlar = ilk.split(/\s+(?:ve|ile)\s+|\s*[&,+]\s*/i).filter(String).map(sade);
+    if (km && adlar.length === 1) adlar = [sade(km[1])];
+    // başlıkta tek ad, notta "2 köpek" yazıyorsa kalan köpekler de sayılır
+    var m = acik.match(/(?:^|[\n>,]\s*)([2-9])\s*köpek(?=\s*(?:[.,\n<]|$))/i);
+    for (var i = adlar.length; m && i < +m[1]; i++) adlar.push(adlar[0] + '#' + (i + 1));
+    // bitiş takvimde alış gününün ertesi günüdür; son gece alış gününden önceki gecedir
+    var alis = gunYaz(new Date(ev.getAllDayEndDate().getTime() - 12 * 36e5));
+    for (var d = new Date(gunYaz(ev.getAllDayStartDate()) + 'T12:00:00+03:00'); gunYaz(d) < alis; d = new Date(d.getTime() + 864e5)) {
+      var g = gunYaz(d);
+      if (g < bugun) continue;
+      evde[g] = evde[g] || {};
+      adlar.forEach(function (a) { evde[g][a] = 1; });
+    }
+  });
+  Object.keys(evde).sort().forEach(function (g) { sayi[g] = Object.keys(evde[g]).length; });
+  return sayi;
 }
 
 /* Bugün gelecek köpek geldi mi? "(geldi)" yazılmışsa ya da planlanan saat geçtiyse evet (Çalışma Merkezi de böyle sayar).
