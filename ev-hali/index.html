@@ -408,17 +408,16 @@ h1 .tatil-yuz svg{width:100%;height:100%;display:block}
     var tozDk = olc.filter(function (q) { return q.toz; }).length * 5, sonToz = null;
     olc.forEach(function (q) { if (q.toz) sonToz = q.z; });
     if (!olc.length) havaS = top ? (GUNSEC ? '' : 'bugün ') + kisa(top) + ' havalandırıldı' : 'ölçüm bekleniyor';
-    else if (GUNSEC && !AN) havaS = !tozDk ? 'holde gün boyu temiz' : tozDk <= olc.length * 5 * .2 ? 'holde gün çoğunlukla temiz geçti' : 'holde zaman zaman toz kalktı';
-    else if (olc[olc.length - 1].toz) { havaS = AN ? 'hol tozluydu' : 'holde şu an toz kalkmış'; havaR = 'toz'; }
-    else if (sonToz === null) havaS = AN ? 'hol temizdi' : 'holde bugün gün boyu temiz';
+    else if (GUNSEC && !AN) havaS = !tozDk ? 'gün boyu temiz' : tozDk <= olc.length * 5 * .2 ? 'gün çoğunlukla temiz geçti' : 'zaman zaman toz kalktı';
+    else if (olc[olc.length - 1].toz) { havaS = AN ? 'tozluydu' : 'şu an toz kalkmış'; havaR = 'toz'; }
+    else if (sonToz === null) havaS = AN ? 'temizdi' : 'bugün gün boyu temiz';
     else {
       // Önce şu an, sonra gün: toz kalkıp yatıştıysa satır ikisini de söyler (27 Aralık 2026, Mehmet: "Hava gün boyu temizse neden 2 saattir temiz yazıyor?").
-      // Cihaz yalnızca holü ölçer; satır bütün ev adına değil, hol adına konuşur.
       // Neden yazılmaz: 22 günün 110 yükselişinde ses, kapı ve robot kaydı nedeni göstermeye yetmedi. Toplam iki saati geçen toza "arada" denmez.
       var tozMs = olc.reduce(function (x, q, i) { return x + (q.toz && i ? Math.min(q.z - olc[i - 1].z, 10 * DK) : 0); }, 0), uzun = tozMs >= 2 * SA;
-      havaS = AN ? 'hol temizdi · ' + (uzun ? 'uzunca' : 'arada') + ' toz kalkıp yatışmıştı' : 'holde şu an temiz · ' + (uzun ? 'uzunca' : 'arada') + ' toz kalktı, yatıştı';
+      havaS = AN ? 'temizdi · ' + (uzun ? 'uzunca' : 'arada') + ' toz kalkıp yatışmıştı' : 'şu an temiz · bugün ' + (uzun ? 'uzunca' : 'arada') + ' toz kalktı, yatıştı';
     }
-    sat.push([havaR, 'Hava', havaS, 'Holdeki SONOFF cihazı holün havasını gün boyu izliyor; öteki odaların havası farklı olabilir. Havada toz bir süre yükselirse halka kırmızıya döner, ortalık yatışınca yeniden yeşile kavuşur. Pencereyi ya da bahçeye açılan kapıyı açıp evi havalandırdığımız zamanlar da halkada ince, koyu bir çizgi olarak görünür.']);
+    sat.push([havaR, 'Hava', havaS, 'Holdeki SONOFF cihazı evin havasını gün boyu izliyor. Havada toz bir süre yükselirse halka kırmızıya döner, ortalık yatışınca yeniden yeşile kavuşur. Pencereyi ya da bahçeye açılan kapıyı açıp evi havalandırdığımız zamanlar da halkada ince, koyu bir çizgi olarak görünür.']);
     var bKac = BAH.filter(function (d) { return d.bas <= simdi; }).length, bSay = ['', 'bir', 'iki', 'üç', 'dört', 'beş', 'altı', 'yedi', 'sekiz', 'dokuz', 'on'];
     if (bKac) sat.push(['bah', 'Bahçe', (GUNSEC ? '' : 'bugün ') + (bSay[bKac] || bKac) + ' kez bahçe partisi', 'Evin bahçeye açılan kapısında bir Tapo sensörü var. Kapı açıldığında köpekler bahçeye çıkmış demektir; biz buna bahçe partisi diyoruz. Kapı kapandığında herkes içeri dönmüştür.']);
     if (SES) {
