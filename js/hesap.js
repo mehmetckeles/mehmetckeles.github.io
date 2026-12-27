@@ -58,7 +58,8 @@ function odemeTutar(o){window.sonOdemeTutar=o.detail;document.dispatchEvent(new 
   var sayilar=null, bekliyor=false, bekleyenler=[];
   function sayilariGetir(){
     if(bekliyor||sayilar) return; bekliyor=true;
-    var bitti=function(v){ if(!bekliyor) return; bekliyor=false; sayilar=v; bekleyenler.forEach(function(f){f()}); };
+    var bitti=function(v){ if(!bekliyor&&!v) return; bekliyor=false; sayilar=v;   /* geç gelen sayı da işlenir */
+      bekleyenler.forEach(function(f){f()}); };
     setTimeout(function(){bitti(null)},6000);
     fetch(GECE_SAYILARI_URL).then(function(r){return r.json()}).then(function(v){bitti(v&&v.geceler||null)}).catch(function(){bitti(null)});
   }
