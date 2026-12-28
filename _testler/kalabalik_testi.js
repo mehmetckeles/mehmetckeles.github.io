@@ -61,8 +61,8 @@ ok('Aynı gün iki köpek adıyla ayrılır, kayıttaki artış aynen döner',[s
   }
   { const met=async(geceler,ek='')=>{const p=await sayfa(geceler,'/ucret/?'+q+ek);return p.locator('form.calc .ev-hali p').allTextContents()};
     const not='İlk 5 köpekten sonra gecelik ücret artıyor. Bir dahaki sefere daha erken planlarsanız, başlangıç ücretiyle gelebilirsiniz.';
-    ok('Ev hâli: 0',await met({'2027-02-01':1}),['O günlerde evde başka misafir yok. İlk misafir sizinki olsun.']);
-    ok('Ev hâli: 4, normal ücret',await met(g(4,4,4)),['O günlerde evde 4 köpek olacak. Beşincisi sizinki olsun.']);
+    ok('Ev hâli: 0',await met({'2027-02-01':1}),['O günlerde evde başka misafir yok.']);
+    ok('Ev hâli: 4, normal ücret',await met(g(4,4,4)),['O günlerde evde 4 köpek olacak.']);
     ok('Ev hâli: 7, son yer',await met(g(7,7,7)),['O günlerde evde 7 köpek olacak. Sekizincisi sizinki olabilir.',not]);
     ok('Ev hâli: geceler farklı',await met(g(4,6,4)),['O günlerde evde en çok 6 köpek olacak. Yedincisi sizinki olabilir.',not]);
     ok('Ev hâli: 2 köpekle',await met(g(4,4,4),'&kopek=2'),['O günlerde evde 4 köpek olacak. Sizinkilerle 6 olacağız.',not]);

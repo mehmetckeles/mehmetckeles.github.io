@@ -70,9 +70,9 @@ function odemeTutar(o){window.sonOdemeTutar=o.detail;document.dispatchEvent(new 
     if(n>Geceler.EN_COK) c='Aynı anda en çok '+Geceler.EN_COK+' köpek ağırlıyoruz.';
     else if(dolu) c=(e.esit?'O günlerde':'O günlerin bir bölümünde')+' evde '+kopek+' olacak. '+(k<Geceler.EN_COK?'Sizinkilerin hepsine yer kalmıyor.':'Daha fazlasını almıyoruz; her birine vakit kalsın.');
     else{
-      c=k?'O günlerde evde '+(e.esit?'':'en çok ')+kopek+' olacak. ':'O günlerde evde başka misafir yok. ';
+      c=k?'O günlerde evde '+(e.esit?'':'en çok ')+kopek+' olacak.':'O günlerde evde başka misafir yok.';
       var artan=Geceler.gunler(a,b).some(function(x){return Geceler.artis(sayilar,x,n)>0});
-      c+=n>1?'Sizinkilerle '+(k+n)+' olacağız.':(k?SIRA[k]:'İlk misafir')+' sizinki '+(artan?'olabilir.':'olsun.');
+      if(artan) c+=n>1?' Sizinkilerle '+(k+n)+' olacağız.':' '+SIRA[k]+' sizinki olabilir.';   /* normal ücrette yalnız sayı (Mehmet, 28 Ara) */
       if(artan) not='<p class="fine ev-not">İlk 5 köpekten sonra gecelik ücret artıyor.'+(uzak<90?' Bir dahaki sefere daha erken planlarsanız, başlangıç ücretiyle gelebilirsiniz.':'')+'</p>';
     }
     return '<div class="ev-hali'+(dolu?' yer-yok':'')+'"><p>'+c+'</p>'+not+'</div>';
