@@ -104,7 +104,7 @@ def head(title, desc, prefix, extra=""):
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="stylesheet" href="{prefix}css/site.css?v=17">
+<link rel="stylesheet" href="{prefix}css/site.css">
 <link rel="stylesheet" href="{prefix}css/yazilar.css">{extra}
 </head>
 <body>
@@ -116,9 +116,11 @@ def header(prefix):
   <div class="wrap">
     <a class="brand" href="{p}index.html">Mehmet Cihat Keleş</a>
     <nav class="main" aria-label="Ana menü">
-      <a href="{p}konaklama.html">Evimiz</a>
-      <a href="/ucret/">Ücret</a>
-      <a href="/odeme/">Ödeme</a>
+      <a href="{p}konaklama.html">Konaklama</a>
+      <a href="{p}okullar.html">Okullar</a>
+      <a href="{p}tut.html">Temel Uyum Terapisi</a>
+      <a href="{p}yazilar.html" aria-current="page">Yazılar</a>
+      <a href="{p}cv.html">CV</a>
       <button class="theme" type="button" data-theme-toggle>Gece</button>
     </nav>
     <div class="sag"><a class="planla-btn" href="/planla/">Planla</a><button class="menu-btn" type="button" aria-expanded="false" aria-controls="sheet" data-menu>Menü</button></div>
@@ -130,15 +132,12 @@ def header(prefix):
     <button class="menu-btn" type="button" data-menu-close style="display:inline-block">Kapat</button>
   </div>
   <ol>
-    <li><a href="/planla/" data-close><small>01</small>Planla</a></li>
-    <li><a href="{p}konaklama.html" data-close><small>02</small>Evimiz</a></li>
-    <li><a href="/ucret/" data-close><small>03</small>Ücret</a></li>
-    <li><a href="/odeme/" data-close><small>04</small>Ödeme</a></li>
+    <li><a href="{p}konaklama.html" data-close><small>01</small>Konaklama</a></li>
+    <li><a href="{p}okullar.html" data-close><small>02</small>Okullar</a></li>
+    <li><a href="{p}tut.html" data-close><small>03</small>Temel Uyum Terapisi</a></li>
+    <li><a href="{p}yazilar.html" data-close><small>04</small>Yazılar</a></li>
+    <li><a href="{p}cv.html" data-close><small>05</small>CV</a></li>
   </ol>
-  <div class="sheet-alt">
-    <p class="label">Mehmet Cihat Keleş</p>
-    <a href="{p}okullar.html" data-close>Okullar</a><a href="{p}tut.html" data-close>Temel Uyum Terapisi</a><a href="{p}yazilar.html" data-close>Yazılar</a><a href="{p}cv.html" data-close>CV</a>
-  </div>
   <div class="sheet-foot">
     <span class="label">Ataşehir · İstanbul</span>
     <button class="theme" type="button" data-theme-toggle>Gece</button>
@@ -153,7 +152,7 @@ def footer(prefix):
     <div class="foot" style="margin-top:0;border-top:none;padding-top:0">
       <nav aria-label="Alt menü">
         <a href="{p}index.html">Ana sayfa</a>
-        <a href="{p}konaklama.html">Evimiz</a>
+        <a href="{p}konaklama.html">Konaklama</a>
         <a href="{p}okullar.html">Okullar</a>
         <a href="{p}tut.html">Temel Uyum Terapisi</a>
         <a href="{p}yazilar.html">Yazılar</a>
@@ -164,7 +163,7 @@ def footer(prefix):
     </div>
   </div>
 </footer>
-<script src="{p}js/site.js?v=17"></script>
+<script src="{p}js/site.js"></script>
 <script src="/js/say.js" defer></script>
 """
 
