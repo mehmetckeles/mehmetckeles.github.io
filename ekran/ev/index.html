@@ -144,7 +144,7 @@ h1{font-weight:600;letter-spacing:-.03em;line-height:1.04;text-wrap:balance}
   var tahmin = [], misafir = [];
   var KAPI = 'binary_sensor.bahce_kapisi', PENCERE = 'binary_sensor.contact_sensor';  // salon penceresi
   var SALON = 'light.oturma_odasi_oturma_odasi', LAMBADER = 'light.calisma_odasi_lambader', AVIZE = 'light.cihat_avize_lambasi';
-  var KLIMA_YATAK = 'climate.aile_odasi_uyku_odasi', KLIMA_UST = 'climate.oturma_odasi_cihat_in_salonu', TV_UST = 'media_player.oturma_odasi_65_mini_led';
+  var KLIMA_YATAK = 'climate.aile_odasi_uyku_odasi', KLIMA_UST = 'climate.oturma_odasi_cihat_in_salonu';
 
   /* ---------- söz üretimi ---------- */
   var SAYI = ['', 'Bir', 'İki', 'Üç', 'Dört', 'Beş', 'Altı', 'Yedi', 'Sekiz', 'Dokuz', 'On', 'On bir', 'On iki'];
@@ -422,10 +422,10 @@ h1{font-weight:600;letter-spacing:-.03em;line-height:1.04;text-wrap:balance}
     { ad: 'Ateş başı', renk: 'turuncu', is: [['light', 'turn_on', { brightness_pct: 25, color_temp_kelvin: 2200 }, [SALON]]] },
     { ad: 'Sinema', renk: 'mavi', is: [['light', 'turn_off', {}, [SALON]]] },
     // Ekran alt katta: bir âna basan yukarı çıkacak. Gideceği yer hemen aydınlanır, bıraktığı yer beş dakika sonra kararır.
-    // Üst kat: avize ve televizyon hemen açılır, alt kat beş dakika sonra kapanır. Dışarısı soğuksa klima da ısıtmada açılır
-    // (27 Aralık 2026, Mehmet: "Televizyon açık olsun, ışık açık olsun, klima açılsın"); soğuk değilse eskisi gibi sorulur.
-    { ad: 'Yukarı çıkıyorum', renk: 'mor', is: [['light', 'turn_on', {}, [AVIZE]], ['media_player', 'turn_on', {}, [TV_UST]]],
-      ek: function () { return soguk() && (!acik(KLIMA_UST) || takili(KLIMA_UST)) ? [['climate', 'set_temperature', { temperature: KLIMA_ISI, hvac_mode: 'heat' }, [KLIMA_UST]]] : []; }, sonra: [{ dk: 5, alt: true, din: true, is: ['light', 'turn_off', {}, [SALON, LAMBADER]] }],
+    // Üst kat: avize hemen açılır, alt kat beş dakika sonra kapanır. Klima eve bağlıysa ve dışarısı soğuksa ısıtmada açılır, soğuk değilse
+    // sorulur; bağlı değilse ekran klimadan söz etmez. Televizyon ve projektör kumandada kalır (28 Aralık 2026, Mehmet).
+    { ad: 'Yukarı çıkıyorum', renk: 'mor', is: [['light', 'turn_on', {}, [AVIZE]]],
+      ek: function () { return soguk() && !kopuk(KLIMA_UST) && (!acik(KLIMA_UST) || takili(KLIMA_UST)) ? [['climate', 'set_temperature', { temperature: KLIMA_ISI, hvac_mode: 'heat' }, [KLIMA_UST]]] : []; }, sonra: [{ dk: 5, alt: true, din: true, is: ['light', 'turn_off', {}, [SALON, LAMBADER]] }],
       sor: { soz: 'Üst kat salonunun klimasını da açayım mı?', evet: 'Aç', hayir: 'Gerek yok', is: ['climate', 'turn_on', {}, [KLIMA_UST]], gunluk: 'Üst kat salon kliması açıldı',
              kosul: function () { var e = EV[KLIMA_UST]; return !!e && !soguk() && (e.state === 'off' || takili(KLIMA_UST)); } } },
     // Uyku: avize yol ışığı olarak hemen açılır, alt kat beş dakika sonra kapanır, avize on beş dakika sonra kendisi söner.
@@ -509,10 +509,10 @@ h1{font-weight:600;letter-spacing:-.03em;line-height:1.04;text-wrap:balance}
   document.addEventListener('pointerdown', function () { sonDokunus = Date.now(); document.body.classList.remove('gece'); var d = disari(); if (d && Date.now() - d.t > 60000) eveDonus('dokunuş'); }, true);
   function altBekliyor() { return kuyruk().some(function (q) { return q.alt; }); }
   /* ---------- komut ve cevabı ---------- */
-  // 27 Aralık 2026, 0.42: ekran komutu yollayıp olmuş sayıyordu; Samsung bağlantısı koptuğunda "kapandı" dediği klima açık kalabilirdi.
+  // 27 Aralık 2026, 0.42: ekran komutu yollayıp olmuş sayıyordu; bağlantı koptuğunda "kapandı" dediği klima açık kalabilirdi.
   // Artık her düğmeden sonra cihazın hâline bakılır. On iki saniyede istenen hâle geçmeyen cihaz ekranda adıyla söylenir.
   var CEVAP_SURE = 12000, KLIMA_ISI = 22, CIHAZ_AD = {};
-  CIHAZ_AD[AVIZE] = 'Üst kat ışığı'; CIHAZ_AD[TV_UST] = 'Televizyon'; CIHAZ_AD[KLIMA_UST] = 'Üst kat kliması'; CIHAZ_AD[KLIMA_YATAK] = 'Yatak odası kliması'; CIHAZ_AD[LAMBADER] = 'Çalışma odası ışığı'; CIHAZ_AD[SALON] = 'Salon ışığı';
+  CIHAZ_AD[AVIZE] = 'Üst kat ışığı'; CIHAZ_AD[KLIMA_UST] = 'Üst kat kliması'; CIHAZ_AD[KLIMA_YATAK] = 'Yatak odası kliması'; CIHAZ_AD[LAMBADER] = 'Çalışma odası ışığı'; CIHAZ_AD[SALON] = 'Salon ışığı';
   function kopuk(id) { return !EV[id] || ['unavailable', 'unknown'].indexOf(EV[id].state) >= 0; }
   function soguk() { var h = havaV(), d = h && typeof h.attributes.temperature === 'number' ? h.attributes.temperature : disIsi, ay = new Date().getMonth(); return typeof d === 'number' ? d < 15 : ay < 3 || ay > 9; }
   // Takılı "açık" okuması cevap sayılmaz.
@@ -532,9 +532,14 @@ h1{font-weight:600;letter-spacing:-.03em;line-height:1.04;text-wrap:balance}
       if (sonuc) sonuc(!yok.length); else if (yok.length && (!tamNe || tamNe === 'cevapsiz')) cevapsizAc(yok);
     }, CEVAP_SURE);
   }
+  // SmartThings 15 Aralık 2026'dan beri ücretli plan istiyor: klimalar bağlı değilken telefondaki uygulamadan yönetilir.
+  function kopukSoz() {
+    var isik = Object.keys(CIHAZ_AD).filter(function (id) { return id.indexOf('light.') === 0 && kopuk(id); }).map(function (id) { return CIHAZ_AD[id]; });
+    return (isik.length ? ['Eve bağlı değil: ' + isik.join(', ') + '.'] : []).concat(kopuk(KLIMA_UST) ? ['Klimalar telefondaki SmartThings\'ten yönetiliyor.'] : []);
+  }
   function cevapsizAc(yok) {
     var ad = ve(yok.map(function (b, i) { var a = CIHAZ_AD[b.id]; return i ? a.charAt(0).toLocaleLowerCase('tr') + a.slice(1) : a; }));
-    var kumanda = yok.every(function (b) { return /^(climate|media_player)/.test(b.id); });
+    var kumanda = yok.every(function (b) { return b.id.indexOf('climate.') === 0; });
     tamAc('cevapsiz', blok('kirmizi', 'cevap yok', ad + ' cevap vermiyor.' + (kumanda ? ' Kumandadan ' + (yok[0].kapali ? 'kapat.' : 'aç.') : ''), 'orta'), ['1fr', '1fr'], 60000);
   }
   function anYap(x) {
@@ -962,7 +967,7 @@ h1{font-weight:600;letter-spacing:-.03em;line-height:1.04;text-wrap:balance}
       tamAc('topluluk', blok('turuncu', 'bugün', evdeSoz(b, 'Evde'), 'orta') + blok('sari', 'yarın', evdeSoz(b + 1, 'Yarın evde'), 'orta') + blok('koyu', 'sırada', g || 'Takvimde bekleyen yok.', 'kucuk', ' style="grid-column:1/3"'), ['1fr 1fr', '1.15fr 1fr'], 30000);
     } else if (id === 'durum') {
       var w = null, c = null; for (var k in EV) { if (!w && k.indexOf('weather.') === 0) w = k; if (!c && k.indexOf('calendar.') === 0) c = k; }
-      tamAc('durum', blok('koyu', 'ev ekranı · sürüm ' + SURUM, [bagli ? 'Evle bağlantı var.' : 'Evle bağlantı yok; yeniden deneniyor.', c ? 'Takvim okunuyor: ' + misafir.length + ' kayıt.' : 'Takvim bağlı değil.', w ? (tahmin.length ? 'Hava tahmini geliyor.' : 'Hava var, tahmin gelmedi.') : 'Hava kaynağı yok.', sonSvg ? 'Halka çiziliyor.' : 'Halka henüz gelmedi.'].concat(takili(KLIMA_UST) ? ['Üst kat klimasının okuması takılı' + (tazeleNot ? '; tazelenemedi: ' + tazeleNot : '') + '.'] : []).concat(bagli && Object.keys(CIHAZ_AD).some(kopuk) ? ['Eve bağlı değil: ' + Object.keys(CIHAZ_AD).filter(kopuk).map(function (k) { return CIHAZ_AD[k]; }).join(', ') + '.'] : []).concat([kuralTamam ? 'Hol ışığı ve okuma kuralları evde kurulu.' : kuralNot ? 'Kurallar eve kurulamadı: ' + kuralNot + '.' : 'Evdeki kurallar denetleniyor.']).join('<br>'), 'kucuk'), ['1fr', '1fr'], 15000);
+      tamAc('durum', blok('koyu', 'ev ekranı · sürüm ' + SURUM, [bagli ? 'Evle bağlantı var.' : 'Evle bağlantı yok; yeniden deneniyor.', c ? 'Takvim okunuyor: ' + misafir.length + ' kayıt.' : 'Takvim bağlı değil.', w ? (tahmin.length ? 'Hava tahmini geliyor.' : 'Hava var, tahmin gelmedi.') : 'Hava kaynağı yok.', sonSvg ? 'Halka çiziliyor.' : 'Halka henüz gelmedi.'].concat(takili(KLIMA_UST) ? ['Üst kat klimasının okuması takılı' + (tazeleNot ? '; tazelenemedi: ' + tazeleNot : '') + '.'] : []).concat(bagli ? kopukSoz() : []).concat([kuralTamam ? 'Hol ışığı ve okuma kuralları evde kurulu.' : kuralNot ? 'Kurallar eve kurulamadı: ' + kuralNot + '.' : 'Evdeki kurallar denetleniyor.']).join('<br>'), 'kucuk'), ['1fr', '1fr'], 15000);
     } else if (id === 'cikis') cikisAc();
     else if (id === 'ev') anlarAc();
     else if (id === 'muzik') muzikAc();
