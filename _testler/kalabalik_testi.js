@@ -35,7 +35,7 @@ ok('Aynı gün iki köpek adıyla ayrılır, kayıttaki artış aynen döner',[s
     const p=await c.newPage(); p.on('pageerror',e=>{hata++;console.log('HATA  betik: '+e)});
     await p.goto(B+yol+'?'+q); await p.waitForTimeout(250);
     const o={satir:(await p.locator('form.calc').first().locator('.c-res .row').allTextContents()).filter(x=>/gece ×/.test(x)),
-      toplam:await p.locator('form.calc').first().locator(secici||'.c-res .row.total span').last().textContent(), not:await p.locator('form.calc').first().locator('.artan').count()};
+      toplam:await p.locator('form.calc').first().locator(secici||'.c-res .row.total span').last().textContent(), not:await p.locator('form.calc').first().locator('.ev-not').count()};
     await c.close(); return o;
   };
   const q='giris=2027-01-10&cikis=2027-01-13&saat=12:00', g=(a,b,c)=>({'2027-01-10':a,'2027-01-11':b,'2027-01-12':c});
@@ -59,6 +59,18 @@ ok('Aynı gün iki köpek adıyla ayrılır, kayıttaki artış aynen döner',[s
     ok(y+' dolu gece: tutar ve ön rezervasyon yok',[await f.locator('.yer-yok').count(),await f.locator('.total').count(),await f.locator('a[href*="on-rezervasyon"]').count()],[1,0,0]);
     p=await sayfa(g(7,7,7),y+'?'+q+'&kopek=2'); ok(y+' 7 varken 2 köpeğe yer yok',await p.locator('form.calc').first().locator('.yer-yok').count(),1);
   }
+  { const met=async(geceler,ek='')=>{const p=await sayfa(geceler,'/ucret/?'+q+ek);return p.locator('form.calc .ev-hali p').allTextContents()};
+    const not='İlk 5 köpekten sonra gecelik ücret artıyor. Bir dahaki sefere birkaç ay önceden planlayın, başlangıç ücretiyle gelin.';
+    ok('Ev hâli: 0',await met({'2027-02-01':1}),['O günlerde evde başka misafir yok. İlk misafir sizinki olsun.']);
+    ok('Ev hâli: 4, normal ücret',await met(g(4,4,4)),['O günlerde evde 4 köpek olacak. Beşincisi sizinki olsun.']);
+    ok('Ev hâli: 7, son yer',await met(g(7,7,7)),['O günlerde evde 7 köpek olacak. Sekizincisi sizinki olabilir.',not]);
+    ok('Ev hâli: geceler farklı',await met(g(4,6,4)),['O günlerde evde en çok 6 köpek olacak. Yedincisi sizinki olabilir.',not]);
+    ok('Ev hâli: 2 köpekle',await met(g(4,4,4),'&kopek=2'),['O günlerde evde 4 köpek olacak. Sizinkilerle 6 olacağız.',not]);
+    ok('Ev hâli: dolu',await met(g(8,8,8)),['O günlerde evde 8 köpek olacak. Daha fazlasını almıyoruz; her birine vakit kalsın.']);
+    ok('Ev hâli: 7 varken 2 köpek',await met(g(7,7,7),'&kopek=2'),['O günlerde evde 7 köpek olacak. Sizinkilerin hepsine yer kalmıyor.']);
+    ok('Ev hâli: sayı gelmezse söylenmez',await met(null),[]);
+    p=await sayfa(g(8,8,8),'/ucret/?'+q); ok('Dolu: en yakın uygun günler',await p.locator('.yakin button').allTextContents(),['7–10 Ocak','13–16 Ocak']);
+    await p.locator('.yakin button').last().click(); ok('Dolu: güne dokununca hesaplanır',await p.locator('.c-res .total span').last().textContent(),'9.000 TL'); }
   for(const y of ['bizde','gelirken']){
     p=await sayfa(g(5,5,5),'/'+y+'/#'+Buffer.from('Pamuk||2027-01-10|2027-01-13|1').toString('base64url'));
     ok(y+': kademeli tutar, akşam alış',await p.locator('#bz-tutar').textContent(),'12.150 TL');

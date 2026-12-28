@@ -61,10 +61,19 @@ function odemeTutar(o){window.sonOdemeTutar=o.detail;document.dispatchEvent(new 
   /* 28 Ara 2026: aile tarihlerini seçince evin o günlerdeki hâli, köpek sayısıyla söylenir */
   var AYLAR=['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
   function kisaTarih(a,b){var x=a.split('-'),y=b.split('-');return (+x[2])+(x[1]===y[1]?'':' '+AYLAR[x[1]-1])+'–'+(+y[2])+' '+AYLAR[y[1]-1]}
+  /* Evin düzeni 5 köpek için; 6-8 istisna. Artış, aileler erken planlasın diye var (Mehmet, 28 Ara 2026). */
+  var SIRA=['Birincisi','İkincisi','Üçüncüsü','Dördüncüsü','Beşincisi','Altıncısı','Yedincisi','Sekizincisi'];
   function evCumlesi(sayilar,a,b,n,dolu){
-    if(!sayilar||!window.SES) return '';
-    var e=Geceler.ev(sayilar,a,b), c=window.SES(e.k,n,dolu,e.esit?'':'en çok ');
-    return c?'<p class="ev-hali">'+c+'</p>':'';
+    if(!sayilar) return '';
+    var e=Geceler.ev(sayilar,a,b), k=e.k, kopek='<b>'+k+' köpek</b>', not='', c;
+    if(dolu) c=(e.esit?'O günlerde':'O günlerin bir bölümünde')+' evde '+kopek+' olacak. '+(k<Geceler.EN_COK?'Sizinkilerin hepsine yer kalmıyor.':'Daha fazlasını almıyoruz; her birine vakit kalsın.');
+    else{
+      c=k?'O günlerde evde '+(e.esit?'':'en çok ')+kopek+' olacak. ':'O günlerde evde başka misafir yok. ';
+      var artan=Geceler.gunler(a,b).some(function(x){return Geceler.artis(sayilar,x,n)>0});
+      c+=n>1?'Sizinkilerle '+(k+n)+' olacağız.':(k?SIRA[k]:'İlk misafir')+' sizinki '+(artan?'olabilir.':'olsun.');
+      if(artan) not='<p class="fine ev-not">İlk 5 köpekten sonra gecelik ücret artıyor. Bir dahaki sefere birkaç ay önceden planlayın, başlangıç ücretiyle gelin.</p>';
+    }
+    return '<div class="ev-hali'+(dolu?' yer-yok':'')+'"><p>'+c+'</p>'+not+'</div>';
   }
   function init(root){
     var q=function(c){return root.querySelector(c)};
@@ -120,7 +129,7 @@ function odemeTutar(o){window.sonOdemeTutar=o.detail;document.dispatchEvent(new 
       if(!a||!b){res.innerHTML=odeme?bosAdim:'';kutu.hidden=true;if(odeme)odemeTutar({detail:null});return}
       var g=nights(a,b);
       if(g<0){if(odeme)odemeTutar({detail:null});res.innerHTML=(odeme?bosAdim:'')+'<p class="err">Alacağınız gün, bırakacağınız günden önce olamaz.</p>';return}
-      var eski=root.eskiUcret(), artan=false, sayilar=null;
+      var eski=root.eskiUcret(), sayilar=null;
       if(g>0&&!eski){
         /* bilgi sonradan gelirse ve tarihler değişmediyse yeniden hesaplanır */
         var ilk=true, hazir=Geceler.getir(function(v){sayilar=v;if(!ilk&&q('.c-in').value===a&&q('.c-out').value===b)calc()},odeme?a:null,b,kopekAdi);
@@ -145,7 +154,7 @@ function odemeTutar(o){window.sonOdemeTutar=o.detail;document.dispatchEvent(new 
         var kresNot=(k>=4&&!kres)?'<p class="fine">Dört günlük kreş indirimi, üç ay içindeki günlere uygulanır.</p>':'';
       }
       else{
-        geceGrupla(geceler(a,g),n,sayilar,eski).forEach(function(x){if(x.artis)artan=true;per+=x.adet*x.ucret;h+=row(x.adet+' gece × '+tl(x.ucret),tl(x.adet*x.ucret))});
+        geceGrupla(geceler(a,g),n,sayilar,eski).forEach(function(x){per+=x.adet*x.ucret;h+=row(x.adet+' gece × '+tl(x.ucret),tl(x.adet*x.ucret))});
         var alis=fiyatGunu(b,eski);
         var tamGun=FIYAT.tamGunDahil?t>=FIYAT.tamGunSiniri:t>FIYAT.tamGunSiniri, sinir2=FIYAT.tamGunSiniri.replace(':','.');
         if(tamGun){per+=alis.gece;h+=row(sinir2+(odeme?"'dan sonra aldınız":"'dan sonra alıyorsunuz")+" · bir gecelik ücret",tl(alis.gece));}
@@ -179,7 +188,6 @@ function odemeTutar(o){window.sonOdemeTutar=o.detail;document.dispatchEvent(new 
       }
       if(g===0&&kresNot) h+=kresNot;
       if(g>0&&!odeme) h=evCumlesi(sayilar,a,b,n,false)+h;
-      if(!('odeme' in root.dataset)) h+='<p class="fine">Tutarı ön rezervasyondan sonra telefonda birlikte teyit ederiz.</p>';
       var ekq=(g===0&&gunler.length>1)?'&ek='+gunler.filter(function(x){return x!==a}).join(','):'';
       if(!('odeme' in root.dataset)) h+='<div class="actions"><a class="btn ghost" href="'+rezLink+'?giris='+a+'&cikis='+b+ekq+(n>1?'&kopek='+n:'')+'">'+(g>0?'Bu tarihlerle ön rezervasyon':(gunler.length>1?'Bu günler için ön rezervasyon':'Bu gün için ön rezervasyon'))+' <span class="ar">→</span></a></div>';
       var dk=res.querySelector('.dokum'), dkAcik=dk&&dk.open;

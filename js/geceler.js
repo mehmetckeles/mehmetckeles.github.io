@@ -32,5 +32,5 @@ window.Geceler=(function(){
     [-1,1].forEach(function(yon){for(var i=1;i<=60;i++){var x=kay(a,yon*i),y=kay(b,yon*i);if(x<bugun)break;if(yerVar(sayilar,x,y,n)){l.push([x,y]);break}}});
     return l;
   }
-  return {ev:ev,yakin:yakin,artis:artis,yerVar:yerVar,getir:getir,gunler:gunler,YER_YOK:'Bu tarihlerde yeni misafir kabul edemiyoruz. Başka bir tarih seçebilir ya da bize yazabilirsiniz.'};
+  return {EN_COK:EN_COK,ev:ev,yakin:yakin,artis:artis,yerVar:yerVar,getir:getir,gunler:gunler,YER_YOK:'Bu tarihlerde yeni misafir kabul edemiyoruz. Başka bir tarih seçebilir ya da bize yazabilirsiniz.'};
 })();
