@@ -7,6 +7,7 @@ window.Geceler=(function(){
   var EN_COK=8, kayit={};
   function gunler(a,b){var l=[],d=new Date(a+'T12:00');for(var x=a;x<b;){l.push(x);d.setDate(d.getDate()+1);x=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}return l}
   /* sayilar: {"2027-01-10":4} ya da null (bilgi gelmedi: normal ücret, yer var sayılır); n: birlikte gelen köpek */
+  /* en büyük artış değişirse js/hesap.js › EN_COK_ARTIS da değişir */
   function artis(sayilar,gece,n){if(sayilar&&sayilar.sabit)return sayilar.sabit[gece]||0; var k=sayilar?(sayilar[gece]||0)+n:0; return k>=8?30:(k===7?20:(k===6?10:0))}
   function yerVar(sayilar,a,b,n){return !sayilar||gunler(a,b).every(function(x){return (sayilar[x]||0)+n<=EN_COK})}
   /* getir(f): bütün geceler (yeni rezervasyon). getir(f,giris,cikis): o rezervasyon yapıldığı andaki sayılar;

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Ücret · Mehmet Cihat Keleş</title>
-<meta name="description" content="Gecelik ücret 2.550 TL'den, 1 Ocak 2027'den itibaren 3.000 TL'den başlar. Gündüz misafirliği 1.900 TL, 1 Ocak'tan itibaren 2.250 TL. Tarihlerinizi girin, toplam tutarı görün.">
+<meta name="description" content="Gecelik ücret 2.550 – 3.315 TL, 1 Ocak 2027'den itibaren 3.000 – 3.900 TL. Gündüz misafirliği 1.900 TL, 1 Ocak'tan itibaren 2.250 TL. Tarihlerinizi girin, toplam tutarı görün.">
 <meta property="og:title" content="Ücret · Mehmet Cihat Keleş">
 <meta property="og:image" content="https://mehmetcihatkeles.com/img/paylasim.jpg">
 <meta property="og:image:width" content="1200">
@@ -23,7 +23,7 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="stylesheet" href="../css/site.css">
 <link rel="stylesheet" href="../css/form.css">
-<style>.ucret .price-big{margin-top:26px}.ucret .yollar{margin-top:56px}.ucret .yollar>.label{margin-bottom:14px}</style>
+<style>.ucret .price-big{margin-top:26px}.ucret .bilgi{margin-top:44px;border-bottom:1px solid var(--rule)}.ucret .bilgi details{border-top:1px solid var(--rule)}.ucret .bilgi details[open]{padding-bottom:20px}.ucret .bilgi summary{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:18px 0;cursor:pointer;list-style:none}.ucret .bilgi summary::-webkit-details-marker{display:none}.ucret .bilgi summary::after{content:"+";font-family:var(--display);font-weight:300;font-size:var(--t-giris);color:var(--muted)}.ucret .bilgi details[open] summary::after{content:"−"}.ucret .bilgi h2{font-family:var(--display);font-weight:500;font-size:var(--t-govde);line-height:1.35}.ucret .bilgi p{max-width:36rem;color:var(--ink-2);line-height:1.7}.ucret .bilgi p+p{margin-top:8px}.ucret .bilgi b{font-weight:500}.ucret .calc{margin-top:44px}.ucret .yollar{margin-top:56px}.ucret .yollar>.label{margin-bottom:14px}</style>
 </head>
 <body>
 <header class="top" id="top">
@@ -63,9 +63,31 @@
 <div class="wrap">
 <a class="back" href="../konaklama.html">← Konaklama</a>
 <h1>Gecelik <b>ücret.</b></h1>
-<div class="price-big"><strong data-price="night">2.550 TL</strong><span>gecelik başlangıç ücreti<span data-price="night-next"> · 1 Ocak'tan itibaren 3.000&nbsp;TL</span></span></div>
-<p class="price-sub">Gündüz misafirliği <b data-price="day">1.900 TL</b><span data-price="day-next"> (1 Ocak'tan itibaren 2.250&nbsp;TL)</span>.</p>
-<p class="price-sub">Her köpeğe yeterince vakit ayırabilmek için az misafir ağırlıyoruz; ücretimiz de bu özeni yansıtıyor. Evde yer azaldıkça gecelik ücret artıyor.</p>
+<div class="price-big"><strong data-price="night">2.550&nbsp;–&nbsp;3.315&nbsp;TL</strong><span>gecelik</span></div>
+<p class="price-sub">Evde yer azaldıkça gecelik ücret artıyor.</p>
+
+<div class="bilgi">
+  <details>
+    <summary><h2>Ücret neden değişiyor?</h2></summary>
+    <p>Evde yer azaldıkça emeğimiz artar. Ücret de onunla birlikte değişir.</p>
+  </details>
+  <details>
+    <summary><h2>Neden az misafir?</h2></summary>
+    <p>Her köpeğin kendi huyu var. Hepsini tanıyacak kadar misafir ağırlıyoruz.</p>
+  </details>
+  <details>
+    <summary><h2>Ücret neyi kapsıyor?</h2></summary>
+    <p>Evde ve bahçede geçen günü, birlikte geçen geceyi, size gelen fotoğraf ve videoları. Köpeğinizin mamasını siz getirirsiniz; düzeni aynı kalır.</p>
+  </details>
+  <details>
+    <summary><h2>Ücretler ve indirimler</h2></summary>
+    <p>Gündüz misafirliği <b data-price="day">1.900&nbsp;TL</b>.</p>
+    <p data-price="next">1 Ocak'tan itibaren gecelik 3.000&nbsp;–&nbsp;3.900&nbsp;TL, gündüz misafirliği 2.250&nbsp;TL.</p>
+    <p>Köpeğinizi 15.00'ten sonra aldığınız gün gündüz misafirliği, 19.00'dan sonra aldığınız gün bir gecelik ücret olarak hesaplanır.</p>
+    <p>2 köpekte %10, 3 ve daha fazla köpekte %15 indirim.</p>
+    <p>5–9 gecede %5, 10 gece ve üzerinde %10 indirim.</p>
+  </details>
+</div>
 
 <form class="calc" novalidate data-calc data-rez="../on-rezervasyon/" onsubmit="return false">
   <h3>Ücret hesaplama</h3>
@@ -81,12 +103,6 @@
   </div>
   <div class="result c-res" aria-live="polite"></div>
 </form>
-
-<div class="disc">
-  <span>· Köpeğinizi 15.00'ten sonra aldığınız gün gündüz misafirliği, 19.00'dan sonra aldığınız gün bir gecelik ücret olarak hesaplanır.</span>
-  <span>· 2 köpekte %10, 3 ve daha fazla köpekte %15 indirim.</span>
-  <span>· 5–9 gecede %5, 10 gece ve üzerinde %10 indirim.</span>
-</div>
 
 <div class="yollar">
   <p class="label">Tanışalım</p>
@@ -125,7 +141,7 @@
 </footer>
 <script src="../js/site.js"></script>
 <script src="../js/geceler.js"></script>
-<script src="../js/hesap.js?v=2"></script>
+<script src="../js/hesap.js?v=3"></script>
 <script src="/js/say.js" defer></script>
 </body>
 </html>

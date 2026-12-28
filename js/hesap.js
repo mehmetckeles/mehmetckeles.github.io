@@ -22,6 +22,8 @@ var FIYAT={teslimSiniri:"15:00",
   kopekIndirimi:function(n){return n>=3?15:(n===2?10:0)},
   geceIndirimi:function(g){return g>=10?10:(g>=5?5:0)}};
 /* geceye göre artış ve yer: js/geceler.js */
+/* sayfalarda yazan en yüksek gecelik ücret için: geceler.js'teki en büyük artış (%). Orası değişirse burası da değişir */
+var EN_COK_ARTIS=30;
 
 /* ödeme sayfasının 3. adımı son tutarı buradan okur */
 function odemeTutar(o){window.sonOdemeTutar=o.detail;document.dispatchEvent(new CustomEvent('odeme-tutar',o));}
@@ -34,10 +36,13 @@ function odemeTutar(o){window.sonOdemeTutar=o.detail;document.dispatchEvent(new 
     var EK=["'tan","'tan","'tan","'dan","'tan","'dan","'dan","'tan","'den","'den","'dan","'tan"];
     var bu=iso(new Date()), simdi=fiyatGunu(bu), sonra=FIYATLAR.filter(function(x){return x.bas>bu})[0];
     var yaz=function(ad,metin){document.querySelectorAll('[data-price="'+ad+'"]').forEach(function(e){e.textContent=metin})};
-    var gun=function(x){var p=x.split('-');return (+p[2])+' '+AY[p[1]-1]+EK[p[1]-1]+' itibaren '};  // \u00a0: rakam ile TL ayrı satıra düşmesin
-    yaz('night',tl(simdi.gece)); yaz('day',tl(simdi.gunduz));
-    yaz('night-next',sonra&&sonra.gece!==simdi.gece?' · '+gun(sonra.bas)+tl(sonra.gece).replace(' ','\u00a0'):'');
-    yaz('day-next',sonra&&sonra.gunduz!==simdi.gunduz?' ('+gun(sonra.bas)+tl(sonra.gunduz).replace(' ','\u00a0')+')':'');
+    var gun=function(x){var p=x.split('-');return (+p[2])+' '+AY[p[1]-1]+EK[p[1]-1]+' itibaren '};
+    /* gecelik ücret en az–en çok aralığıyla yazılır; gündüz misafirliği doluluğa göre değişmez */
+    var bosluksuz=function(m){return m.replace(/ /g,'\u00a0')};
+    var aralik=function(f){return bosluksuz(f.gece.toLocaleString('tr-TR')+' – '+tl(Math.round(f.gece*(100+EN_COK_ARTIS)/100)))};
+    yaz('night',aralik(simdi)); yaz('day',bosluksuz(tl(simdi.gunduz)));
+    yaz('next',sonra?gun(sonra.bas)+'gecelik '+aralik(sonra)+', gündüz misafirliği '+bosluksuz(tl(sonra.gunduz))+'.':'');
+    document.querySelectorAll('[data-price="next"]').forEach(function(e){(e.closest('.disc > span')||e).hidden=!sonra});
   })();
   /* tarihleri ücretine göre toplar: [{ucret:2550,adet:2},{ucret:3000,adet:3}] */
   function grupla(gunler,tur,eski){
