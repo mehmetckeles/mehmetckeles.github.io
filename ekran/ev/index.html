@@ -605,11 +605,12 @@ h1{font-weight:600;letter-spacing:-.03em;line-height:1.04;text-wrap:balance}
   function sesSon() { return sesDk.length ? sesDk[sesDk.length - 1][0] : 0; }
   function sesOlc(d, son, muzik) {
     var v = sesDk.filter(function (x) { return x[0] >= d.t + 120000 && x[0] <= son - 60000; }), n = 0, dk = 0, o = 0;
-    if (!v.length) return son - d.t < 4 * 60000 ? '' : 'Bu süre için ses ölçümü yok.';
+    if (!v.length) return son - d.t < 4 * 60000 ? 'Süre ses ölçmeye yetmedi.' : 'Bu süre için ses ölçümü yok.';
     v.forEach(function (x) { if (x[1] - x[2] >= 20) { dk++; if (x[0] - o > 120000) n++; o = x[0]; } });
     var an = function (z) { var t = new Date(z); return saatYazi(t.getHours() * 60 + t.getMinutes()); }, eksik = son - v[v.length - 1][0] > 4 * 60000;
+    var beklenen = Math.floor((son - d.t - 180000) / 60000), delik = !eksik && v.length < beklenen * .7;
     return (n ? (n < SAYI.length ? SAYI[n] : n) + ' kez ani ses oldu' + (dk >= 5 ? ', toplam ' + dk + ' dakikada' : '') + '; en son ' + an(o) + '.' : 'Ani ses ölçülmedi.')
-      + (eksik ? ' Ses kaydının sonu ' + an(v[v.length - 1][0]) + '.' : '') + (muzik ? ' Müzik alçak sesleri örtmüş olabilir.' : '');
+      + (eksik ? ' Ses kaydının sonu ' + an(v[v.length - 1][0]) + '.' : delik ? ' Ses kaydında boşluk var.' : '') + (muzik ? ' Müzik alçak sesleri örtmüş olabilir.' : '');
   }
   function nobetSoz(d) {
     var son = d.z || Date.now(), an = function (z) { var t = new Date(z); return saatYazi(t.getHours() * 60 + t.getMinutes()); };
@@ -666,7 +667,7 @@ h1{font-weight:600;letter-spacing:-.03em;line-height:1.04;text-wrap:balance}
     geri.forEach(function (x) { var v = {}; if (x[1]) v.brightness = x[1]; if (x[2]) v.color_temp_kelvin = x[2]; window.HAWS.callService(hat, 'light', 'turn_on', v, { entity_id: x[0] }); });
     if (geri.length) kayit('Dönüş: çıkarken yanık olan ' + geri.length + ' ışık yeniden yandı');
     if (hat && karanlik() && !geri.some(function (x) { return x[0] === HOL; })) window.HAWS.callService(hat, 'light', 'turn_on', { brightness_pct: 50, color_temp_kelvin: 2700 }, { entity_id: [HOL] });
-    if (Date.now() - d.t < 10 * 60000) { tamKapat(); return; }  // kısa çıkış ya da yanlış dokunuş: anlatacak bir şey yok
+    if (Date.now() - d.t < 2 * 60000) { tamKapat(); return; }  // vazgeçildi ya da yanlış dokunuş: anlatacak bir şey yok
     yokkenAc(d);
   }
   function disariIsle() {
