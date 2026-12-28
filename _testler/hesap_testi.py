@@ -136,9 +136,9 @@ with sync_playwright() as p:
     pg=page(); pg.goto(BASE+'/'); pg.wait_for_timeout(500)
     ok('Ana sayfa: ilk ekranda tek düğme, "Köpeğiniz için planla"', pg.locator('.aile a.btn').count()==1 and pg.locator('.aile a.btn').bounding_box()['y']<400 and 'Köpeğiniz için planla' in pg.inner_text('.aile a.btn'))
     ok('Ana sayfa: kutu bağlantıları doğru yere gider', [a.get_attribute('href') for a in pg.locator('.karsilama a').all()]==['/planla/','ucret/','odeme/'])
-    eksik=[y for y in ['/konaklama.html','/okullar.html','/tut.html','/yazilar.html','/cv.html','/ucret/','/odeme/','/on-rezervasyon/','/tanisma-gorusmesi/','/planla/'] if (pg.goto(BASE+y) or True) and not pg.locator('header .planla-btn').is_visible()]
+    eksik=[y for y in ['/okullar.html','/tut.html','/yazilar.html','/cv.html','/ucret/','/odeme/','/on-rezervasyon/','/tanisma-gorusmesi/','/planla/'] if (pg.goto(BASE+y) or True) and not pg.locator('header .planla-btn').is_visible()]
     ok('Her sayfanın başında sarı "Planla" görünür (telefonda)', not eksik, eksik)
-    gz=ctx.new_page(); gz.set_viewport_size({'width':1280,'height':800}); gz.goto(BASE+'/konaklama.html'); gz.wait_for_timeout(300)
+    gz=ctx.new_page(); gz.set_viewport_size({'width':1280,'height':800}); gz.goto(BASE+'/okullar.html'); gz.wait_for_timeout(300)
     ok('Bilgisayarda da "Planla" görünür', gz.locator('header .planla-btn').is_visible()); gz.close()
     pg.goto(BASE+'/'); pg.wait_for_timeout(400); ilk=pg.locator('header .planla-btn').is_visible()
     pg.evaluate('scrollTo(0,900)'); pg.wait_for_timeout(400)
@@ -201,6 +201,10 @@ with sync_playwright() as p:
     ok('Tanınan aileye tanışıp tanışmadığımız sorulmaz', hp.locator('#r-tanistik').is_hidden() and hp.locator('#f-rez').is_visible())
     hp.goto(BASE+'/'); hp.wait_for_timeout(300)
     ok('Ana sayfa: "Merhaba Pamuk\'un ailesi", düğme "Pamuk için planla"', hp.inner_text('.soz').split()==['Merhaba',"Pamuk'un",'ailesi'] and 'Pamuk için planla' in hp.inner_text('.aile a.btn'), hp.inner_text('.karsilama'))
+    hp.goto(BASE+'/planla/'); hp.wait_for_timeout(300)
+    for y in ['/','/konaklama.html','/ucret/']:
+        hp.goto(BASE+y); hp.wait_for_timeout(200)
+        ok('Tanınan aileye tanışma düğmesi gösterilmez: '+y, hp.locator('main a[href$="tanisma-gorusmesi/"]:visible').count()==0)
     hp.goto(BASE+'/planla/'); hp.wait_for_timeout(300)
     ok('Planla: tanınan aileye tanışma seçeneği gösterilmez', hp.locator('.secenek:visible').count()==2 and hp.inner_text('h1').startswith('Pamuk için'))
     hp.goto(BASE+'/on-rezervasyon/?tur=gunduz'); hp.wait_for_timeout(400)

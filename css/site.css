@@ -87,7 +87,7 @@ nav.main a{white-space:nowrap}
 .planla .secenek .durum{display:inline-block;margin-top:10px;font-style:normal;font-family:var(--mono);font-size:var(--t-etiket);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);border:1px solid var(--rule);border-radius:99px;padding:3px 10px}
 .planla h1 .kime{display:block}
 .secenekler{margin-top:28px;max-width:760px}
-.planla .secenek[hidden]{display:none}
+[data-yeni][hidden]{display:none!important}
 .planla-alt{display:flex;gap:22px;margin:22px 4px 0;font-size:var(--t-kucuk)}
 .planla .secenek i,.form-page #r-tanistik i{flex:none;display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:var(--hl);color:var(--hl-ink);font-size:1.1rem}
 .planla .secenek strong{align-items:center}

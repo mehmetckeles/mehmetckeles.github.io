@@ -31,7 +31,7 @@
 
 /* tanışalım */
 .paths{display:grid;gap:12px}
-@media(min-width:860px){.paths{grid-template-columns:repeat(3,1fr)}}
+@media(min-width:860px){.paths{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}}
 .path{display:flex;flex-direction:column;border:1px solid var(--rule);border-radius:4px;padding:22px;background:var(--paper)}
 .path.main{border-color:var(--ink)}
 .path .label{margin-bottom:12px}
