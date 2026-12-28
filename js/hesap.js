@@ -62,7 +62,6 @@ function odemeTutar(o){window.sonOdemeTutar=o.detail;document.dispatchEvent(new 
   var AYLAR=['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
   function kisaTarih(a,b){var x=a.split('-'),y=b.split('-');return (+x[2])+(x[1]===y[1]?'':' '+AYLAR[x[1]-1])+'–'+(+y[2])+' '+AYLAR[y[1]-1]}
   /* Evin düzeni 5 köpek için; 6-8 istisna. Artış, aileler erken planlasın diye var (Mehmet, 28 Ara 2026). */
-  var SIRA=['Birincisi','İkincisi','Üçüncüsü','Dördüncüsü','Beşincisi','Altıncısı','Yedincisi','Sekizincisi'];
   function evCumlesi(sayilar,a,b,n,dolu){
     var uzak=nights(iso(new Date()),a);
     if(!sayilar||uzak>390) return '';   /* takvim sayıları yaklaşık 400 günü kapsar */
@@ -72,7 +71,7 @@ function odemeTutar(o){window.sonOdemeTutar=o.detail;document.dispatchEvent(new 
     else{
       c=k?'O günlerde evde '+(e.esit?'':'en çok ')+kopek+' olacak.':'O günlerde evde başka misafir yok.';
       var artan=Geceler.gunler(a,b).some(function(x){return Geceler.artis(sayilar,x,n)>0});
-      if(artan) c+=n>1?' Sizinkilerle '+(k+n)+' olacağız.':' '+SIRA[k]+' sizinki olabilir.';   /* normal ücrette yalnız sayı (Mehmet, 28 Ara) */
+      if(artan&&n>1) c+=' Sizinkilerle '+(k+n)+' olacağız.';   /* tek köpekte yalnız sayı (Mehmet, 28 Ara) */
       if(artan) not='<p class="fine ev-not">İlk 5 köpekten sonra gecelik ücret artıyor.'+(uzak<90?' Bir dahaki sefere daha erken planlarsanız, başlangıç ücretiyle gelebilirsiniz.':'')+'</p>';
     }
     if(dolu) not='<p class="fine ev-not">Bir sonraki konaklama için erken rezervasyon yapmanızı öneririz. Dilerseniz bu konuyu birlikte konuşabiliriz.</p>';
