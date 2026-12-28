@@ -200,3 +200,8 @@ a.ne-kart:active{transform:scale(.99)}
 .bk-kart dd{color:var(--ink-2);white-space:pre-line}
 .bk-kart textarea{font:inherit;font-size:var(--t-metin);color:var(--ink);background:var(--paper);border:1px solid var(--rule);border-radius:6px;padding:10px 12px;width:100%;min-height:76px;margin-top:6px;resize:vertical}
 .bakim #bk-ek{margin-top:20px}
+
+/* evin o günlerdeki hâli */
+.ev-hali{font-family:var(--display);font-size:var(--t-giris);line-height:1.45;letter-spacing:-.01em;color:var(--ink);padding:4px 0 18px;margin-bottom:10px;border-bottom:1px solid var(--rule)}
+.ev-hali b{font-weight:600;background:var(--hl);color:var(--hl-ink);padding:1px 6px;border-radius:3px;white-space:nowrap}
+.yakin{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}

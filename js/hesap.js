@@ -58,6 +58,14 @@ function odemeTutar(o){window.sonOdemeTutar=o.detail;document.dispatchEvent(new 
   function nights(a,b){var A=new Date(a+'T12:00'),B=new Date(b+'T12:00');return Math.round((B-A)/864e5)}
   function row(l,v,cls){return '<div class="row'+(cls?' '+cls:'')+'"><span>'+l+'</span><span>'+v+'</span></div>'}
 
+  /* 28 Ara 2026: aile tarihlerini seçince evin o günlerdeki hâli, köpek sayısıyla söylenir */
+  var AYLAR=['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
+  function kisaTarih(a,b){var x=a.split('-'),y=b.split('-');return (+x[2])+(x[1]===y[1]?'':' '+AYLAR[x[1]-1])+'–'+(+y[2])+' '+AYLAR[y[1]-1]}
+  function evCumlesi(sayilar,a,b,n,dolu){
+    if(!sayilar||!window.SES) return '';
+    var e=Geceler.ev(sayilar,a,b), c=window.SES(e.k,n,dolu,e.esit?'':'en çok ');
+    return c?'<p class="ev-hali">'+c+'</p>':'';
+  }
   function init(root){
     var q=function(c){return root.querySelector(c)};
     var n=1, out=q('.c-n'), res=q('.c-res'), rezLink=root.dataset.rez||'on-rezervasyon/';
@@ -86,6 +94,7 @@ function odemeTutar(o){window.sonOdemeTutar=o.detail;document.dispatchEvent(new 
       if(deger) r.querySelector('input').value=deger; else r.querySelector('input').focus({preventScroll:true});
     }
     kutu.querySelector('.ek-ekle').addEventListener('click',function(){ekGun()});
+    res.addEventListener('click',function(e){var b=e.target.closest('[data-a]');if(!b)return;q('.c-in').value=b.dataset.a;q('.c-out').min=b.dataset.a;q('.c-out').value=b.dataset.b;cikisElle=true;calc()});
     root.querySelectorAll('[data-step]').forEach(function(b){b.addEventListener('click',function(){
       n=Math.min(10,Math.max(1,n+(+b.dataset.step))); out.textContent=n; calc();})});
     ['.c-in','.c-out','.c-time'].forEach(function(c){q(c).addEventListener('input',calc);q(c).addEventListener('change',calc)});
@@ -117,7 +126,12 @@ function odemeTutar(o){window.sonOdemeTutar=o.detail;document.dispatchEvent(new 
         var ilk=true, hazir=Geceler.getir(function(v){sayilar=v;if(!ilk&&q('.c-in').value===a&&q('.c-out').value===b)calc()},odeme?a:null,b,kopekAdi);
         ilk=false;
         if(!hazir){kutu.hidden=true;res.innerHTML=(odeme?'<div class="tutar-blok"><p class="adim"><span>2</span>Ödeyeceğiniz tutar</p><p class="tutar-bos">Ücret hesaplanıyor…</p></div>':'<p class="fine">Ücret hesaplanıyor…</p>');if(odeme)odemeTutar({detail:null});return}
-        if(!odeme&&!Geceler.yerVar(sayilar,a,b,n)){kutu.hidden=true;res.innerHTML='<p class="err yer-yok">'+Geceler.YER_YOK+'</p><div class="actions"><a class="btn ghost" href="https://wa.me/905052806448">WhatsApp\'tan yazın <span class="ar">→</span></a></div>';return}
+        if(!odeme&&!Geceler.yerVar(sayilar,a,b,n)){
+          var yk=Geceler.yakin(sayilar,a,b,n,bugun);
+          kutu.hidden=true;
+          res.innerHTML=evCumlesi(sayilar,a,b,n,true)
+            +(yk.length?'<p class="fine yakin-l">Size en yakın uygun günler</p><div class="yakin">'+yk.map(function(x){return '<button type="button" class="btn ghost" data-a="'+x[0]+'" data-b="'+x[1]+'">'+kisaTarih(x[0],x[1])+'</button>'}).join('')+'</div>':'');
+          return}
       }
       var h='',per=0,sinir=FIYAT.teslimSiniri.replace(':','.');
       kutu.hidden=g!==0;
@@ -164,7 +178,7 @@ function odemeTutar(o){window.sonOdemeTutar=o.detail;document.dispatchEvent(new 
         odemeTutar({detail:{tutar:son,yazi:tl(son)}});
       }
       if(g===0&&kresNot) h+=kresNot;
-      if(artan&&!odeme) h+='<p class="fine artan">Her köpeğe özel vakit ayırabilmek için sınırlı sayıda misafir ağırlıyoruz. Bu tarihlerde yerimiz azaldığı için gecelik ücret daha yüksek.</p>';
+      if(g>0&&!odeme) h=evCumlesi(sayilar,a,b,n,false)+h;
       if(!('odeme' in root.dataset)) h+='<p class="fine">Tutarı ön rezervasyondan sonra telefonda birlikte teyit ederiz.</p>';
       var ekq=(g===0&&gunler.length>1)?'&ek='+gunler.filter(function(x){return x!==a}).join(','):'';
       if(!('odeme' in root.dataset)) h+='<div class="actions"><a class="btn ghost" href="'+rezLink+'?giris='+a+'&cikis='+b+ekq+(n>1?'&kopek='+n:'')+'">'+(g>0?'Bu tarihlerle ön rezervasyon':(gunler.length>1?'Bu günler için ön rezervasyon':'Bu gün için ön rezervasyon'))+' <span class="ar">→</span></a></div>';

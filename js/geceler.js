@@ -24,5 +24,13 @@ window.Geceler=(function(){
     fetch(URL_+(giris?'&giris='+giris+'&cikis='+cikis+(ad?'&k='+encodeURIComponent(ad):''):'')).then(function(r){return r.json()}).then(function(v){bitir(v&&(v.artis?{sabit:v.artis}:v.geceler)||null)}).catch(function(){bitir(null)});
     return false;
   }
-  return {artis:artis,yerVar:yerVar,getir:getir,gunler:gunler,YER_YOK:'Bu tarihlerde yeni misafir kabul edemiyoruz. Başka bir tarih seçebilir ya da bize yazabilirsiniz.'};
+  /* o günlerin en kalabalık gecesinde evdeki misafir köpek sayısı (yeni gelen hariç); esit: her gece aynı mı */
+  function ev(sayilar,a,b){var l=gunler(a,b).map(function(x){return sayilar[x]||0}),k=Math.max.apply(null,l);return {k:k,esit:l.every(function(x){return x===k})}}
+  /* aynı uzunlukta, yeri olan en yakın günler: varsa bir önceki, bir sonraki (en çok 60 gün ötesi) */
+  function yakin(sayilar,a,b,n,bugun){
+    var kay=function(x,i){var d=new Date(x+'T12:00');d.setDate(d.getDate()+i);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}, l=[];
+    [-1,1].forEach(function(yon){for(var i=1;i<=60;i++){var x=kay(a,yon*i),y=kay(b,yon*i);if(x<bugun)break;if(yerVar(sayilar,x,y,n)){l.push([x,y]);break}}});
+    return l;
+  }
+  return {ev:ev,yakin:yakin,artis:artis,yerVar:yerVar,getir:getir,gunler:gunler,YER_YOK:'Bu tarihlerde yeni misafir kabul edemiyoruz. Başka bir tarih seçebilir ya da bize yazabilirsiniz.'};
 })();
