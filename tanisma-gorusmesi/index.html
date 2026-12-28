@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tanışma görüşmesi · Mehmet Cihat Keleş</title>
-<meta name="description" content="Bu bir rezervasyon değil, tanışma talebi. Cevaplarınızı okuduktan sonra sizi arayıp uygun bir gün belirleriz. Birkaç dakikanızı alır.">
+<meta name="description" content="Bu bir rezervasyon değil, tanışma talebi. Size uygun günü ve saati seçin, sizi arayıp kesinleştirelim. Birkaç dakikanızı alır.">
 <meta property="og:title" content="Tanışma görüşmesi · Mehmet Cihat Keleş">
 <meta property="og:image" content="https://mehmetcihatkeles.com/img/paylasim.jpg">
 <meta property="og:image:width" content="1200">
@@ -22,7 +22,7 @@
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="stylesheet" href="../css/site.css">
-<link rel="stylesheet" href="../css/form.css?v=aralik4">
+<link rel="stylesheet" href="../css/form.css?v=tanisma1">
 <style>.form-panel.flat{display:block;border:none;padding:0;margin-top:8px}</style>
 </head>
 <body>
@@ -133,8 +133,16 @@
           <fieldset>
             <legend><span>03</span>Tanışma</legend>
             <div class="form-grid">
-              <div class="field"><label for="t-uygun">Tanışma için size uygun gün ve saatler <em>*</em></label><input id="t-uygun" name="uygun_zaman" required placeholder="örn. hafta içi öğleden sonra"></div>
-              <div class="field"><label for="t-tarih">Düşündüğünüz konaklama tarihleri</label><input id="t-tarih" name="konaklama_tarihleri" placeholder="Varsa"></div>
+              <div class="field"><label for="t-gun">Hangi gün gelirsiniz? <em>*</em></label><select id="t-gun" name="tanisma_gun" required><option value="">Gün seçin</option></select></div>
+              <div class="field"><span class="lbl">Saat kaçta? <em>*</em></span><div class="choices" id="t-saatler"></div></div>
+              <div class="field full t-ev" id="t-ev" aria-live="polite" hidden></div>
+              <p class="field full hint-son">Sizi arayıp günü ve saati birlikte kesinleştireceğiz.</p>
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend><span>04</span>Konaklama</legend>
+            <div class="form-grid">
+              <div class="field full"><label for="t-tarih">Köpeğinizin burada kalmasını düşündüğünüz tarihler</label><input id="t-tarih" name="konaklama_tarihleri" placeholder="Belli değilse boş bırakabilirsiniz"></div>
             </div>
           </fieldset>
           <p class="warn" hidden role="alert"></p>
@@ -143,7 +151,7 @@
             <p>Yıldızlı sorular zorunlu. Bilgileriniz yalnızca köpeğinizin bakımı ve sizinle iletişim için kullanılır.</p>
           </div>
                   </form>
-    <div class="thanks" id="tesekkur" hidden><h2>Teşekkürler, formunuz bize ulaştı.</h2><p>Cevaplarınızı okuyup sizi arayacağız.</p>
+    <div class="thanks" id="tesekkur" hidden><h2>Teşekkürler, formunuz bize ulaştı.</h2><p id="t-secilen-zaman" hidden>Tanışma için seçtiğiniz zaman: <b></b></p><p>Cevaplarınızı okuyup sizi arayacağız.</p>
       <div class="actions"><a class="btn ghost" href="../konaklama.html">Konaklama sayfasına dön</a><a class="btn ghost" href="https://www.instagram.com/ikinciev.cihat">Instagram</a></div>
     </div>
   </div>
@@ -165,7 +173,9 @@
   </div>
 </footer>
 <script src="../js/site.js"></script>
-<script src="../js/form.js"></script>
+<script src="../js/misafir.js?v=tanisma1"></script>
+<script src="../js/tanisma.js?v=1"></script>
+<script src="../js/form.js?v=6"></script>
 <script src="/js/say.js" defer></script>
 </body>
 </html>
