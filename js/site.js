@@ -16,6 +16,14 @@
   sheet.querySelectorAll('[data-close]').forEach(function(a){a.addEventListener('click',close)});
   document.addEventListener('keydown',function(e){if(e.key==='Escape')close()});
 
+  /* ana sayfa: yukarıdaki Planla, sayfadaki büyük planla düğmesi geride kalınca belirir */
+  var ust=document.querySelector('[data-planla-sonra]'), ana=document.querySelector('[data-planla-ana]');
+  if(ust&&ana&&'IntersectionObserver' in window){
+    new IntersectionObserver(function(k){
+      var e=k[k.length-1]; ust.classList.toggle('gizli',e.isIntersecting||e.boundingClientRect.top>0);
+    },{rootMargin:'-110px 0px 0px 0px'}).observe(ana);
+  }
+
   var top=document.getElementById('top');
   addEventListener('scroll',function(){top.classList.toggle('scrolled',scrollY>8)},{passive:true});
 })();

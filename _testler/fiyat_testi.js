@@ -45,7 +45,7 @@ let hata=0; const ok=(ad,var_,bek)=>{const g=var_===bek; if(!g)hata++; console.l
     ['2026-12-31','2.550 – 3.315 TLgecelik','1.900 TL',"1 Ocak'tan itibaren gecelik 3.000 – 3.900 TL, gündüz misafirliği 2.250 TL."],
     ['2027-01-01','3.000 – 3.900 TLgecelik','2.250 TL','']]){
     p=await sayfa(gun);
-    ok(gun+' ana sayfa',await yazi('/','.stay-body .price'),buyuk);
+    ok(gun+' ana sayfa',await yazi('/','.sorular [data-price="night"]'),buyuk.replace('gecelik',''));
     for(const y of ['/konaklama.html','/ucret/']){
       ok(gun+' '+y,await yazi(y,'.price-big'),buyuk);
       ok(gun+' '+y+' gündüz',await yazi(y,'[data-price="day"]'),gunduz);

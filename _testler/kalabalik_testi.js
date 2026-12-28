@@ -52,7 +52,7 @@ ok('Aynı gün iki köpek adıyla ayrılır, kayıttaki artış aynen döner',[s
   ok('Ödeme, eski ücretli rezervasyon: artış yok',(await ac({'2027-01-21':7},'/odeme/','giris=2027-01-21&cikis=2027-01-22&saat=12:00','.tutar strong')).toplam,'2.550 TL');
   const sayfa=async(geceler,yol)=>{const c=await b.newContext({viewport:{width:390,height:844},locale:'tr-TR',timezoneId:'Europe/Istanbul'}); await c.clock.setFixedTime(SIMDI);
     const p=await c.newPage(); p.istek=[]; await c.route(u=>u.hostname!=='localhost',r=>{p.istek.push(r.request().url());return geceler&&r.request().url().includes('geceler=1')?r.fulfill({json:{geceler}}):r.abort()});
-    p.on('pageerror',e=>{hata++;console.log('HATA  betik: '+e)}); await p.goto(B+yol); await p.waitForTimeout(250); return p};
+    p.on('pageerror',e=>{hata++;console.log('HATA  betik: '+e)}); await p.goto(B+yol); await p.waitForTimeout(250); if(await p.locator('#r-evet').isVisible()) await p.click('#r-evet'); /* ön rezervasyon: önce "tanıştık mı?" */ return p};
   let p;
   for(const y of ['/ucret/','/konaklama.html']){
     p=await sayfa(g(4,8,4),y+'?'+q); const f=p.locator('form.calc').first();
