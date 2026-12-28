@@ -113,6 +113,7 @@ with sync_playwright() as p:
     tr=lambda x:'.'.join(reversed(x.split('-')))
     ok('Form (kreş): talep "Gündüz: …" olarak gider', d.get('entry.130478542',[''])[0]=='Gündüz: '+', '.join(tr(x) for x in [D(30),D(32),D(37),D(44)]), d.get('entry.130478542'))
     ok('Form: teşekkür ekranı', pg.locator('#tesekkur').is_visible())
+    ok('Teşekkür ekranında "tanıştık mı" sorusu kalmaz', pg.locator('#r-tanistik').is_hidden())
     ok('Teşekkür: seçilen 4 gün görünür', pg.locator('#t-gunler li').count()==4 and '4 gün' in pg.text_content('#t-sure'), pg.inner_text('#t-secilen'))
     wa=pg.get_attribute('#t-wa','href'); ep=pg.get_attribute('#t-eposta','href')
     ok('Teşekkür: WhatsApp misafirin kendi numarasına, günlerle', wa.startswith('https://wa.me/905000000000?text=') and 'g%C3%BCnd%C3%BCz' in wa, wa[:80])

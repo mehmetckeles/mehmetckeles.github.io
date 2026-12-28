@@ -47,13 +47,13 @@ nav.main a:hover{color:var(--ink);border-bottom-color:var(--ink)}
 .theme:hover{color:var(--ink);border-color:var(--ink)}
 .menu-btn{font-family:var(--display);font-size:var(--t-kucuk);font-weight:500;background:none;border:1px solid var(--ink);
   color:var(--ink);border-radius:99px;padding:7px 16px;cursor:pointer}
-nav.main .iki{color:var(--muted)}
-@media(min-width:1180px){nav.main{display:flex}.menu-btn{display:none}}
+nav.main a{white-space:nowrap}
+@media(min-width:860px){nav.main{display:flex;margin-left:auto}}
 .top .sag{display:flex;align-items:center;gap:8px}
 .planla-btn{font-family:var(--display);font-size:var(--t-kucuk);font-weight:500;background:var(--hl);color:var(--hl-ink);
   border:1px solid var(--hl);border-radius:99px;padding:7px 16px}
 .planla-btn:hover{filter:brightness(.96)}
-@media(min-width:1180px){nav.main{gap:22px}.top .sag{margin-left:22px}}
+@media(min-width:860px){.top .sag{margin-left:28px}}
 @media(max-width:369px){.top .brand{font-size:.82rem;white-space:nowrap}.planla-btn,.menu-btn{padding:6px 12px}}
 /* ana sayfa: tanıyan aileler için hızlı kapı */
 .aile{padding:18px 0 0}

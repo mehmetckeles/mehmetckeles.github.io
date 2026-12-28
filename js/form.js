@@ -40,6 +40,7 @@
   var gunduzModu=u.get('tur')==='gunduz'&&gIn&&gOut&&kutu;
   if(gunduzModu){
     var baslik=document.getElementById('r-tur'); if(baslik) baslik.textContent='Gündüz misafirliği';
+    var ne=document.getElementById('r-ne'); if(ne) ne.textContent='Gününüzü';
     var alan=gOut.closest('.field'); alan.hidden=true; gOut.required=false;
     gIn.closest('.field').classList.add('full');
     var lbl=document.querySelector('label[for="'+gIn.id+'"]'); if(lbl) lbl.innerHTML='Getireceğiniz gün <em>*</em>';
@@ -215,7 +216,7 @@
     }
     kutu.hidden=false;
     /* teşekkür ekranında formun başlığı ve giriş yazısı kalkar */
-    ['.form-page h1','.form-page .lead'].forEach(function(c){var el=document.querySelector(c); if(el) el.hidden=true});
+    ['.form-page h1','.form-page .lead','#r-tanistik'].forEach(function(c){var el=document.querySelector(c); if(el) el.hidden=true});
     var m=metin(o), konu=(o.kopek||'Köpeğim')+' · ön rezervasyon '+(o.gunduz?'günleri':'tarihleri');
     var no=waNo(o.tel);
     document.getElementById('t-wa').href='https://wa.me/'+no+'?text='+encodeURIComponent(m);

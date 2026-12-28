@@ -104,7 +104,7 @@ def head(title, desc, prefix, extra=""):
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="stylesheet" href="{prefix}css/site.css">
+<link rel="stylesheet" href="{prefix}css/site.css?v=17">
 <link rel="stylesheet" href="{prefix}css/yazilar.css">{extra}
 </head>
 <body>
@@ -119,10 +119,6 @@ def header(prefix):
       <a href="{p}konaklama.html">Evimiz</a>
       <a href="/ucret/">Ücret</a>
       <a href="/odeme/">Ödeme</a>
-      <a class="iki" href="{p}okullar.html">Okullar</a>
-      <a class="iki" href="{p}tut.html">Temel Uyum Terapisi</a>
-      <a class="iki" href="{p}yazilar.html" aria-current="page">Yazılar</a>
-      <a class="iki" href="{p}cv.html">CV</a>
       <button class="theme" type="button" data-theme-toggle>Gece</button>
     </nav>
     <div class="sag"><a class="planla-btn" href="/planla/">Planla</a><button class="menu-btn" type="button" aria-expanded="false" aria-controls="sheet" data-menu>Menü</button></div>
@@ -168,7 +164,7 @@ def footer(prefix):
     </div>
   </div>
 </footer>
-<script src="{p}js/site.js"></script>
+<script src="{p}js/site.js?v=17"></script>
 <script src="/js/say.js" defer></script>
 """
 
