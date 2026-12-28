@@ -135,7 +135,7 @@ h1{font-weight:600;letter-spacing:-.03em;line-height:1.04;text-wrap:balance}
 <script>
 (function () {
   try { localStorage.setItem('mck-theme', 'dark'); } catch (e) {}
-  var SURUM = '0.42';  // her yayında değişir; ekran kendi sürümünü sunulan dosyayla karşılaştırır
+  var SURUM = '0.43';  // her yayında değişir; ekran kendi sürümünü sunulan dosyayla karşılaştırır
   var KAYNAK = 'https://evhali.cihatk.workers.dev';
   var $ = function (i) { return document.getElementById(i); };
   var GUN = 86400000, SA = 3600000;
@@ -509,7 +509,7 @@ h1{font-weight:600;letter-spacing:-.03em;line-height:1.04;text-wrap:balance}
   document.addEventListener('pointerdown', function () { sonDokunus = Date.now(); document.body.classList.remove('gece'); var d = disari(); if (d && Date.now() - d.t > 60000) eveDonus('dokunuş'); }, true);
   function altBekliyor() { return kuyruk().some(function (q) { return q.alt; }); }
   /* ---------- komut ve cevabı ---------- */
-  // 27 Aralık 2026, 0.42: ekran komutu yollayıp olmuş sayıyordu; bağlantı koptuğunda "kapandı" dediği klima açık kalabilirdi.
+  // 27 Aralık 2026, 0.43: ekran komutu yollayıp olmuş sayıyordu; bağlantı koptuğunda "kapandı" dediği klima açık kalabilirdi.
   // Artık her düğmeden sonra cihazın hâline bakılır. On iki saniyede istenen hâle geçmeyen cihaz ekranda adıyla söylenir.
   var CEVAP_SURE = 12000, KLIMA_ISI = 22, CIHAZ_AD = {};
   CIHAZ_AD[AVIZE] = 'Üst kat ışığı'; CIHAZ_AD[KLIMA_UST] = 'Üst kat kliması'; CIHAZ_AD[KLIMA_YATAK] = 'Yatak odası kliması'; CIHAZ_AD[LAMBADER] = 'Çalışma odası ışığı'; CIHAZ_AD[SALON] = 'Salon ışığı';
