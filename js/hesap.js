@@ -64,14 +64,16 @@ function odemeTutar(o){window.sonOdemeTutar=o.detail;document.dispatchEvent(new 
   /* Evin düzeni 5 köpek için; 6-8 istisna. Artış, aileler erken planlasın diye var (Mehmet, 28 Ara 2026). */
   var SIRA=['Birincisi','İkincisi','Üçüncüsü','Dördüncüsü','Beşincisi','Altıncısı','Yedincisi','Sekizincisi'];
   function evCumlesi(sayilar,a,b,n,dolu){
-    if(!sayilar) return '';
+    var uzak=nights(iso(new Date()),a);
+    if(!sayilar||uzak>390) return '';   /* takvim sayıları yaklaşık 400 günü kapsar */
     var e=Geceler.ev(sayilar,a,b), k=e.k, kopek='<b>'+k+' köpek</b>', not='', c;
-    if(dolu) c=(e.esit?'O günlerde':'O günlerin bir bölümünde')+' evde '+kopek+' olacak. '+(k<Geceler.EN_COK?'Sizinkilerin hepsine yer kalmıyor.':'Daha fazlasını almıyoruz; her birine vakit kalsın.');
+    if(n>Geceler.EN_COK) c='Aynı anda en çok '+Geceler.EN_COK+' köpek ağırlıyoruz.';
+    else if(dolu) c=(e.esit?'O günlerde':'O günlerin bir bölümünde')+' evde '+kopek+' olacak. '+(k<Geceler.EN_COK?'Sizinkilerin hepsine yer kalmıyor.':'Daha fazlasını almıyoruz; her birine vakit kalsın.');
     else{
       c=k?'O günlerde evde '+(e.esit?'':'en çok ')+kopek+' olacak. ':'O günlerde evde başka misafir yok. ';
       var artan=Geceler.gunler(a,b).some(function(x){return Geceler.artis(sayilar,x,n)>0});
       c+=n>1?'Sizinkilerle '+(k+n)+' olacağız.':(k?SIRA[k]:'İlk misafir')+' sizinki '+(artan?'olabilir.':'olsun.');
-      if(artan) not='<p class="fine ev-not">İlk 5 köpekten sonra gecelik ücret artıyor. Bir dahaki sefere birkaç ay önceden planlayın, başlangıç ücretiyle gelin.</p>';
+      if(artan) not='<p class="fine ev-not">İlk 5 köpekten sonra gecelik ücret artıyor.'+(uzak<90?' Bir dahaki sefere daha erken planlarsanız, başlangıç ücretiyle gelebilirsiniz.':'')+'</p>';
     }
     return '<div class="ev-hali'+(dolu?' yer-yok':'')+'"><p>'+c+'</p>'+not+'</div>';
   }
@@ -139,7 +141,8 @@ function odemeTutar(o){window.sonOdemeTutar=o.detail;document.dispatchEvent(new 
           var yk=Geceler.yakin(sayilar,a,b,n,bugun);
           kutu.hidden=true;
           res.innerHTML=evCumlesi(sayilar,a,b,n,true)
-            +(yk.length?'<p class="fine yakin-l">Size en yakın uygun günler</p><div class="yakin">'+yk.map(function(x){return '<button type="button" class="btn ghost" data-a="'+x[0]+'" data-b="'+x[1]+'">'+kisaTarih(x[0],x[1])+'</button>'}).join('')+'</div>':'');
+            +(yk.length?'<p class="fine yakin-l">Size en yakın uygun günler</p><div class="yakin">'+yk.map(function(x){return '<button type="button" class="btn ghost" data-a="'+x[0]+'" data-b="'+x[1]+'">'+kisaTarih(x[0],x[1])+'</button>'}).join('')+'</div>'
+              :'<div class="actions"><a class="btn ghost" href="https://wa.me/905052806448">WhatsApp\'tan yazın <span class="ar">→</span></a></div>');
           return}
       }
       var h='',per=0,sinir=FIYAT.teslimSiniri.replace(':','.');
