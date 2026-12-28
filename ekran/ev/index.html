@@ -845,41 +845,99 @@ h1{font-weight:600;letter-spacing:-.03em;line-height:1.04;text-wrap:balance}
     for (var n = gor.length; n < 6; n++) h += '<section class="b" style="background:#131312">' + (n === 0 ? '<h1 class="orta" style="color:#EDEDE6">Listeler geliyor.</h1>' : '') + '</section>';
     h += '<section class="b" id="tamam"><h1>Tamam</h1></section><section class="b koyu" data-m="cal"><h1>' + (spoCaliyor() ? 'Durdur' : 'Çal') + '</h1></section><section class="b koyu" data-m="sonraki"><h1>Sonraki</h1></section>' +
       '<section class="b" id="sayfa">' + Array.apply(null, Array(sayfaN)).map(function (_, m) { return '<i' + (m === muzikSayfa ? ' class="on"' : '') + '></i>'; }).join('') + '</section>';
-    t.innerHTML = h;
+    t.innerHTML = h; muzikNotYaz();
   }
   var muzikIz = '';
-  function muzikAc() { tamNe = 'muzik'; tamAn = Date.now(); muzikSayfa = 0; var t = $('tam'); t.style.gridTemplateColumns = ''; t.style.gridTemplateRows = ''; listeOku(); muzikCiz(); t.className = 'acik isik muzik'; tamUzat(); }
+  function muzikAc() { if (!muzikBekleyen) muzikNot = null; tamNe = 'muzik'; tamAn = Date.now(); muzikSayfa = 0; var t = $('tam'); t.style.gridTemplateColumns = ''; t.style.gridTemplateRows = ''; listeOku(); muzikCiz(); t.className = 'acik isik muzik'; tamUzat(); }
   function spoYap(servis, veri) { return window.HAWS.callService(hat, 'media_player', servis, veri || {}, { entity_id: SPO }); }
-  // Çalma her zaman tablete alınır: önce cihaz tablet yapılır, sonra liste başlar.
-  function tableteAl() { return spoTablette() ? Promise.resolve() : spoYap('select_source', { source: TABLET }).then(function () { return new Promise(function (r) { setTimeout(r, 900); }); }); }
-  var muzikBekleyen = null;
-  function muzikYeniden() {
-    var x = muzikBekleyen; if (!x || !hat || Date.now() - x.t > 5 * 60000) { muzikBekleyen = null; return; }
-    muzikBekleyen = null; kayit('Müzik: Spotify uyandı, bekleyen istek çalınıyor');
-    setTimeout(function () { tableteAl().then(function () { return x.id ? spoYap('play_media', { media_content_type: 'playlist', media_content_id: x.id }) : spoYap('media_play'); }).catch(function () { kayit('Müzik: uyandıktan sonra da gitmedi'); }); }, 2500);
+  // Uyuyan Spotify (28 Aralık 2026, 0.42; Mehmet: "Ne yaparsam yapayım hep uyuyor Spotify"). Spotify boşta kalınca tablet, Spotify'ın cihaz
+  // listesinden düşer. Asıl takılan yer ondan sonrasıydı: ev bu listeyi yalnızca beş dakikada bir okur. Spotify açılsa bile ev tableti görmüyor,
+  // komut boşa gidiyor, ekran da yine "uyuyor" diyordu. Artık Spotify açılınca evdeki Spotify bağlantısı yeniden yüklenir (liste o an okunur)
+  // ve istenen liste tablette başlayana kadar denenir. Bağlantıyı yeniden yüklemek çalan müziği kesmez, hiçbir cihazı açıp kapatmaz.
+  var muzikBekleyen = null, muzikNot = null, muzikSira = 0, spoGirdi = null;
+  function bekle(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+  function tabletListede() { var e = EV[SPO]; return !!e && (e.attributes.source_list || []).indexOf(TABLET) >= 0; }
+  function spoTazele() {
+    return (spoGirdi ? Promise.resolve(spoGirdi) : hat.sendMessagePromise({ type: 'config/entity_registry/get', entity_id: SPO }).then(function (r) { return (spoGirdi = r && r.config_entry_id); }))
+      .then(function (g) { if (!g) throw new Error('Spotify bağlantısı bulunamadı'); return hat.sendMessagePromise({ type: 'call_service', domain: 'homeassistant', service: 'reload_config_entry', service_data: { entry_id: g } }); })
+      .then(function () { var n = 0; return (function don() { return bekle(500).then(function () { var e = EV[SPO]; if ((!e || e.state === 'unavailable') && ++n < 10) return don(); }); })(); });
   }
-  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') muzikYeniden(); });
+  // Çalma her zaman tablete alınır: önce cihaz tablet yapılır, sonra liste başlar. Ev, listede olmayan bir cihaz istenince hata vermeden
+  // hiçbir şey yapmaz; bu yüzden tabletin gerçekten seçildiğine bakılır.
+  function tabletteCal(id) {
+    var hazir = spoTablette() ? Promise.resolve() : !tabletListede() ? Promise.reject(new Error('tablet listede yok')) :
+      spoYap('select_source', { source: TABLET }).then(function () { return bekle(900); }).then(function () { if (!spoTablette()) throw new Error('tablet seçilemedi'); });
+    return hazir.then(function () {
+      if (id) return spoYap('play_media', { media_content_type: 'playlist', media_content_id: id });
+      // Kaldığı yerden; kalınan bir yer yoksa son dinlenen liste.
+      return spoYap('media_play').catch(function (e) { var x = muzikListe()[0]; if (!x) throw e; return spoYap('play_media', { media_content_type: 'playlist', media_content_id: x.id }); });
+    });
+  }
+  // Dokunulan kutunun üstündeki söz (liste ya da Çal); kutular yeniden çizilse de kalır.
+  function muzikDe(id, soz, uyandir) { muzikNot = soz ? { id: id, soz: soz, uyandir: uyandir } : null; if (tamNe === 'muzik') muzikCiz(); }
+  function muzikNotYaz() {
+    if (!muzikNot) return; var k = [].filter.call($('tam').querySelectorAll('[data-liste],[data-m="cal"]'), function (x) { return muzikNot.id ? x.getAttribute('data-liste') === muzikNot.id : x.hasAttribute('data-m'); })[0]; if (!k) return;
+    var t = k.querySelector('h1'); t.textContent = muzikNot.soz; t.style.fontSize = '3.4vh'; if (muzikNot.uyandir) k.setAttribute('data-uyandir', muzikNot.id || '');
+  }
+  function muzikOldu(sira) { if (sira !== muzikSira) return; muzikBekleyen = null; muzikDe(null); }
+  // Tablette Spotify uygulamasını istenen listeyle açar. Dokunuşun içinde, beklemeden çağrılmalı: tarayıcı başka türlü uygulama açtırmaz.
+  function spotifyAc(id) {
+    var x = id || (muzikListe()[0] || {}).id || '', l = /^spotify:playlist:(\w+)$/.exec(x);
+    kayit('Müzik: Spotify açılıyor'); muzikBekleyen = { t: Date.now(), id: id }; muzikDe(id, 'Spotify açılıyor.');
+    location.href = l ? 'intent://open.spotify.com/playlist/' + l[1] + '#Intent;scheme=https;package=com.spotify.music;end' : 'intent://#Intent;package=com.spotify.music;end';
+    muzikIzle(3000);
+  }
+  // Spotify açıldıktan sonra: evi tazele, tableti bul, çal; olmadıysa birkaç saniye sonra yine. Ekran arkada kalınca tarayıcı durdurursa
+  // ekrana dönüldüğünde kaldığı yerden sürer.
+  function muzikIzle(ilk) {
+    var sira = ++muzikSira, n = 0, x = muzikBekleyen, son = 'cevap yok';
+    (function dene(ara) {
+      bekle(ara).then(function () {
+        if (sira !== muzikSira || !x) return;
+        if (++n > 8) { muzikBekleyen = null; kayit('Müzik: Spotify açıldı ama çalınamadı (' + son + ')'); muzikDe(x.id, 'Olmadı. Yeniden denemek için dokun.', true); return; }
+        if (!hat || !bagli) { dene(3000); return; }
+        return spoTazele().then(function () {
+          if (sira !== muzikSira) return;
+          if (spoCaliyor() && spoTablette()) return;  // Mehmet Spotify'da kendisi başlatmış: üstüne basılmaz
+          return tabletteCal(x.id);
+        }).then(function () { if (sira === muzikSira) kayit('Müzik: Spotify uyandı, çalıyor (' + n + '. deneme)'); muzikOldu(sira); });
+      }).catch(function (e) { son = String(e && (e.message || e.code) || 'bağlantı'); if (sira === muzikSira) dene(4000); });
+    })(ilk);
+  }
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState !== 'visible' || !muzikBekleyen) return;
+    if (Date.now() - muzikBekleyen.t > 5 * 60000) { muzikBekleyen = null; muzikSira++; muzikDe(null); return; }
+    muzikIzle(1000);
+  });
+  // Tek dokunuş: ev tableti görüyorsa hemen çalar. Görmüyorsa Spotify'ı açar. Görüyor sanıp çalamadıysa evi tazeleyip bir kez daha dener;
+  // o da olmazsa kutu ikinci bir dokunuş ister (uygulama ancak dokunuşla açılabilir).
+  function muzikBaslat(id) {
+    if (!hat) return;
+    if (!spoTablette() && !tabletListede()) { spotifyAc(id); return; }
+    var sira = ++muzikSira; muzikBekleyen = null; muzikNot = null;
+    tabletteCal(id).catch(function () { if (sira !== muzikSira) return; muzikDe(id, 'Spotify aranıyor.'); return spoTazele().then(function () { if (sira === muzikSira) return tabletteCal(id); }); })
+      .then(function () { muzikOldu(sira); })
+      .catch(function (e) {
+        if (sira !== muzikSira) return; kayit('Müzik: Spotify kapalı, dokunuş bekleniyor (' + String(e && (e.message || e.code) || 'bağlantı') + ')');
+        if (tamNe === null) muzikAc();
+        muzikDe(id, 'Spotify kapanmış. Açmak için dokun.', true);
+      });
+  }
   function muzikDokun(e) {
     if (e.target.closest('#cubuk')) return;
     if (e.target.closest('#tamam')) { tamKapat(); return; }
-    // Uyuyan Spotify: dokununca tablette Spotify uygulaması açılır; ekrana dönülünce bekleyen istek kendiliğinden çalınır.
-    if (e.target.closest('[data-uyandir]')) { kayit('Müzik: Spotify uyandırılıyor'); location.href = 'intent://#Intent;package=com.spotify.music;end'; return; }
+    var u = e.target.closest('[data-uyandir]'); if (u) { tamUzat(); if (hat) spotifyAc(u.getAttribute('data-uyandir') || null); return; }
     var m = e.target.closest('[data-m]'), b = e.target.closest('[data-liste]'); if (!hat || (!m && !b)) return; tamUzat();
-    var hata = function () {
-      kayit('Müzik: komut gitmedi (tablette Spotify uyuyor olabilir)'); muzikBekleyen = { t: Date.now(), id: b ? b.getAttribute('data-liste') : null };
-      var el = m || b, t = el.querySelector('h1'); if (t) t.textContent = 'Spotify uyuyor. Uyandırmak için dokun.';
-      el.setAttribute('data-uyandir', '1'); el.removeAttribute('data-m'); el.removeAttribute('data-liste');
-    };
     if (m) {
       var ne = m.getAttribute('data-m');
-      if (ne === 'sonraki') spoYap('media_next_track').catch(hata);
-      else if (spoCaliyor()) spoYap('media_pause').catch(hata);
-      else tableteAl().then(function () { return spoYap('media_play'); }).catch(hata);
-      kayit('Müzik: ' + (ne === 'sonraki' ? 'sonraki' : spoCaliyor() ? 'durdur' : 'çal')); m.classList.add('oldu'); setTimeout(function () { m.classList.remove('oldu'); }, 600); return;
+      kayit('Müzik: ' + (ne === 'sonraki' ? 'sonraki' : spoCaliyor() ? 'durdur' : 'çal')); m.classList.add('oldu'); setTimeout(function () { m.classList.remove('oldu'); }, 600);
+      if (ne === 'sonraki') spoYap('media_next_track').catch(function () { kayit('Müzik: sonraki gitmedi'); muzikBaslat(null); });
+      else if (spoCaliyor()) spoYap('media_pause').catch(function () { kayit('Müzik: durdur gitmedi'); });
+      else muzikBaslat(null);
+      return;
     }
     var x = muzikListe().filter(function (q) { return q.id === b.getAttribute('data-liste'); })[0]; if (!x) return;
-    tableteAl().then(function () { return spoYap('play_media', { media_content_type: 'playlist', media_content_id: x.id }); }).catch(hata);
-    listeDamga(x.id); kayit('Müzik: ' + x.ad + (x.oneri ? ' (öneri)' : '')); b.classList.add('oldu');
+    listeDamga(x.id); kayit('Müzik: ' + x.ad + (x.oneri ? ' (öneri)' : '')); b.classList.add('oldu'); muzikBaslat(x.id);
   }
   /* ---------- saat ekranı ---------- */
   var SAATLER = []; (function () { for (var d = 7 * 60; d <= 23 * 60 + 30; d += 30) SAATLER.push(d); })();
@@ -953,8 +1011,7 @@ h1{font-weight:600;letter-spacing:-.03em;line-height:1.04;text-wrap:balance}
   }
   function kartAc(id) {
     var b = gunNo(Date.now()); kayit('Kart açıldı: ' + id);
-    if (id === 'muzikzamani') { var gm = ictimaOku(); gm.anlar.muzik = 1; ictimaYaz(gm); var lx = muzikListe()[0]; muzikBekleyen = { id: lx && lx.id, t: Date.now() };
-      tableteAl().then(function () { return lx && lx.id ? spoYap('play_media', { media_content_type: 'playlist', media_content_id: lx.id }) : spoYap('media_play'); }).then(function () { muzikBekleyen = null; }).catch(function () {});
+    if (id === 'muzikzamani') { var gm = ictimaOku(); gm.anlar.muzik = 1; ictimaYaz(gm); var lx = muzikListe()[0]; muzikBaslat(lx ? lx.id : null);
       kayit('Öğle müziği açıldı'); setTimeout(ciz, 1500); return; }
     if (id === 'saatiki') { var gi = ictimaOku(); gi.rutin.r_iki = true; ictimaYaz(gi); if (spoCaliyor()) spoYap('media_pause').catch(function () {}); kayit('Saat iki: müzik kapandı, kuş kafeste, camlar açık'); setTimeout(ciz, 1200); return; }
     if (id === 'muziksonra') { var gs = ictimaOku(); gs.anlar.muziksonra = 1; ictimaYaz(gs); spoYap('media_pause').catch(function () {}); kayit('Uzayan müzik kapandı'); setTimeout(ciz, 1200); return; }
