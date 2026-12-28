@@ -31,7 +31,7 @@
 
 /* tanışalım */
 .paths{display:grid;gap:12px}
-@media(min-width:860px){.paths{grid-template-columns:repeat(3,1fr)}}
+@media(min-width:860px){.paths{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}}
 .path{display:flex;flex-direction:column;border:1px solid var(--rule);border-radius:4px;padding:22px;background:var(--paper)}
 .path.main{border-color:var(--ink)}
 .path .label{margin-bottom:12px}
@@ -122,6 +122,9 @@
 .hatirla small{display:block;margin:4px 0 0 26px;color:var(--muted);font-family:var(--serif,inherit)}
 
 /* Tanışma: ne için */
+#r-tanistik[hidden]+#f-rez{margin-top:28px}
+#r-tanistik .ne-kart{width:100%;text-align:left;font:inherit;background:none;cursor:pointer;padding:18px 20px}
+#r-tanistik strong{align-items:center}
 .ne-icin{margin:22px 0 28px}
 .ne-icin-soru{font-family:var(--display);font-weight:500;font-size:var(--t-metin);margin:0 0 4px}
 .ne-kart{display:block;border:1px solid var(--rule);border-radius:16px;padding:14px 18px;margin-top:10px;color:var(--ink);text-decoration:none}

@@ -22,7 +22,7 @@
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="stylesheet" href="css/site.css?v=16">
+<link rel="stylesheet" href="css/site.css?v=19">
 </head>
 <body>
 
@@ -30,14 +30,12 @@
   <div class="wrap">
     <a class="brand" href="#">Mehmet Cihat Keleş</a>
     <nav class="main" aria-label="Ana menü">
-      <a href="konaklama.html">Konaklama</a>
-      <a href="okullar.html">Okullar</a>
-      <a href="tut.html">Temel Uyum Terapisi</a>
-      <a href="yazilar.html">Yazılar</a>
-      <a href="cv.html">CV</a>
+      <a href="konaklama.html">Evimiz</a>
+      <a href="/ucret/">Ücret</a>
+      <a href="/odeme/">Ödeme</a>
       <button class="theme" type="button" data-theme-toggle>Gece</button>
     </nav>
-    <div class="sag"><a class="planla-btn" href="/planla/">Planla</a><button class="menu-btn" type="button" aria-expanded="false" aria-controls="sheet" data-menu>Menü</button></div>
+    <div class="sag"><a class="planla-btn" href="/planla/" data-planla-sonra>Planla</a><button class="menu-btn" type="button" aria-expanded="false" aria-controls="sheet" data-menu>Menü</button></div>
   </div>
 </header>
 
@@ -47,12 +45,15 @@
     <button class="menu-btn" type="button" data-menu-close style="display:inline-block">Kapat</button>
   </div>
   <ol>
-    <li><a href="konaklama.html" data-close><small>01</small>Konaklama</a></li>
-    <li><a href="okullar.html" data-close><small>02</small>Okullar</a></li>
-    <li><a href="tut.html" data-close><small>03</small>Temel Uyum Terapisi</a></li>
-    <li><a href="yazilar.html" data-close><small>04</small>Yazılar</a></li>
-    <li><a href="cv.html" data-close><small>05</small>CV</a></li>
+    <li><a href="/planla/" data-close><small>01</small>Planla</a></li>
+    <li><a href="konaklama.html" data-close><small>02</small>Evimiz</a></li>
+    <li><a href="/ucret/" data-close><small>03</small>Ücret</a></li>
+    <li><a href="/odeme/" data-close><small>04</small>Ödeme</a></li>
   </ol>
+  <div class="sheet-alt">
+    <p class="label">Mehmet Cihat Keleş</p>
+    <a href="okullar.html" data-close>Okullar</a><a href="tut.html" data-close>Temel Uyum Terapisi</a><a href="yazilar.html" data-close>Yazılar</a><a href="cv.html" data-close>CV</a>
+  </div>
   <div class="sheet-foot">
     <span class="label">Ataşehir · İstanbul</span>
     <button class="theme" type="button" data-theme-toggle>Gece</button>
@@ -60,8 +61,14 @@
 </div>
 
 <main>
-  <section class="aile" aria-label="Hızlı planlama">
-    <div class="wrap"><div class="kutu">
+  <section class="aile" aria-label="Karşılama">
+    <div class="wrap">
+      <div class="karsilama">
+        <img class="yuzum" src="img/portre-kucuk.jpg" alt="" width="72" height="72">
+        <p class="soz">Merhaba<small data-aile-ad hidden></small></p>
+        <p class="kim" data-aile-kim>Ben köpek eğitmeniyim. Burası da köpeklerin misafir olduğu ev.</p>
+        <a class="btn planla-tek" href="/planla/" data-planla-ana>Planla <span class="ar" aria-hidden="true">→</span></a>
+      </div>
       <a class="misafir-rozet" href="konaklama.html#misafirler" hidden data-misafir-rozet><svg class="m-fon" viewBox="0 0 400 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path d="M-20 150 C60 110 120 170 210 128 S350 90 430 120" stroke="#fff" stroke-opacity=".10" stroke-width="34" fill="none" stroke-linecap="round"/><path d="M250 -10 C280 40 330 30 420 60" stroke="#000" stroke-opacity=".10" stroke-width="40" fill="none" stroke-linecap="round"/><g fill="#fff" fill-opacity=".16"><g transform="translate(312 26) rotate(18)"><ellipse cx="0" cy="8" rx="7" ry="6"/><circle cx="-7" cy="-2" r="2.6"/><circle cx="-2.5" cy="-6" r="2.6"/><circle cx="2.5" cy="-6" r="2.6"/><circle cx="7" cy="-2" r="2.6"/></g><g transform="translate(350 58) rotate(28) scale(.8)"><ellipse cx="0" cy="8" rx="7" ry="6"/><circle cx="-7" cy="-2" r="2.6"/><circle cx="-2.5" cy="-6" r="2.6"/><circle cx="2.5" cy="-6" r="2.6"/><circle cx="7" cy="-2" r="2.6"/></g><g transform="translate(378 22) rotate(12) scale(.7)"><ellipse cx="0" cy="8" rx="7" ry="6"/><circle cx="-7" cy="-2" r="2.6"/><circle cx="-2.5" cy="-6" r="2.6"/><circle cx="2.5" cy="-6" r="2.6"/><circle cx="7" cy="-2" r="2.6"/></g></g><path d="M372 150 c-6 -10 -20 -6 -16 6 c3 8 16 14 16 14 s13 -6 16 -14 c4 -12 -10 -16 -16 -6z" fill="#fff" fill-opacity=".14"/></svg>
         <span class="m-ust"><span class="nokta" aria-hidden="true"></span><span>Bugün · <span data-tarih></span></span></span>
         <span class="m-baslik"><b data-sayi></b> köpek<br><em data-hal>ikinci evinde</em></span>
@@ -69,17 +76,11 @@
         <span class="m-yuzler" data-yuzler></span>
         <span class="m-ok" aria-hidden="true">→</span>
       </a>
-      <div class="row">
-        <a class="btn primary" href="on-rezervasyon/?tur=gunduz">Gündüz misafirliği planla <span class="ar">→</span></a>
-        <a class="btn ghost" href="on-rezervasyon/">Konaklama planla <span class="ar">→</span></a>
-      </div>
-      <p class="alt"><a href="odeme/">Ödeme</a><a href="ucret/">Ücret</a></p>
-    </div></div>
+    </div>
   </section>
   <section class="hero">
     <div class="wrap hero-grid">
       <div class="hero-text">
-      <p class="label hello"><img src="img/portre-kucuk.jpg" alt="" class="avatar">Merhaba</p>
       <h1>Köpeklerle <span class="hl">yaşıyor,</span> köpekler <i>üzerine</i> <b>yazıyorum.</b></h1>
       <p class="intro">Ben Mehmet Cihat Keleş. Son on yılımı köpeklere verdim. Ataşehir'deki evimde köpek misafir ediyor, onlarla kurduğumuz bağ üzerine yazıyorum.</p>
       <div class="facts" aria-label="Kısaca">
@@ -102,15 +103,13 @@
           <p class="label">Konaklama</p>
           <h2 id="stay-h">Köpeğiniz otelde değil, <b>evde</b> kalır.</h2>
           <p>Kafes yok, ayrı oda yok. Az misafir ağırlıyoruz; köpeğinizle günün her saati aynı kişi ilgileniyor. Köpeğiniz burada misafir, evine kendisi olarak döner.</p>
-          <ol class="steps" aria-label="Konaklama adımları">
-            <li><em>01</em>Tanışma</li>
-            <li><em>02</em>Gündüz misafirliği</li>
-            <li><em>03</em>Konaklama</li>
-          </ol>
-          <div class="price"><strong data-price="night">2.550&nbsp;–&nbsp;3.315&nbsp;TL</strong><span>gecelik</span></div>
-          <div class="actions">
-            <a class="btn primary" href="tanisma-gorusmesi/">Tanışma planla <span class="ar">→</span></a>
-            <a class="btn ghost" href="konaklama.html#hesapla">Ücreti hesapla</a>
+          <div class="sorular">
+            <details><summary>Köpeğim nerede uyuyacak?</summary><p>Geceyi hep birlikte, evin içinde geçiririz.</p></details>
+            <details><summary>Köpeğim biraz çekingen, burada rahat eder mi?</summary><p>Önce tanışalım. Gerisi köpeğinizin hızında.</p></details>
+            <details><summary>İyi olduğunu nasıl bileceğim?</summary><p>Köpeğiniz geldikten kısa bir süre sonra ilk videosunu göndeririz. Merak ettiğiniz an yazabilirsiniz.</p></details>
+            <details><summary>Beklenmedik bir durumda köpeğimi bırakabilir miyim?</summary><p>Daha önce geldiyseniz bir mesajınız yeter, birlikte bakarız. Köpeğiniz bildiği bir eve gelir.</p></details>
+            <details data-yeni><summary>İlk kez geliyoruz, nereden başlamalıyız?</summary><p>Önce tanışma, sonra 3–4 saatlik bir gündüz misafirliği, ardından konaklama. <a href="tanisma-gorusmesi/">Tanışma planla →</a></p></details>
+            <details><summary>Konaklama ücreti nedir?</summary><p>Gecelik <span data-price="night">2.550&nbsp;–&nbsp;3.315&nbsp;TL</span>. <a href="ucret/">Tarihlerinize göre hesaplayın →</a></p></details>
           </div>
           <p class="stay-more"><a href="konaklama.html">Konaklama hakkında her şey →</a><span>Instagram · <a href="https://www.instagram.com/ikinciev.cihat">@ikinciev.cihat</a></span></p>
         </div>
@@ -209,13 +208,14 @@
       </div>
     </div>
     <div class="foot">
-      <nav aria-label="Alt menü"><a href="index.html">Ana sayfa</a><a href="konaklama.html">Konaklama</a><a href="okullar.html">Okullar</a><a href="tut.html">Temel Uyum Terapisi</a><a href="yazilar.html">Yazılar</a><a href="cv.html">CV</a><a href="https://www.linkedin.com/in/mckeles/" rel="noopener">LinkedIn</a></nav>
+      <nav aria-label="Alt menü"><a href="index.html">Ana sayfa</a><a href="konaklama.html">Evimiz</a><a href="okullar.html">Okullar</a><a href="tut.html">Temel Uyum Terapisi</a><a href="yazilar.html">Yazılar</a><a href="cv.html">CV</a><a href="https://www.linkedin.com/in/mckeles/" rel="noopener">LinkedIn</a></nav>
       <small>© 2026 Mehmet Cihat Keleş · Powered and secured by Randle Patrick McMurphy</small>
     </div>
   </div>
 </footer>
 
-<script src="js/site.js"></script>
+<script src="js/aile.js?v=2"></script>
+<script src="js/site.js?v=18"></script>
 <script src="js/hesap.js?v=4"></script>
 <script src="js/misafir.js?v=15" defer></script>
 <script src="/js/say.js" defer></script>
