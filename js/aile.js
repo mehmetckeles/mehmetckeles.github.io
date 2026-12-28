@@ -23,10 +23,9 @@
     document.documentElement.classList.add('tanidik-aile');
     yaz('[data-aile-ad]',tamlayan(ad)+' ailesi');
     yaz('[data-aile-kim]','Sizi yeniden görmek ne güzel.');
-    yaz('[data-aile-planla]',ad+' için planla');
     yaz('[data-aile-kime]',ad+' için');
     [].forEach.call(document.querySelectorAll('[data-yeni]'),function(e){e.hidden=true});
-    [].forEach.call(document.querySelectorAll('[data-tanisma-yerine]'),function(a){a.href='/planla/'; a.firstChild.textContent=ad+' için planla '});
+    [].forEach.call(document.querySelectorAll('[data-tanisma-yerine]'),function(a){a.href='/planla/'; a.firstChild.textContent='Planla '});
   }
 
   /* ön rezervasyon: önce tek soru, "Evet" deyince form açılır */

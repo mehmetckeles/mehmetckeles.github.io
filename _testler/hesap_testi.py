@@ -134,8 +134,8 @@ with sync_playwright() as p:
     ok('Form (geceli): talep "giriş → çıkış" olarak gider', d.get('entry.130478542',[''])[0]==tr(D(10))+' → '+tr(D(14)), d.get('entry.130478542'))
     # ---------- HIZLI KAPI: Planla düğmesi, ana sayfa kutusu, planla sayfası, gündüz formu ----------
     pg=page(); pg.goto(BASE+'/'); pg.wait_for_timeout(500)
-    ok('Ana sayfa: ilk ekranda tek düğme, "Köpeğiniz için planla"', pg.locator('.aile a.btn').count()==1 and pg.locator('.aile a.btn').bounding_box()['y']<400 and 'Köpeğiniz için planla' in pg.inner_text('.aile a.btn'))
-    ok('Ana sayfa: kutu bağlantıları doğru yere gider', [a.get_attribute('href') for a in pg.locator('.karsilama a').all()]==['/planla/','ucret/','odeme/'])
+    ok('Ana sayfa: ilk ekranda tek düğme, yalnız "Planla"', pg.locator('.aile a.btn').count()==1 and pg.locator('.aile a.btn').bounding_box()['y']<400 and pg.inner_text('.aile a.btn').split()==['Planla','→'])
+    ok('Ana sayfa: kutu bağlantıları doğru yere gider', [a.get_attribute('href') for a in pg.locator('.karsilama a').all()]==['/planla/'])
     eksik=[y for y in ['/okullar.html','/tut.html','/yazilar.html','/cv.html','/ucret/','/odeme/','/on-rezervasyon/','/tanisma-gorusmesi/','/planla/'] if (pg.goto(BASE+y) or True) and not pg.locator('header .planla-btn').is_visible()]
     ok('Her sayfanın başında sarı "Planla" görünür (telefonda)', not eksik, eksik)
     gz=ctx.new_page(); gz.set_viewport_size({'width':1280,'height':800}); gz.goto(BASE+'/okullar.html'); gz.wait_for_timeout(300)
@@ -200,7 +200,7 @@ with sync_playwright() as p:
     ok('İkinci ziyaret: "Ayşe Yılmaz · 05321112233 · Pamuk, golden" tek satırda', hp.locator('#r-tanidik').is_visible() and hp.inner_text('#r-ozet')=='Ayşe Yılmaz\n05321112233 · Pamuk, golden' and hp.locator('#r-ad').is_hidden() and hp.locator('#r-kopek').is_hidden(), hp.inner_text('#r-ozet'))
     ok('Tanınan aileye tanışıp tanışmadığımız sorulmaz', hp.locator('#r-tanistik').is_hidden() and hp.locator('#f-rez').is_visible())
     hp.goto(BASE+'/'); hp.wait_for_timeout(300)
-    ok('Ana sayfa: "Merhaba Pamuk\'un ailesi", düğme "Pamuk için planla"', hp.inner_text('.soz').split()==['Merhaba',"Pamuk'un",'ailesi'] and 'Pamuk için planla' in hp.inner_text('.aile a.btn'), hp.inner_text('.karsilama'))
+    ok('Ana sayfa: "Merhaba Pamuk\'un ailesi", düğme yalnız "Planla"', hp.inner_text('.soz').split()==['Merhaba',"Pamuk'un",'ailesi'] and hp.inner_text('.aile a.btn').split()==['Planla','→'], hp.inner_text('.karsilama'))
     hp.goto(BASE+'/planla/'); hp.wait_for_timeout(300)
     for y in ['/','/konaklama.html','/ucret/']:
         hp.goto(BASE+y); hp.wait_for_timeout(200)

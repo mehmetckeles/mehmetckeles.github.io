@@ -64,15 +64,16 @@ nav.main a{white-space:nowrap}
 .karsilama .soz small{display:block;font-weight:300;font-size:.5em;letter-spacing:-.03em;line-height:1.15;margin-top:.12em;overflow-wrap:anywhere}
 .karsilama .soz small[hidden]{display:none}
 .karsilama .kim{grid-column:1/-1;margin:18px 0 18px;max-width:32rem;font-family:var(--display);font-weight:300;font-size:var(--t-giris);line-height:1.45;letter-spacing:-.01em}
-.karsilama .btn{grid-column:1/-1;justify-content:space-between;padding:17px 24px;font-size:var(--t-giris)}
-.karsilama .alt{grid-column:1/-1;display:flex;gap:22px;margin:14px 2px 0;font-size:var(--t-kucuk)}
-.karsilama .alt a,.planla-alt a{color:var(--ink-2);border-bottom:1px solid var(--rule)}
+/* sitenin tek özel düğmesi */
+.btn.planla-tek{grid-column:1/-1;justify-content:space-between;padding:10px 10px 10px 30px;background:var(--hl);color:var(--hl-ink);border:0;font-weight:600;font-size:1.75rem;letter-spacing:-.03em;line-height:1}
+.planla-tek .ar{display:grid;place-items:center;width:60px;height:60px;border-radius:50%;background:var(--hl-ink);color:var(--hl);font-weight:400;font-size:1.5rem;letter-spacing:0}
+.planla-alt a{color:var(--ink-2);border-bottom:1px solid var(--rule)}
 .aile .misafir-rozet{margin:22px 0 0}
 @media(min-width:860px){
   .aile{padding:44px 0 0}
   .aile .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:56px;align-items:center}
   .karsilama{column-gap:24px}.karsilama .soz{font-size:clamp(3.5rem,7vw,5.6rem)}.karsilama .yuzum{width:104px;height:104px}
-  .karsilama .btn{justify-self:start;gap:28px}.karsilama .alt,.planla .planla-alt{display:none}
+  .planla-tek{justify-self:start;min-width:340px}.planla .planla-alt{display:none}
   .aile .misafir-rozet{margin:0}
 }
 /* planla sayfası */

@@ -104,7 +104,7 @@ def head(title, desc, prefix, extra=""):
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="stylesheet" href="{prefix}css/site.css?v=18">
+<link rel="stylesheet" href="{prefix}css/site.css?v=19">
 <link rel="stylesheet" href="{prefix}css/yazilar.css">{extra}
 </head>
 <body>
