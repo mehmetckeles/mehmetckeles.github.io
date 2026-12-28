@@ -21,7 +21,7 @@
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="stylesheet" href="../css/site.css">
+<link rel="stylesheet" href="../css/site.css?v=17">
 <link rel="stylesheet" href="../css/form.css?v=5">
 <style>.ucret .price-big{margin-top:26px}.ucret .bilgi{margin-top:44px;border-bottom:1px solid var(--rule)}.ucret .bilgi details{border-top:1px solid var(--rule)}.ucret .bilgi details[open]{padding-bottom:20px}.ucret .bilgi summary{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:18px 0;cursor:pointer;list-style:none}.ucret .bilgi summary::-webkit-details-marker{display:none}.ucret .bilgi summary::after{content:"+";font-family:var(--display);font-weight:300;font-size:var(--t-giris);color:var(--muted)}.ucret .bilgi details[open] summary::after{content:"−"}.ucret .bilgi h2{font-family:var(--display);font-weight:500;font-size:var(--t-govde);line-height:1.35}.ucret .bilgi p{max-width:36rem;color:var(--ink-2);line-height:1.7}.ucret .bilgi p+p{margin-top:8px}.ucret .bilgi b{font-weight:500}.ucret .calc{margin-top:44px}.ucret .yollar{margin-top:56px}.ucret .yollar>.label{margin-bottom:14px}</style>
 </head>
@@ -30,11 +30,9 @@
   <div class="wrap">
     <a class="brand" href="../index.html">Mehmet Cihat Keleş</a>
     <nav class="main" aria-label="Ana menü">
-      <a href="../konaklama.html" aria-current="page">Konaklama</a>
-      <a href="../okullar.html">Okullar</a>
-      <a href="../tut.html">Temel Uyum Terapisi</a>
-      <a href="../yazilar.html">Yazılar</a>
-      <a href="../cv.html">CV</a>
+      <a href="../konaklama.html">Evimiz</a>
+      <a href="/ucret/" aria-current="page">Ücret</a>
+      <a href="/odeme/">Ödeme</a>
       <button class="theme" type="button" data-theme-toggle>Gece</button>
     </nav>
     <div class="sag"><a class="planla-btn" href="/planla/">Planla</a><button class="menu-btn" type="button" aria-expanded="false" aria-controls="sheet" data-menu>Menü</button></div>
@@ -47,12 +45,15 @@
     <button class="menu-btn" type="button" data-menu-close style="display:inline-block">Kapat</button>
   </div>
   <ol>
-    <li><a href="../konaklama.html" data-close><small>01</small>Konaklama</a></li>
-    <li><a href="../okullar.html" data-close><small>02</small>Okullar</a></li>
-    <li><a href="../tut.html" data-close><small>03</small>Temel Uyum Terapisi</a></li>
-    <li><a href="../yazilar.html" data-close><small>04</small>Yazılar</a></li>
-    <li><a href="../cv.html" data-close><small>05</small>CV</a></li>
+    <li><a href="/planla/" data-close><small>01</small>Planla</a></li>
+    <li><a href="../konaklama.html" data-close><small>02</small>Evimiz</a></li>
+    <li><a href="/ucret/" data-close><small>03</small>Ücret</a></li>
+    <li><a href="/odeme/" data-close><small>04</small>Ödeme</a></li>
   </ol>
+  <div class="sheet-alt">
+    <p class="label">Mehmet Cihat Keleş</p>
+    <a href="../okullar.html" data-close>Okullar</a><a href="../tut.html" data-close>Temel Uyum Terapisi</a><a href="../yazilar.html" data-close>Yazılar</a><a href="../cv.html" data-close>CV</a>
+  </div>
   <div class="sheet-foot">
     <span class="label">Ataşehir · İstanbul</span>
     <button class="theme" type="button" data-theme-toggle>Gece</button>
@@ -61,7 +62,7 @@
 
 <main class="form-page ucret">
 <div class="wrap">
-<a class="back" href="../konaklama.html">← Konaklama</a>
+<a class="back" href="../konaklama.html">← Evimiz</a>
 <h1>Gecelik <b>ücret.</b></h1>
 <div class="price-big"><strong data-price="night">2.550&nbsp;–&nbsp;3.315&nbsp;TL</strong><span>gecelik</span></div>
 <p class="price-sub">Evde yer azaldıkça gecelik ücret artıyor.</p>
@@ -134,12 +135,12 @@
       </div>
     </div>
     <div class="foot">
-      <nav aria-label="Alt menü"><a href="../index.html">Ana sayfa</a><a href="../konaklama.html">Konaklama</a><a href="../okullar.html">Okullar</a><a href="../tut.html">Temel Uyum Terapisi</a><a href="../yazilar.html">Yazılar</a><a href="../cv.html">CV</a><a href="https://www.linkedin.com/in/mckeles/" rel="noopener">LinkedIn</a></nav>
+      <nav aria-label="Alt menü"><a href="../index.html">Ana sayfa</a><a href="../konaklama.html">Evimiz</a><a href="../okullar.html">Okullar</a><a href="../tut.html">Temel Uyum Terapisi</a><a href="../yazilar.html">Yazılar</a><a href="../cv.html">CV</a><a href="https://www.linkedin.com/in/mckeles/" rel="noopener">LinkedIn</a></nav>
       <small>© 2026 Mehmet Cihat Keleş · Powered and secured by Randle Patrick McMurphy</small>
     </div>
   </div>
 </footer>
-<script src="../js/site.js"></script>
+<script src="../js/site.js?v=17"></script>
 <script src="../js/geceler.js?v=2"></script>
 <script src="../js/hesap.js?v=4"></script>
 <script src="/js/say.js" defer></script>
