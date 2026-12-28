@@ -24,8 +24,8 @@ assert.deepStrictEqual(sor(g),{gun:g,kopekler:[{ad:'Lucy',gelis:4,ilk:'2024-03',
 kayitlar=[ev('Pamuk',g,g,'Cins: golden, Gizem Hanım 0532 111<br>Yaş: 4, ilaç alıyor<br>Cinsiyet: dişi (kızgın)<br>Kısır: evet, 2024')];
 assert.deepStrictEqual(Object.keys(sor(g).kopekler[0]).sort(),['ad','kulak','renk']);
 kayitlar=[];
-for(const x of [G(0),G(-1),G(22),'x']) assert.strictEqual(sor(x).kopekler,null);
-assert.strictEqual(sor(G(21)).kopekler.length,0);
+for(const x of [G(-1),G(22),'x']) assert.strictEqual(sor(x).kopekler,null);
+assert.strictEqual(sor(G(21)).kopekler.length,0); assert.strictEqual(sor(G(0)).kopekler.length,0);
 assert(!/_acik|Telefon/.test(JSON.stringify(o.bugunkuMisafirler())));
 const y=new Date().getFullYear();
 const t=(tar,tur)=>{const t=o.talepOku(['x',tur||'Tanışma','ayşe yılmaz','05321112233','Pamuk, golden',tar,'Düşünülen konaklama: 10-15 Şubat']);return [o.bildirim(t,'#'),t]};

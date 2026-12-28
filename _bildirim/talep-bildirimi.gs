@@ -434,15 +434,15 @@ function misafirlerJson() {
 /* ---------- Tanışma günü evde olacak köpekler ----------
    ?tanisma=2027-01-04 → {"gun":"2027-01-04","kopekler":[{"ad":"Lucy","renk":"siyah","boy":"buyuk"}]}
    Tanışma formu, aile günü seçince okur (js/tanisma.js). Yalnız ad, görünüş ve kayıtta yazıyorsa Cins, Yaş, Cinsiyet,
-   Kısır satırları, bir de kaçıncı gelişi olduğu ve ilk geldiği ay çıkar; aile adı, telefon, not, geliş-gidiş günü ve saati çıkmaz. Yalnız yarından TANISMA_ILERI gün
-   sonrasına kadar, tek tek gün sorulur. Cedric evin köpeği olduğu için listede yoktur, site onu ayrıca gösterir.
+   Kısır satırları, bir de kaçıncı gelişi olduğu ve ilk geldiği ay çıkar; aile adı, telefon, not, geliş-gidiş günü ve saati çıkmaz. Yalnız bugünden TANISMA_ILERI gün
+   sonrasına kadar (bugün: tanışma günü açılan /tanismaya-gelirken/ sayfası için), tek tek gün sorulur. Cedric evin köpeği olduğu için listede yoktur, site onu ayrıca gösterir.
    Tanışma saatleri 10.00–14.00: o gün 14.00'te ya da sonra gelecek, 10.00'da ya da önce gidecek köpek sayılmaz. */
 var TANISMA_ILERI = 21, TANISMA_BAS = 10, TANISMA_SON = 14;
 function tanismaGunuJson(g) {
   var cevap = function (o) { return ContentService.createTextOutput(o).setMimeType(ContentService.MimeType.JSON); };
   var bugun = new Date(gunYazi(new Date()) + 'T12:00:00+03:00');
-  var fark = /^\d{4}-\d{2}-\d{2}$/.test(g) ? Math.round((new Date(g + 'T12:00:00+03:00') - bugun) / 864e5) : 0;
-  if (!(fark >= 1 && fark <= TANISMA_ILERI)) return cevap('{"kopekler":null}');
+  var fark = /^\d{4}-\d{2}-\d{2}$/.test(g) ? Math.round((new Date(g + 'T12:00:00+03:00') - bugun) / 864e5) : -1;
+  if (!(fark >= 0 && fark <= TANISMA_ILERI)) return cevap('{"kopekler":null}');
   var on = CacheService.getScriptCache(), k = 'tanisma1-' + g, veri = on.get(k);
   if (!veri) {
     var c = CalendarApp.getCalendarsByName(TAKVIM_MISAFIR)[0];
