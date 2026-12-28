@@ -473,11 +473,14 @@ function tanismaKopegi(x) {
   if (x.gelis > 1) { o.gelis = x.gelis; o.ilk = x.ilk; }
   ['renk', 'boy', 'kulak'].forEach(function (k) { if (x[k]) o[k] = x[k]; });
   [['cins', 'cins'], ['yas', 'yaş'], ['cinsiyet', 'cinsiyet'], ['kisir', 'kısır']].forEach(function (k) {
-    var m = x._acik.match(new RegExp('(?:^|\\n)\\s*' + k[1] + '\\s*:\\s*([^\\n]{1,40})', 'i'));
+    var m = x._acik.match(new RegExp('(?:^|\\n)\\s*' + k[1] + '\\s*:\\s*([^\\n]+)', 'i'));
     if (!m) return;
-    var d = m[1].trim();
-    if (k[0] === 'kisir') d = /^evet/i.test(d) ? 'kısır' : /^hay[ıi]r/i.test(d) ? 'kısır değil' : '';
-    if (k[0] === 'yas' && /^\d+$/.test(d)) d += ' yaş';
+    // satıra başka bir şey (ad, telefon, not) yazılmışsa bilgi hiç çıkmaz: değer tam olarak beklenen biçimde olmalı
+    var d = m[1].trim(), y;
+    if (k[0] === 'kisir') d = /^evet$/i.test(d) ? 'kısır' : /^hay[ıi]r$/i.test(d) ? 'kısır değil' : '';
+    else if (k[0] === 'cinsiyet') d = (sade(d).match(/^(disi|erkek)$/) || [''])[0].replace('disi', 'dişi');
+    else if (k[0] === 'yas') d = (y = d.match(/^(\d{1,2})(?: (yaş|aylık))?$/i)) ? y[1] + ' ' + (y[2] || 'yaş').toLowerCase() : '';
+    else if (!/^[a-zçğıöşüâîû-]+(?: [a-zçğıöşüâîû-]+){0,3}$/i.test(d) || /(^| )(han[ıi]m|bey)( |$)/i.test(d)) d = '';
     if (d) o[k[0]] = d;
   });
   return o;

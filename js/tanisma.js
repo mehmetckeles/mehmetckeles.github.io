@@ -27,7 +27,7 @@ window.Tanisma=(function(){
 
   var sec=document.getElementById('t-gun'), saatler=document.getElementById('t-saatler'), ev=document.getElementById('t-ev');
   if(sec) gunler().forEach(function(g){var o=document.createElement('option');o.value=g;o.textContent=gunYaz(g);sec.appendChild(o)});
-  if(saatler) saatler.innerHTML=SAATLER.map(function(s){return '<label><input type="radio" name="tanisma_saat" value="'+s+'" required><span>'+s+'</span></label>'}).join('');
+  if(saatler) saatler.innerHTML=SAATLER.map(function(s,i){return '<label><input type="radio" name="tanisma_saat" value="'+s+'"'+(i?'':' required')+'><span>'+s+'</span></label>'}).join('');
 
   /* bir köpek: çizimi, adı ve bilinen bilgileri; bilinmeyen bilgi yazılmaz */
   function kopek(x,ne){

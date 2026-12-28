@@ -251,6 +251,9 @@ with sync_playwright() as p:
     ok('Tanışma: bilgi gelmezse liste gizli kalır', pg.locator('#t-ev').is_hidden())
     pg.click('button[type=submit]'); pg.wait_for_timeout(100)
     ok('Tanışma: saat seçilmeden gönderilmez', len(pg.sent)==0 and pg.locator('.field.bad #t-saatler').count()==1)
+    pg=page(); pg.goto(BASE+'/tanisma-gorusmesi/'); pg.wait_for_timeout(200)
+    pg.click('button[type=submit]'); ilk=int(pg.inner_text('.warn').split()[0]); pg.locator('#t-saatler input').nth(2).check(force=True); pg.click('button[type=submit]')
+    ok('Tanışma: saat tek eksik sayılır', int(pg.inner_text('.warn').split()[0])==ilk-1, pg.inner_text('.warn'))
     # ---------- ÖDEME ----------
     pg=page(); pg.goto(BASE+'/odeme/'); pg.wait_for_timeout(700)
     f=pg.locator('form.calc'); I,O=f.locator('.c-in'),f.locator('.c-out')
