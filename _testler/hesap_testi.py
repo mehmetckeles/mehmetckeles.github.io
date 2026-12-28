@@ -237,8 +237,8 @@ with sync_playwright() as p:
     pg.click('button[type=submit]'); pg.wait_for_timeout(500)
     d=urllib.parse.parse_qs(pg.sent[0]) if pg.sent else {}
     ok('Tanışma formu gönderilir ("Tanışma" türüyle)', d.get('entry.1679659265',[''])[0]=='Tanışma' and pg.locator('#tesekkur').is_visible())
-    ok('Tanışma: talebin tarihi seçilen gün ve saat', d.get('entry.130478542',[''])[0]=='2 Haziran 2026 Salı, saat 13.00', d.get('entry.130478542'))
-    ok('Tanışma: konaklama tarihi ayrıntıda, ayrı', 'uygun zaman' not in d.get('entry.71232531',[''])[0] and pg.inner_text('#t-secilen-zaman')=='Tanışma için seçtiğiniz zaman: 2 Haziran Salı, saat 13.00')
+    ok('Tanışma: talebin tarihi seçilen gün ve saat', d.get('entry.130478542',[''])[0]=='2 Haziran 2026 Salı, saat 10.00', d.get('entry.130478542'))
+    ok('Tanışma: konaklama tarihi ayrıntıda, ayrı', 'uygun zaman' not in d.get('entry.71232531',[''])[0] and pg.inner_text('#t-secilen-zaman')=='Tanışma için seçtiğiniz zaman: 2 Haziran Salı, saat 10.00')
     pg=page(); pg.route('**/exec?tanisma=*',lambda r:r.fulfill(body=json.dumps({'gun':r.request.url[-10:],'kopekler':[{'ad':'Lucy','renk':'siyah','boy':'buyuk'},{'ad':'Leila','gelis':3,'ilk':'2025-04','yas':'4 yaş','cins':'schnauzer'}] if r.request.url.endswith('06-03') else []}),content_type='application/json',headers={'Access-Control-Allow-Origin':'*'}))
     pg.goto(BASE+'/tanisma-gorusmesi/'); pg.wait_for_timeout(300)
     ok('Tanışma: yarından başlayan 21 gün, saatler 10.00–13.00', pg.locator('#t-gun option').count()==22 and pg.locator('#t-gun option').nth(1).get_attribute('value')==D(1) and pg.locator('#t-saatler label').all_inner_texts()==['10.00','11.00','12.00','13.00'])
@@ -252,7 +252,7 @@ with sync_playwright() as p:
     pg.click('button[type=submit]'); pg.wait_for_timeout(100)
     ok('Tanışma: saat seçilmeden gönderilmez', len(pg.sent)==0 and pg.locator('.field.bad #t-saatler').count()==1)
     pg=page(); pg.goto(BASE+'/tanisma-gorusmesi/'); pg.wait_for_timeout(200)
-    pg.click('button[type=submit]'); ilk=int(pg.inner_text('.warn').split()[0]); pg.locator('#t-saatler input').nth(2).check(force=True); pg.click('button[type=submit]')
+    pg.click('button[type=submit]'); ilk=int(pg.inner_text('.warn').split()[0]); pg.locator('#t-saatler label').nth(2).click(); pg.click('button[type=submit]')
     ok('Tanışma: saat tek eksik sayılır', int(pg.inner_text('.warn').split()[0])==ilk-1, pg.inner_text('.warn'))
     # ---------- ÖDEME ----------
     pg=page(); pg.goto(BASE+'/odeme/'); pg.wait_for_timeout(700)

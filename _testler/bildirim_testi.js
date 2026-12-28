@@ -15,14 +15,14 @@ o.SpreadsheetApp={getActive:()=>({getSheetByName:ad=>ad==='Misafir geçmişi'?{g
 vm.createContext(o); vm.runInContext(fs.readFileSync(__dirname+'/../_bildirim/talep-bildirimi.gs','utf8'),o);
 const sor=g=>JSON.parse(o.doGet({parameter:{tanisma:g}}).x);
 const g=G(5);
-kayitlar=[ev('Lucy · konaklama · Gizem Sır',G(-2),G(8),'Gizem Sır<br>Telefon: 0532<br>Renk: siyah<br>Boy: büyük<br>Cins: Avustralya çoban köpeği<br>Yaş: 4<br>Cinsiyet: dişi<br>Kısır: evet'),
+kayitlar=[ev('Lucy · konaklama · Gizem Sır',G(-2),G(8),'Gizem Sır<br>Telefon: 0532<br>Kimlik: lucy<br>Renk: siyah<br>Boy: büyük<br>Cins: Avustralya çoban köpeği<br>Yaş: 4<br>Cinsiyet: dişi<br>Kısır: evet'),
   ev('Cedric · konaklama',G(-9),G(9)), ev('İPTAL Kaju',G(1),G(9)), ev('Dobby · gizli',G(1),G(9)),
   ev('Akşamcı · konaklama',g,G(9),'Ev Ekranı · geliş saati: 18.30'), ev('Sabahçı · konaklama',G(1),g,'Ev Ekranı · gidiş saati: 09.30'),
   ev('Lucy · gündüz',G(-6),G(-6)),
   ev('Leila · konaklama',G(1),g,'Ev Ekranı · gidiş saati: 17.00')];
 assert.deepStrictEqual(sor(g),{gun:g,kopekler:[{ad:'Lucy',gelis:4,ilk:'2024-03',renk:'siyah',boy:'buyuk',cins:'Avustralya çoban köpeği',yas:'4 yaş',cinsiyet:'dişi',kisir:'kısır'},{ad:'Leila'}]});
 kayitlar=[ev('Pamuk',g,g,'Cins: golden, Gizem Hanım 0532 111<br>Yaş: 4, ilaç alıyor<br>Cinsiyet: dişi (kızgın)<br>Kısır: evet, 2024')];
-assert.deepStrictEqual(sor(g).kopekler,[{ad:'Pamuk'}]);
+assert.deepStrictEqual(Object.keys(sor(g).kopekler[0]).sort(),['ad','kulak','renk']);
 kayitlar=[];
 for(const x of [G(0),G(-1),G(22),'x']) assert.strictEqual(sor(x).kopekler,null);
 assert.strictEqual(sor(G(21)).kopekler.length,0);

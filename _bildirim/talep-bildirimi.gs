@@ -449,6 +449,7 @@ function tanismaGunuJson(g) {
     if (!c) return cevap('{"kopekler":null}');
     var gun = new Date(g + 'T12:00:00+03:00');
     var liste = gununKayitlari(c, gun, bugun).filter(function (x) { return sade(x.ad) !== EV_KOPEGI && tanismadaEvde(x, g); });
+    liste.forEach(function (x) { x._dogru = !!x._kimlik; });
     try { gelisSayilari(c, liste, gun); } catch (hata) { console.log('geliş sayısı: ' + hata); }
     veri = JSON.stringify({ gun: g, kopekler: liste.map(tanismaKopegi) });
     on.put(k, veri, 600);
@@ -469,8 +470,9 @@ function tanismadaEvde(x, g) {
 }
 function tanismaKopegi(x) {
   var o = { ad: x.ad };
-  // geçmişi kayıtta görünen köpekte kaçıncı gelişi ve ilk geldiği ay; tek kayıt varsa geçmiş eksik olabilir, yazılmaz
-  if (x.gelis > 1) { o.gelis = x.gelis; o.ilk = x.ilk; }
+  // kaçıncı gelişi ve ilk geldiği ay: yalnız kayıtta "Kimlik:" satırı varsa. Geçmiş ada göre tutulur, aynı adlı iki köpek karışabilir;
+  // satır, geçmişin bu köpeğe ait olduğu doğrulanınca yazılır. Tek kayıt varsa geçmiş eksik olabilir, yazılmaz.
+  if (x._dogru && x.gelis > 1) { o.gelis = x.gelis; o.ilk = x.ilk; }
   ['renk', 'boy', 'kulak'].forEach(function (k) { if (x[k]) o[k] = x[k]; });
   [['cins', 'cins'], ['yas', 'yaş'], ['cinsiyet', 'cinsiyet'], ['kisir', 'kısır']].forEach(function (k) {
     var m = x._acik.match(new RegExp('(?:^|\\n)\\s*' + k[1] + '\\s*:\\s*([^\\n]+)', 'i'));

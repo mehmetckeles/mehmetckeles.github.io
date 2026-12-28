@@ -16,7 +16,7 @@ Fiyat geçmişi tablosuna yeni satır aynı dosyada, `<table class="hist">` içi
 
 ## Formlar
 Tanışma (`tanisma-gorusmesi/`) ve ön rezervasyon (`on-rezervasyon/`) formları Google Form'a gönderir (`js/form.js` içinde `FORM` ve `ALAN`).
-Tanışma günleri ve saatleri `js/tanisma.js` başındaki `SAATLER`, `GUNLER`, `KAPALI`, `ILERI` ile değişir (`ILERI` artarsa betikteki `TANISMA_ILERI` de). Aile gün seçince o gün evde olacak köpekler betiğin `?tanisma=GÜN` yanıtından gelir; takvim kaydındaki "Cins:", "Yaş:", "Cinsiyet:", "Kısır: evet/hayır" satırları da varsa görünür. Betik değişince `node _testler/bildirim_testi.js`.
+Tanışma günleri ve saatleri `js/tanisma.js` başındaki `SAATLER`, `GUNLER`, `KAPALI`, `ILERI` ile değişir (`ILERI` artarsa betikteki `TANISMA_ILERI` de). Aile gün seçince o gün evde olacak köpekler betiğin `?tanisma=GÜN` yanıtından gelir; takvim kaydındaki "Cins:", "Yaş:", "Cinsiyet:", "Kısır: evet/hayır" satırları da varsa görünür (satırda başka bir şey yazıyorsa hiç çıkmaz); kaçıncı gelişi olduğu yalnız "Kimlik:" satırı olan kayıtta görünür. Betik değişince `node _testler/bildirim_testi.js`.
 Cevaplar Drive'daki "Site talepleri · mehmetcihatkeles.com" tablosuna düşer; her yeni talepte e-posta bildirimi gelir.
 
 ## Eski adresler
