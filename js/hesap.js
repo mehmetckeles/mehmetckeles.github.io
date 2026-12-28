@@ -68,13 +68,14 @@ function odemeTutar(o){window.sonOdemeTutar=o.detail;document.dispatchEvent(new 
     if(!sayilar||uzak>390) return '';   /* takvim sayıları yaklaşık 400 günü kapsar */
     var e=Geceler.ev(sayilar,a,b), k=e.k, kopek='<b>'+k+' köpek</b>', not='', c;
     if(n>Geceler.EN_COK) c='Aynı anda en çok '+Geceler.EN_COK+' köpek ağırlıyoruz.';
-    else if(dolu) c=(e.esit?'O günlerde':'O günlerin bir bölümünde')+' evde '+kopek+' olacak. '+(k<Geceler.EN_COK?'Sizinkilerin hepsine yer kalmıyor.':'Daha fazlasını almıyoruz; her birine vakit kalsın.');
+    else if(dolu) c=(e.esit?'O günlerde':'O günlerin bir bölümünde')+' evde '+kopek+' olacak. '+(k<Geceler.EN_COK?'Sizinkilerin hepsine yer kalmıyor.':'Her birine vakit ayırabilmek için misafir sayımızı sınırlı tutuyoruz.');
     else{
       c=k?'O günlerde evde '+(e.esit?'':'en çok ')+kopek+' olacak.':'O günlerde evde başka misafir yok.';
       var artan=Geceler.gunler(a,b).some(function(x){return Geceler.artis(sayilar,x,n)>0});
       if(artan) c+=n>1?' Sizinkilerle '+(k+n)+' olacağız.':' '+SIRA[k]+' sizinki olabilir.';   /* normal ücrette yalnız sayı (Mehmet, 28 Ara) */
       if(artan) not='<p class="fine ev-not">İlk 5 köpekten sonra gecelik ücret artıyor.'+(uzak<90?' Bir dahaki sefere daha erken planlarsanız, başlangıç ücretiyle gelebilirsiniz.':'')+'</p>';
     }
+    if(dolu) not='<p class="fine ev-not">Bir sonraki konaklama için erken rezervasyon yapmanızı öneririz. Dilerseniz bu konuyu birlikte konuşabiliriz.</p>';
     return '<div class="ev-hali'+(dolu?' yer-yok':'')+'"><p>'+c+'</p>'+not+'</div>';
   }
   function init(root){
@@ -142,7 +143,8 @@ function odemeTutar(o){window.sonOdemeTutar=o.detail;document.dispatchEvent(new 
           kutu.hidden=true;
           res.innerHTML=evCumlesi(sayilar,a,b,n,true)
             +(yk.length?'<p class="fine yakin-l">Size en yakın uygun günler</p><div class="yakin">'+yk.map(function(x){return '<button type="button" class="btn ghost" data-a="'+x[0]+'" data-b="'+x[1]+'">'+kisaTarih(x[0],x[1])+'</button>'}).join('')+'</div>'
-              :'<div class="actions"><a class="btn ghost" href="https://wa.me/905052806448">WhatsApp\'tan yazın <span class="ar">→</span></a></div>');
+              :'')
+            +'<div class="actions"><a class="btn ghost" href="https://wa.me/905052806448">WhatsApp\'tan yazın <span class="ar">→</span></a></div>';
           return}
       }
       var h='',per=0,sinir=FIYAT.teslimSiniri.replace(':','.');

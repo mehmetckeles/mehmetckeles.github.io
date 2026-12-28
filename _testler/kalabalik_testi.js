@@ -61,14 +61,15 @@ ok('Aynı gün iki köpek adıyla ayrılır, kayıttaki artış aynen döner',[s
   }
   { const met=async(geceler,ek='')=>{const p=await sayfa(geceler,'/ucret/?'+q+ek);return p.locator('form.calc .ev-hali p').allTextContents()};
     const not='İlk 5 köpekten sonra gecelik ücret artıyor. Bir dahaki sefere daha erken planlarsanız, başlangıç ücretiyle gelebilirsiniz.';
+    const dnot='Bir sonraki konaklama için erken rezervasyon yapmanızı öneririz. Dilerseniz bu konuyu birlikte konuşabiliriz.';
     ok('Ev hâli: 0',await met({'2027-02-01':1}),['O günlerde evde başka misafir yok.']);
     ok('Ev hâli: 4, normal ücret',await met(g(4,4,4)),['O günlerde evde 4 köpek olacak.']);
     ok('Ev hâli: 7, son yer',await met(g(7,7,7)),['O günlerde evde 7 köpek olacak. Sekizincisi sizinki olabilir.',not]);
     ok('Ev hâli: geceler farklı',await met(g(4,6,4)),['O günlerde evde en çok 6 köpek olacak. Yedincisi sizinki olabilir.',not]);
     ok('Ev hâli: 2 köpekle',await met(g(4,4,4),'&kopek=2'),['O günlerde evde 4 köpek olacak. Sizinkilerle 6 olacağız.',not]);
-    ok('Ev hâli: dolu',await met(g(8,8,8)),['O günlerde evde 8 köpek olacak. Daha fazlasını almıyoruz; her birine vakit kalsın.']);
-    ok('Ev hâli: 7 varken 2 köpek',await met(g(7,7,7),'&kopek=2'),['O günlerde evde 7 köpek olacak. Sizinkilerin hepsine yer kalmıyor.']);
-    ok('Ev hâli: 9 köpek',await met({'2027-02-01':1},'&kopek=9'),['Aynı anda en çok 8 köpek ağırlıyoruz.']);
+    ok('Ev hâli: dolu',await met(g(8,8,8)),['O günlerde evde 8 köpek olacak. Her birine vakit ayırabilmek için misafir sayımızı sınırlı tutuyoruz.',dnot]);
+    ok('Ev hâli: 7 varken 2 köpek',await met(g(7,7,7),'&kopek=2'),['O günlerde evde 7 köpek olacak. Sizinkilerin hepsine yer kalmıyor.',dnot]);
+    ok('Ev hâli: 9 köpek',await met({'2027-02-01':1},'&kopek=9'),['Aynı anda en çok 8 köpek ağırlıyoruz.',dnot]);
     p=await sayfa({'2027-05-10':6},'/ucret/?giris=2027-05-10&cikis=2027-05-11&saat=12:00'); ok('Ev hâli: aylar öncesinden bakan aileye erken planlama denmez',await p.locator('form.calc .ev-hali p').allTextContents(),['O günlerde evde 6 köpek olacak. Yedincisi sizinki olabilir.','İlk 5 köpekten sonra gecelik ücret artıyor.']);
     ok('Ev hâli: sayı gelmezse söylenmez',await met(null),[]);
     p=await sayfa(g(8,8,8),'/ucret/?'+q); ok('Dolu: en yakın uygun günler',await p.locator('.yakin button').allTextContents(),['7–10 Ocak','13–16 Ocak']);
