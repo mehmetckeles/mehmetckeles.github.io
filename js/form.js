@@ -39,6 +39,7 @@
   /* ?tur=gunduz: yalnız getirilecek gün sorulur, alınacak gün aynı gün sayılır */
   var gunduzModu=u.get('tur')==='gunduz'&&gIn&&gOut&&kutu;
   if(gunduzModu){
+    var baslik=document.getElementById('r-tur'); if(baslik) baslik.textContent='Gündüz misafirliği';
     var alan=gOut.closest('.field'); alan.hidden=true; gOut.required=false;
     gIn.closest('.field').classList.add('full');
     var lbl=document.querySelector('label[for="'+gIn.id+'"]'); if(lbl) lbl.innerHTML='Getireceğiniz gün <em>*</em>';
@@ -111,6 +112,8 @@
     var ozet=document.getElementById('r-ozet');
     ozet.textContent='';
     [((o.ad||'')+' '+(o.soyad||'')).trim(), o.telefon+' · '+o.kopek].forEach(function(t){var sp=document.createElement('span'); sp.textContent=t; ozet.appendChild(sp)});
+    /* bu telefondan daha önce talep gönderen aileye tanışıp tanışmadığımız sorulmaz */
+    var soru=document.getElementById('r-tanistik'); if(soru) soru.hidden=true;
     kart.hidden=false; kisi.hidden=true; kopekAlan.hidden=true;
     document.getElementById('r-degistir').addEventListener('click',function(){kart.hidden=true; kisi.hidden=false; kopekAlan.hidden=false; f.querySelector('[name="ad"]').focus({preventScroll:true})});
   })();

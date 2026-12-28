@@ -122,6 +122,7 @@
 .hatirla small{display:block;margin:4px 0 0 26px;color:var(--muted);font-family:var(--serif,inherit)}
 
 /* Tanışma: ne için */
+#f-rez{scroll-margin-top:150px}
 .ne-icin{margin:22px 0 28px}
 .ne-icin-soru{font-family:var(--display);font-weight:500;font-size:var(--t-metin);margin:0 0 4px}
 .ne-kart{display:block;border:1px solid var(--rule);border-radius:16px;padding:14px 18px;margin-top:10px;color:var(--ink);text-decoration:none}

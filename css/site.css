@@ -47,16 +47,23 @@ nav.main a:hover{color:var(--ink);border-bottom-color:var(--ink)}
 .theme:hover{color:var(--ink);border-color:var(--ink)}
 .menu-btn{font-family:var(--display);font-size:var(--t-kucuk);font-weight:500;background:none;border:1px solid var(--ink);
   color:var(--ink);border-radius:99px;padding:7px 16px;cursor:pointer}
-@media(min-width:860px){nav.main{display:flex}.menu-btn{display:none}}
+nav.main .iki{color:var(--muted)}
+@media(min-width:1180px){nav.main{display:flex}.menu-btn{display:none}}
 .top .sag{display:flex;align-items:center;gap:8px}
 .planla-btn{font-family:var(--display);font-size:var(--t-kucuk);font-weight:500;background:var(--hl);color:var(--hl-ink);
   border:1px solid var(--hl);border-radius:99px;padding:7px 16px}
 .planla-btn:hover{filter:brightness(.96)}
-@media(min-width:860px){.top .sag{margin-left:28px}}
+@media(min-width:1180px){nav.main{gap:22px}.top .sag{margin-left:22px}}
 @media(max-width:369px){.top .brand{font-size:.82rem;white-space:nowrap}.planla-btn,.menu-btn{padding:6px 12px}}
 /* ana sayfa: tanıyan aileler için hızlı kapı */
 .aile{padding:18px 0 0}
 .aile .kutu{border:1px solid var(--rule);border-radius:16px;padding:16px}
+.aile-soz{font-family:var(--display);font-weight:300;font-size:var(--t-bolum);line-height:1.15;letter-spacing:-.02em;margin:4px 0 12px}
+.aile-soz b{font-weight:600}
+.aile-yer{margin-bottom:20px}
+/* ana sayfa: iki planla düğmesi ekrandayken yukarıdaki Planla görünmez */
+.planla-btn.gizli{visibility:hidden}
+.aile .misafir-rozet{margin:18px 0 0}
 .aile .row{display:flex;flex-direction:column;gap:10px}
 .aile .btn{justify-content:space-between;width:100%}
 .aile .alt{display:flex;justify-content:space-between;margin:12px 2px 0;font-size:var(--t-kucuk)}
@@ -72,6 +79,7 @@ nav.main a:hover{color:var(--ink);border-bottom-color:var(--ink)}
 .planla .secenek i{font-style:normal}
 .planla .secenek.ara{opacity:.72;border-style:dashed}
 .planla .secenek .durum{display:inline-block;margin-top:10px;font-style:normal;font-family:var(--mono);font-size:var(--t-etiket);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);border:1px solid var(--rule);border-radius:99px;padding:3px 10px}
+.planla .ayrac{margin-top:28px}
 .planla .lead{margin:10px 0 18px;color:var(--ink-2)}
 
 .sheet{position:fixed;inset:0;z-index:40;background:var(--paper);display:flex;flex-direction:column;
@@ -82,6 +90,9 @@ nav.main a:hover{color:var(--ink);border-bottom-color:var(--ink)}
 .sheet li a{display:flex;align-items:baseline;gap:16px;padding:18px 0;border-bottom:1px solid var(--rule);
   font-family:var(--display);font-size:var(--t-bolum);font-weight:300;letter-spacing:-.01em}
 .sheet li a small{font-family:var(--mono);font-size:var(--t-etiket);color:var(--muted);width:24px}
+.sheet-alt{display:flex;flex-wrap:wrap;gap:12px 22px;margin:28px 0;font-family:var(--display);font-size:var(--t-metin)}
+.sheet-alt .label{width:100%}
+.sheet-alt a{border-bottom:1px solid var(--rule)}
 .sheet .sheet-foot{margin-top:auto;display:flex;justify-content:space-between;align-items:center}
 
 /* ---------- giriş ---------- */
@@ -98,6 +109,16 @@ nav.main a:hover{color:var(--ink);border-bottom-color:var(--ink)}
 .facts div{font-family:var(--mono);font-size:var(--t-etiket);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
 .facts strong{display:block;font-family:var(--display);font-size:var(--t-giris);font-weight:500;letter-spacing:-.01em;
   text-transform:none;color:var(--ink);margin-bottom:2px}
+
+/* ailenin aklındaki sorular: kapalı durur, merak eden açar */
+.sorular{margin-top:22px;border-bottom:1px solid var(--rule)}
+.sorular details{border-top:1px solid var(--rule)}
+.sorular summary{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:16px 0;cursor:pointer;list-style:none;font-family:var(--display);font-weight:500;font-size:var(--t-metin);line-height:1.35}
+.sorular summary::-webkit-details-marker{display:none}
+.sorular summary::after{content:"+";font-weight:300;font-size:var(--t-giris);color:var(--muted)}
+.sorular [open] summary::after{content:"−"}
+.sorular details p{margin:0 0 18px;line-height:1.6}
+.sorular details a{border-bottom:1px solid var(--rule);white-space:nowrap}
 
 /* ---------- vitrin: konaklama ---------- */
 .stay{padding:clamp(24px,5vw,48px) 0 clamp(56px,9vw,100px)}
