@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tanışmaya gelirken · Mehmet Cihat Keleş</title>
 <meta name="robots" content="noindex, nofollow">
-<meta name="description" content="Tanışma gününüz, nasıl ilerlediğimiz ve gelirken işinize yarayacaklar.">
+<meta name="description" content="Köpekler tanışırken sizden ne beklediğimiz ve nedenleri.">
 <meta property="og:title" content="Tanışmaya bekliyoruz · Mehmet Cihat Keleş">
 <meta property="og:image" content="https://mehmetcihatkeles.com/img/paylasim.jpg">
 <meta property="og:image:width" content="1200">
@@ -33,21 +33,16 @@
 .bz .randevu .yer{font-family:var(--display);font-size:var(--t-metin);margin-top:8px}
 .bz .kart{margin-top:28px;border:1px solid var(--rule);border-radius:16px;padding:18px 20px}
 .bz .kart .label{margin-bottom:8px}
+.bz .yazi{margin-top:36px}
+.bz .yazi h2{font-family:var(--display);font-weight:500;font-size:var(--t-ara);line-height:1.25;letter-spacing:-.01em;margin:34px 0 10px}
+.bz .yazi p:not(.label):not(.karsi){color:var(--ink-2);line-height:1.65}
+.bz .yazi p+p{margin-top:12px}
 /* koyu kart her iki temada da koyu kalır */
-.bz .gorev{background:#151515;color:#F6F6F2;border-color:#151515;padding:22px 20px}
-:root[data-theme="dark"] .bz .gorev{background:#1C1C1A;border-color:#2E2E2A}
-.bz .gorev .label{color:#F6F6F2;opacity:.7}
-.bz .gorev h2{font-family:var(--display);font-weight:500;font-size:var(--t-ara);line-height:1.25;letter-spacing:-.01em;margin-bottom:12px}
-.bz .gorev p+p{margin-top:8px}
-.bz .gorev dl{margin-top:16px}
-.bz .gorev dt{font-family:var(--display);font-weight:500;font-size:var(--t-metin);border-top:1px solid rgba(246,246,242,.22);padding-top:12px}
-.bz .gorev dd{margin:2px 0 12px}
-.bz .gorev dd:last-child{margin-bottom:0}
-.bz ol,.bz .liste{list-style:none;padding:0}
-.bz ol li{display:grid;grid-template-columns:1.6rem 1fr;padding:12px 0;border-top:1px solid var(--rule);color:var(--ink-2)}
-.bz ol li:first-child{border-top:none}
-.bz ol li>i{font-style:normal;font-family:var(--display);font-weight:500;font-size:var(--t-metin);color:var(--ink);line-height:1.5}
-.bz ol b{display:block;font-family:var(--display);font-weight:500;font-size:var(--t-metin);color:var(--ink);line-height:1.5}
+.bz .yazi .alcak{margin-top:36px;background:#151515;border:1px solid #151515;border-radius:16px;padding:22px 20px}
+:root[data-theme="dark"] .bz .yazi .alcak{background:#1C1C1A;border-color:#2E2E2A}
+.bz .yazi .alcak h2{margin-top:0}
+.bz .yazi .alcak h2,.bz .yazi .alcak p:not(.label):not(.karsi){color:#F6F6F2}
+.bz .liste{list-style:none;padding:0}
 .bz .liste li{position:relative;padding:9px 0 9px 1.6rem;color:var(--ink-2);line-height:1.55;border-top:1px solid var(--rule)}
 .bz .liste li:first-child{border-top:none}
 .bz .liste li::before{content:"";position:absolute;left:2px;top:1.25em;width:7px;height:7px;background:var(--ink);border-radius:50%}
@@ -109,46 +104,55 @@
       <p class="selam" id="bz-selam" hidden></p>
       <p class="kalan" id="bz-kalan" hidden></p>
       <h1 id="bz-baslik">Tanışmaya <b>bekliyoruz.</b></h1>
-      <p class="karsi">Sizi ve <span data-ad="i"></span> evimizde bekliyoruz. Köpekleri tanıştırmak bizim işimiz; size tek ve önemli bir görev düşüyor.</p>
       <div class="randevu">
         <p class="label">Tanışma</p>
         <p class="gun" id="bz-gun"></p>
         <p class="yer">Yaklaşık 45 dakika. Adresi WhatsApp'tan gönderiyoruz.</p>
       </div>
-      <div class="kart gorev">
-        <p class="label">Sizin göreviniz</p>
-        <h2>Tanışma boyunca oturup <span data-ad="i"></span> sessizce izlemek.</h2>
-        <p>Köpekler sesimizi dinler, hareketlerimizi izler. Sizin sakinliğiniz tanışmanın bir parçası.</p>
-        <p>Gördüklerinizi aklınızda tutun, sonra birlikte konuşacağız.</p>
-        <dl>
-          <dt>Yanınıza gelirse</dt>
-          <dd>İstediği kadar kalsın, gitmek isteyince gitsin.</dd>
-          <dt>Köpekler ses çıkarırsa</dt>
-          <dd>Hırlamak ya da havlamak da konuşmalarının parçasıdır. Siz yerinizde kalın, gerektiğinde biz araya gireriz.</dd>
-          <dt>Sesimiz alçalırsa</dt>
-          <dd>En önemli anda en alçak sesle konuşuruz, çünkü onlar da dinliyor. Elimizle küçük bir işaret verdiğimizde olduğunuz gibi kalın.</dd>
-        </dl>
-      </div>
-      <div class="kart">
-        <p class="label">Nasıl ilerliyoruz</p>
-        <ol>
-          <li><i>1</i><div><b>Önce evi keşfeder.</b><span data-ad=""></span> evi ve bahçeyi koklayarak gezer. Peşinden gitmeyiz.</div></li>
-          <li><i>2</i><div><b>Evdeki köpeklerle tanışır.</b>Kısaca koklaşıp uzaklaşabilirler. İyi bir tanışma çoğu zaman böyle sakindir.</div></li>
-          <li><i>3</i><div><b>Sonra sohbet ederiz.</b>Alışkanlıklarını sizden dinler, gördüklerimizi paylaşırız. Hem sizin hem bizim içimize sinerse sıradaki adım gündüz misafirliği olur.</div></li>
-        </ol>
-      </div>
+      <article class="yazi">
+        <p class="label">Gelmeden önce · 3 dakika</p>
+        <p class="karsi">Bu evde köpekleri biz tanıştırırız. <span data-ad=""></span> iyi bir tanışma yaşasın diye sizden beklediklerimizi ve nedenlerini burada anlatıyoruz. Yanınızda gelen varsa o da okusun.</p>
+
+        <h2>Tanışmayı bize bırakın.</h2>
+        <p>Burası bir köpek eğitmeninin evi. Dunbar Academy ve Altınbaş Üniversitesi'nin köpek eğitici eğitmenliği programında eğitim aldık. Beş yılda bu evde 2.000'den fazla köpek ağırladık.</p>
+        <p>Köpeklerin ne kadar yaklaşacağına, ne zaman ara vereceğine, ne zaman yeniden bir araya geleceğine biz karar veririz. <span data-ad="i"></span> en iyi siz tanıyorsunuz ve onu sizden uzun uzun dinleyeceğiz. Tanışma sürerken ise köpeklere tek bir kişi yol göstermeli. Aynı anda iki kişiden işaret alan köpek kararsız kalır.</p>
+
+        <h2>Oturun ve yerinizde kalın.</h2>
+        <p>Geldiğinizde size yerinizi göstereceğiz. Tanışma bitene kadar orada oturun. Elinizi, ayağınızı da oynatmayın.</p>
+        <p>Köpekler bedenimizi sözümüzden önce okur. Siz öne eğildiğinizde <span data-ad=""></span> size döner, karşısındaki köpek de bu ani harekete bakar. Birbirlerini koklayacakları an orada bölünür. Heyecanlanmanız çok doğal. Siz sakin durdukça köpekler de birbirine vakit ayırır.</p>
+
+        <h2>Köpeklere bakmayın, onları sevmeyin.</h2>
+        <p>En zoru budur, çünkü insan bunu sevgisinden yapar. Oysa göz göze gelmek, adını söylemek, elini uzatmak köpeğin dikkatini tanışmadan koparır. Kimi köpek bunu davet sayıp size gelir, kimi tedirgin olur. Siz evdeki köpeklerden birini severseniz <span data-ad=""></span> bunu da görür ve daha ilk dakikada aralarına siz girmiş olursunuz.</p>
+        <p>Yanınıza gelirlerse koklasınlar, istedikleri zaman gitsinler. Siz bahçeye bakın. <span data-ad="i"></span> eve dönerken doya doya seversiniz.</p>
+
+        <h2>Sessiz kalın. Bizimle konuşmak zorunda değilsiniz.</h2>
+        <p>Burada sessizlik ayıp sayılmaz. Tanışma sırasında biz de sohbet etmeyiz, çünkü bütün dikkatimiz köpeklerdedir. Aklınıza gelenleri sonraya saklayın. Köpekler tanıştıktan sonra her sorunuza vaktimiz olacak.</p>
+
+        <h2>Ne görürseniz görün, müdahale etmeyin.</h2>
+        <p>Köpekler tanışırken hırlayabilir, havlayabilir, birbirine sırtını dönüp gidebilir. Hırlayan köpek çoğu zaman “biraz uzak dur” diyordur. Öteki bunu duyup geri çekilirse anlaşmışlar demektir.</p>
+        <p>O sırada seslenmek, ayağa kalkmak ya da <span data-ad="i"></span> çekip almak bu konuşmayı yarıda keser, gerginliği de artırabilir. Araya girmek gerektiğinde biz gireriz. Siz o anda da yerinizde kalın.</p>
+
+        <div class="alcak">
+          <h2>Sesimiz alçalıyorsa, en önemli andayız.</h2>
+          <p>Bunları tanışma sırasında yeniden söylememiz gerekebilir. Birçok aileye aynı şeyi dört beş kez söylüyoruz, çünkü köpeğini seven insanın eli kendiliğinden uzanıyor.</p>
+          <p>Her tekrarda sesimizi biraz daha alçaltırız. Köpekler de bizi dinliyor. Sesimizi yükseltirsek, sakinleştirmeye çalıştığımız ortamı kendimiz germiş oluruz.</p>
+          <p>Alçak sesle “lütfen oturun” dememiz, bunun küçük bir rica olduğu anlamına gelmez. Söylediğimiz anda oturmanızı bekliyoruz.</p>
+        </div>
+
+        <h2>Sonra konuşuruz.</h2>
+        <p>Siz sakin kaldığınızda <span data-ad=""></span> evi ve köpekleri kendi hızında tanır, biz de onu olduğu gibi görürüz. Ardından alışkanlıklarını sizden dinler, gördüklerimizi size anlatırız. Hem sizin hem bizim içimize sinerse sıradaki adım gündüz misafirliği olur.</p>
+      </article>
       <div class="kart t-ev" id="bz-ev" hidden></div>
       <div class="kart">
         <p class="label">Gelirken</p>
         <ul class="liste">
           <li>Aşı karnesi yanınızda olsun, birlikte bakalım.</li>
           <li>Gelmeden önce kısa bir yürüyüş iyi gelir.</li>
-          <li>Yanınızda biri daha geliyorsa bu sayfayı onunla da paylaşın.</li>
           <li>O gün keyfi yerinde değilse yazmanız yeterli, başka bir gün buluşuruz.</li>
         </ul>
       </div>
       <div class="merak">
-        <details><summary>Diğer köpeklerden çekiniyorsa?</summary><p>Bize baştan söylemeniz yeterli. Önce yalnızca evi gezer, köpeklerle tanışmasını ona bırakırız.</p></details>
+        <details><summary>Diğer köpeklerden çekiniyorsa?</summary><p>Bize baştan söylemeniz yeterli. Önce yalnızca evi gezer. Köpeklerle ne zaman tanışacağına onun hâline bakarak karar veririz.</p></details>
         <details><summary>Kızgınlık dönemindeyse?</summary><p>Bu dönemin geçmesini bekleriz. Yeni günü birlikte seçeriz.</p></details>
       </div>
       <p class="imza"><img src="../img/portre-kucuk.jpg" alt="" width="64" height="64"><span>Görüşmek üzere,<br>Mehmet Cihat Keleş</span></p>
@@ -227,7 +231,8 @@
   $('bz-kalan').textContent=z.kalan; $('bz-kalan').hidden=false;
   var h=$('bz-baslik'), b=document.createElement('b'); b.textContent=z.ne+' tanışıyoruz.';
   h.textContent=(ad?la(ad):'Köpeğinizle')+' '; h.appendChild(b);
-  [].forEach.call(document.querySelectorAll('[data-ad]'),function(e){ e.textContent=e.getAttribute('data-ad')?(ad?i_(ad):'köpeğinizi'):(ad||'Köpeğiniz'); });
+  [].forEach.call(document.querySelectorAll('[data-ad]'),function(e){ var n=e.getAttribute('data-ad'), t=n==='i'?(ad?i_(ad):'köpeğinizi'):(ad||'köpeğiniz'), once=e.previousSibling; /* cümle ya da paragraf başıysa büyük harf */
+    e.textContent=!once||/[.!?]\s*$/.test(once.textContent)?t.charAt(0).toLocaleUpperCase('tr-TR')+t.slice(1):t; });
   var x=new Date(o.g+'T12:00:00Z');
   $('bz-gun').textContent=x.getUTCDate()+' '+AY[x.getUTCMonth()]+' '+buyuk(GUN[x.getUTCDay()])+', saat '+o.s;
   document.title=h.textContent.replace(/\.$/,'')+' · Mehmet Cihat Keleş';
@@ -247,7 +252,7 @@
     }
     function mesaj(){
       var a=hitap($('hz-kime').value), k=$('hz-kopek').value.trim();
-      return 'Merhaba'+(a?' '+buyuk(a):'')+', '+(k?la(buyuk(k))+' ':'')+'tanışma günümüz kesinleşti. Gelmeden önce bilmek isteyebileceklerinizi bu sayfada topladım:';
+      return 'Merhaba'+(a?' '+buyuk(a):'')+', '+(k?la(buyuk(k))+' ':'')+'tanışma günümüz kesinleşti. Tanışmanın nasıl ilerlediğini ve sizden ne beklediğimizi bu sayfada anlattım. Gelmeden önce üç dakikanızı ayırıp okuyun:';
     }
     function goster(){
       var l=link(); if(!elle) $('hz-mesaj').value=mesaj();
