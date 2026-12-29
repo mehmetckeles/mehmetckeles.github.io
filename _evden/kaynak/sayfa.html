@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Evden</title><meta name="robots" content="noindex"><meta name="theme-color" content="#F6F6F2">
+<link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/ikon-192.png"><link rel="apple-touch-icon" href="/ikon-192.png">
+<style>
+:root{--paper:#F6F6F2;--paper-2:#EEEEE8;--ink:#151515;--muted:#6B6B64;--rule:#D9D9D1;--hl:#F3FF53}
+*{box-sizing:border-box;margin:0}[hidden]{display:none!important}
+body{background:var(--paper);color:var(--ink);font:400 16px/1.5 Poppins,system-ui,sans-serif;padding:calc(28px + env(safe-area-inset-top)) 22px 48px;max-width:560px;margin:0 auto}
+h1{font-weight:300;font-size:2.1rem;line-height:1.2;letter-spacing:-.02em}
+.alt{color:var(--muted);margin:6px 0 26px}
+.dugme{display:block;width:100%;min-height:52px;padding:13px 20px;border:1px solid var(--ink);border-radius:99px;background:none;color:var(--ink);font:500 16px/1.5 inherit;font-family:inherit;text-align:center;cursor:pointer}
+.dugme.ana{background:var(--hl);border-color:var(--hl)}
+:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+ul{list-style:none;padding:0;margin:0 0 26px}
+li{display:grid;grid-template-columns:72px 1fr auto;gap:14px;align-items:center;padding:12px 0;border-top:1px solid var(--rule)}
+li:last-child{border-bottom:1px solid var(--rule)}
+.on{width:72px;height:96px;border-radius:12px;object-fit:cover;background:var(--paper-2);display:block}
+.k{font-size:15px;color:var(--muted)}
+progress{appearance:none;-webkit-appearance:none;display:block;width:100%;height:4px;margin-top:9px;border:0;border-radius:4px;overflow:hidden;background:var(--rule)}
+progress::-webkit-progress-bar{background:var(--rule)}progress::-webkit-progress-value{background:var(--ink)}
+li button{min-height:44px;padding:0 4px;border:0;background:none;color:var(--ink);font:500 15px/1 inherit;font-family:inherit;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+</style></head><body>
+<h1>Evden</h1><p class="alt" id="durum" role="status"></p>
+<ul id="sira" hidden></ul><ul id="kareler" hidden></ul>
+<button class="dugme ana" id="kur" type="button" hidden>Ana ekrana ekle</button>
+<label class="dugme" id="sec" hidden>Kare seç<input id="dosya" type="file" accept="video/*,image/*" multiple hidden></label>
+<script type="module" src="/uygulama.js"></script></body></html>

@@ -1,0 +1,23 @@
+/* Galeriden paylaşılan dosyayı alır, telefonda sıraya koyar, uygulamayı açar. */
+self.addEventListener('install', () => self.skipWaiting());
+self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
+function depo() {
+  return new Promise((ok, no) => { const r = indexedDB.open('evden', 1); r.onupgradeneeded = () => r.result.createObjectStore('sira', { keyPath: 'id' }); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
+}
+self.addEventListener('fetch', (e) => {
+  const u = new URL(e.request.url);
+  if (e.request.method !== 'POST' || u.origin !== location.origin || u.pathname !== '/paylas') return;
+  e.respondWith((async () => {
+    try {
+      const f = await e.request.formData(), l = f.getAll('kare').filter((x) => x instanceof File && x.size);
+      if (!l.length) return Response.redirect('/?tekrar=1', 303);
+      const db = await depo(), simdi = Date.now();
+      await new Promise((ok, no) => {
+        const t = db.transaction('sira', 'readwrite'), s = t.objectStore('sira');
+        l.forEach((dosya) => s.put({ id: crypto.randomUUID().replace(/-/g, ''), dosya, zaman: simdi }));
+        t.oncomplete = ok; t.onerror = () => no(t.error); t.onabort = () => no(t.error);
+      });
+      return Response.redirect('/', 303);
+    } catch (_) { return Response.redirect('/?tekrar=1', 303); }
+  })());
+});
