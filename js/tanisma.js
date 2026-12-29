@@ -35,21 +35,27 @@ window.Tanisma=(function(){
     var i=(x.ilk||'').split('-'), g=x.gelis>1?x.gelis+'. gelişi'+(i[1]?' · ilk kez '+AY[+i[1]-1]+' '+i[0]:''):'';
     return '<li>'+(window.mckYuz?window.mckYuz(x.ad,x):'')+'<span><b>'+esc(x.ad)+'</b>'+(b?'<small>'+esc(b)+'</small>':'')+(g?'<small>'+esc(g)+'</small>':'')+'</span></li>';
   }
+  function liste(l){
+    return '<p>'+(l.length?'O gün evde olması beklenen köpekler':'O gün evde misafir köpek görünmüyor')+'</p><ul>'+l.map(function(x){return kopek(x)}).join('')+kopek({ad:'Cedric'},'ev sahibi')+'</ul>';
+  }
+  /* o günün köpeklerini betikten sorar; bilgi gelmezse null verir */
+  function sor(g,cb){
+    fetch(U+g).then(function(r){return r.json()}).then(function(v){return v&&v.gun===g&&Array.isArray(v.kopekler)?v.kopekler:null}).catch(function(){return null}).then(cb);
+  }
+  /* aynı liste başka sayfada (/tanismaya-gelirken/): bilgi gelirse kutuya çizilir, gelmezse kutu gizli kalır */
+  function evde(g,kutu){ sor(g,function(l){ if(l){ kutu.innerHTML=liste(l); kutu.hidden=false; } }); }
   var kayit={};
   function goster(g,l){
     if(sec.value!==g) return;      /* bu arada başka gün seçildi */
     if(!l){ev.hidden=true;return}  /* bilgi gelmedi: hiçbir şey söylenmez, form olduğu gibi çalışır */
-    ev.innerHTML='<p>'+(l.length?'O gün evde olması beklenen köpekler':'O gün evde misafir köpek görünmüyor')+'</p><ul>'+l.map(function(x){return kopek(x)}).join('')+kopek({ad:'Cedric'},'ev sahibi')+'</ul>';
+    ev.innerHTML=liste(l);
     ev.hidden=false;
   }
   function getir(){
     var g=sec.value; ev.hidden=true; if(!g) return;
     if(kayit[g]) return goster(g,kayit[g]);
-    fetch(U+g).then(function(r){return r.json()}).then(function(v){
-      if(!v||v.gun!==g||!Array.isArray(v.kopekler)) return goster(g,null);
-      kayit[g]=v.kopekler; goster(g,v.kopekler);
-    }).catch(function(){goster(g,null)});
+    sor(g,function(l){ if(l) kayit[g]=l; goster(g,l); });
   }
   if(sec&&ev) sec.addEventListener('change',getir);
-  return {yazi:yazi,gunYaz:gunYaz};
+  return {yazi:yazi,gunYaz:gunYaz,evde:evde};
 })();
