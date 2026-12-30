@@ -46,7 +46,7 @@ Her değişiklikten sonra uçtan uca test: depo klasöründe `python3 -m http.se
 
 Ev Hâli cümle kuralları (`ev-hali/hal.js`) değişince: `node _testler/ev_cumle_denemesi.js`. Kayıtlı günlerle ve eski kuralla karşılaştırmak için kullanım dosyanın başında yazar.
 
-Sürüm 1 (30 Aralık 2026): evin hâli (kim nerede, hangi okumaya güvenilir) tek yerde çıkarılır: `ev-hali/hal.js` içindeki EVİN HÂLİ bölümü. Oda, kamera ve cihaz adları, tatil ve temizlik günleri oradaki `AYAR`dadır; başka bir evde kurarken önce orası değişir. Ev Ekranı aynı bölümün kopyasını taşır: değişince `node _testler/evin_hali_kopya.js --yaz` ve Ev Ekranı'nda `SURUM` artar. Evdeki dokuz kural `ekran/ev/index.html` içindeki `kurallar()` listesindedir; tablet açılınca eve kurar.
+Sürüm 1 (30 Aralık 2026): evin hâli (kim nerede, hangi okumaya güvenilir) tek yerde çıkarılır: `ev-hali/hal.js` içindeki EVİN HÂLİ bölümü. Oda, kamera ve cihaz adları, tatil ve temizlik günleri oradaki `AYAR`dadır; başka bir evde kurarken önce orası değişir. Ev Ekranı aynı bölümün kopyasını taşır: değişince `node _testler/evin_hali_kopya.js --yaz` ve Ev Ekranı'nda `SURUM` artar. Evdeki on kural `ekran/ev/index.html` içindeki `kurallar()` listesindedir; tablet açılınca eve kurar. Hiçbir hâl anlık söylenmez: her hâlin ne kadar sürünce başladığı (`baslar`) ve ne kadar kesilince bittiği (`biter`) `AYAR.sure` tablosundadır; site, Ev Ekranı ve ışık kuralları oradan okur. Akşam salonda oturana yanan hafif ışığın yüzdesi `ekran/hol-isik.json` içinde `salon` ile değişir (yoksa 25, 0 → hiç yanmaz).
 
 ## Panel (Çalışma Merkezi'ne taşındı)
 

@@ -43,6 +43,9 @@ function kur(saat, n, alan) {
 }
 const dizi = (s) => s.split('').map(Number);
 const sesli = (D, f) => { const son = D.satirlar[D.satirlar.length - 1].t; for (let i = 180; i >= 0; i--) { const v = f(i); D.ses.push({ z: new Date(son - i * DK).toISOString(), t: son - i * DK, v, e: v + 5, a: v - 2 }); } return D; };
+// kapı: [kaç dakika önce, 1 açıldı / 0 kapandı]
+const kapi = (D, l) => { const son = D.satirlar[D.satirlar.length - 1].t; D.bahce = l.map(([dk, s]) => ({ z: new Date(son - dk * DK).toISOString(), t: son - dk * DK, s })); return D; };
+const PARTI = 'Bahçe partisi zamanı.', partiDegil = (c) => !/Bahçe partisi/.test(c);
 const FILM = 'Üst katta film saati; köpekler de orada.', AKSAM = 'Akşam oldu, köpekler üst katta.', UYKU = 'Ev uykuya geçti.';
 const CO = 'Cihat çalışma odasında, bilgisayar başında', YAN = '; köpekler de yanında.';
 const SAY = 'Cihat salonda, müzik dinliyor' + YAN;
@@ -52,6 +55,22 @@ const DURUM = [
   ['30 Aralık 16.40: müzik açık, 25 dakikadır salonda', kur('2026-12-30T16:40', 24, { m: 1, sa: dizi('022033113'), mu: dizi('323233200'), co: dizi('222223000') }), SAY],
   ['30 Aralık 16.35: müzik kapalıyken de salonda olduğu söylenir', kur('2026-12-30T16:35', 24, { sa: dizi('0203333111'), co: dizi('2222223200') }), 'Cihat salonda' + YAN],
   ['13 Aralık 19.45: salon kamerası da kişi okurken saatlerdir çalışma odasında', kur('2026-12-13T19:45', 24, { sa: dizi('000000000022111111'), mu: dizi('000001112331133333'), co: dizi('131133333311313333') }), CO + YAN],
+  // Zaman (30 Aralık 2026, Mehmet): bir hâl ancak yeterince sürünce söylenir, kısa kesintiyle bitmez
+  ['30 Aralık 18.13: bahçeden içecek alıp dönmek bahçe partisi değildir', kapi(kur('2026-12-30T18:15', 24, {}), [[2, 1], [0.5, 0]]), partiDegil],
+  ['Kapı açılalı 4 dakika: henüz parti değil', kapi(kur('2026-12-30T14:00', 24, {}), [[4, 1]]), partiDegil],
+  ['Kapı açılalı 5 dakika: bahçe partisi', kapi(kur('2026-12-30T14:00', 24, {}), [[5, 1]]), PARTI],
+  ['Kapı arada iki dakika kapansa da parti sürer', kapi(kur('2026-12-30T14:00', 24, {}), [[9, 1], [6, 0], [4, 1]]), PARTI],
+  ['Yarım saat arayla iki kısa çıkış parti etmez', kapi(kur('2026-12-30T14:00', 24, {}), [[40, 1], [38, 0], [3, 1], [1, 0]]), partiDegil],
+  ['Parti biteli 6 dakika: cümle bitti', kapi(kur('2026-12-30T14:00', 24, {}), [[20, 1], [6, 0]]), partiDegil],
+  ['20 dakikadır açık kapı: serbest dolaşım', kapi(kur('2026-12-30T14:00', 24, {}), [[21, 1]]), (c) => /serbest dolaşıyor/.test(c)],
+  ['Müzik yeni başladı: henüz söylenmez', kur('2026-12-30T14:00', 24, { m: dizi('1') }), (c) => c !== 'Evde müzik çalıyor.'],
+  ['Müzik 5 dakikadır çalıyor', kur('2026-12-30T14:00', 24, { m: dizi('11') }), 'Evde müzik çalıyor.'],
+  ['Müzik bir an sustu: cümle sürer', kur('2026-12-30T14:00', 24, { m: dizi('1110') }), 'Evde müzik çalıyor.'],
+  ['Müzik susalı 5 dakika oldu: cümle biter', kur('2026-12-30T14:00', 24, { m: dizi('11100') }), (c) => c !== 'Evde müzik çalıyor.'],
+  ['Pencere bir an açılıp kapandı: havalandırma değil', kur('2026-12-30T14:00', 24, { p: dizi('00').concat([60, 0]) }), (c) => c !== 'Ev şu an havalandırılıyor.'],
+  ['Projektör yeni açıldı: henüz sinema değil', kur('2026-12-30T20:00', 24, { co: 2, pj: dizi('11') }), (c) => !/sinema/.test(c)],
+  ['Projektör 10 dakikadır açık: sinema', kur('2026-12-30T20:00', 24, { co: 2, pj: dizi('111') }), 'Alt katta sinema saati.'],
+  ['Akşam bir an çalan müzik üst kat cümlesini bozmaz', kur('2026-12-24T21:55', 24, { m: dizi('1') }), AKSAM],
   ['Salonda 10 dakika: cümle henüz yok', kur('2026-12-30T10:00', 24, { sa: dizi('111') }), (c) => !c.startsWith('Cihat')],
   ['Salonda yatan köpek kimseyi salona oturtmaz', kur('2026-12-30T14:00', 24, { m: 1, sa: dizi('2222022222') }), 'Evde müzik çalıyor.'],
   ['Mutfak kamerası tek başına oda cümlesi kurmaz', kur('2026-12-30T14:00', 24, { mu: dizi('1131313') }), (c) => !c.startsWith('Cihat')],
