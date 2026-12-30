@@ -20,21 +20,26 @@
     return m;
   }
 
+  function ad(li, k) {
+    li.querySelector('b').textContent = yas(k.z);
+    li.firstChild.setAttribute('aria-label', (k.tur === 'video' ? 'Video, ' : 'Fotoğraf, ') + yas(k.z).toLocaleLowerCase('tr'));
+  }
   function ciz() {
     var l = taze();
     kutu.hidden = !l.length || !!(geri && !geri.hidden);
-    var imza = l.map(function (k) { return k.src + yas(k.z); }).join('|');
-    if (serit.dataset.imza === imza) return;
+    var imza = l.map(function (k) { return k.src; }).join('|');
+    /* aynı kareler dururken yalnız yaşları yenilenir, görüntü yeniden indirilmez */
+    if (serit.dataset.imza === imza) { [].forEach.call(serit.children, function (li, i) { ad(li, l[i]); }); return; }
     serit.dataset.imza = imza; serit.textContent = '';
     serit.className = 'evden-serit' + (l.length === 1 ? ' tek' : l.length === 2 ? ' iki' : '');
     l.forEach(function (k) {
       var li = document.createElement('li'), b = document.createElement('button'), kare = document.createElement('span'), s = document.createElement('b');
-      b.type = 'button'; b.setAttribute('aria-label', (k.tur === 'video' ? 'Video, ' : 'Fotoğraf, ') + yas(k.z).toLocaleLowerCase('tr'));
+      b.type = 'button';
       kare.className = 'evden-kare'; kare.appendChild(medya(k, true));
       if (k.tur === 'video') kare.insertAdjacentHTML('beforeend', '<span class="evden-oynat" aria-hidden="true"><svg viewBox="0 0 12 12"><path d="M1 0l10 6-10 6z"/></svg></span>');
-      s.textContent = yas(k.z); b.appendChild(kare); b.appendChild(s);
+      b.appendChild(kare); b.appendChild(s);
       b.onclick = function () { ac(k); };
-      li.appendChild(b); serit.appendChild(li);
+      li.appendChild(b); ad(li, k); serit.appendChild(li);
     });
   }
 
