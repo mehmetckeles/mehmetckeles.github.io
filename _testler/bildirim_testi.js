@@ -23,6 +23,12 @@ kayitlar=[ev('Lucy · konaklama · Gizem Sır',G(-2),G(8),'Gizem Sır<br>Telefon
 assert.deepStrictEqual(sor(g),{gun:g,kopekler:[{ad:'Lucy',gelis:4,ilk:'2024-03',renk:'siyah',boy:'buyuk',cins:'Avustralya çoban köpeği',yas:'4 yaş',cinsiyet:'dişi',kisir:'kısır'},{ad:'Leila'}]});
 kayitlar=[ev('Pamuk',g,g,'Cins: golden, Gizem Hanım 0532 111<br>Yaş: 4, ilaç alıyor<br>Cinsiyet: dişi (kızgın)<br>Kısır: evet, 2024')];
 assert.deepStrictEqual(Object.keys(sor(g).kopekler[0]).sort(),['ad','kulak','renk']);
+// tanışmaya gelen köpek misafir değildir: ne o günün listesinde ne ana sayfada görünür, gelişi de sayılmaz
+kayitlar=[ev('Leo · tanışma · Gizem',g,g),ev('Leo · tanışma · Gizem',G(0),G(0)),ev('Leo · tanışma · Gizem',G(1),G(1)),ev('Leila · konaklama',G(-1),g)];
+assert.deepStrictEqual(sor(g).kopekler.map(x=>x.ad),['Leila']);
+{const m=o.bugunkuMisafirler(); assert.deepStrictEqual([m.misafirler.map(x=>x.ad),m.yarin.length],[['Leila'],0]);}
+kayitlar=[ev('Leo · tanışma · Gizem',G(-3),G(-3)),ev('Leo · konaklama · Gizem',G(0),g,'Kimlik: leo')];
+assert.strictEqual(o.bugunkuMisafirler().misafirler[0].gelis,1); assert.strictEqual(o.profilVerisi('leo').liste.length,1);
 kayitlar=[];
 for(const x of [G(-1),G(22),'x']) assert.strictEqual(sor(x).kopekler,null);
 assert.strictEqual(sor(G(21)).kopekler.length,0); assert.strictEqual(sor(G(0)).kopekler.length,0);

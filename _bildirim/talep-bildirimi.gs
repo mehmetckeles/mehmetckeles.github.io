@@ -422,7 +422,7 @@ function bildirim(t, tabloUrl) {
    Site bunu ayrı bir dağıtımla okur: Dağıt → Yeni dağıtım → Web uygulaması, Çalıştıran: ben, Erişim: Herkes.
    (Takvime işle bağlantıları imza ister; herkese açık dağıtım onları açmaz.) */
 function misafirlerJson() {
-  var on = CacheService.getScriptCache(), k = 'misafirler9-' + Utilities.formatDate(new Date(), 'Europe/Istanbul', 'yyyyMMdd');
+  var on = CacheService.getScriptCache(), k = 'misafirler10-' + Utilities.formatDate(new Date(), 'Europe/Istanbul', 'yyyyMMdd');
   var veri = on.get(k);
   if (!veri) {
     veri = JSON.stringify(bugunkuMisafirler());
@@ -443,7 +443,7 @@ function tanismaGunuJson(g) {
   var bugun = new Date(gunYazi(new Date()) + 'T12:00:00+03:00');
   var fark = /^\d{4}-\d{2}-\d{2}$/.test(g) ? Math.round((new Date(g + 'T12:00:00+03:00') - bugun) / 864e5) : -1;
   if (!(fark >= 0 && fark <= TANISMA_ILERI)) return cevap('{"kopekler":null}');
-  var on = CacheService.getScriptCache(), k = 'tanisma1-' + g, veri = on.get(k);
+  var on = CacheService.getScriptCache(), k = 'tanisma2-' + g, veri = on.get(k);
   if (!veri) {
     var c = CalendarApp.getCalendarsByName(TAKVIM_MISAFIR)[0];
     if (!c) return cevap('{"kopekler":null}');
@@ -601,12 +601,15 @@ function gelmediMi(acik) {
   return Utilities.formatDate(new Date(), 'Europe/Istanbul', 'HH:mm') < saat;
 }
 
+/* "Leo · tanışma · …": köpek o gün yalnız tanışmaya geliyor, evde kalmıyor; misafir listesine, tanışma listesine ve geliş sayısına girmez. */
+function tanismaKaydi(baslik) { return /(?:^|·)\s*tan[ıi]şma/i.test(baslik); }
+
 /* "hangi" gününde takvimde olan köpekler; gün sayıları bugüne göre hesaplanır. */
 function gununKayitlari(c, hangi, bugun) {
   var gorulen = {}, liste = [];
   c.getEventsForDay(hangi).forEach(function (ev) {
     var baslik = ev.getTitle() || '';
-    if (/^\s*İPTAL/i.test(baslik) || /gizli/i.test(baslik) || !ev.isAllDayEvent()) return;
+    if (/^\s*İPTAL/i.test(baslik) || /gizli/i.test(baslik) || tanismaKaydi(baslik) || !ev.isAllDayEvent()) return;
     var parca = baslik.split('·').map(function (x) { return x.trim(); });
     var ad = parca[0];
     if (!ad || gorulen[ad.toLocaleLowerCase()]) return;
@@ -692,7 +695,7 @@ function gelisSayilari(takvim, liste, sonGun) {
   var yeni = {}, bugun = sonGun || new Date();
   takvim.getEvents(new Date(GECMIS_SON + 'T00:00:00+03:00'), new Date(bugun.getTime() + 864e5)).forEach(function (ev) {
     var baslik = ev.getTitle() || '';
-    if (/^\s*İPTAL/i.test(baslik) || !ev.isAllDayEvent()) return;
+    if (/^\s*İPTAL/i.test(baslik) || tanismaKaydi(baslik) || !ev.isAllDayEvent()) return;
     var k = kimlikBul(baslik.split('·')[0].trim(), ev.getDescription());
     var gun = Utilities.formatDate(ev.getAllDayStartDate(), 'Europe/Istanbul', 'yyyy-MM-dd');
     (yeni[k] = yeni[k] || {})[gun] = 1;
@@ -734,7 +737,7 @@ function profilVerisi(istek) {
   var c = CalendarApp.getCalendarsByName(TAKVIM_MISAFIR)[0];
   if (c) c.getEvents(new Date(GECMIS_SON + 'T00:00:00+03:00'), new Date(Date.now() + 400 * 864e5)).forEach(function (ev) {
     var baslik = ev.getTitle() || '';
-    if (/^\s*İPTAL/i.test(baslik) || !ev.isAllDayEvent()) return;
+    if (/^\s*İPTAL/i.test(baslik) || tanismaKaydi(baslik) || !ev.isAllDayEvent()) return;
     var parca = baslik.split('·').map(function (x) { return x.trim(); });
     var km = (ev.getDescription() || '').match(/(?:^|\n|<br>)\s*kimlik\s*:\s*([^\n<]+)/i), e = km ? sade(km[1]) : sade(parca[0]);
     if ((takma[e] || e) !== k) return;
