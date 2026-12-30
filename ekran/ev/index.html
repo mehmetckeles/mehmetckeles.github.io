@@ -137,7 +137,7 @@ h1{font-weight:600;letter-spacing:-.03em;line-height:1.04;text-wrap:balance}
 <script>
 (function () {
   try { localStorage.setItem('mck-theme', 'dark'); } catch (e) {}
-  var SURUM = '0.45';  // her yayında değişir; ekran kendi sürümünü sunulan dosyayla karşılaştırır
+  var SURUM = '0.47';  // her yayında değişir; ekran kendi sürümünü sunulan dosyayla karşılaştırır
   var KAYNAK = 'https://evhali.cihatk.workers.dev';
   var $ = function (i) { return document.getElementById(i); };
   var GUN = 86400000, SA = 3600000;
@@ -1241,6 +1241,16 @@ h1{font-weight:600;letter-spacing:-.03em;line-height:1.04;text-wrap:balance}
       return fetch('/api/config/automation/config/' + id, { method: yontem, headers: { Authorization: 'Bearer ' + oturum.accessToken, 'Content-Type': 'application/json' }, body: govde ? JSON.stringify(govde) : undefined });
     }).then(function (r) { if (r.status === 404 && yontem === 'GET') return null; if (!r.ok) throw new Error('hata ' + r.status); return r.json(); });
   }
+  // Lambader düzeltmesi (30 Aralık 2026, 0.47; Mehmet kartta onayladı): "yukarı çıkınca çalışma odası ışığı" kuralı, avizenin bağlantısı kopup
+  // gelince de (unavailable → on) lambaderi kapatıyordu. Artık yalnızca avize gerçekten açılınca (off → on) kapatır. Kuralın gerisine dokunulmaz.
+  function lambaderOnar() {
+    var id = 'ev_calisma_odasi_bosalinca_isik';
+    return evApi('GET', id).then(function (v) {
+      var degisti = false;
+      ((v && (v.triggers || v.trigger)) || []).forEach(function (t) { if ([].concat(t.entity_id).indexOf(AVIZE) >= 0 && t.to === 'on' && t.from === undefined) { t.from = 'off'; degisti = true; } });
+      if (degisti) return evApi('POST', id, v).then(function () { kayit('Evdeki kural düzeltildi: avizenin bağlantısı kopup gelince lambader kapanmaz'); });
+    });
+  }
   function evKurallari() {
     if (!hat || !bagli || !oturum || !holOkundu) return;
     // Susturma: ekranın bildiği hâl ile evdeki kuralın hâli ayrıysa eşitlenir.
@@ -1254,7 +1264,7 @@ h1{font-weight:600;letter-spacing:-.03em;line-height:1.04;text-wrap:balance}
     kuralIs = true; kuralSon = Date.now();
     l.reduce(function (p, k) {
       return p.then(function () { return evApi('GET', k.id); }).then(function (v) { if (v && v.description === k.description) return; return evApi('POST', k.id, k).then(function () { kayit('Evde kural kuruldu: ' + k.alias); }); });
-    }, Promise.resolve()).then(function () { kuralTamam = iz; kuralNot = ''; })
+    }, Promise.resolve()).then(lambaderOnar).then(function () { kuralTamam = iz; kuralNot = ''; })
       .catch(function (e) { kuralNot = String(e && e.message || 'bağlantı').replace(/[<&]/g, ''); kayit('Evde kural kurulamadı (' + kuralNot + ')'); })
       .then(function () { kuralIs = false; });
   }
