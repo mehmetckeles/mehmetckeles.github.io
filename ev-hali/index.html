@@ -246,54 +246,11 @@ h1 .tatil-yuz svg{width:100%;height:100%;display:block}
     var p = []; acik.filter(function (a) { return a[1] > bas && a[0] <= son; }).forEach(function (a) { var d = p[p.length - 1]; if (d && a[0] - d.son <= 5 * DK) d.son = Math.max(d.son, a[1]); else p.push({ bas: a[0], son: a[1] }); });
     return p;
   }
-  // Kapı uzun süredir (20 dk+) açıksa bu bir parti değil, serbest dolaşımdır. Aynı kural sayfada ve hal.js'te var.
-  function kapiAcik(donemler, simdi) { return (donemler || []).some(function (d) { return d.bas <= simdi - 20 * DK && d.son >= simdi - 3 * DK; }); }
-  function kapiCumle(oda) { return 'Bahçe partisi! Köpekler bahçeyle ev arasında serbest dolaşıyor.'; }
-  // Oda hâli: salon ya da çalışma odası kamerası son 45 dakikanın çoğunda hareket gördüyse (en az yarım saattir ve hâlâ). Kamera ateşi görmez; salonun kullanıldığını görür.
-  // Aynı kural ev-hali/hal.js içinde de var; biri değişirse öteki de değişmeli.
-  // Alt kat kameraları (salon, mutfak, çalışma odası) son 20 dakikada kişi ya da köpek gördüyse ev alt kattadır.
-  // Kamera, cihaz okumasının (TV, klima) önüne geçer: 16 Aralık 2026 sabahı üst kat TV'si kapalıyken açık okundu ve sayfa "film saati" dedi.
-  // Takılı kalmış bir kamera (son bir saatte hep aynı, sıfırdan büyük değer) sayılmaz. Aynı kural sayfada ve hal.js'te var.
   // Tatil: liste ev-hali/hal.js'te (EvHal.tatil). Tatilde çalışma odası cümlesi ve TV/klima okuması susar; saat tatil saatine döner.
   function tatil(t) { return window.EvHal && window.EvHal.tatil ? window.EvHal.tatil(t) : null; }
   function tatilde(t) { return !!tatil(t); }
   // Temizlik günü: liste ev-hali/hal.js'te (EvHal.temizlik). O saatlerde kapı ve ses dönemleri bahçe partisi ya da hareket sayılmaz; açılış tek cümle söyler.
   function temizlikte(t) { return !!(window.EvHal && window.EvHal.temizlik && window.EvHal.temizlik(t)); }
-  function altKatta(hepsi, simdi) {
-    var d = hepsi.filter(function (q) { return q.z > simdi - 60 * DK && q.z <= simdi && q.sa !== null; });
-    function takili(k) { var a = d.filter(function (q) { return q[k] !== null; }); return a.length >= 10 && a[0][k] > 0 && a.every(function (q) { return q[k] === a[0][k]; }); }
-    var odalar = ['sa', 'mu', 'co'].filter(function (k) { return !takili(k); });
-    return d.filter(function (q) { return q.z > simdi - 20 * DK && odalar.some(function (k) { return q[k] > 0; }); }).length >= 2;
-  }
-  function odaHali(hepsi, simdi, muzik, s) {
-    // Üst kattaki televizyon açık görünüyorsa ve alt kat kameraları kimseyi görmüyorsa ev yukarıdadır.
-    if (s && s.tv_ust === 'acik' && !altKatta(hepsi, simdi)) return null;
-    var w = hepsi.filter(function (q) { return q.z > simdi - 45 * DK && q.z <= simdi; });
-    // Kamera işaretleri donmuşsa (son bir saatte üç oda da hiç değişmediyse) cümle kurulmaz: gerçek kullanımda algı hep kıpırdar
-    var d = hepsi.filter(function (q) { return q.z > simdi - 60 * DK && q.z <= simdi && q.sa !== null; });
-    if (d.length >= 10 && d.every(function (q) { return q.sa === d[0].sa && q.mu === d[0].mu && q.co === d[0].co; })) return null;
-    // Tek bir odanın işareti takılı kalmışsa (son bir saatte hep aynı değer) o oda sayılmaz: gerçek kullanımda algı kıpırdar.
-    function takili(k) { var a = d.filter(function (q) { return q[k] !== null; }); return a.length >= 10 && a[0][k] > 0 && a.every(function (q) { return q[k] === a[0][k]; }); }
-    function oda(k) {
-      if (takili(k)) return 0;
-      var a = w.filter(function (q) { return q[k] > 0; });
-      if (a.length < 5) return 0;
-      if (!a.some(function (q) { return q.z > simdi - 15 * DK; }) || !a.some(function (q) { return q.z <= simdi - 30 * DK; })) return 0;
-      return a.length;
-    }
-    if (!(s && s.tatil) && !takili('co') && window.EvHal && window.EvHal.masada && window.EvHal.masada(hepsi, !takili('sa'), simdi)) { // kural hal.js'te; tatilde çalışma odasındaki kişi Cihat değil
-      var kopek = window.EvHal && window.EvHal.yanindaKopek ? window.EvHal.yanindaKopek(w, 'co', simdi) : false; // kural hal.js'te
-      return (muzik ? 'Cihat çalışma odasında, müzik eşliğinde çalışıyor' : 'Cihat çalışma odasında, bilgisayar başında') + (kopek ? '; köpekler de yanında.' : '.');
-    }
-    var sa = oda('sa'), co = oda('co');
-    // Şömine cümlesi yalnızca salondaki NFC etiketi okutulunca söylenir (14 Aralık 2026 kararı): kamera ateşi görmez, salonda oturmak şömine demek değil.
-    // Etiket evden 'somine: yaniyor' olarak gelene kadar bu cümle hiç kurulmaz; salon için ölçüme dayalı yeni cümle Mehmet'in onayını bekliyor.
-    if (sa && sa >= co && w.filter(function (q) { return q.sa === 1 || q.sa === 3; }).length >= 3) {
-      if (!(s && s.somine === 'yaniyor')) return null; // salonda biri var ama etiket yok: çalışma odası cümlesine de düşmez, sıradaki kurallar konuşur
-      return muzik ? 'Salonda şömine yanıyor, müzik çalıyor; ateş başı vakti.' : 'Salonda şömine yanıyor; ateş başı vakti.';
-    }
-    return null;
-  }
   // Ecovacs robot: veri gelmiyor; Mehmet'in programı biliniyor (8 Aralık 2026 14.30'dan beri her gün 09.30 ve 14.30, bir buçuk saat civarı).
   // O saatlerin satırları temizlik sayılır; program değişirse burası da değişmeli.
   var ROBOT_BAS = Date.parse('2026-12-08T14:30:00+03:00'), ROBOT = [9.5 * 60, 14.5 * 60], ROBOT_DK = 90;
@@ -321,7 +278,6 @@ h1 .tatil-yuz svg{width:100%;height:100%;display:block}
     $('geri').hidden = !(AN || GUNSEC);
     $('ust').textContent = canli ? 'Canlı · son ölçüm ' + saatDk(alindi) : 'Şu an ölçüm gelmiyor';
     var pen = donemler(r, function (q) { return q.p > 0; }, function (q) { return q.z - q.p * 1000; }), muz = donemler(r, function (q) { return q.m === 1; }), tem = donemler(r, function (q) { return q.c === 1; });
-    var sonM = muz.length ? muz[muz.length - 1] : null;
     SES = sesHesap(GUNSEC ? GUNSEC.ses : (o && o.ses), hepsi, bas, simdi);
     var BAH = bahceHesap(GUNSEC ? GUNSEC.bahce : (o && o.bahce), bas, simdi).filter(function (d) { return !temizlikte(d.bas); });
     if (SES && SES.donem) SES.donem = SES.donem.filter(function (d) { return !temizlikte(d.bas); });
@@ -331,16 +287,10 @@ h1 .tatil-yuz svg{width:100%;height:100%;display:block}
       var veri = GUNSEC ? { satirlar: GUNSEC.satirlar, bahce: GUNSEC.bahce, ses: GUNSEC.ses } : o;
       var liste = (!AN && (GUNSEC || canli) && window.EvHal && window.EvHal.akis) ? window.EvHal.akis(veri, son, bas) : [];
       var DILIM = [['Sabah', 0, 3], ['Öğleye doğru', 3, 5], ['Öğle', 5, 7], ['Öğleden sonra', 7, 10], ['Akşam', 10, 17], ['Gece', 17, 24]];
-      var GECMIS = { 'Bahçe partisi! Köpekler bahçeyle ev arasında serbest dolaşıyor.': 'Bahçe partisi! Köpekler bahçeyle ev arasında serbest dolaştı.', 'Bahçe partisi zamanı.': 'Bahçe partisi yapıldı.', 'Ev şu an havalandırılıyor.': 'Ev havalandırıldı.', 'Evde müzik çalıyor.': 'Evde müzik çaldı.', 'Ev şu an hareketli.': 'Ev hareketlendi.',
-        'Salonda şömine yanıyor; ateş başı vakti.': 'Salonda şömine yandı; ateş başında vakit geçti.', 'Salonda şömine yanıyor, müzik çalıyor; ateş başı vakti.': 'Salonda şömine yandı; ateş başında vakit geçti.',
-        'Cihat çalışma odasında, bilgisayar başında; köpekler de yanında.': 'Cihat çalışma odasında, bilgisayar başındaydı; köpekler de yanındaydı.', 'Cihat çalışma odasında, müzik eşliğinde çalışıyor; köpekler de yanında.': 'Cihat çalışma odasında, bilgisayar başındaydı; köpekler de yanındaydı.',
-        'Cihat çalışma odasında, bilgisayar başında.': 'Cihat çalışma odasında, bilgisayar başındaydı.', 'Cihat çalışma odasında, müzik eşliğinde çalışıyor.': 'Cihat çalışma odasında, bilgisayar başındaydı.',
-        'Üst katta film saati; köpekler de orada.': 'Üst katta film izlendi; köpekler de oradaydı.', 'Alt katta sinema saati.': 'Alt katta film izlendi.',
-        'Cihat salonda, müzik dinliyor; köpekler de yanında.': 'Salonda müzik çaldı; Cihat ve köpekler oradaydı.', 'Cihat salonda, müzik dinliyor.': 'Salonda müzik çaldı; Cihat oradaydı.', 'Akşam oldu, köpekler üst katta.': 'Akşam oldu, köpekler üst kata çıktı.' };
       var kartlar = DILIM.map(function (d) { return { ad: d[0], b: bas + d[1] * SA, s: bas + d[2] * SA, c: [] }; }).filter(function (d) { return d.b < son; });
       liste.forEach(function (k, i) {
         var bitis = i + 1 < liste.length ? liste[i + 1].z : son;
-        kartlar.forEach(function (d) { if (k.z < d.s && bitis > d.b && (k.z >= d.b || bitis - d.b >= 30 * DK)) { var c = GECMIS[k.c] || k.c; if (d.c.indexOf(c) < 0) d.c.push(c); } });
+        kartlar.forEach(function (d) { if (k.z < d.s && bitis > d.b && (k.z >= d.b || bitis - d.b >= 30 * DK)) { var c = window.EvHal.gecmis(k.c); if (d.c.indexOf(c) < 0) d.c.push(c); } });
       });
       // Temizlik günü: o günün ilk diliminde tek satır (21 Aralık 2026).
       if (TMZ) { var ilk = kartlar.filter(function (d) { return r.some(function (q) { return q.z >= d.b && q.z < d.s && temizlikte(q.z); }); })[0]; if (ilk) ilk.c.unshift(GUNSEC ? 'Temizlik günü; ev baştan sona temizlendi.' : 'Temizlik günü; ev baştan sona temizleniyor.'); }
@@ -363,10 +313,8 @@ h1 .tatil-yuz svg{width:100%;height:100%;display:block}
       var kaydir = function () { if (!simdiki) { serit.scrollLeft = 0; return; } var s = serit.getBoundingClientRect(), k = simdiki.getBoundingClientRect(); serit.scrollLeft = Math.max(0, Math.round(k.right - s.left + serit.scrollLeft - serit.clientWidth)); };
       kaydir(); requestAnimationFrame(kaydir); setTimeout(kaydir, 400);
     })();
-    var YU = window.EvHal && window.EvHal.yukarida ? window.EvHal.yukarida(hepsi, simdi, s) : false, /* ev yukarıda mı (kural hal.js'te) */ SH = window.EvHal && window.EvHal.salonHali ? window.EvHal.salonHali(hepsi, simdi, s) : null; // salonda müzik (kural hal.js'te)
-    $('lede').textContent = (AN || GUNSEC) ? (GUNSEC && !AN ? GUNSEC.ad + ' evde böyle geçti.' : saatDk(simdi) + ' itibarıyla ev böyleydi.') : !canli ? 'Şu an evden ölçüm gelmiyor.' : odaHali(hepsi, simdi, s.muzik === 'caliyor', s) ? odaHali(hepsi, simdi, s.muzik === 'caliyor', s) : YU && s.klima_yatak === 'acik' ? 'Ev uykuya geçti.' : YU && s.tv_ust === 'acik' ? 'Üst katta film saati; köpekler de orada.' : YU && s.klima_ust === 'acik' ? 'Ev üst katta toplandı.' : s.projektor === 'acik' ? 'Alt katta sinema saati.' : BAH.some(function (d) { return gercek - d.son <= 10 * DK; }) ? 'Bahçe partisi zamanı.' : simdi >= aksam && YU && !s.tatil ? (new Date(simdi + TZ).getUTCHours() < 7 || hepsi.some(function (q) { return q.z >= aksam && (q.tv === 1 || q.ku === 1 || q.ky === 1); }) ? 'Ev uykuya geçti.' : 'Akşam oldu, köpekler üst katta.') : SH ? SH : s.pencere === 'acik' ? 'Ev şu an havalandırılıyor.' : s.muzik === 'caliyor' ? 'Evde müzik çalıyor.' : (SES && SES.donem.some(function (d) { return gercek - d.son <= 5 * DK; })) ? 'Ev şu an hareketli.' : (sonM && simdi - sonM.son > 30 * DK ? 'Evde sessiz saat.' : 'Evde gün sakin ilerliyor.');
-    if (!AN && !GUNSEC && canli && kapiAcik(BAH, simdi)) $('lede').textContent = kapiCumle(odaHali(hepsi, simdi, s.muzik === 'caliyor', s));
-    if (!AN && !GUNSEC && temizlikte(simdi)) $('lede').textContent = window.EvHal.temizlikSoz;
+    // Açılış cümlesi ile sitenin canlı bandı aynı işlevden gelir (hal.js, EvHal.cumle); sayfa evi kendi başına yorumlamaz.
+    $('lede').textContent = AN ? saatDk(simdi) + ' itibarıyla ev böyleydi.' : GUNSEC ? GUNSEC.ad + ' evde böyle geçti.' : (window.EvHal && window.EvHal.cumle(o, simdi)) || 'Şu an evden ölçüm gelmiyor.';
     var TS = !AN && !GUNSEC ? tatil(simdi) : null, bh = $('baslik');
     if (TS) {
       var yz = TS.kim && window.mckYuz ? '<span class="tatil-yuz" aria-hidden="true">' + window.mckYuz(TS.kim) + '</span>' : '';

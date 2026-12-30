@@ -45,7 +45,20 @@ const dizi = (s) => s.split('').map(Number);
 const sesli = (D, f) => { const son = D.satirlar[D.satirlar.length - 1].t; for (let i = 180; i >= 0; i--) { const v = f(i); D.ses.push({ z: new Date(son - i * DK).toISOString(), t: son - i * DK, v, e: v + 5, a: v - 2 }); } return D; };
 const FILM = 'Üst katta film saati; köpekler de orada.', AKSAM = 'Akşam oldu, köpekler üst katta.', UYKU = 'Ev uykuya geçti.';
 const CO = 'Cihat çalışma odasında, bilgisayar başında', YAN = '; köpekler de yanında.';
+const SAY = 'Cihat salonda, müzik dinliyor' + YAN;
 const DURUM = [
+  // Sürüm 1 (30 Aralık 2026): evden gelen gerçek okumalar, beş dakikalık sırayla
+  ['25 Aralık 18.40: üç saattir şömine başında; dönen kamera ve odadan kısa çıkış cümleyi bozmaz', kur('2026-12-25T18:40', 24, { m: 1, p: 300, sa: dizi('333333111333000033'), mu: dizi('000333000022222232'), co: dizi('000000000000001110') }), SAY],
+  ['30 Aralık 16.40: müzik açık, 25 dakikadır salonda', kur('2026-12-30T16:40', 24, { m: 1, sa: dizi('022033113'), mu: dizi('323233200'), co: dizi('222223000') }), SAY],
+  ['30 Aralık 16.35: müzik kapalıyken de salonda olduğu söylenir', kur('2026-12-30T16:35', 24, { sa: dizi('0203333111'), co: dizi('2222223200') }), 'Cihat salonda' + YAN],
+  ['13 Aralık 19.45: salon kamerası da kişi okurken saatlerdir çalışma odasında', kur('2026-12-13T19:45', 24, { sa: dizi('000000000022111111'), mu: dizi('000001112331133333'), co: dizi('131133333311313333') }), CO + YAN],
+  ['Salonda 10 dakika: cümle henüz yok', kur('2026-12-30T10:00', 24, { sa: dizi('111') }), (c) => !c.startsWith('Cihat')],
+  ['Salonda yatan köpek kimseyi salona oturtmaz', kur('2026-12-30T14:00', 24, { m: 1, sa: dizi('2222022222') }), 'Evde müzik çalıyor.'],
+  ['Mutfak kamerası tek başına oda cümlesi kurmaz', kur('2026-12-30T14:00', 24, { mu: dizi('1131313') }), (c) => !c.startsWith('Cihat')],
+  ['Mutfak kamerası çalışma odasındaki kişinin önüne geçmez', kur('2026-12-12T16:20', 24, { mu: dizi('3333333'), co: dizi('3133131') }), CO + YAN],
+  ['Gece salon kamerasının okuması tek başına cümle kurmaz', kur('2026-12-29T00:30', 60, { sa: dizi('1313331') }), (c) => !c.startsWith('Cihat')],
+  ['Salon saatlerdir 3\'te sabitken kişinin yeri salon sayılmaz', kur('2026-12-26T20:30', 60, { sa: Array(25).fill(3), mu: dizi('2000000') }), (c) => !c.startsWith('Cihat')],
+  ['Ölçüm kesildiyse eski okumayla oda söylenmez', kur('2026-12-30T14:00', 24, { co: dizi('11111').concat([null, null, null, null]) }), (c) => !c.startsWith('Cihat')],
   ['PR 26: günlerdir "açık" okunan TV film cümlesi kurmaz', kur('2026-12-25T07:30', 288, { tv: 1, ku: 1 }), (c) => c !== FILM],
   ['PR 31: oda son ölçümde boşsa çalışma cümlesi susar', kur('2026-12-25T14:55', 12, { co: dizi('113111333110') }), (c) => !c.startsWith('Cihat')],
   ['30 Aralık 12.45: kamera masadakini iki ölçüm kaçırıp yalnız köpeği görse de cümle sürer', kur('2026-12-30T12:45', 20, { m: 1, sa: 3, co: dizi('33211111113322') }), 'Cihat çalışma odasında, müzik eşliğinde çalışıyor' + YAN],
