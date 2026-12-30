@@ -135,18 +135,191 @@ h1{font-weight:600;letter-spacing:-.03em;line-height:1.04;text-wrap:balance}
 <div id="tam"></div>
 <script src="/local/ekran/haws.umd.js"></script>
 <script>
+// Bu bölüm ev-hali/hal.js'ten kopyalanır (node _testler/evin_hali_kopya.js --yaz); burada elle değiştirilmez.
+/* EVİN HÂLİ · BAŞI */
+var EvinHali = (function () {
+  'use strict';
+  var DK = 60000, SA = 3600000, TZ = 3 * SA;
+  var AYAR = {
+    kisi: 'Cihat',         // kamera kişiyi tanımaz: alt katta görülen kişi evin sahibi sayılır
+    evKopegi: 'Cedric',
+    konum: { enlem: 40.99, boylam: 29.12 },
+    // k: ölçüm satırlarındaki alan (0 boş, 1 kişi, 2 köpek, 3 ikisi); kamera: evdeki algı sensörünün adı.
+    // sabitUc: bu odada saatlerce hiç değişmeyen "kişi ve köpek" okuması takılma sayılmaz; ev "yukarıda" denmez (26 Aralık 2026, maç akşamı; en çok sabitUcSa saat).
+    // Mutfak kamerası bir gece boyunca 3'te takıldığı için orada geçmez. doner: kamera döndüğü için oturanı uzun süre
+    // kaçırabilir; boş okumalar 25 dakikaya kadar oturuşu bölmez, kişi en son 10 dakika içinde görülmüş olmalıdır (25 Aralık 2026 18.38, şömine başı).
+    // yedek: bu oda ancak kişi başka hiçbir odada oturmuyorsa söylenir (mutfak kamerası, kişi öbür odalardayken de sık sık kişi okuyor).
+    odalar: [
+      { k: 'sa', ad: 'salon', nerede: 'salonda', kamera: 'salon_kamerasi', sabitUc: true, doner: true },
+      { k: 'mu', ad: 'mutfak', nerede: 'mutfakta', kamera: 'mutfak_kamerasi', yedek: true },
+      { k: 'co', ad: 'çalışma odası', nerede: 'çalışma odasında', kamera: 'calisma_odasi' }
+    ],
+    cihaz: {
+      kapi: 'binary_sensor.bahce_kapisi', pencere: 'binary_sensor.contact_sensor',
+      salonIsik: 'light.oturma_odasi_oturma_odasi', hol: 'light.oturma_odasi_hue_essential_lamp_1', lambader: 'light.calisma_odasi_lambader', avize: 'light.cihat_avize_lambasi',
+      klimaUst: 'climate.oturma_odasi_cihat_in_salonu', klimaYatak: 'climate.aile_odasi_uyku_odasi', projektor: 'media_player.oturma_odasi_samsung_projector_n2'
+    },
+    // SÜRELER (dakika; 30 Aralık 2026, Mehmet: "Anlık, o an bir şeyleri haber vermek zorunda değiliz"). Bir hâl ancak 'baslar' kadar sürünce söylenir;
+    // sonra kesilirse, kesinti 'biter' kadar sürünce biter. Site, Ev Hâli sayfası, Ev Ekranı ve ışık kuralları yalnızca bu tabloya bakar.
+    sure: {
+      oda: { baslar: 15, biter: 10 },      // Mehmet: "PC başında 15 dakika". biter dönen kamera içindir; sabit kamera odayı boş görünce hemen biter (25 Aralık)
+      bahce: { baslar: 5, biter: 5 },      // Mehmet: "5 dakika dolduktan sonra bunun bir bahçe partisi olduğunu anlayabiliriz"
+      serbest: { baslar: 20, biter: 3 },   // kapı bu kadar uzun açıksa köpekler serbest dolaşıyordur
+      hava: { baslar: 5, biter: 5 },
+      muzik: { baslar: 5, biter: 5 },
+      hareket: { baslar: 5, biter: 5 },
+      film: { baslar: 10, biter: 10 },     // projektör, üst kat televizyonu ve klimalar
+      yukari: { baslar: 20 },              // alt katta bu kadar süre kimse görülmediyse ev üst katta sayılabilir
+      kopek: { biter: 20 },                // köpek bu kadar önce görüldüyse hâlâ oradadır
+      sessiz: { baslar: 30 },              // müzik biteli bu kadar olduysa
+      gunluk: { baslar: 15 },              // Evin günü'ne girmek için
+      // Işık beklemez: karanlıkta çalışma odasına giren kişiye hemen yanar. Bekleyenler söndürme, yeniden yakma ve kuşun uyuduğu salon.
+      isik: { girince: 0, holYeniden: 1, yukariSonra: 5, elleKapatinca: 10, sabahAra: 360,
+        // Salon (kuş orada): geçip gidene yanmaz, oturana yanar. 25-30 Aralık kaydında oturan birini kameranın en uzun kaçırdığı süre 13 dakikaydı.
+        salonOtur: 5, salonKalk: 15, salonGunBatimi: 40 },
+      ekran: { kisi: 3, kopek: 10, altKat: 15, unutulan: 20, yokluk: 30, partiArasi: 20 }
+    },
+    takiliCihazSa: 7,      // hiç kapanmadan bu kadar 'açık' okunan TV/klima takılmıştır (gerçek film akşamları en çok 5,8 saat sürdü)
+    sabitUcSa: 4,
+    eskiDk: 15,            // bundan eski ölçümle söz kurulmaz
+    // Tatil: ev sahibi ve köpeği evde değil. Kamerada görülen kişi o sayılmaz, üst kat okumaları cümle kurmaz. kim: tatile birlikte gidilen köpek.
+    tatil: [{ bas: '2026-12-17T10:00:00+03:00', son: '2026-12-20T15:00:00+03:00', kim: 'Cedric' }],
+    // Temizlik günü: kapı sık açılır, kameralar temizlik yapanları görür; o saatlerden bahçe partisi, hareket ya da oda cümlesi çıkmaz.
+    temizlik: [{ bas: '2026-12-21T07:00:00+03:00', son: '2026-12-22T00:00:00+03:00' }]
+  };
+  var KISI = function (v) { return v === 1 || v === 3; }, KOPEK = function (v) { return v === 2 || v === 3; };
+  function aralikta(liste, t) { for (var i = 0; i < liste.length; i++) { var b = Date.parse(liste[i].bas), s = Date.parse(liste[i].son); if (t >= b && t < s) return { bas: b, son: s, kim: liste[i].kim || '' }; } return null; }
+  function tatil(t) { return aralikta(AYAR.tatil, t); }
+  function temizlik(t) { return !!aralikta(AYAR.temizlik, t); }
+  function saatKac(t) { return new Date(t + TZ).getUTCHours(); }
+  /* ---------- 1. ölçüm: okumanın sağlığı ---------- */
+  // Bağlantı kopması hareket değildir. Evin canlı hattında (Ev Ekranı) bir okuma ancak iki bilinen hâl arasında değişince olay sayılır:
+  // unavailable → on "açıldı", unavailable → off "biri göründü" demek değildir (30 Aralık 2026: avizenin bağlantısı kopup gelince lambader söndü).
+  function biliniyor(d) { return d !== null && d !== undefined && d !== '' && d !== 'unavailable' && d !== 'unknown'; }
+  function gercekDegisim(once, simdi) { return biliniyor(once) && biliniyor(simdi) && once !== simdi; }
+  // Kameranın sağlığı: 'yok' (son 15 dakikada okuma gelmedi), 'takili' (bir saattir hiç değişmeyen, sıfırdan büyük okuma), 'taze'.
+  // 'sabit': salonda saatlerdir değişmeyen "kişi ve köpek". Alt katta birileri olduğunu düşündürür (26 Aralık), ama kişinin hangi odada olduğunu
+  // söylemeye yetmez (30 Aralık 12.45: salon 3'te sabitken Mehmet çalışma odasındaydı).
+  function kamera(satir, oda, t) {
+    var a = satir.filter(function (q) { return q.z > t - 60 * DK && q.z <= t && q[oda.k] !== null; }), n = a.length;
+    if (!n || a[n - 1].z <= t - AYAR.eskiDk * DK) return 'yok';
+    if (n < 10 || !(a[0][oda.k] > 0) || !a.every(function (q) { return q[oda.k] === a[0][oda.k]; })) return 'taze';
+    if (!oda.sabitUc || a[0][oda.k] !== 3) return 'takili';
+    for (var i = satir.length - 1, b = t; i >= 0; i--) { var q = satir[i]; if (q.z > t || q[oda.k] === null) continue; if (q[oda.k] !== 3) break; b = q.z; }
+    return t - b < AYAR.sabitUcSa * SA ? 'sabit' : 'takili';
+  }
+  // Takılı cihaz okumaları satırlarda null olur; o ana denk geliyorsa s'deki değer de null olur.
+  function takiliCihaz(satir, s, t) {
+    var y = {};
+    [['tv', 'tv_ust'], ['ku', 'klima_ust']].forEach(function (c) { // yatak odası kliması bütün gece gerçekten çalışabildiği için dışarıda
+      var k = c[0], d = [];
+      function bitir() {
+        if (d.length && d[d.length - 1].z - d[0].z >= AYAR.takiliCihazSa * SA) {
+          if (d[0].z <= t && d[d.length - 1].z >= t - AYAR.eskiDk * DK) y[c[1]] = null;
+          d.forEach(function (q) { q[k] = null; });
+        }
+        d = [];
+      }
+      satir.forEach(function (q) { if (q[k] === 1) d.push(q); else if (q[k] === 0) bitir(); });
+      bitir();
+    });
+    return Object.assign({}, s, y);
+  }
+  /* ---------- 2. evin hâli ---------- */
+  // Bir hâl sürüyor mu? f(satır): true, false ya da null (bilinmiyor). Sürüyorsa { beri, son }, yoksa null.
+  function suren(satir, f, t, sr) {
+    var ilk = null, son = null, kes = null, p = 30000;   // kes: sondan geriye giderken, son 'var'dan sonraki ilk 'yok' okuması
+    for (var i = satir.length - 1; i >= 0; i--) {
+      var q = satir[i], v = q.z > t ? null : f(q); if (v === null) continue;
+      if (!v) { kes = q.z; if (ilk !== null && ilk - kes >= sr.biter * DK - p + 5 * DK) break; if (ilk === null && t - kes >= sr.biter * DK - p) return null; continue; }
+      if ((ilk === null ? t : ilk) - q.z > (AYAR.eskiDk + sr.biter) * DK) break;
+      if (ilk !== null && kes !== null && ilk - kes >= sr.biter * DK + p) break;
+      ilk = q.z; if (son === null) son = kes === null ? t : q.z; kes = null;
+    }
+    return ilk !== null && son - ilk >= sr.baslar * DK - p ? { beri: ilk, son: son } : null;
+  }
+  // Kapının açık olduğu dönemler [{bas, son}]; aradaki kısa kapanışlar dönemi bölmez. Yalnızca 'baslar' kadar sürenler bahçe partisidir:
+  // bahçeden bir şey alıp dönmek parti değildir. hepsi: kısa açılışlar da istenirse true.
+  function partiler(olaylar, bas, son, hepsi) {
+    var o = (olaylar || []).map(function (x) { return [typeof x.z === 'number' ? x.z : Date.parse(x.z), x.s]; }).filter(function (x) { return isFinite(x[0]) && x[0] <= son; }).sort(function (a, b) { return a[0] - b[0]; });
+    var acik = [], b = null, p = [], sr = AYAR.sure.bahce;
+    o.forEach(function (x) { if (x[1] === 1 && b === null) b = x[0]; else if (x[1] === 0 && b !== null) { acik.push([b, x[0]]); b = null; } });
+    if (b !== null) acik.push([b, Math.min(son, Date.now())]);
+    acik.filter(function (a) { return a[1] > bas && a[0] <= son; }).forEach(function (a) { var d = p[p.length - 1]; if (d && a[0] - d.son <= sr.biter * DK) d.son = Math.max(d.son, a[1]); else p.push({ bas: a[0], son: a[1] }); });
+    return hepsi ? p : p.filter(function (d) { return d.son - d.bas >= sr.baslar * DK; });
+  }
+  // Oturuş: bir odada birbirini izleyen KİŞİ okumaları; ilki ile sonuncusu arasında en az 15 dakika. Köpek okuması kişi sayılmaz.
+  // Kamera kıpırdamadan oturanı kaçırabilir: araya giren yalnız köpek okumaları 15, boş okuma 10 dakikaya kadar oturuşu bölmez;
+  // o arada sağlam bir kamera kişiyi başka odada gördüyse böler (dönen kamerada bölmez: 25 Aralık 18.25'te kısa bir çıkış üç saatlik oturuşu sıfırlıyordu). Son ölçümde oda boşsa oturuş hemen biter (25 Aralık 2026); dönen kamerada 10 dakika beklenir.
+  function oturus(satir, oda, t, saglam) {
+    var a = satir.filter(function (q) { return q.z > t - 120 * DK && q.z <= t && q[oda.k] !== null; }), i = a.length - 1, k = oda.k, p = 30000;
+    if (i < 0 || a[i].z <= t - AYAR.eskiDk * DK || (a[i][k] === 0 && !oda.doner)) return null;
+    var bolen = saglam.filter(function (o) { return o !== oda && !oda.doner; });
+    function surer(j, sonZ, ara, sinir) { return !ara.some(function (q) { return bolen.some(function (o) { return KISI(q[o.k]); }); }) && sonZ - a[j].z <= sinir * DK + p; }
+    function sinir(ara) { return oda.doner ? 25 : ara.some(function (q) { return q[k] === 0; }) ? 10 : 15; }
+    var son = i; while (son >= 0 && !KISI(a[son][k])) son--;
+    if (son < 0 || (son < i && !surer(son, t, a.slice(son + 1), oda.doner ? AYAR.sure.oda.biter : Math.min(sinir(a.slice(son + 1)), 14.9)))) return null;
+    var ilk = son;
+    for (var j = son - 1; j >= 0; j--) {
+      if (!KISI(a[j][k])) continue;
+      var ara = a.slice(j + 1, ilk);
+      if (ara.length ? !surer(j, a[ilk].z, ara, sinir(ara)) : a[ilk].z - a[j].z > 15 * DK + p) break;
+      ilk = j;
+    }
+    return a[son].z - a[ilk].z < AYAR.sure.oda.baslar * DK - p ? null : { oda: oda, beri: a[ilk].z, son: a[son].z };
+  }
+  // Köpek o odada mı: son 45 dakikada en az iki okuma, sonuncusu en çok 20 dakika önce
+  function kopekOdada(satir, oda, t) {
+    var a = satir.filter(function (q) { return q.z > t - 45 * DK && q.z <= t && KOPEK(q[oda.k]); });
+    return a.length >= 2 && a[a.length - 1].z > t - AYAR.sure.kopek.biter * DK;
+  }
+  // Evin o anki özeti. satir: eskiden yeniye [{z, m, pj, tv, ku, ky, sa, mu, co}], s: anlık cihaz hâlleri.
+  // kisi: { oda, beri } ya da null (bilinmiyor); yukarida: ev üst katta sayılabilir mi.
+  function hal(satir, s, t) {
+    var saglik = AYAR.odalar.map(function (o) { return kamera(satir, o, t); }), saglam = AYAR.odalar.filter(function (o, i) { return saglik[i] === 'taze'; }), veri = satir.some(function (q) { return q.z > t - 60 * DK && q.z <= t && AYAR.odalar.some(function (o) { return q[o.k] !== null; }); });
+    var h = { t: t, tatil: !!tatil(t), temizlik: temizlik(t), kamera: veri, saglam: saglam.map(function (o) { return o.k; }), kisi: null, kopek: {}, yukarida: false };
+    AYAR.odalar.forEach(function (o) { h.kopek[o.k] = saglam.indexOf(o) >= 0 && kopekOdada(satir, o, t); });
+    var gorulen = satir.filter(function (q) { return q.z > t - AYAR.sure.yukari.baslar * DK && q.z <= t && saglam.some(function (o) { return q[o.k] > 0; }); }).length;
+    if (!h.tatil && !h.temizlik) {
+      // Birden çok odada oturuş varsa: sabit kameralı oda, kendi oturuşu boyunca kişi orada dönen kameradakinden sık görüldüyse öne geçer.
+      // (13 Aralık 2026 akşamı: çalışma odasında saatlerce çalışılırken salon kamerası da ara ara kişi okudu.) Yedek oda en sona kalır.
+      var say = function (o, x) { return satir.filter(function (q) { return q.z >= x.beri && q.z <= x.son && KISI(q[o.k]); }).length; };
+      var a = saglam.map(function (o) { return oturus(satir, o, t, saglam); }).filter(Boolean), sira = function (x) { return x.oda.yedek ? 2 : x.oda.doner ? 1 : a.some(function (y) { return y !== x && !y.oda.yedek && say(y.oda, x) >= say(x.oda, x); }) ? 1.5 : 0; };
+      a.sort(function (x, y) { return sira(x) - sira(y); });
+      if (a.length) h.kisi = { oda: a[0].oda, beri: a[0].beri };
+    }
+    // Yukarıda: alt katın boş görünmesi yetmez, boş olduğuna güvenilebilmeli. Müzik ya da projektör açıksa, bütün kameralar takılıysa ya da biri
+    // görüldüyse ev yukarıda denmez. 21.00–07.00 arasında tek bir okuma cümleyi bozmaz, iki okuma aranır. Hiç kamera verisi yoksa saat konuşur.
+    var gece = (saatKac(t) >= 21 || saatKac(t) < 7);
+    h.yukarida = !(s && (s.muzik === 'caliyor' || s.projektor === 'acik')) && saglik.indexOf('sabit') < 0 && (!veri || (saglam.length > 0 && gorulen < (gece ? 2 : 1)));
+    return h;
+  }
+  return { AYAR: AYAR, tatil: tatil, temizlik: temizlik, biliniyor: biliniyor, gercekDegisim: gercekDegisim, takiliCihaz: takiliCihaz, suren: suren, partiler: partiler, hal: hal };
+})();
+/* EVİN HÂLİ · SONU */
 (function () {
   try { localStorage.setItem('mck-theme', 'dark'); } catch (e) {}
-  var SURUM = '0.48';  // her yayında değişir; ekran kendi sürümünü sunulan dosyayla karşılaştırır
+  var SURUM = '1.1';  // her yayında değişir; ekran kendi sürümünü sunulan dosyayla karşılaştırır
   var KAYNAK = 'https://evhali.cihatk.workers.dev';
   var $ = function (i) { return document.getElementById(i); };
   var GUN = 86400000, SA = 3600000;
   var cer = document.createElement('iframe'); cer.id = 'kaynak'; cer.src = '/local/ekran/evhali.html?s=' + Date.now(); cer.setAttribute('aria-hidden', 'true'); document.body.appendChild(cer);
   var disIsi = null, sonSvg = '', EV = {}, bagli = false, hat = null, kapiAn = 0, kapiGosterilen = 0;
   var tahmin = [], misafir = [];
-  var KAPI = 'binary_sensor.bahce_kapisi', PENCERE = 'binary_sensor.contact_sensor';  // salon penceresi
-  var SALON = 'light.oturma_odasi_oturma_odasi', LAMBADER = 'light.calisma_odasi_lambader', AVIZE = 'light.cihat_avize_lambasi';
-  var KLIMA_YATAK = 'climate.aile_odasi_uyku_odasi', KLIMA_UST = 'climate.oturma_odasi_cihat_in_salonu';
+  // Cihazlar, odalar, tatil ve temizlik günleri tek yerde: EVİN HÂLİ bölümündeki AYAR.
+  var AYAR = EvinHali.AYAR, C = AYAR.cihaz, KAPI = C.kapi, PENCERE = C.pencere, SALON = C.salonIsik, LAMBADER = C.lambader, AVIZE = C.avize, HOL = C.hol, KLIMA_YATAK = C.klimaYatak, KLIMA_UST = C.klimaUst, PROJEKTOR = C.projektor;
+  var KISI = AYAR.odalar.map(function (o) { return 'binary_sensor.' + o.kamera + '_person_detection'; }), KOPEK_ODA = AYAR.odalar.map(function (o) { return ['binary_sensor.' + o.kamera + '_pet_detection', o.nerede]; });
+  // Her cihazın bilinen son hâli: s hâl, z o hâle ne zaman geçti, h son gerçek değişim. Bağlantının kopup gelmesi değişim sayılmaz.
+  var BILINEN = {}, satirlar = [], kapiOlay = [], SURE = AYAR.sure;
+  function izle(st) {
+    for (var k in st) {
+      var e = st[k], o = EV[k], b = BILINEN[k]; if (e === o || !EvinHali.biliniyor(e.state)) continue;
+      var z = Date.parse(e.last_changed) || Date.now();
+      if (!o || (EvinHali.biliniyor(o.state) && (o.state !== e.state || o.last_changed !== e.last_changed))) BILINEN[k] = { s: e.state, z: z, h: z };
+      else if (!b || b.s !== e.state) BILINEN[k] = { s: e.state, z: z, h: b ? b.h : 0 };  // kopukken değişmiş: ne zaman olduğu bilinmez
+    }
+  }
+  function sonOlay(id) { return BILINEN[id] ? BILINEN[id].h : 0; }
 
   /* ---------- söz üretimi ---------- */
   var SAYI = ['', 'Bir', 'İki', 'Üç', 'Dört', 'Beş', 'Altı', 'Yedi', 'Sekiz', 'Dokuz', 'On', 'On bir', 'On iki'];
@@ -329,12 +502,15 @@ h1{font-weight:600;letter-spacing:-.03em;line-height:1.04;text-wrap:balance}
   var RITIM_RENK = { calisma: '#F3FF53', mola: '#8684C8', kopek: '#D9925F', oyun: '#5B8DB8', dinlenme: '#2F5D50', gece: '#2A2F3A' };
   var benimIz = '', benimSu = null;
   /* ---------- içtima ---------- */
-  // Bahçe partisi kendiliğinden: evde köpek varken ve dışarıda değilken bahçe kapısı açılınca bir sayılır;
-  // yirmi dakika içindeki açılışlar aynı partidir. Yanlış sayılan, içtimada kutu yana kaydırılarak eksiltilir.
+  // Bahçe partisi kendiliğinden: evde köpek varken ve dışarıda değilken kapı en az 5 dakika açık kalınca bir sayılır (siteyle aynı kural,
+  // EvinHali.partiler); yirmi dakika içinde başlayanlar aynı partidir. Bahçeden bir şey alıp dönmek sayılmaz (30 Aralık 2026). Yanlış sayılan, içtimada kutu yana kaydırılarak eksiltilir.
   function bahceSay() {
     if (temizlikte() || disari() || !evdekiler(gunNo(Date.now())).length) return;
-    var g = ictimaOku(); if (g.bahceSon && Date.now() - g.bahceSon < 20 * 60000) return;
-    g.bahceSon = Date.now(); g.sayac.bahce = (g.sayac.bahce || 0) + 1; ictimaYaz(g); kayit('Bahçe partisi (kapıdan): ' + g.sayac.bahce);
+    var simdi = Date.now(), gun = new Date(simdi); gun.setHours(0, 0, 0, 0);
+    var l = kapiOlay.concat(evDurum(KAPI) === 'on' && BILINEN[KAPI] ? [{ z: BILINEN[KAPI].z, s: 1 }] : []), p = EvinHali.partiler(l, +gun, simdi).pop();
+    if (!p || p.bas < +gun || simdi - p.son > SURE.ekran.partiArasi * 60000) return;
+    var g = ictimaOku(); if (g.bahceSon && p.bas - g.bahceSon < SURE.ekran.partiArasi * 60000) return;
+    g.bahceSon = p.bas; g.sayac.bahce = (g.sayac.bahce || 0) + 1; ictimaYaz(g); kayit('Bahçe partisi (kapıdan): ' + g.sayac.bahce);
   }
   // Haftalık Ritim'deki içtimanın duvardaki hâli: kısa bir yoklama. Saat, bu seans nasıl gidiyor (1–10), ne yapıyorsun (birden çok olabilir),
   // günün sayaçları (Bahçe partisi, Bira). Yer ve duruş sorulmaz: ekran holde, ev zaten kimin nerede olduğunu görüyor.
@@ -467,29 +643,23 @@ h1{font-weight:600;letter-spacing:-.03em;line-height:1.04;text-wrap:balance}
     });
     if (degisti) kuyrukYaz(kalan);
   }
-  function algi(tur, odalar, sure, sonra) {
-    return odalar.some(function (o) { var e = EV['binary_sensor.' + o + '_' + tur + '_detection']; if (!e) return false; var z = Date.parse(e.last_changed);
-      return (!sonra || z > sonra) && Date.now() - z < sure; });
-  }
-  // Kamera algısı "açık" durumda takılı kalabiliyor (12 Aralık: mutfak 18.29'dan beri açık, alt kat boşken). Bu yüzden durum değil, son üç dakikadaki değişim sayılır.
-  function altKisi(sonra) { return algi('person', ['salon_kamerasi', 'mutfak_kamerasi', 'calisma_odasi'], 3 * 60000, sonra); }
-  function altKopek() { return algi('pet', ['salon_kamerasi', 'mutfak_kamerasi', 'calisma_odasi'], 10 * 60000, 0); }
+  function algi(idler, sure, sonra) { return idler.some(function (id) { var z = sonOlay(id); return z && (!sonra || z > sonra) && Date.now() - z < sure; }); }
+  // Kamera algısı "açık" durumda takılı kalabiliyor (12 Aralık: mutfak 18.29'dan beri açık, alt kat boşken). Bu yüzden durum değil, son üç dakikadaki
+  // gerçek değişim sayılır; kameranın bağlantısı kopup gelince "biri var" denmez (sürüm 1).
+  function altKisi(sonra) { return algi(KISI, SURE.ekran.kisi * 60000, sonra); }
+  function altKopek() { return algi(KOPEK_ODA.map(function (o) { return o[0]; }), SURE.ekran.kopek * 60000, 0); }
   /* ---------- gece ---------- */
   // Alt kat bir ânın ardından karardıysa ev "yukarıda" sayılır; ışık ekranından bir iş yapılınca ya da sabah olunca biter.
-  var HOL = 'light.oturma_odasi_hue_essential_lamp_1', sonDokunus = 0;
+  var sonDokunus = 0;
   function yukari() { try { return +localStorage.getItem('evEkraniYukari') || 0; } catch (e) { return 0; } }
   function yukariYaz(z) { try { if (z) localStorage.setItem('evEkraniYukari', z); else { localStorage.removeItem('evEkraniYukari'); localStorage.removeItem('evEkraniInis'); } } catch (e) {} }
   // Tatil (16 Aralık 2026): Mehmet ve Cedric evde değil, kuş salonda tek ve serbest. Tatilde ekran salona hiç dokunmaz
   // (salonun ışığı Hue'daki gün doğumu programıyla kalır), gece inişi yol ışığı yakmaz, Çıkıyorum köpek varsaymaz ve dönüşte ışık geri yakmaz.
-  // Aynı tarihler sitede ev-hali/hal.js içinde (TATIL); biri değişirse öteki de değişmeli.
-  var TATIL = [['2026-12-17T10:00:00+03:00', '2026-12-20T15:00:00+03:00']];
-  function tatilde() { var t = Date.now(); return TATIL.some(function (a) { return t >= Date.parse(a[0]) && t < Date.parse(a[1]); }); }
+  function tatilde() { return !!EvinHali.tatil(Date.now()); }
   // Temizlik günü (21 Aralık 2026, 0.39): evde genel temizlik var; kapı sık açılır, alt katta temizlik yapanlar dolaşır.
   // O gün kapı açılınca kapı ânı ve karşılama çıkmaz, bahçe partisi sayılmaz; alt kattaki kişi ya da kapı "eve dönüş" sayılmaz
   // (dönüş yalnızca ekrana dokununca), gece inişi hol lambasını yakmaz. Gün bitince kendiliğinden kalkar.
-  // Aynı tarihler sitede ev-hali/hal.js içinde (TEMIZLIK); biri değişirse öteki de değişmeli.
-  var TEMIZLIK = [['2026-12-21T07:00:00+03:00', '2026-12-22T00:00:00+03:00']];
-  function temizlikte() { var t = Date.now(); return TEMIZLIK.some(function (a) { return t >= Date.parse(a[0]) && t < Date.parse(a[1]); }); }
+  function temizlikte() { return EvinHali.temizlik(Date.now()); }
   function karanlik() { var g = EV['sun.sun'], h = new Date().getHours(); return g ? g.state === 'below_horizon' : (h >= 17 || h < 7); }
   function sabahKaranlik() { var h = new Date().getHours(); return karanlik() && h >= 4 && h < 10; }
   function dinlenmede() { return kuyruk().some(function (q) { return !q.alt && q.is[1] === 'turn_off' && (q.is[3][0] === HOL || q.is[3][0] === SALON); }); }
@@ -520,7 +690,7 @@ h1{font-weight:600;letter-spacing:-.03em;line-height:1.04;text-wrap:balance}
   // Artık her düğmeden sonra cihazın hâline bakılır. On iki saniyede istenen hâle geçmeyen cihaz ekranda adıyla söylenir.
   var CEVAP_SURE = 12000, KLIMA_ISI = 22, CIHAZ_AD = {};
   CIHAZ_AD[AVIZE] = 'Üst kat ışığı'; CIHAZ_AD[KLIMA_UST] = 'Üst kat kliması'; CIHAZ_AD[KLIMA_YATAK] = 'Yatak odası kliması'; CIHAZ_AD[LAMBADER] = 'Çalışma odası ışığı'; CIHAZ_AD[SALON] = 'Salon ışığı';
-  function kopuk(id) { return !EV[id] || ['unavailable', 'unknown'].indexOf(EV[id].state) >= 0; }
+  function kopuk(id) { return !EvinHali.biliniyor(evDurum(id)); }
   function soguk() { var h = havaV(), d = h && typeof h.attributes.temperature === 'number' ? h.attributes.temperature : disIsi, ay = new Date().getMonth(); return typeof d === 'number' ? d < 15 : ay < 3 || ay > 9; }
   // Takılı "açık" okuması cevap sayılmaz.
   function oldumu(id, kapali) { if (kopuk(id)) return false; var k = ['off', 'standby'].indexOf(EV[id].state) >= 0; return kapali ? k : !k && !takili(id); }
@@ -577,7 +747,7 @@ h1{font-weight:600;letter-spacing:-.03em;line-height:1.04;text-wrap:balance}
   ];
   function acikKalan() { return ACIK.filter(function (a) { return a.kosul(); }); }
   // Evin kendi köpeği misafir takviminde durmaz (25 Aralık 2026'dan beri sitede "ev sahibi"); evden çıkarken o da sayılır.
-  var EV_KOPEGI = 'Cedric';
+  var EV_KOPEGI = AYAR.evKopegi;
   function kalanlar() { var a = evdekiler(gunNo(Date.now())); return tatilde() || a.indexOf(EV_KOPEGI) >= 0 ? a : a.concat([EV_KOPEGI]); }
   // Çıkmadan: kapı ve salon penceresinin okuması; okunamıyorsa kapalı sayılmaz. Sensörü olmayan şeyi ev bilemez, bunu da söyler.
   function cikmadan() {
@@ -589,13 +759,12 @@ h1{font-weight:600;letter-spacing:-.03em;line-height:1.04;text-wrap:balance}
   }
   function kalanSoz() { var a = kalanlar(); return a.length ? bas(ve(a)) + ' evde kalıyor.' : 'Ev boş kalıyor.'; }
   // Alt kat uzun süre boş kaldıysa ev bunu kendisi fark eder (kişi algısındaki sessizlik); kimsenin "geldim" demesi gerekmez.
-  var KISI = ['salon_kamerasi', 'mutfak_kamerasi', 'calisma_odasi'].map(function (o) { return 'binary_sensor.' + o + '_person_detection'; });
-  function yokluk() { try { var y = JSON.parse(localStorage.getItem('evEkraniYokluk') || 'null'); return y && Date.now() - y.z < 30 * 60000 ? y : null; } catch (e) { return null; } }
+  function yokluk() { try { var y = JSON.parse(localStorage.getItem('evEkraniYokluk') || 'null'); return y && Date.now() - y.z < SURE.ekran.yokluk * 60000 ? y : null; } catch (e) { return null; } }
   function yoklukIzle() {
-    var z = 0; KISI.forEach(function (k) { var e = EV[k], t = e && Date.parse(e.last_changed); if (t && t > z) z = t; }); if (!z) return;
+    var z = 0; KISI.forEach(function (k) { z = Math.max(z, sonOlay(k)); }); if (!z) return;
     var once = 0; try { once = +localStorage.getItem('evEkraniKisi') || 0; } catch (e) {}
     if (z <= once) return;
-    try { if (once && z - once >= 30 * 60000) localStorage.setItem('evEkraniYokluk', JSON.stringify({ t: once, z: z })); localStorage.setItem('evEkraniKisi', z); } catch (e) {}
+    try { if (once && z - once >= SURE.ekran.yokluk * 60000) localStorage.setItem('evEkraniYokluk', JSON.stringify({ t: once, z: z })); localStorage.setItem('evEkraniKisi', z); } catch (e) {}
   }
   var cikisKapanan = {}, yokSoz = '';
   function cikisCiz() {
@@ -629,7 +798,6 @@ h1{font-weight:600;letter-spacing:-.03em;line-height:1.04;text-wrap:balance}
   // Kısa çıkış (28 Aralık 2026, 0.44; Mehmet: köpekleri bırakıp on, on beş dakika markete, manava gitmek). Köpekler ve kuş için ev değişmez:
   // ışığa, müziğe ve evdeki kurallara dokunulmaz. Dönüşte ev yalnızca ölçtüğünü söyler; ölçemediğini de söyler, "iyiler" demez.
   // Kaydı tablet değil ev tutar (Home Assistant geçmişi): tablet bu arada kapansa da dönüşte söz oradan kurulur.
-  var KOPEK_ODA = [['salon_kamerasi', 'salonda'], ['mutfak_kamerasi', 'mutfakta'], ['calisma_odasi', 'çalışma odasında']].map(function (o) { return ['binary_sensor.' + o[0] + '_pet_detection', o[1]]; });
   function disariUzun() { var d = disari(); return d && !d.kisa ? d : null; }
   function kisaYap() {
     if (!hat || !bagli) { tamAc('cikti', blok('kirmizi', 'ev', 'Evle bağlantı yok. Bu çıkışı kaydedemiyorum.', 'orta'), ['1fr', '1fr'], 15000); return; }
@@ -661,14 +829,14 @@ h1{font-weight:600;letter-spacing:-.03em;line-height:1.04;text-wrap:balance}
         r = r || {}; var zam = function (x) { return (x.lc || x.lu || 0) * 1000; };
         // Kapı: çıkarken ve girerken kısa açılışlar doğaldır; iki dakikadan uzun açık kaldıysa söylenir. Sensör yaklaşık yarım dakikada bir okunur.
         var kp = r[KAPI] || [], uzun = 0, acildi = null, okundu = kp.some(function (x) { return x.s === 'on' || x.s === 'off'; });
-        kp.forEach(function (x) { if (x.s === 'on') { if (acildi === null) acildi = Math.max(zam(x), d.t); } else if (acildi !== null) { uzun = Math.max(uzun, zam(x) - acildi); acildi = null; } });
+        kp.forEach(function (x) { if (x.s === 'on') { if (acildi === null) acildi = Math.max(zam(x), d.t); } else if (x.s === 'off' && acildi !== null) { uzun = Math.max(uzun, zam(x) - acildi); acildi = null; } });  // kopan bağlantı kapıyı kapatmaz
         if (acildi !== null) uzun = Math.max(uzun, son - acildi);
         var kapi = !okundu ? 'Kapı sensöründen kayıt yok.' : uzun > 120000 ? 'Evin kapısı ' + sureSoz(uzun) + ' açık kaldı.' : 'Evin kapısı açık kalmadı.';
         if ((r[PENCERE] || []).some(function (x) { return x.s === 'on' && zam(x) > d.t; })) kapi += ' Salon penceresi açıldı.';
         var ses = sesOlc(d, son, (r[SPO] || []).some(function (x) { return x.s === 'playing'; }));
         // Yalnızca bu sürede başlayan algı sayılır: takılı kalmış "köpek var" okuması bir şey söylemez.
         var g = null, okunan = 0;
-        KOPEK_ODA.forEach(function (k) { var a = r[k[0]] || []; if (a.some(function (x) { return x.s === 'on' || x.s === 'off'; })) okunan++; a.forEach(function (x) { if (x.s === 'on' && zam(x) > d.t && (!g || zam(x) > g.z)) g = { z: zam(x), oda: k[1] }; }); });
+        KOPEK_ODA.forEach(function (k) { var a = r[k[0]] || []; if (a.some(function (x) { return x.s === 'on' || x.s === 'off'; })) okunan++; a.forEach(function (x, i) { if (i && a[i - 1].s === 'off' && x.s === 'on' && zam(x) > d.t && (!g || zam(x) > g.z)) g = { z: zam(x), oda: k[1] }; }); });
         return [kapi, ses, !okunan ? 'Kameralardan bilgi gelmedi.' : g ? 'Kamera en son ' + an(g.z) + ', ' + g.oda + ' köpek gördü.' : 'Kameralar bu sürede yeni köpek hareketi kaydetmedi.'];
       }).catch(function () { return ['Kayda ulaşamadım.']; });
   }
@@ -724,22 +892,25 @@ h1{font-weight:600;letter-spacing:-.03em;line-height:1.04;text-wrap:balance}
   }
   /* ---------- üst katta unutulanlar ---------- */
   // Ekran alt katta durur; alt kattayken göremediğin üst katı söyler. Bildirim değildir: yalnızca ekranda bir kart olarak durur.
+  // Son 15 dakikada bir kamera kişiyi gördüyse ya da kişi bir odada kıpırdamadan oturuyorsa (evin hâli, siteyle aynı kural) alt kattayız.
+  function evinHali() { return satirlar.length ? EvinHali.hal(satirlar, null, Date.now()) : null; }
   function altKatta() {
-    return ['salon_kamerasi', 'mutfak_kamerasi', 'calisma_odasi'].some(function (k) { var e = EV['binary_sensor.' + k + '_person_detection']; return e && (e.state === 'on' || Date.now() - Date.parse(e.last_changed) < 15 * 60000); });
+    if (KISI.some(function (k) { return evDurum(k) === 'on'; }) || algi(KISI, SURE.ekran.altKat * 60000, 0)) return true;
+    var h = evinHali(); return !!(h && h.kisi);
   }
-  function acikSure(id) { var e = EV[id]; return e && e.last_changed ? Date.now() - Date.parse(e.last_changed) : 0; }
+  function acikSure(id) { return EV[id] && BILINEN[id] ? Date.now() - BILINEN[id].z : 0; }
   // Takılı okuma (25 Aralık 2026, 0.40): SmartThings'ten gelen üst kat kliması ve TV'si 15 Aralık'tan beri kapalıyken 'açık' okunuyordu.
-  // 12 saattir hiç değişmeyen 'açık' okumaya güvenilmez (sitedeki takiliCihaz ile aynı süre): klima "açık kalan" diye söylenmez,
+  // 7 saattir hiç değişmeyen 'açık' okumaya güvenilmez (süre siteyle ortak: AYAR.takiliCihazSa): klima "açık kalan" diye söylenmez,
   // Yukarı çıkıyorum'daki klima sorusu susmaz. Ekran ayrıca evdeki SmartThings bağlantısını kendisi yeniden yükletir (en çok 12 saatte bir);
   // hiçbir cihaz açılıp kapanmaz, yalnızca okuma tazelenir. Klima gerçekten açıksa yükleme sonrası süre sıfırlanır ve yeniden görünür.
   // Yatak odası kliması bütün gece gerçekten çalışabildiği için dışarıda.
-  var TAKILI_SURE = 12 * SA, tazeleNot = '';
+  var TAKILI_SURE = AYAR.takiliCihazSa * SA, TAZELE_ARA = 12 * SA, tazeleNot = '';
   function takili(id) { return acik(id) && evDurum(id) !== 'standby' && acikSure(id) > TAKILI_SURE; }
   function takiliTv() { return Object.keys(EV).filter(function (id) { return id.indexOf('media_player.') === 0 && (EV[id].attributes || {}).device_class === 'tv' && takili(id); }); }
   function baglantiTazele() {
     if (!hat || !bagli || !EV[KLIMA_UST] || kuralAcik('ev_takili_okuma')) return;  // evde kuruluysa ev kendisi yapar
     var son = 0; try { son = +localStorage.getItem('evEkraniTazele') || 0; } catch (e) {}
-    if (Date.now() - son < TAKILI_SURE) return;
+    if (Date.now() - son < TAZELE_ARA) return;
     var t = (takili(KLIMA_UST) ? [KLIMA_UST] : []).concat(takiliTv()); if (!t.length) return;
     try { localStorage.setItem('evEkraniTazele', Date.now()); } catch (e) { return; }  // not alınamıyorsa her beş saniyede bir denemesin
     var girdi = function (id) { return hat.sendMessagePromise({ type: 'config/entity_registry/get', entity_id: id }).then(function (r) { return r && r.config_entry_id; }); };
@@ -753,9 +924,9 @@ h1{font-weight:600;letter-spacing:-.03em;line-height:1.04;text-wrap:balance}
   function sus() { try { return JSON.parse(localStorage.getItem('evEkraniSus') || '{}'); } catch (e) { return {}; } }
   var UNUT = [
     { id: 'klimaYatak', soz: 'Yatak odasının kliması açık kalmış.', is: ['climate', 'turn_off', {}, [KLIMA_YATAK]],
-      kosul: function (h) { var e = EV[KLIMA_YATAK]; return e && ['off', 'unavailable', 'unknown'].indexOf(e.state) < 0 && h >= 7 && h < 20 && acikSure(KLIMA_YATAK) > 20 * 60000; } },
+      kosul: function (h) { var e = EV[KLIMA_YATAK]; return e && ['off', 'unavailable', 'unknown'].indexOf(e.state) < 0 && h >= 7 && h < 20 && acikSure(KLIMA_YATAK) > SURE.ekran.unutulan * 60000; } },
     { id: 'avize', soz: 'Üst kat salonunun ışığı açık kalmış.', is: ['light', 'turn_off', {}, [AVIZE]],
-      kosul: function (h) { var e = EV[AVIZE]; return e && e.state === 'on' && !kuyruk().length && h >= 8 && h < 16 && acikSure(AVIZE) > 20 * 60000; } }
+      kosul: function (h) { var e = EV[AVIZE]; return e && e.state === 'on' && !kuyruk().length && h >= 8 && h < 16 && acikSure(AVIZE) > SURE.ekran.unutulan * 60000; } }
   ];
   function unutulanlar() {
     if (!bagli || !altKatta()) return [];
@@ -1123,7 +1294,7 @@ h1{font-weight:600;letter-spacing:-.03em;line-height:1.04;text-wrap:balance}
     var svg = d && d.querySelector('.saat svg');
     if (svg && svg.outerHTML !== sonSvg) { sonSvg = svg.outerHTML; $('halka').innerHTML = sonSvg; halkaSaati(); }
     var n = new Date(); $('tarih').textContent = n.getDate() + ' ' + AY[n.getMonth()] + ', ' + bas(GUNAD[n.getDay()]);
-    yoklukIzle(); disariIsle(); kuyrukIsle(false); gece(); holAksam(); holGece(); baglantiTazele(); evKurallari();
+    yoklukIzle(); if (bagli) bahceSay(); disariIsle(); kuyrukIsle(false); gece(); holAksam(); holGece(); baglantiTazele(); evKurallari();
     kartlar(); yiginCiz('ust'); yiginCiz('alt'); if (solYuz) benimCiz();
     listeGozle();
     if (tamNe === 'muzik') { var iz = [spoCaliyor(), EV[SPO] && EV[SPO].attributes.media_playlist, listeler.length].join('|'); if (iz !== muzikIz) { muzikIz = iz; muzikCiz(); } else if ($('cubuk') && !document.querySelector('#cubuk:active')) $('cubuk').querySelector('.dolu').style.height = sesOran() + '%'; }
@@ -1137,7 +1308,7 @@ h1{font-weight:600;letter-spacing:-.03em;line-height:1.04;text-wrap:balance}
   }
 
   /* ---------- veri ---------- */
-  function veri() { fetch(KAYNAK + '/ozet', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) { var s = (j && j.simdi) || {}; disIsi = typeof s.disari === 'number' ? s.disari : (j && typeof j.disari === 'number' ? j.disari : null); ciz(); }).catch(function () {}); }
+  function veri() { fetch(KAYNAK + '/ozet', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) { var s = (j && j.simdi) || {}; kapiOlay = (j && j.bahce) || []; satirlar = ((j && j.satirlar) || []).map(function (x) { return Object.assign({}, x, { z: Date.parse(x.z) }); }); disIsi = typeof s.disari === 'number' ? s.disari : (j && typeof j.disari === 'number' ? j.disari : null); ciz(); }).catch(function () {}); }
   var takvimVar = false;
   function sor(domain, service, data, hedef) { return hat.sendMessagePromise({ type: 'call_service', domain: domain, service: service, service_data: data, target: { entity_id: hedef }, return_response: true }).then(function (r) { return (r && r.response && r.response[hedef]) || {}; }); }
   function evSor() {
@@ -1167,8 +1338,8 @@ h1{font-weight:600;letter-spacing:-.03em;line-height:1.04;text-wrap:balance}
         conn.addEventListener('ready', function () { bagli = true; evSor(); ciz(); });
       }
       H.subscribeEntities(conn, function (st) {
-        var once = evDurum(KAPI); EV = st; var su = evDurum(KAPI);
-        if (once !== null && once !== su && su === 'on') { kapiAn = Date.now(); bahceSay(); }
+        var once = evDurum(KAPI); izle(st); EV = st; var su = evDurum(KAPI);
+        if (EvinHali.gercekDegisim(once, su) && su === 'on') kapiAn = Date.now();
         if (ilk) { ilk = false; evSor(); }
         ciz();
       });
@@ -1224,6 +1395,7 @@ h1{font-weight:600;letter-spacing:-.03em;line-height:1.04;text-wrap:balance}
   // saatten gün doğumuna kadar hol lambası %6 yanar; köpekler de gece karanlıkta kalmaz. Salona dokunmaz (kuş). Kuralı ev uygular (ev_gece_hol_isigi);
   // ekran yalnızca iki yeri tamamlar: gece yarısından önce yukarı çıkılmışsa ve kural eve kurulamamışsa. Ayar: hol-isik.json'da gece (yüzde; 0 → yok).
   function geceYuzde() { return HOLA.gece === undefined ? 6 : +HOLA.gece || 0; }
+  function salonYuzde() { return HOLA.salon === undefined ? 25 : +HOLA.salon || 0; }
   function geceHol() { return HOLA.acik && HOLA.simdi !== 'birak' && geceYuzde() > 0 && !tatilde(); }
   function holKis() { holSon = Date.now(); window.HAWS.callService(hat, 'light', 'turn_on', { brightness_pct: geceYuzde(), color_temp_kelvin: 2200 }, { entity_id: [HOL] }); }
   function holGece() {
@@ -1244,23 +1416,29 @@ h1{font-weight:600;letter-spacing:-.03em;line-height:1.04;text-wrap:balance}
   function kuralBul(id) { for (var k in EV) if (k.indexOf('automation.') === 0 && (EV[k].attributes || {}).id === id) return k; return null; }
   function kuralVar(id) { var k = kuralBul(id); return !!k && EV[k].state !== 'unavailable'; }
   function kuralAcik(id) { var k = kuralBul(id); return !!k && EV[k].state === 'on'; }
+  function odaBul(k) { return AYAR.odalar.filter(function (o) { return o.k === k; })[0]; }
   function kurallar() {
-    var son = (kusDk(HOLA.son) === null ? '00:00' : ('0' + HOLA.son).slice(-5)) + ':00', bul = "{{ states.automation | selectattr('attributes.id', 'in', ['ev_aksam_hol_isigi', 'ev_gece_hol_isigi']) | map(attribute='entity_id') | list }}";
-    // SmartThings'ten gelen klima ve TV'lerden, 12 saattir hiç değişmeden 'açık' okunan var mı?
-    var takili = "{% set g = config_entry_id('" + KLIMA_UST + "') %}{% set ns = namespace(t=false) %}{% for e in [states." + KLIMA_UST + "] + states.media_player | selectattr('attributes.device_class', 'defined') | selectattr('attributes.device_class', 'eq', 'tv') | list %}{% if e and g and config_entry_id(e.entity_id) == g and e.state not in ['off', 'standby', 'unavailable', 'unknown'] and now() - e.last_changed > timedelta(hours=12) %}{% set ns.t = true %}{% endif %}{% endfor %}{{ ns.t }}";
+    var son = (kusDk(HOLA.son) === null ? '00:00' : ('0' + HOLA.son).slice(-5)) + ':00', bul = "{{ states.automation | selectattr('attributes.id', 'in', ['ev_aksam_hol_isigi', 'ev_gece_hol_isigi', 'ev_salon_oturma_isigi']) | map(attribute='entity_id') | list }}";
+    // SmartThings'ten gelen klima ve TV'lerden, 7 saattir hiç değişmeden 'açık' okunan var mı?
+    var takili = "{% set g = config_entry_id('" + KLIMA_UST + "') %}{% set ns = namespace(t=false) %}{% for e in [states." + KLIMA_UST + "] + states.media_player | selectattr('attributes.device_class', 'defined') | selectattr('attributes.device_class', 'eq', 'tv') | list %}{% if e and g and config_entry_id(e.entity_id) == g and e.state not in ['off', 'standby', 'unavailable', 'unknown'] and now() - e.last_changed > timedelta(hours=" + AYAR.takiliCihazSa + ") %}{% set ns.t = true %}{% endif %}{% endfor %}{{ ns.t }}";
     var kis = { action: 'light.turn_on', target: { entity_id: HOL }, data: { brightness_pct: geceYuzde() || 6, color_temp_kelvin: 2200 } };
+    // Salonun lambaları, hol hariç (hol Hue'da salonla aynı odada). Kişi okuması bu kadar süredir hiç değişmediyse salon boştur (ya da kamera takılıdır).
+    var salonKisi = 'binary_sensor.' + odaBul('sa').kamera + '_person_detection', lambaL = "state_attr('" + SALON + "', 'entity_id') | default([], true) | reject('eq', '" + HOL + "') | list", lambalar = '{{ ' + lambaL + ' }}';
+    var salonBos = "(now() - states." + salonKisi + ".last_changed).total_seconds() > " + SURE.isik.salonKalk * 60;
+    var salonKosul = [{ condition: 'sun', after: 'sunset', after_offset: '00:' + SURE.isik.salonGunBatimi + ':00' }, { condition: 'template', value_template: "{{ is_state('sun.sun', 'below_horizon') and not is_state('" + PROJEKTOR + "', 'on') }}" },
+      { condition: 'template', value_template: "{% set l = expand(" + lambaL + ") %}{{ l | count > 0 and l | selectattr('state', 'eq', 'on') | list | count == 0 and l | selectattr('context.user_id') | list | count == 0 }}" }];
     return [
       { id: 'ev_aksam_hol_isigi', alias: 'Ev · akşam hol ışığı', mode: 'single',
         triggers: [{ trigger: 'time_pattern', minutes: '/1' }],
         conditions: [{ condition: 'template', value_template: HOLA.acik && HOLA.simdi !== 'birak' ? '{{ true }}' : '{{ false }}' }, { condition: 'state', entity_id: 'sun.sun', state: 'below_horizon' },
-          { condition: 'time', after: '12:00:00', before: son }, { condition: 'state', entity_id: HOL, state: 'off', 'for': { minutes: 1 } }],
+          { condition: 'time', after: '12:00:00', before: son }, { condition: 'state', entity_id: HOL, state: 'off', 'for': { minutes: SURE.isik.holYeniden } }],
         actions: [{ action: 'light.turn_on', target: { entity_id: HOL }, data: { brightness_pct: +HOLA.parlaklik || 35, color_temp_kelvin: +HOLA.renk || 2400 } }] },
       // Gece: akşam kuralı bitince hol kısığa iner, sönerse bir dakikada yeniden yanar; gün doğunca, hâlâ kısıksa söner.
       { id: 'ev_gece_hol_isigi', alias: 'Ev · gece boyu kısık hol ışığı', mode: 'queued', max: 5,
         triggers: [{ trigger: 'time_pattern', minutes: '/1', id: 'bak' }, { trigger: 'time', at: son, id: 'kis' }, { trigger: 'sun', event: 'sunrise', id: 'sabah' }],
         // Bütün koşullar burada: iş yoksa kural çalışmış sayılmaz, evin günlüğü dakikada bir satırla dolmaz.
         conditions: [{ condition: 'template', value_template: HOLA.acik && HOLA.simdi !== 'birak' && geceYuzde() > 0 ? '{{ true }}' : '{{ false }}' }, { condition: 'or', conditions: [
-          { condition: 'and', conditions: [{ condition: 'trigger', id: 'bak' }, { condition: 'state', entity_id: 'sun.sun', state: 'below_horizon' }, { condition: 'time', after: son, before: '12:00:00' }, { condition: 'state', entity_id: HOL, state: 'off', 'for': { minutes: 1 } }] },
+          { condition: 'and', conditions: [{ condition: 'trigger', id: 'bak' }, { condition: 'state', entity_id: 'sun.sun', state: 'below_horizon' }, { condition: 'time', after: son, before: '12:00:00' }, { condition: 'state', entity_id: HOL, state: 'off', 'for': { minutes: SURE.isik.holYeniden } }] },
           { condition: 'and', conditions: [{ condition: 'trigger', id: 'kis' }, { condition: 'state', entity_id: 'sun.sun', state: 'below_horizon' }, { condition: 'state', entity_id: HOL, state: 'on' }] },
           { condition: 'and', conditions: [{ condition: 'trigger', id: 'sabah' }, { condition: 'state', entity_id: HOL, state: 'on' }, { condition: 'template', value_template: "{{ state_attr('" + HOL + "', 'brightness') | int(255) <= " + Math.ceil(geceYuzde() * 2.55 + 3) + " }}" }] }
         ] }],
@@ -1272,8 +1450,39 @@ h1{font-weight:600;letter-spacing:-.03em;line-height:1.04;text-wrap:balance}
         actions: [{ action: 'homeassistant.reload_config_entry', data: { entry_id: "{{ config_entry_id('" + KLIMA_UST + "') }}" } }] },
       // Güvenlik sınırı: "Yukarı çıkıyorum" klimayı kendiliğinden açtığı için, unutulursa ev üç saat sonra kapatır. Tablet kapalıyken de çalışır.
       { id: 'ev_ust_klima_siniri', alias: 'Ev · üst kat kliması en çok üç saat', mode: 'single', triggers: [{ trigger: 'state', entity_id: KLIMA_UST, to: 'heat', 'for': { hours: 3 } }], conditions: [],
-        actions: [{ action: 'climate.turn_off', target: { entity_id: KLIMA_UST } }] }
-    ].map(function (k) { k.description = 'Ev Ekranı kurdu (ekran/ev/index.html). İmza: ' + imza(JSON.stringify(k)); return k; });
+        actions: [{ action: 'climate.turn_off', target: { entity_id: KLIMA_UST } }] },
+      // Akşam salonda oturana hafif ışık (30 Aralık 2026, Mehmet: "ara sıra böyle şeyler yapabiliyorum... Işık çok hafif... ona göre kuralım"; "Ateş başı"nı
+      // beğendi). 15 Aralık'taki "salona dokunma" kararından onun sözüyle ayrılış: olağan akşam salon karanlık kalır, oturan olursa yanar.
+      // Kişi 5 dakika boyunca üç ayrı kez YENİ görülmeli: geçen kişi de, bütün gece "kişi var"da takılı kalan kamera da (21, 23, 27 Aralık) ışık yakmaz.
+      // Hue uygulamasındaki gün batımı programı (batımdan 36 dk sonra söndürüyor) bitmeden başlamaz. Ekrandan kapatılan salon o akşam yeniden yanmaz.
+      // Yalnızca kendi yaktığını söndürür; elle söndürülürse kişi kalkana dek bir daha yakmaz. hol-isik.json'da salon: yüzde (0 → yok).
+      { id: 'ev_salon_oturma_isigi', alias: 'Ev · akşam salonda oturana hafif ışık', mode: 'single', max_exceeded: 'silent',
+        triggers: [{ trigger: 'state', entity_id: salonKisi, from: 'off', to: 'on' }],
+        conditions: [{ condition: 'template', value_template: salonYuzde() > 0 ? '{{ true }}' : '{{ false }}' }].concat(salonKosul),
+        actions: [{ repeat: { count: 2, sequence: [{ delay: { seconds: SURE.isik.salonOtur * 30 } }, { wait_for_trigger: [{ trigger: 'state', entity_id: salonKisi, from: 'off', to: 'on' }], timeout: { minutes: 2 }, continue_on_timeout: false }] } }].concat(salonKosul, [
+          { action: 'light.turn_on', target: { entity_id: lambalar }, data: { brightness_pct: salonYuzde(), color_temp_kelvin: 2200 } }, { action: 'logbook.log', data: { name: 'Ev', message: 'Akşam salonda oturan var: hafif ışık yandı' } },
+          { delay: { seconds: 30 } },
+          { repeat: { sequence: [{ delay: { minutes: 1 } }], until: [{ condition: 'template', value_template: "{{ " + salonBos + " or expand(" + lambaL + ") | selectattr('state', 'eq', 'on') | list | count == 0 }}" }] } },
+          { 'if': [{ condition: 'template', value_template: "{{ " + salonBos + " }}" }], then: [{ action: 'light.turn_off', target: { entity_id: lambalar } }, { action: 'logbook.log', data: { name: 'Ev', message: 'Salonda kimse kalmadı: hafif ışık söndü' } }], 'else': [{ repeat: { sequence: [{ delay: { minutes: 1 } }], until: [{ condition: 'template', value_template: "{{ " + salonBos + " }}" }] } }] }]) },
+      // Sürüm 1: evde elle kurulmuş beş kural da artık burada durur; kimlikleri aynı. Tetikler yalnızca bilinen iki hâl arasındaki değişime bakar
+      // (from: 'off'): kamera, avize ya da kapı sensörü kopup gelince hiçbir ışık yanmaz ya da sönmez.
+      { id: 'evhali_ozet', alias: 'Ev Hâli · özeti siteye gönder', mode: 'single', description: 'Yayınlanabilir özeti 5 dakikada bir ve ev açılınca Ev Hâli servisine gönderir. Pencere değişiminde anlık gönderim yok (4 Aralık).',
+        triggers: [{ trigger: 'time_pattern', minutes: '/5' }, { trigger: 'homeassistant', event: 'start' }], conditions: [], actions: [{ action: 'rest_command.evhali_ozet' }] },
+      { id: 'evhali_bahce_kapisi', alias: 'Ev Hâli · evin kapısı değişince özet gönder', mode: 'queued', description: 'Evin kapısı açılınca ya da kapanınca özeti hemen gönderir (bahçe partisi).',
+        triggers: [{ trigger: 'state', entity_id: KAPI, from: 'off', to: 'on' }, { trigger: 'state', entity_id: KAPI, from: 'on', to: 'off' }], conditions: [], actions: [{ action: 'rest_command.evhali_ozet' }] },
+      { id: 'ev_sabah_erken_kalkis_isigi', alias: 'Ev · sabah erken kalkış ışığı', mode: 'single', description: '04.00 ile gün doğumu arasında, karanlıkta alt katta kişi görülürse çalışma odasının lambaderi açılır; sabahta bir kez. Salona dokunmaz: kuş salonda, salonun ışığı gün doğumuna göre yanar. Mehmet\'in isteğiyle, 13 Aralık 2026.',
+        triggers: [{ trigger: 'state', entity_id: KISI, from: 'off', to: 'on' }],
+        conditions: [{ condition: 'time', after: '04:00:00' }, { condition: 'sun', before: 'sunrise' }, { condition: 'state', entity_id: LAMBADER, state: 'off' },
+          { condition: 'template', value_template: '{{ this.attributes.last_triggered is none or (now() - this.attributes.last_triggered).total_seconds() > ' + SURE.isik.sabahAra * 60 + ' }}' }],
+        actions: [{ action: 'light.turn_on', target: { entity_id: LAMBADER } }, { action: 'logbook.log', data: { name: 'Ev', message: 'Sabah erken kalkış: çalışma odası ışığı açıldı' } }] },
+      { id: 'ev_calisma_odasi_karanlikta_isik', alias: 'Ev · çalışma odasına karanlıkta girince ışık', mode: 'single', description: 'Karanlıkta çalışma odasında kişi görülürse lambader açılır; son on dakikada kapatıldıysa yeniden açılmaz (çıkarken geri yanmasın diye). Kapatmayı ev yapmaz. Mehmet\'in isteğiyle, 13 Aralık 2026.',
+        triggers: [{ trigger: 'state', entity_id: ['binary_sensor.' + odaBul('co').kamera + '_person_detection'], from: 'off', to: 'on' }],
+        conditions: [{ condition: 'state', entity_id: 'sun.sun', state: 'below_horizon' }, { condition: 'state', entity_id: LAMBADER, state: 'off' }, { condition: 'template', value_template: '{{ (now() - states.' + LAMBADER + '.last_changed).total_seconds() > ' + SURE.isik.elleKapatinca * 60 + ' }}' }],
+        actions: [{ action: 'light.turn_on', target: { entity_id: LAMBADER } }, { action: 'logbook.log', data: { name: 'Ev', message: 'Karanlıkta çalışma odasında kişi: lambader açıldı' } }] },
+      { id: 'ev_calisma_odasi_bosalinca_isik', alias: 'Ev · yukarı çıkınca çalışma odası ışığı', mode: 'single', description: 'Üst katın avizesi gerçekten açılıp beş dakika açık kalırsa lambader kapanır. Kamera oturan birini kaçırabildiği için oda boşluğuna bakılmaz. Mehmet\'in seçimi, 14 Aralık 2026.',
+        triggers: [{ trigger: 'state', entity_id: [AVIZE], from: 'off', to: 'on', 'for': { minutes: SURE.isik.yukariSonra } }], conditions: [{ condition: 'state', entity_id: LAMBADER, state: 'on' }],
+        actions: [{ action: 'light.turn_off', target: { entity_id: LAMBADER } }, { action: 'logbook.log', data: { name: 'Ev', message: 'Üst kat ışığı açıldı: çalışma odasının lambaderi kapandı' } }] }
+    ].map(function (k) { k.description = (k.description ? k.description + ' ' : '') + 'Ev Ekranı kurdu (ekran/ev/index.html). İmza: ' + imza(JSON.stringify(k)); return k; });
   }
   function imza(t) { var h = 5381; for (var i = 0; i < t.length; i++) h = (h * 33 ^ t.charCodeAt(i)) >>> 0; return h.toString(36); }
   function evApi(yontem, id, govde) {
@@ -1281,21 +1490,11 @@ h1{font-weight:600;letter-spacing:-.03em;line-height:1.04;text-wrap:balance}
       return fetch('/api/config/automation/config/' + id, { method: yontem, headers: { Authorization: 'Bearer ' + oturum.accessToken, 'Content-Type': 'application/json' }, body: govde ? JSON.stringify(govde) : undefined });
     }).then(function (r) { if (r.status === 404 && yontem === 'GET') return null; if (!r.ok) throw new Error('hata ' + r.status); return r.json(); });
   }
-  // Lambader düzeltmesi (30 Aralık 2026, 0.47; Mehmet kartta onayladı): "yukarı çıkınca çalışma odası ışığı" kuralı, avizenin bağlantısı kopup
-  // gelince de (unavailable → on) lambaderi kapatıyordu. Artık yalnızca avize gerçekten açılınca (off → on) kapatır. Kuralın gerisine dokunulmaz.
-  function lambaderOnar() {
-    var id = 'ev_calisma_odasi_bosalinca_isik';
-    return evApi('GET', id).then(function (v) {
-      var degisti = false;
-      ((v && (v.triggers || v.trigger)) || []).forEach(function (t) { if ([].concat(t.entity_id).indexOf(AVIZE) >= 0 && t.to === 'on' && t.from === undefined) { t.from = 'off'; degisti = true; } });
-      if (degisti) return evApi('POST', id, v).then(function () { kayit('Evdeki kural düzeltildi: avizenin bağlantısı kopup gelince lambader kapanmaz'); });
-    });
-  }
   function evKurallari() {
     if (!hat || !bagli || !oturum || !holOkundu) return;
     // Susturma: ekranın bildiği hâl ile evdeki kuralın hâli ayrıysa eşitlenir.
     // Akşam kuralı: Sinema, Uyku, yukarıdayken, dışarıdayken ve tatilde susar. Gece kuralı yalnızca tatilde susar.
-    if (Date.now() - kuralSusSon > 15000) [['ev_aksam_hol_isigi', holSus() || !!yukari() || !!disariUzun() || tatilde()], ['ev_gece_hol_isigi', tatilde()]].forEach(function (x) {
+    if (Date.now() - kuralSusSon > 15000) [['ev_aksam_hol_isigi', holSus() || !!yukari() || !!disariUzun() || tatilde()], ['ev_gece_hol_isigi', tatilde()], ['ev_salon_oturma_isigi', tatilde()]].forEach(function (x) {
       var h = kuralBul(x[0]), sussun = x[1]; if (!h) return;
       if ((EV[h].state === 'on') === sussun && EV[h].state !== 'unavailable') { kuralSusSon = Date.now(); window.HAWS.callService(hat, 'automation', sussun ? 'turn_off' : 'turn_on', sussun ? { stop_actions: false } : {}, { entity_id: h }); }
     });
@@ -1304,7 +1503,7 @@ h1{font-weight:600;letter-spacing:-.03em;line-height:1.04;text-wrap:balance}
     kuralIs = true; kuralSon = Date.now();
     l.reduce(function (p, k) {
       return p.then(function () { return evApi('GET', k.id); }).then(function (v) { if (v && v.description === k.description) return; return evApi('POST', k.id, k).then(function () { kayit('Evde kural kuruldu: ' + k.alias); }); });
-    }, Promise.resolve()).then(lambaderOnar).then(function () { kuralTamam = iz; kuralNot = ''; })
+    }, Promise.resolve()).then(function () { kuralTamam = iz; kuralNot = ''; })
       .catch(function (e) { kuralNot = String(e && e.message || 'bağlantı').replace(/[<&]/g, ''); kayit('Evde kural kurulamadı (' + kuralNot + ')'); })
       .then(function () { kuralIs = false; });
   }
