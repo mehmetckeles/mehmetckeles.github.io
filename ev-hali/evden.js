@@ -31,7 +31,6 @@
     /* aynı kareler dururken yalnız yaşları yenilenir, görüntü yeniden indirilmez */
     if (serit.dataset.imza === imza) { [].forEach.call(serit.children, function (li, i) { ad(li, l[i]); }); return; }
     serit.dataset.imza = imza; serit.textContent = '';
-    serit.className = 'evden-serit' + (l.length === 1 ? ' tek' : l.length === 2 ? ' iki' : '');
     l.forEach(function (k) {
       var li = document.createElement('li'), b = document.createElement('button'), kare = document.createElement('span'), s = document.createElement('b');
       b.type = 'button';
