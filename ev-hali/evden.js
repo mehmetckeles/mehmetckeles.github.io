@@ -46,7 +46,7 @@
   /* Tam ekran: sağa dokun ileri, sola dokun geri, basılı tut durur, aşağı çek kapanır */
   var SES = false, D = null, L = [], I = 0, gecen = 0, onceki = 0, dur = false, raf = 0, M = null;
   function kur() {
-    D = document.createElement('dialog'); D.className = 'evden-bak'; D.setAttribute('aria-label', 'Evden');
+    D = document.createElement('dialog'); D.className = 'evden-bak'; D.tabIndex = -1; D.setAttribute('aria-label', 'Evden');
     D.innerHTML = '<div class="evden-sahne"></div><button type="button" class="evden-yan evden-geri" aria-label="Önceki"></button><button type="button" class="evden-yan evden-ileri" aria-label="Sonraki"></button>' +
       '<div class="evden-ust"><div class="evden-cizgi" aria-hidden="true"></div><div class="evden-satir"><span aria-live="polite"></span><button type="button" class="evden-ses" hidden></button><button type="button" class="evden-kapat" aria-label="Kapat">×</button></div></div>';
     document.body.appendChild(D);
@@ -95,7 +95,7 @@
     if (!D) kur();
     L = taze(); I = Math.max(0, L.indexOf(k)); if (!L.length) { ciz(); return; }
     D.querySelector('.evden-cizgi').innerHTML = L.map(function () { return '<i></i>'; }).join('');
-    document.documentElement.style.overflow = 'hidden'; D.showModal(); goster(); cancelAnimationFrame(raf); raf = requestAnimationFrame(akis);
+    document.documentElement.style.overflow = 'hidden'; D.showModal(); D.focus(); goster(); cancelAnimationFrame(raf); raf = requestAnimationFrame(akis);
   }
 
   function yukle() {
