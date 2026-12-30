@@ -281,17 +281,16 @@ h1 .tatil-yuz svg{width:100%;height:100%;display:block}
       if (!a.some(function (q) { return q.z > simdi - 15 * DK; }) || !a.some(function (q) { return q.z <= simdi - 30 * DK; })) return 0;
       return a.length;
     }
+    if (!(s && s.tatil) && !takili('co') && window.EvHal && window.EvHal.masada && window.EvHal.masada(hepsi, !takili('sa'), simdi)) { // kural hal.js'te; tatilde çalışma odasındaki kişi Cihat değil
+      var kopek = window.EvHal && window.EvHal.yanindaKopek ? window.EvHal.yanindaKopek(w, 'co', simdi) : false; // kural hal.js'te
+      return (muzik ? 'Cihat çalışma odasında, müzik eşliğinde çalışıyor' : 'Cihat çalışma odasında, bilgisayar başında') + (kopek ? '; köpekler de yanında.' : '.');
+    }
     var sa = oda('sa'), co = oda('co');
     // Şömine cümlesi yalnızca salondaki NFC etiketi okutulunca söylenir (14 Aralık 2026 kararı): kamera ateşi görmez, salonda oturmak şömine demek değil.
     // Etiket evden 'somine: yaniyor' olarak gelene kadar bu cümle hiç kurulmaz; salon için ölçüme dayalı yeni cümle Mehmet'in onayını bekliyor.
     if (sa && sa >= co && w.filter(function (q) { return q.sa === 1 || q.sa === 3; }).length >= 3) {
       if (!(s && s.somine === 'yaniyor')) return null; // salonda biri var ama etiket yok: çalışma odası cümlesine de düşmez, sıradaki kurallar konuşur
       return muzik ? 'Salonda şömine yanıyor, müzik çalıyor; ateş başı vakti.' : 'Salonda şömine yanıyor; ateş başı vakti.';
-    }
-    if (s && s.tatil) return null; // tatilde çalışma odasındaki kişi Cihat değil
-    if (co && window.EvHal && window.EvHal.odadaKisi && window.EvHal.odadaKisi(w, !takili('sa'), simdi)) { // kural hal.js'te
-      var kopek = window.EvHal && window.EvHal.yanindaKopek ? window.EvHal.yanindaKopek(w, 'co', simdi) : false; // kural hal.js'te
-      return (muzik ? 'Cihat çalışma odasında, müzik eşliğinde çalışıyor' : 'Cihat çalışma odasında, bilgisayar başında') + (kopek ? '; köpekler de yanında.' : '.');
     }
     return null;
   }
