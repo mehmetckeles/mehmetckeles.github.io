@@ -19,6 +19,10 @@ Tanışma (`tanisma-gorusmesi/`) ve ön rezervasyon (`on-rezervasyon/`) formlar�
 Tanışma günleri ve saatleri `js/tanisma.js` başındaki `SAATLER`, `GUNLER`, `KAPALI`, `ILERI` ile değişir (`ILERI` artarsa betikteki `TANISMA_ILERI` de). Aile gün seçince o gün evde olacak köpekler betiğin `?tanisma=GÜN` yanıtından gelir; takvim kaydındaki "Cins:", "Yaş:", "Cinsiyet:", "Kısır: evet/hayır" satırları da varsa görünür (satırda başka bir şey yazıyorsa hiç çıkmaz); kaçıncı gelişi olduğu yalnız "Kimlik:" satırı olan kayıtta görünür. Betik değişince `node _testler/bildirim_testi.js`.
 Cevaplar Drive'daki "Site talepleri · mehmetcihatkeles.com" tablosuna düşer; her yeni talepte e-posta bildirimi gelir.
 
+## Kitaplar (/kitaplar/)
+
+Oysa'nın dinlendiği sayfa. Bölümler `kitaplar/bolumler.json` dosyasındadır: `ses` ve `metin` alanı olan bölüm açıktır, olmayan İçindekiler'de günüyle soluk durur; bir bölüm bitince sonraki açıksa "Devam et", değilse günü görünür. Bu depo herkese açıktır: henüz yayımlanmamış bölümün sesi, metni ve başlığı buraya (hiçbir dala) konmaz. Yeni bölüm, açılacağı gün iki dosyası ve `bolumler.json` satırıyla eklenir. Dosya adı sürümlüdür (`oysa-1-v2.mp3`); ses yenilenirse yeni adla konur.
+
 ## Eski adresler
 `post/…` ve `blog/`, `on-rezervasyon/` gibi klasörler, Wix'teki eski adresleri yeni sayfalara yönlendirir.
 

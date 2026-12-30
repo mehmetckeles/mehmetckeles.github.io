@@ -120,6 +120,7 @@ def header(prefix):
       <a href="{p}okullar.html">Okullar</a>
       <a href="{p}tut.html">Temel Uyum Terapisi</a>
       <a href="{p}yazilar.html" aria-current="page">Yazılar</a>
+      <a href="{p}kitaplar/">Kitaplar</a>
       <a href="{p}cv.html">CV</a>
       <button class="theme" type="button" data-theme-toggle>Gece</button>
     </nav>
@@ -136,7 +137,8 @@ def header(prefix):
     <li><a href="{p}okullar.html" data-close><small>02</small>Okullar</a></li>
     <li><a href="{p}tut.html" data-close><small>03</small>Temel Uyum Terapisi</a></li>
     <li><a href="{p}yazilar.html" data-close><small>04</small>Yazılar</a></li>
-    <li><a href="{p}cv.html" data-close><small>05</small>CV</a></li>
+    <li><a href="{p}kitaplar/" data-close><small>05</small>Kitaplar</a></li>
+    <li><a href="{p}cv.html" data-close><small>06</small>CV</a></li>
   </ol>
   <div class="sheet-foot">
     <span class="label">Ataşehir · İstanbul</span>
@@ -156,6 +158,7 @@ def footer(prefix):
         <a href="{p}okullar.html">Okullar</a>
         <a href="{p}tut.html">Temel Uyum Terapisi</a>
         <a href="{p}yazilar.html">Yazılar</a>
+        <a href="{p}kitaplar/">Kitaplar</a>
         <a href="{p}cv.html">CV</a>
         <a href="/okula/">Köpeksel Bilgiler Okulası</a> <a href="https://www.linkedin.com/in/mckeles/" rel="noopener">LinkedIn</a>
       </nav>
