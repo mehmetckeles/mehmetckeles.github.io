@@ -153,6 +153,11 @@ var EvinHali = (function () {
       var say = function (o, x) { return satir.filter(function (q) { return q.z >= x.beri && q.z <= x.son && KISI(q[o.k]); }).length; };
       var a = saglam.map(function (o) { return oturus(satir, o, t, saglam); }).filter(Boolean), sira = function (x) { return x.oda.yedek ? 2 : x.oda.doner ? 1 : a.some(function (y) { return y !== x && !y.oda.yedek && say(y.oda, x) >= say(x.oda, x); }) ? 1.5 : 0; };
       a.sort(function (x, y) { return sira(x) - sira(y); });
+      // Şüphe: salon bir saattir hep "kişi ve köpek" okunuyorsa ('sabit') orada biri oturuyor da olabilir, kamera takılmış da. Aynı anda başka bir
+      // odanın kamerası da 15 dakika aralıksız kişi okuyorsa hangisinin doğru olduğu bu kayıttan anlaşılamaz; yanlış oda söylemektense oda söylenmez.
+      // 30 Aralık 2026 19.20: Mehmet saatlerdir salondaydı, çalışma odası kamerası 18.47'den beri "kişi var"da takılıydı; ev "çalışma odasında" dedi.
+      var surekli = function (o) { var y = satir.filter(function (q) { return q.z > t - AYAR.sure.oda.baslar * DK - 30000 && q.z <= t && q[o.k] !== null; }); return y.length > 2 && y.every(function (q) { return KISI(q[o.k]); }); };
+      if (a.length && !a[0].oda.yedek && AYAR.odalar.some(function (o, i) { return saglik[i] === 'sabit' && o !== a[0].oda && surekli(o); }) && surekli(a[0].oda)) { h.supheli = true; a = []; }
       if (a.length) h.kisi = { oda: a[0].oda, beri: a[0].beri };
     }
     // Yukarıda: alt katın boş görünmesi yetmez, boş olduğuna güvenilebilmeli. Müzik ya da projektör açıksa, bütün kameralar takılıysa ya da biri

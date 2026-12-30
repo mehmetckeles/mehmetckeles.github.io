@@ -55,6 +55,7 @@ const DURUM = [
   ['30 Aralık 16.40: müzik açık, 25 dakikadır salonda', kur('2026-12-30T16:40', 24, { m: 1, sa: dizi('022033113'), mu: dizi('323233200'), co: dizi('222223000') }), SAY],
   ['30 Aralık 16.35: müzik kapalıyken de salonda olduğu söylenir', kur('2026-12-30T16:35', 24, { sa: dizi('0203333111'), co: dizi('2222223200') }), 'Cihat salonda' + YAN],
   ['13 Aralık 19.45: salon kamerası da kişi okurken saatlerdir çalışma odasında', kur('2026-12-13T19:45', 24, { sa: dizi('000000000022111111'), mu: dizi('000001112331133333'), co: dizi('131133333311313333') }), CO + YAN],
+  ['30 Aralık 19.20: salonda otururken çalışma odası kamerası takılı; yanlış oda söylenmez', kur('2026-12-30T19:20', 24, { m: dizi('1111111111111'), sa: dizi('3333333333333'), mu: dizi('2222222222222'), co: dizi('3333333222222'.split('').reverse().join('')) }), (c) => !/^Cihat/.test(c)],
   // Zaman (30 Aralık 2026, Mehmet): bir hâl ancak yeterince sürünce söylenir, kısa kesintiyle bitmez
   ['30 Aralık 18.13: bahçeden içecek alıp dönmek bahçe partisi değildir', kapi(kur('2026-12-30T18:15', 24, {}), [[2, 1], [0.5, 0]]), partiDegil],
   ['Kapı açılalı 4 dakika: henüz parti değil', kapi(kur('2026-12-30T14:00', 24, {}), [[4, 1]]), partiDegil],
