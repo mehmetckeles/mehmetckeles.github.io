@@ -115,7 +115,7 @@ h1 .tatil-yuz svg{width:100%;height:100%;display:block}
     <div class="akis-serit" id="akisSerit"></div>
   </section>
 </main>
-<script src="/js/misafir.js?v=15"></script>
+<script src="/js/misafir.js?v=16"></script>
 <script src="/ev-hali/hal.js"></script>
 <script>
 (function () {
@@ -272,7 +272,7 @@ h1 .tatil-yuz svg{width:100%;height:100%;display:block}
     if (tatilde(simdi)) s = Object.assign({}, s, { tatil: 1, tv_ust: 'kapali', klima_ust: 'kapali', klima_yatak: 'kapali' });
     var bas = GUNSEC ? GUNSEC.bas : gunBasi(gercek), aksam = gunBatimi(bas + 12 * SA);
     if (GUNSEC && !AN) simdi = bas + 24 * SA - 1;
-    var hepsi = ((GUNSEC ? GUNSEC.satirlar : (o && o.satirlar)) || []).map(function (x) { return { z: zmn(x.z), t: sayi(x.t), p: sayi(x.p) || 0, m: sayi(x.m), c: sayi(x.c), pm25: sayi(x.pm25), pj: sayi(x.pj), tv: sayi(x.tv), ku: sayi(x.ku), ky: sayi(x.ky), sa: sayi(x.sa), mu: sayi(x.mu), co: sayi(x.co) }; }).filter(function (x) { return x.z !== null; }).sort(function (a, b) { return a.z - b.z; });
+    var hepsi = ((GUNSEC ? GUNSEC.satirlar : (o && o.satirlar)) || []).map(function (x) { return { z: zmn(x.z), t: sayi(x.t), p: sayi(x.p) || 0, m: sayi(x.m), c: sayi(x.c), pm25: sayi(x.pm25), pj: sayi(x.pj), tv: sayi(x.tv), ku: sayi(x.ku), ky: sayi(x.ky), sa: sayi(x.sa), mu: sayi(x.mu), co: sayi(x.co), sa_y: sayi(x.sa_y), mu_y: sayi(x.mu_y), co_y: sayi(x.co_y) }; }).filter(function (x) { return x.z !== null; }).sort(function (a, b) { return a.z - b.z; });
     tozIsaretle(hepsi); robotIsaretle(hepsi);
     if (window.EvHal && window.EvHal.takiliCihaz) s = window.EvHal.takiliCihaz(hepsi, s, simdi); // 7 saattir hiç kapanmayan TV/klima okuması sayılmaz (kural hal.js'te)
     var r = hepsi.filter(function (q) { return q.z > bas && q.z <= simdi; });
