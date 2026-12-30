@@ -124,7 +124,7 @@
   function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
   var AY=['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'], GUN=['Pazar','Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartesi'];
   function tarih(t){ var d=t?new Date(t+'T12:00'):new Date(); return d.getDate()+' '+AY[d.getMonth()]+' '+GUN[d.getDay()]; }
-  /* Yaklaşan tanışmalar (v.tanismalar: köpeğin adı, gün, saat). Kırmızı karttan bağımsızdır: evde kimse yokken de görünür, tanışma yoksa hiç görünmez.
+  /* Yaklaşan tanışmalar (v.tanismalar: köpeğin adı, ailenin ön adı, gün, saat). Kırmızı karttan bağımsızdır: evde kimse yokken de görünür, tanışma yoksa hiç görünmez.
      Köpeği henüz tanımadığımız için yüzü değil, pati çizilir. */
   var serit=document.querySelector('[data-tanismalar]');
   var PATI='<svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="16" rx="5.4" ry="4.6"/><circle cx="4.8" cy="10.4" r="2.2"/><circle cx="9.2" cy="6" r="2.3"/><circle cx="14.8" cy="6" r="2.3"/><circle cx="19.2" cy="10.4" r="2.2"/></svg>';
@@ -133,7 +133,7 @@
     serit.innerHTML=l.map(function(x){
       var fark=Math.round((new Date(x.gun+'T12:00')-new Date(v.tarih+'T12:00'))/864e5), d=new Date(x.gun+'T12:00');
       var ne=fark===0?'Bugün':fark===1?'Yarın':d.getDate()+' '+AY[d.getMonth()]+' '+GUN[d.getDay()];
-      return '<span class="t">'+PATI+'<span><span class="z">'+ne+', '+esc(x.saat)+'</span><span><b>'+esc(x.ad)+'</b> ile tanışıyoruz</span></span></span>';
+      return '<span class="t">'+PATI+'<span><span class="z">'+ne+', '+esc(x.saat)+'</span><span><b>'+esc(x.aile?x.ad.replace(' ve ',', '):x.ad)+'</b>'+(x.aile?' ve '+esc(x.aile):'')+' ile tanışıyoruz</span></span></span>';
     }).join('');
     serit.hidden=false;
   }

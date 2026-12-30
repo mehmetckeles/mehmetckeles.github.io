@@ -102,7 +102,7 @@ Kayıt: ?alis=1&k=KOD&saat=18:30 (ya da &dilim=…) aynı betikteki gelisSaati()
 
 ## Yaklaşan tanışmalar
 
-Ana sayfada kırmızı kartın altında küçük, yumuşak renkli şerit: "Yarın, 13.00 · Leo ile tanışıyoruz". Dokununca tanışma sayfası açılır. Veri, Mehmet'in kendi takvimindeki saatli "Tanışma görüşmesi · Köpek · Aile" kayıtlarından gelir (betikte yaklasanTanismalar(), `?misafir=1` yanıtındaki `tanismalar`): bugünden 3 gün sonrasına kadar (TANISMA_GOSTER), yalnız köpeğin adı, gün ve saat; aile adı ve telefon çıkmaz. Başlık tam bu biçimde değilse kayıt görünmez; görüşme bitince şerit kalkar, tanışma yoksa hiç görünmez.
+Ana sayfada kırmızı kartın altında küçük, yumuşak renkli şerit: "Yarın, 11.00 · Leo ve Gizem Hanım ile tanışıyoruz". Dokununca tanışma sayfası açılır. Veri, Mehmet'in kendi takvimindeki saatli "Tanışma görüşmesi · Köpek · Aile" kayıtlarından gelir (betikte yaklasanTanismalar(), `?misafir=1` yanıtındaki `tanismalar`): bugünden 3 gün sonrasına kadar (TANISMA_GOSTER), yalnız köpeğin adı, ailenin ön adı, gün ve saat; soyadı ve telefon çıkmaz. Başlık tam bu biçimde değilse kayıt görünmez; görüşme bitince şerit kalkar, tanışma yoksa hiç görünmez.
 
 ## Bugünkü misafirler
 

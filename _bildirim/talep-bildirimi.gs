@@ -508,8 +508,8 @@ function bugunkuMisafirler() {
 
 /* ---------- Yaklaşan tanışmalar ----------
    Kesinleşen randevular Mehmet'in kendi takviminde "Tanışma görüşmesi · Köpek · Aile" başlığıyla, saatli kayıt olarak durur.
-   Bugünden TANISMA_GOSTER gün sonrasına kadar olanlardan siteye yalnız köpeğin adı, gün ve başlangıç saati çıkar;
-   aile adı, telefon ve açıklama hiç okunmaz. Görüşme bitince kayıt kendiliğinden düşer.
+   Bugünden TANISMA_GOSTER gün sonrasına kadar olanlardan siteye yalnız köpeğin adı, ailenin ön adı
+   ("Gizem Hanım"; Mehmet, 30 Ara 2026), gün ve başlangıç saati çıkar; soyadı çıkmaz, açıklama (telefon, notlar) hiç okunmaz. Görüşme bitince kayıt kendiliğinden düşer.
    Başlık tam bu biçimde değilse (parça eksik, köpek adı tek kelime değil) hiçbir şey çıkmaz: aile adı yanlışlıkla görünmesin.
    Birden çok köpek "Pamuk ve Mia" ya da "Pamuk, Mia" diye yazılabilir. Başlığında "gizli" ya da "İPTAL" geçen kayıt görünmez. */
 var TANISMA_GOSTER = 3;
@@ -520,8 +520,10 @@ function yaklasanTanismalar() {
       var baslik = ev.getTitle() || '', p = baslik.split('·').map(function (x) { return x.trim(); });
       if (ev.isAllDayEvent() || /gizli|iptal/.test(sade(baslik)) || p.length !== 3 || sade(p[0]) !== 'tanisma gorusmesi' || !p[2]) return null;
       if (!/^[a-zçğıöşüâîû]+(?:(?: ve |, ?)[a-zçğıöşüâîû]+)*$/i.test(p[1].replace(/İ/g, 'i'))) return null;
-      var bas = ev.getStartTime();
-      return { ad: p[1], gun: gunYazi(bas), saat: Utilities.formatDate(bas, 'Europe/Istanbul', 'HH:mm').replace(':', '.') };
+      var bas = ev.getStartTime(), aile = hitap(p[2]).replace('Merhaba ', '');   // yalnız ilk kelime: "Gizem Dölek" → "Gizem Hanım"
+      var o = { ad: p[1], gun: gunYazi(bas), saat: Utilities.formatDate(bas, 'Europe/Istanbul', 'HH:mm').replace(':', '.') };
+      if (/^[a-zçğıöşüâîû ]+$/i.test(aile.replace(/İ/g, 'i'))) o.aile = aile;
+      return o;
     }).filter(Boolean);
   } catch (hata) { console.log('tanışmalar: ' + hata); return []; }
 }
