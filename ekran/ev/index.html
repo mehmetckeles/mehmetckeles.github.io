@@ -1363,20 +1363,20 @@ var EvinHali = (function () {
         actions: [{ action: 'homeassistant.reload_config_entry', data: { entry_id: "{{ config_entry_id('" + KLIMA_UST + "') }}" } }] },
       // Sürüm 1: evde elle kurulmuş beş kural da artık burada durur; kimlikleri aynı. Tetikler yalnızca bilinen iki hâl arasındaki değişime bakar
       // (from: 'off'): kamera, avize ya da kapı sensörü kopup gelince hiçbir ışık yanmaz ya da sönmez.
-      { id: 'evhali_ozet', alias: 'Ev Hâli · özeti siteye gönder', mode: 'single', description: 'Yayınlanabilir özeti 5 dakikada bir ve ev açılınca Ev Hâli servisine gönderir.',
+      { id: 'evhali_ozet', alias: 'Ev Hâli · özeti siteye gönder', mode: 'single', description: 'Yayınlanabilir özeti 5 dakikada bir ve ev açılınca Ev Hâli servisine gönderir. Pencere değişiminde anlık gönderim yok (4 Aralık).',
         triggers: [{ trigger: 'time_pattern', minutes: '/5' }, { trigger: 'homeassistant', event: 'start' }], conditions: [], actions: [{ action: 'rest_command.evhali_ozet' }] },
-      { id: 'evhali_bahce_kapisi', alias: 'Ev Hâli · evin kapısı değişince özet gönder', mode: 'queued', description: 'Evin kapısı açılınca ya da kapanınca özeti hemen gönderir.',
+      { id: 'evhali_bahce_kapisi', alias: 'Ev Hâli · evin kapısı değişince özet gönder', mode: 'queued', description: 'Evin kapısı açılınca ya da kapanınca özeti hemen gönderir (bahçe partisi).',
         triggers: [{ trigger: 'state', entity_id: KAPI, from: 'off', to: 'on' }, { trigger: 'state', entity_id: KAPI, from: 'on', to: 'off' }], conditions: [], actions: [{ action: 'rest_command.evhali_ozet' }] },
-      { id: 'ev_sabah_erken_kalkis_isigi', alias: 'Ev · sabah erken kalkış ışığı', mode: 'single', description: '04.00 ile gün doğumu arasında, karanlıkta alt katta kişi görülürse çalışma odasının lambaderi açılır; sabahta bir kez. Salona dokunmaz (kuş). 13 Aralık 2026.',
+      { id: 'ev_sabah_erken_kalkis_isigi', alias: 'Ev · sabah erken kalkış ışığı', mode: 'single', description: '04.00 ile gün doğumu arasında, karanlıkta alt katta kişi görülürse çalışma odasının lambaderi açılır; sabahta bir kez. Salona dokunmaz: kuş salonda, salonun ışığı gün doğumuna göre yanar. Mehmet\'in isteğiyle, 13 Aralık 2026.',
         triggers: [{ trigger: 'state', entity_id: KISI, from: 'off', to: 'on' }],
         conditions: [{ condition: 'time', after: '04:00:00' }, { condition: 'sun', before: 'sunrise' }, { condition: 'state', entity_id: LAMBADER, state: 'off' },
           { condition: 'template', value_template: '{{ this.attributes.last_triggered is none or (now() - this.attributes.last_triggered).total_seconds() > 21600 }}' }],
         actions: [{ action: 'light.turn_on', target: { entity_id: LAMBADER } }, { action: 'logbook.log', data: { name: 'Ev', message: 'Sabah erken kalkış: çalışma odası ışığı açıldı' } }] },
-      { id: 'ev_calisma_odasi_karanlikta_isik', alias: 'Ev · çalışma odasına karanlıkta girince ışık', mode: 'single', description: 'Karanlıkta çalışma odasında kişi görülürse lambader açılır; son on dakikada kapatıldıysa yeniden açılmaz. 13 Aralık 2026.',
+      { id: 'ev_calisma_odasi_karanlikta_isik', alias: 'Ev · çalışma odasına karanlıkta girince ışık', mode: 'single', description: 'Karanlıkta çalışma odasında kişi görülürse lambader açılır; son on dakikada kapatıldıysa yeniden açılmaz (çıkarken geri yanmasın diye). Kapatmayı ev yapmaz. Mehmet\'in isteğiyle, 13 Aralık 2026.',
         triggers: [{ trigger: 'state', entity_id: ['binary_sensor.' + odaBul('co').kamera + '_person_detection'], from: 'off', to: 'on' }],
         conditions: [{ condition: 'state', entity_id: 'sun.sun', state: 'below_horizon' }, { condition: 'state', entity_id: LAMBADER, state: 'off' }, { condition: 'template', value_template: '{{ (now() - states.' + LAMBADER + '.last_changed).total_seconds() > 600 }}' }],
         actions: [{ action: 'light.turn_on', target: { entity_id: LAMBADER } }, { action: 'logbook.log', data: { name: 'Ev', message: 'Karanlıkta çalışma odasında kişi: lambader açıldı' } }] },
-      { id: 'ev_calisma_odasi_bosalinca_isik', alias: 'Ev · yukarı çıkınca çalışma odası ışığı', mode: 'single', description: 'Üst katın avizesi gerçekten açılıp beş dakika açık kalırsa lambader kapanır. Mehmet\'in seçimi, 14 Aralık 2026.',
+      { id: 'ev_calisma_odasi_bosalinca_isik', alias: 'Ev · yukarı çıkınca çalışma odası ışığı', mode: 'single', description: 'Üst katın avizesi gerçekten açılıp beş dakika açık kalırsa lambader kapanır. Kamera oturan birini kaçırabildiği için oda boşluğuna bakılmaz. Mehmet\'in seçimi, 14 Aralık 2026.',
         triggers: [{ trigger: 'state', entity_id: [AVIZE], from: 'off', to: 'on', 'for': { minutes: 5 } }], conditions: [{ condition: 'state', entity_id: LAMBADER, state: 'on' }],
         actions: [{ action: 'light.turn_off', target: { entity_id: LAMBADER } }, { action: 'logbook.log', data: { name: 'Ev', message: 'Üst kat ışığı açıldı: çalışma odasının lambaderi kapandı' } }] }
     ].map(function (k) { k.description = (k.description ? k.description + ' ' : '') + 'Ev Ekranı kurdu (ekran/ev/index.html). İmza: ' + imza(JSON.stringify(k)); return k; });
