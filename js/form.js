@@ -12,7 +12,7 @@
     if(f.querySelector('#r-bakim')){var bn=Bakim.satir(); if(bn) satir.push(bn)}
     var ek=fd.getAll('ek_gun').filter(Boolean).map(trTarih);
     var ayniGun=tur!=='Tanışma'&&fd.get('giris')&&fd.get('giris')===fd.get('cikis');
-    var tarih=tur==='Tanışma'?(fd.get('konaklama_tarihleri')||''):(ayniGun?('Gündüz: '+[trTarih(fd.get('giris'))].concat(ek).join(', ')):(trTarih(fd.get('giris'))+' → '+trTarih(fd.get('cikis'))));
+    var tarih=tur==='Tanışma'?(fd.get('tanisma_gun')?Tanisma.yazi(fd.get('tanisma_gun'),fd.get('tanisma_saat')):(fd.get('konaklama_tarihleri')||'')):(ayniGun?('Gündüz: '+[trTarih(fd.get('giris'))].concat(ek).join(', ')):(trTarih(fd.get('giris'))+' → '+trTarih(fd.get('cikis'))));
     if(ayniGun&&ek.length) satir.unshift('Gündüz misafirliği günleri: '+[trTarih(fd.get('giris'))].concat(ek).join(', '));
     /* ailenin gördüğü artış kayıtla birlikte saklanır; ödeme ve aile sayfaları sonradan bunu okur */
     if(tur!=='Tanışma'&&!ayniGun&&fd.get('giris')&&fd.get('cikis')){
@@ -270,6 +270,11 @@
           Bakim.sakla(f.querySelector('[name="kopek"]').value,h.checked);
         }
         if(ozet) tesekkurGoster(ozet);
+        var tz=document.getElementById('t-secilen-zaman');
+        if(tz&&f.tanisma_gun){
+          tz.querySelector('b').textContent=Tanisma.gunYaz(f.tanisma_gun.value)+', saat '+f.tanisma_saat.value;
+          tz.nextElementSibling.textContent='Sizi arayıp günü ve saati kesinleştireceğiz.'; tz.hidden=false;
+        }
         f.hidden=true;
         var ok=document.getElementById('tesekkur'); ok.hidden=false;
         window.scrollTo(0,0);

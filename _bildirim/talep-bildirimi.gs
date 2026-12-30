@@ -186,7 +186,7 @@ function hatirlat(t, b) {
   // Takvim açıklamada HTML bağlantıyı gösterir: uzun adresler yerine iki kısa, dokunulabilir satır.
   var baglantilar = [t.wa ? '<a href="' + b.link + '">WhatsApp\'ta yanıtla</a>' : 'Telefon okunamadı: ' + esc(t.tel)];
   if (t.isleLink) baglantilar.push('<a href="' + t.isleLink + '">Takvime işle</a>');
-  var bilgi = ['Telefon: ' + t.tel, 'Köpek: ' + t.kopek, 'Tarihler: ' + t.tarihler];
+  var bilgi = ['Telefon: ' + t.tel, 'Köpek: ' + t.kopek, tarihAdi(t) + ': ' + t.tarihler];
   if (t.ayrinti) bilgi.push(t.ayrinti);
   var acik = esc(b.metin) + '<br><br>' + baglantilar.join('<br>') + '<br><br>' + esc(bilgi.join('\n')).replace(/\n/g, '<br>');
   var ev = takvim(TAKVIM_BILDIRIM, '#d50000').createEvent(b.konu, bas, son, { description: acik });
@@ -210,6 +210,7 @@ function gunTarihi(d) { return new Date(d.y, d.a - 1, d.g); }
 function doGet(e) {
   if (e.parameter.gelis || e.parameter.alis) return gelisSaati(e.parameter);
   if (e.parameter.misafir) return misafirlerJson();
+  if (e.parameter.tanisma) return tanismaGunuJson(String(e.parameter.tanisma));
   if (e.parameter.geceler) return geceSayilariJson(e.parameter);
   if (e.parameter.profil) return profilJson(String(e.parameter.profil));
   var satir = parseInt(e.parameter.s, 10);
@@ -304,6 +305,9 @@ function talepOku(v) {
     t.cesit = 'bakim';
   } else if (/^tan[ıi]şma/i.test(t.tur)) {
     t.cesit = 'tanisma';
+    // "4 Ocak 2027 Pazartesi, saat 11.00"; 29 Aralık 2026'dan önceki taleplerde burada düşünülen konaklama yazıyor
+    var gz = ham.match(/^(\d{1,2} \S+) (\d{4}) (\S+), saat (\d{1,2}\.\d{2})$/);
+    if (gz) t.gorusme = gz[1] + (+gz[2] === buYil ? '' : ' ' + gz[2]) + ' ' + gz[3] + ', saat ' + gz[4];
   } else if (/^g[üu]nd[üu]z/i.test(ham)) {
     t.cesit = 'gunduz';
     t.gunler = (ham.match(/\d{1,2}\.\d{1,2}\.\d{4}/g) || []).map(tarihCoz);
@@ -328,6 +332,7 @@ function whatsappMetni(t) {
     return t.hitap + ', ' + icin + 'bakım notlarınızı aldım. Teşekkür ederim.';
   }
   if (t.cesit === 'tanisma') {
+    if (t.gorusme) return t.hitap + ', ' + icin + 'tanışma talebinizi aldım. Seçtiğiniz zaman: ' + t.gorusme + '. Kesinleştirmek için sizi arayacağım.';
     return t.hitap + ', ' + icin + 'tanışma talebinizi aldım. Uygun bir günü birlikte belirlemek için sizi arayacağım.';
   }
   if (t.cesit === 'gunduz' && t.gunler && t.gunler.length) {
@@ -345,7 +350,7 @@ function whatsappMetni(t) {
 function ozet(t) {
   if (t.cesit === 'uyum') return 'Köpekle ilgili konu' + (t.konu ? ' · ' + t.konu : '');
   if (t.cesit === 'bakim') return 'Bakım notu';
-  if (t.cesit === 'tanisma') return 'Tanışma';
+  if (t.cesit === 'tanisma') return 'Tanışma' + (t.gorusme ? ', ' + t.gorusme : '');
   if (t.cesit === 'gunduz') {
     var n = t.gunler ? t.gunler.length : 0;
     return 'Gündüz misafirliği' + (n ? ', ' + n + ' gün' : '');
@@ -358,6 +363,11 @@ function esc(s) {
   return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
 
+/* "Tarihler" sütununun adı: tanışmada görüşme günü, düşünülen konaklamayla karışmasın */
+function tarihAdi(t) {
+  return t.cesit !== 'tanisma' ? 'Tarihler' : t.gorusme ? 'Tanışma günü (onayınızı bekliyor)' : 'Düşünülen konaklama';
+}
+
 function bildirim(t, tabloUrl) {
   var metin = whatsappMetni(t);
   var link = t.wa ? 'https://wa.me/' + t.wa + '?text=' + encodeURIComponent(metin) : '';
@@ -366,7 +376,7 @@ function bildirim(t, tabloUrl) {
 
   var satirlar = [
     ['Tür', t.tur], ['Ad', t.adSoyad], ['Telefon', t.tel], ['Köpek', t.kopek],
-    ['Tarihler', t.tarihler], ['Ayrıntılar', t.ayrinti], ['Geldiği an', t.zaman]
+    [tarihAdi(t), t.tarihler], ['Ayrıntılar', t.ayrinti], ['Geldiği an', t.zaman]
   ].filter(function (r) { return String(r[1]).trim(); });
 
   var duz = konu + '\n\n' + satirlar.map(function (r) { return r[0] + ': ' + r[1]; }).join('\n') +
@@ -421,6 +431,63 @@ function misafirlerJson() {
   return ContentService.createTextOutput(veri).setMimeType(ContentService.MimeType.JSON);
 }
 
+/* ---------- Tanışma günü evde olacak köpekler ----------
+   ?tanisma=2027-01-04 → {"gun":"2027-01-04","kopekler":[{"ad":"Lucy","renk":"siyah","boy":"buyuk"}]}
+   Tanışma formu, aile günü seçince okur (js/tanisma.js). Yalnız ad, görünüş ve kayıtta yazıyorsa Cins, Yaş, Cinsiyet,
+   Kısır satırları, bir de kaçıncı gelişi olduğu ve ilk geldiği ay çıkar; aile adı, telefon, not, geliş-gidiş günü ve saati çıkmaz. Yalnız yarından TANISMA_ILERI gün
+   sonrasına kadar, tek tek gün sorulur. Cedric evin köpeği olduğu için listede yoktur, site onu ayrıca gösterir.
+   Tanışma saatleri 10.00–14.00: o gün 14.00'te ya da sonra gelecek, 10.00'da ya da önce gidecek köpek sayılmaz. */
+var TANISMA_ILERI = 21, TANISMA_BAS = 10, TANISMA_SON = 14;
+function tanismaGunuJson(g) {
+  var cevap = function (o) { return ContentService.createTextOutput(o).setMimeType(ContentService.MimeType.JSON); };
+  var bugun = new Date(gunYazi(new Date()) + 'T12:00:00+03:00');
+  var fark = /^\d{4}-\d{2}-\d{2}$/.test(g) ? Math.round((new Date(g + 'T12:00:00+03:00') - bugun) / 864e5) : 0;
+  if (!(fark >= 1 && fark <= TANISMA_ILERI)) return cevap('{"kopekler":null}');
+  var on = CacheService.getScriptCache(), k = 'tanisma1-' + g, veri = on.get(k);
+  if (!veri) {
+    var c = CalendarApp.getCalendarsByName(TAKVIM_MISAFIR)[0];
+    if (!c) return cevap('{"kopekler":null}');
+    var gun = new Date(g + 'T12:00:00+03:00');
+    var liste = gununKayitlari(c, gun, bugun).filter(function (x) { return sade(x.ad) !== EV_KOPEGI && tanismadaEvde(x, g); });
+    liste.forEach(function (x) { x._dogru = !!x._kimlik; });
+    try { gelisSayilari(c, liste, gun); } catch (hata) { console.log('geliş sayısı: ' + hata); }
+    veri = JSON.stringify({ gun: g, kopekler: liste.map(tanismaKopegi) });
+    on.put(k, veri, 600);
+  }
+  return cevap(veri);
+}
+function tanismadaEvde(x, g) {
+  var saat = function (ne) { var m = x._acik.match(new RegExp('Ev Ekranı · ' + ne + ' saati: (\\d{1,2})\\.(\\d{2})')); return m ? +m[1] + m[2] / 60 : null; };
+  if (x.giris === g) {
+    var gelis = saat('geliş');
+    if (gelis !== null ? gelis >= TANISMA_SON : /Aile · geliş: (öğleden sonra|akşam)/.test(x._acik)) return false;
+  }
+  if (x.cikis === g) {
+    var gidis = saat('gidiş');
+    if (gidis !== null && gidis <= TANISMA_BAS) return false;
+  }
+  return true;
+}
+function tanismaKopegi(x) {
+  var o = { ad: x.ad };
+  // kaçıncı gelişi ve ilk geldiği ay: yalnız kayıtta "Kimlik:" satırı varsa. Geçmiş ada göre tutulur, aynı adlı iki köpek karışabilir;
+  // satır, geçmişin bu köpeğe ait olduğu doğrulanınca yazılır. Tek kayıt varsa geçmiş eksik olabilir, yazılmaz.
+  if (x._dogru && x.gelis > 1) { o.gelis = x.gelis; o.ilk = x.ilk; }
+  ['renk', 'boy', 'kulak'].forEach(function (k) { if (x[k]) o[k] = x[k]; });
+  [['cins', 'cins'], ['yas', 'yaş'], ['cinsiyet', 'cinsiyet'], ['kisir', 'kısır']].forEach(function (k) {
+    var m = x._acik.match(new RegExp('(?:^|\\n)\\s*' + k[1] + '\\s*:\\s*([^\\n]+)', 'i'));
+    if (!m) return;
+    // satıra başka bir şey (ad, telefon, not) yazılmışsa bilgi hiç çıkmaz: değer tam olarak beklenen biçimde olmalı
+    var d = m[1].trim(), y;
+    if (k[0] === 'kisir') d = /^evet$/i.test(d) ? 'kısır' : /^hay[ıi]r$/i.test(d) ? 'kısır değil' : '';
+    else if (k[0] === 'cinsiyet') d = (sade(d).match(/^(disi|erkek)$/) || [''])[0].replace('disi', 'dişi');
+    else if (k[0] === 'yas') d = (y = d.match(/^(\d{1,2})(?: (yaş|aylık))?$/i)) ? y[1] + ' ' + (y[2] || 'yaş').toLowerCase() : '';
+    else if (!/^[a-zçğıöşüâîû-]+(?: [a-zçğıöşüâîû-]+){0,3}$/i.test(d) || /(^| )(han[ıi]m|bey)( |$)/i.test(d)) d = '';
+    if (d) o[k[0]] = d;
+  });
+  return o;
+}
+
 function bugunkuMisafirler() {
   var c = CalendarApp.getCalendarsByName(TAKVIM_MISAFIR)[0];
   if (!c) return { misafirler: [], yarin: [] };
@@ -432,7 +499,7 @@ function bugunkuMisafirler() {
   var yarin = gununKayitlari(c, new Date(bugun.getTime() + 864e5), bugun).filter(function (x) { return x._gun === 1 && !kalanlar[x.ad.toLocaleLowerCase()]; });
   var hepsi = liste.concat(yarin);
   try { gelisSayilari(c, hepsi); } catch (hata) { console.log('geliş sayısı: ' + hata); }
-  hepsi.forEach(function (x) { delete x._kimlik; delete x._bas; delete x._gun; });
+  hepsi.forEach(function (x) { delete x._kimlik; delete x._bas; delete x._gun; delete x._acik; });
   // yarın gelecekler için siteye ad, tür, görünüş ve geliş sayısı yeter; tarih ve gün sayısı çıkmaz
   yarin.forEach(function (x) { delete x.giris; delete x.cikis; delete x.alis; delete x.kalan; delete x.yeni; });
   return { tarih: Utilities.formatDate(new Date(), 'Europe/Istanbul', 'yyyy-MM-dd'), misafirler: liste, yarin: yarin };
@@ -567,6 +634,7 @@ function gununKayitlari(c, hangi, bugun) {
     if (!kayit.boy) delete kayit.boy;
     var km = acik.match(/(?:^|\n|<br>)\s*kimlik\s*:\s*([^\n<]+)/i);
     kayit._kimlik = km ? sade(km[1]) : null;
+    kayit._acik = acik.replace(/<br\s*\/?>/gi, '\n').replace(/<[^>]*>/g, ' ').replace(/&nbsp;/g, ' ');
     kayit._bas = Utilities.formatDate(bas, 'Europe/Istanbul', 'yyyy-MM-dd');
     // panelin "hesabı hazırla" listesi için: bırakış ve alış günü (alış = son - 1 gün), açıklamada yazıyorsa alış saati
     kayit.giris = kayit._bas;
@@ -604,7 +672,8 @@ function boyAdi(x) { var t = sade(x); return /\b(kucuk|mini|minik)/.test(t) ? 'k
    Aynı adlı iki farklı köpek için takvim açıklamasına "Kimlik: maya-jack" gibi bir satır yazılır.
    Siteye yalnızca sayı ve ilk gelişin ayı çıkar. */
 var GECMIS_SEKME = 'Misafir geçmişi', TAKMA_SEKME = 'Takma adlar', GECMIS_SON = '2026-11-01';
-function gelisSayilari(takvim, liste) {
+/* sonGun: sayımın bittiği gün (verilmezse bugün); ileri bir gün sorulurken aradaki gelişler de sayılsın diye */
+function gelisSayilari(takvim, liste, sonGun) {
   var ss = SpreadsheetApp.getActive(), takma = {}, gecmis = {};
   var t = ss.getSheetByName(TAKMA_SEKME);
   if (t) t.getDataRange().getValues().slice(1).forEach(function (r) { if (r[0]) takma[sade(r[0])] = sade(r[1]); });
@@ -620,7 +689,7 @@ function gelisSayilari(takvim, liste) {
     return takma[k] || k;
   };
   // 1 Kasım 2026'dan bugüne Misafirler takvimindeki kayıtlar (iptaller hariç, aynı gün iki kez yazılmışsa bir)
-  var yeni = {}, bugun = new Date();
+  var yeni = {}, bugun = sonGun || new Date();
   takvim.getEvents(new Date(GECMIS_SON + 'T00:00:00+03:00'), new Date(bugun.getTime() + 864e5)).forEach(function (ev) {
     var baslik = ev.getTitle() || '';
     if (/^\s*İPTAL/i.test(baslik) || !ev.isAllDayEvent()) return;
