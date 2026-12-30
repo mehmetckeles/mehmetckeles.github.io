@@ -419,10 +419,11 @@ function bildirim(t, tabloUrl) {
    Aynı köpek iki kez yazılmışsa bir kez sayılır. 10 dakika önbellekte tutulur.
    Bugün gelecek ama henüz gelmemiş köpek "bekleniyor: true" taşır; yarın gelecekler ayrı "yarin" listesindedir.
    Geliş saati siteye çıkmaz, yalnız geldi mi diye bakmak için okunur.
+   Yaklaşan tanışmalar ayrı "tanismalar" listesindedir (yaklasanTanismalar).
    Site bunu ayrı bir dağıtımla okur: Dağıt → Yeni dağıtım → Web uygulaması, Çalıştıran: ben, Erişim: Herkes.
    (Takvime işle bağlantıları imza ister; herkese açık dağıtım onları açmaz.) */
 function misafirlerJson() {
-  var on = CacheService.getScriptCache(), k = 'misafirler10-' + Utilities.formatDate(new Date(), 'Europe/Istanbul', 'yyyyMMdd');
+  var on = CacheService.getScriptCache(), k = 'misafirler11-' + Utilities.formatDate(new Date(), 'Europe/Istanbul', 'yyyyMMdd');
   var veri = on.get(k);
   if (!veri) {
     veri = JSON.stringify(bugunkuMisafirler());
@@ -502,7 +503,29 @@ function bugunkuMisafirler() {
   hepsi.forEach(function (x) { delete x._kimlik; delete x._bas; delete x._gun; delete x._acik; });
   // yarın gelecekler için siteye ad, tür, görünüş ve geliş sayısı yeter; tarih ve gün sayısı çıkmaz
   yarin.forEach(function (x) { delete x.giris; delete x.cikis; delete x.alis; delete x.kalan; delete x.yeni; });
-  return { tarih: Utilities.formatDate(new Date(), 'Europe/Istanbul', 'yyyy-MM-dd'), misafirler: liste, yarin: yarin };
+  return { tarih: Utilities.formatDate(new Date(), 'Europe/Istanbul', 'yyyy-MM-dd'), misafirler: liste, yarin: yarin, tanismalar: yaklasanTanismalar() };
+}
+
+/* ---------- Yaklaşan tanışmalar ----------
+   Kesinleşen randevular Mehmet'in kendi takviminde "Tanışma görüşmesi · Köpek · Aile" başlığıyla, saatli kayıt olarak durur.
+   Bugünden TANISMA_GOSTER gün sonrasına kadar olanlardan siteye yalnız köpeğin adı, ailenin ön adı
+   ("Gizem Hanım"; Mehmet, 30 Ara 2026), gün ve başlangıç saati çıkar; soyadı çıkmaz, açıklama (telefon, notlar) hiç okunmaz. Görüşme bitince kayıt kendiliğinden düşer.
+   Başlık tam bu biçimde değilse (parça eksik, köpek adı tek kelime değil) hiçbir şey çıkmaz: aile adı yanlışlıkla görünmesin.
+   Birden çok köpek "Pamuk ve Mia" ya da "Pamuk, Mia" diye yazılabilir. Başlığında "gizli" ya da "İPTAL" geçen kayıt görünmez. */
+var TANISMA_GOSTER = 3;
+function yaklasanTanismalar() {
+  try {
+    var simdi = new Date(), son = new Date(gunYazi(new Date(simdi.getTime() + TANISMA_GOSTER * 864e5)) + 'T23:59:59+03:00');
+    return CalendarApp.getDefaultCalendar().getEvents(simdi, son).map(function (ev) {
+      var baslik = ev.getTitle() || '', p = baslik.split('·').map(function (x) { return x.trim(); });
+      if (ev.isAllDayEvent() || /gizli|iptal/.test(sade(baslik)) || p.length !== 3 || sade(p[0]) !== 'tanisma gorusmesi' || !p[2]) return null;
+      if (!/^[a-zçğıöşüâîû]+(?:(?: ve |, ?)[a-zçğıöşüâîû]+)*$/i.test(p[1].replace(/İ/g, 'i'))) return null;
+      var bas = ev.getStartTime(), aile = hitap(p[2]).replace('Merhaba ', '');   // yalnız ilk kelime: "Gizem Dölek" → "Gizem Hanım"
+      var o = { ad: p[1], gun: gunYazi(bas), saat: Utilities.formatDate(bas, 'Europe/Istanbul', 'HH:mm').replace(':', '.') };
+      if (/^[a-zçğıöşüâîû ]+$/i.test(aile.replace(/İ/g, 'i'))) o.aile = aile;
+      return o;
+    }).filter(Boolean);
+  } catch (hata) { console.log('tanışmalar: ' + hata); return []; }
 }
 
 /* ---------- Gece gece evdeki misafir sayısı ----------

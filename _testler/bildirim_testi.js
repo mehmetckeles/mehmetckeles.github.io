@@ -2,7 +2,7 @@
 const fs=require('fs'),vm=require('vm'),assert=require('assert');
 const gun=d=>new Date(d.getTime()+3*36e5).toISOString().slice(0,10);
 const G=n=>gun(new Date(Date.now()+n*864e5));
-let kayitlar=[];
+let kayitlar=[],randevular=[];
 const ev=(ad,a,b,acik)=>({a,b,getTitle:()=>ad,getDescription:()=>acik||'',isAllDayEvent:()=>true,getDateCreated:()=>new Date(),
   getAllDayStartDate:()=>new Date(a+'T00:00:00+03:00'),getAllDayEndDate:()=>new Date(new Date(b+'T00:00:00+03:00').getTime()+864e5)});
 const cik=x=>({x,setMimeType(){return this}});
@@ -10,7 +10,7 @@ const o={console,Date,RegExp,JSON,Math,String,
   Utilities:{formatDate:(d,z,f)=>f==='yyyy-MM-dd'?gun(d):new Date(d.getTime()+3*36e5).toISOString().slice(11,16)},
   CacheService:{getScriptCache:()=>({get:()=>null,put(){}})},
   ContentService:{MimeType:{},createTextOutput:cik},
-  CalendarApp:{getCalendarsByName:()=>[{getEvents:(p,q)=>kayitlar.filter(k=>k.a<gun(q)||k.a===gun(q)),getEventsForDay:d=>kayitlar.filter(k=>k.a<=gun(d)&&gun(d)<=k.b)}]}};
+  CalendarApp:{getDefaultCalendar:()=>({getEvents:(p,q)=>randevular.filter(k=>k.bitis>p&&k.bas<q)}),getCalendarsByName:()=>[{getEvents:(p,q)=>kayitlar.filter(k=>k.a<gun(q)||k.a===gun(q)),getEventsForDay:d=>kayitlar.filter(k=>k.a<=gun(d)&&gun(d)<=k.b)}]}};
 o.SpreadsheetApp={getActive:()=>({getSheetByName:ad=>ad==='Misafir geçmişi'?{getDataRange:()=>({getValues:()=>[['ad'],['Lucy','','','','',"'240310 250601"]]})}:null})};
 vm.createContext(o); vm.runInContext(fs.readFileSync(__dirname+'/../_bildirim/talep-bildirimi.gs','utf8'),o);
 const sor=g=>JSON.parse(o.doGet({parameter:{tanisma:g}}).x);
@@ -33,6 +33,15 @@ kayitlar=[];
 for(const x of [G(-1),G(22),'x']) assert.strictEqual(sor(x).kopekler,null);
 assert.strictEqual(sor(G(21)).kopekler.length,0); assert.strictEqual(sor(G(0)).kopekler.length,0);
 assert(!/_acik|Telefon/.test(JSON.stringify(o.bugunkuMisafirler())));
+// yaklaşan tanışmalar: Mehmet'in takvimindeki kesin randevudan yalnız köpek, ailenin ön adı, gün ve saat çıkar
+{const rv=(ad,n,s,tum)=>{const bas=new Date(G(n)+'T'+s+':00+03:00');return {bas,bitis:new Date(bas.getTime()+45*6e4),getTitle:()=>ad,getDescription:()=>{throw Error('açıklama okunmaz')},isAllDayEvent:()=>!!tum,getStartTime:()=>bas}};
+randevular=[rv('Tanışma görüşmesi · Leo · Gizem Dölek',1,'13:00'),rv('Tanışma görüşmesi · İnci ve Mia · Ali Kaya',3,'10:30'),
+  rv('Tanışma görüşmesi · Geç · Ali',4,'10:00'),rv('Tanışma görüşmesi · Eski · Ali',-1,'10:00'),rv('Tanışma görüşmesi · Gizem Dölek',1,'11:00'),
+  rv('Tanışma görüşmesi · Gizem Dölek · Leo',1,'11:00'),rv('İPTAL Tanışma görüşmesi · Leo · Gizem',1,'11:00'),rv('Tanışma görüşmesi · Leo · Gizem (gizli)',1,'11:00'),
+  rv('Diş hekimi',1,'12:00'),rv('Tanışma görüşmesi · Tüm · Gün',2,'12:00',1)];
+const l=JSON.parse(o.doGet({parameter:{misafir:'1'}}).x).tanismalar;
+assert.deepStrictEqual(l,[{ad:'Leo',gun:G(1),saat:'13.00',aile:'Gizem Hanım'},{ad:'İnci ve Mia',gun:G(3),saat:'10.30',aile:'Ali Bey'}]); randevular=[];
+assert.deepStrictEqual(JSON.parse(JSON.stringify(o.yaklasanTanismalar())),[]);}
 const y=new Date().getFullYear();
 const t=(tar,tur)=>{const t=o.talepOku(['x',tur||'Tanışma','ayşe yılmaz','05321112233','Pamuk, golden',tar,'Düşünülen konaklama: 10-15 Şubat']);return [o.bildirim(t,'#'),t]};
 let [b]=t('4 Ocak '+(y+1)+' Pazartesi, saat 11.00');
