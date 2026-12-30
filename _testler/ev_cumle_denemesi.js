@@ -48,6 +48,9 @@ const CO = 'Cihat çalışma odasında, bilgisayar başında', YAN = '; köpekle
 const DURUM = [
   ['PR 26: günlerdir "açık" okunan TV film cümlesi kurmaz', kur('2026-12-25T07:30', 288, { tv: 1, ku: 1 }), (c) => c !== FILM],
   ['PR 31: oda son ölçümde boşsa çalışma cümlesi susar', kur('2026-12-25T14:55', 12, { co: dizi('113111333110') }), (c) => !c.startsWith('Cihat')],
+  ['30 Aralık 12.45: kamera masadakini iki ölçüm kaçırıp yalnız köpeği görse de cümle sürer', kur('2026-12-30T12:45', 20, { m: 1, sa: 3, co: dizi('33211111113322') }), 'Cihat çalışma odasında, müzik eşliğinde çalışıyor' + YAN],
+  ['Çalışma odasında yalnız köpek, kişi mutfaktaysa cümle susar', kur('2026-12-30T12:45', 20, { co: dizi('33211111113322'), mu: dizi('11') }), (c) => !c.startsWith('Cihat')],
+  ['Kişi 20 dakikadır görülmüyorsa cümle susar', kur('2026-12-30T12:55', 20, { co: dizi('3321111111332222') }), (c) => !c.startsWith('Cihat')],
   ['Çalışma cümlesi: odada, köpekler yanında', kur('2026-12-23T15:10', 12, { co: dizi('113133113133') }), CO + YAN],
   ['PR 33: açık pencere, salonda müzik dinleyenin önüne geçmez', kur('2026-12-25T16:38', 12, { m: 1, p: 300, sa: dizi('313320333133') }), 'Cihat salonda, müzik dinliyor' + YAN],
   ['PR 36: sürekli uğultu hareket sayılmaz', sesli(kur('2026-12-24T10:26', 38, { co: dizi('2022') }), (i) => (i > 60 ? -52 : -42)), (c) => c !== 'Ev şu an hareketli.'],
