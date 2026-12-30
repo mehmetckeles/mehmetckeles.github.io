@@ -152,18 +152,34 @@
     var a = w.filter(function (q) { return q[k] >= 2; });
     return a.length >= 2 && a[a.length - 1].z > simdi - 20 * DK;
   }
-  // Çalışma odasında hâlâ biri var mı? (w: son 45 dakika; saSay: salon kamerası takılı değilse true)
-  // Cümle şimdiki zamanda: en son ölçümde odada kişi görülmüşse evet; oda boş okunursa (0) hayır, cümle hemen susar
-  // (25 Aralık 2026 14.55: oda boşken cümle, önceki 45 dakikaya bakıp "çalışıyor" demeyi sürdürüyordu).
-  // Yalnız köpek (2) okunması boş oda değildir: kamera masada kıpırdamadan oturanı kaçırabiliyor (30 Aralık 2026 12.40: bir saattir
-  // bilgisayar başındayken iki ölçümde yalnız köpek görüldü, cümle düştü). Kişi en çok 15 dakika önce görüldüyse ve o zamandan beri
-  // mutfakta ya da salonda kişi görülmediyse cümle sürer. Sayfa da kullanır (EvHal.odadaKisi).
-  function odadaKisi(w, saSay, simdi) {
-    var a = w.filter(function (q) { return q.co !== null; }), kisi = function (v) { return v === 1 || v === 3; }, i = a.length - 1;
-    while (i >= 0 && a[i].co === 2) i--;
-    if (i < 0 || !kisi(a[i].co)) return false;
-    if (i === a.length - 1) return true;
-    return a[i].z > simdi - 15 * DK && !a.slice(i + 1).some(function (q) { return kisi(q.mu) || (saSay && kisi(q.sa)); });
+  // Cihat bilgisayar başında mı? Cümle, çalışma odasında 15 dakika geçirince kurulur (30 Aralık 2026, Mehmet: "PC başında 15 dakika vakit geçirirsem bu yazsın").
+  // O gün 16.20'de cümle, odada yatan köpeğin okumaları ile kişinin tek bir okumasından kurulmuştu; artık yalnız kişi okumaları sayılır.
+  // Oturuş: birbirini izleyen kişi okumaları; ilki ile sonuncusu arasında en az 15 dakika olmalı. Kamera masada kıpırdamadan oturanı kaçırabildiği için
+  // araya giren yalnız köpek (2) okumaları 15 dakikaya, tek bir boş (0) okuma 10 dakikaya kadar oturuşu bölmez; o arada mutfakta ya da
+  // salonda kişi görüldüyse böler. En son ölçümde oda boşsa cümle hemen susar (25 Aralık 2026 14.55).
+  // Salon kamerası takılıysa (saSay false) sayılmaz; takılı değilse ve oturuş boyunca salonda kişi en az o kadar sık görüldüyse salon kuralları konuşur.
+  // Sayfa da kullanır (EvHal.masada).
+  var MASA_DK = 15;
+  function masada(hepsi, saSay, simdi) {
+    var a = hepsi.filter(function (q) { return q.z > simdi - 120 * DK && q.z <= simdi && q.co !== null; }), i = a.length - 1;
+    var kisi = function (v) { return v === 1 || v === 3; }, baska = function (q) { return kisi(q.mu) || (saSay && kisi(q.sa)); };
+    if (i < 0 || a[i].co === 0) return false;
+    // j: son bakılan kişi okuması (ya da şimdi); k'ye kadar olan ara oturuşu bölüyor mu
+    function surer(k, sonZ, ara) {
+      return !ara.some(baska) && sonZ - a[k].z <= (ara.some(function (q) { return q.co === 0; }) ? 10 : 15) * DK + 30000;
+    }
+    var son = i; while (son >= 0 && !kisi(a[son].co)) son--;
+    if (son < 0 || (son < i && !(a[son].z > simdi - 15 * DK && surer(son, simdi, a.slice(son + 1))))) return false;
+    var ilk = son;
+    for (var k = son - 1; k >= 0; k--) {
+      if (!kisi(a[k].co)) continue;
+      if (ilk - k > 1 && !surer(k, a[ilk].z, a.slice(k + 1, ilk))) break;
+      if (a[ilk].z - a[k].z > 15 * DK + 30000) break;
+      ilk = k;
+    }
+    if (a[son].z - a[ilk].z < MASA_DK * DK - 30000) return false;
+    var o = a.slice(ilk, son + 1), co = o.filter(function (q) { return kisi(q.co); }).length, sa = saSay ? o.filter(function (q) { return kisi(q.sa); }).length : 0;
+    return co > sa;
   }
   function odaHali(hepsi, simdi, muzik, s) {
     // Üst kattaki televizyon açık görünüyorsa ve alt kat kameraları kimseyi görmüyorsa ev yukarıdadır.
@@ -181,17 +197,16 @@
       if (!a.some(function (q) { return q.z > simdi - 15 * DK; }) || !a.some(function (q) { return q.z <= simdi - 30 * DK; })) return 0;
       return a.length;
     }
+    if (!(s && s.tatil) && !takili('co') && masada(hepsi, !takili('sa'), simdi)) { // tatilde çalışma odasındaki kişi Cihat değil
+      var kopek = yanindaKopek(w, 'co', simdi);
+      return (muzik ? 'Cihat çalışma odasında, müzik eşliğinde çalışıyor' : 'Cihat çalışma odasında, bilgisayar başında') + (kopek ? '; köpekler de yanında.' : '.');
+    }
     var sa = oda('sa'), co = oda('co');
     // Şömine cümlesi yalnızca salondaki NFC etiketi okutulunca söylenir (14 Aralık 2026 kararı): kamera ateşi görmez, salonda oturmak şömine demek değil.
     // Etiket evden 'somine: yaniyor' olarak gelene kadar bu cümle hiç kurulmaz; salon için ölçüme dayalı yeni cümle Mehmet'in onayını bekliyor.
     if (sa && sa >= co && w.filter(function (q) { return q.sa === 1 || q.sa === 3; }).length >= 3) {
       if (!(s && s.somine === 'yaniyor')) return null; // salonda biri var ama etiket yok: çalışma odası cümlesine de düşmez, sıradaki kurallar konuşur
       return muzik ? 'Salonda şömine yanıyor, müzik çalıyor; ateş başı vakti.' : 'Salonda şömine yanıyor; ateş başı vakti.';
-    }
-    if (s && s.tatil) return null; // tatilde çalışma odasındaki kişi Cihat değil
-    if (co && odadaKisi(w, !takili('sa'), simdi)) {
-      var kopek = yanindaKopek(w, 'co', simdi);
-      return (muzik ? 'Cihat çalışma odasında, müzik eşliğinde çalışıyor' : 'Cihat çalışma odasında, bilgisayar başında') + (kopek ? '; köpekler de yanında.' : '.');
     }
     return null;
   }
@@ -264,7 +279,7 @@
     });
     return a;
   }
-  window.EvHal = { cumle: cumle, akis: akis, tatil: tatil, tatilSoz: tatilSoz, kalanYazi: kalanYazi, temizlik: temizlikte, temizlikSoz: TEMIZLIK_SOZ, takiliCihaz: takiliCihaz, salonHali: salonHali, sesBelirgin: sesBelirgin, yukarida: yukarida, yanindaKopek: yanindaKopek, odadaKisi: odadaKisi };
+  window.EvHal = { cumle: cumle, akis: akis, tatil: tatil, tatilSoz: tatilSoz, kalanYazi: kalanYazi, temizlik: temizlikte, temizlikSoz: TEMIZLIK_SOZ, takiliCihaz: takiliCihaz, salonHali: salonHali, sesBelirgin: sesBelirgin, yukarida: yukarida, yanindaKopek: yanindaKopek, masada: masada };
   // Bant ve noktalar: site.js bantı kurar, bu dosya evden gelen cümleyi yazar
   if (!window.EvHalTest) fetch(KAYNAK + '/ozet', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (o) {
     var c = cumle(o);
