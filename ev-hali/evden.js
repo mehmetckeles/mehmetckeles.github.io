@@ -1,5 +1,5 @@
 /* Evden · evin kendi hikâyeleri (Ev hâli). Kendi başına çalışır: sayfanın ölçümlerine ve saatine dokunmaz.
-   Kaynak { kareler: [{ tur: 'foto' | 'video', src, z }] } döner; z çekim saatidir (ms). Kareler Mehmet'in telefonundaki Evden uygulamasından gelir. 6 saatten eski kare gösterilmez.
+   Kaynak { kareler: [{ tur: 'foto' | 'video', src, z }] } döner; z çekim saati sayılır (ms; gönderme anından 10 dakika öncesi). Kareler Mehmet'in telefonundaki Evden uygulamasından gelir. 6 saatten eski kare gösterilmez.
    Kaynak cevap vermezse, kare yoksa ya da geçmiş bir an açıksa bölüm gizlenir. */
 (function () {
   'use strict';
