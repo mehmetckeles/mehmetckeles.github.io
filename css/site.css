@@ -242,6 +242,17 @@ nav.main a[aria-current]{color:var(--ink);border-bottom-color:var(--ink)}
 .yuz{width:36px;height:36px;flex:none;filter:drop-shadow(0 2px 0 rgba(0,0,0,.18))}
 .m-yuzler .yuz{width:54px;height:54px}.m-yuzler .yuz.kucuk{width:42px;height:42px;margin:0 6px}.m-yuzler.cok .yuz{width:46px;height:46px;justify-self:center}.m-yuzler.cok .yuz.kucuk{width:36px;height:36px;margin:0 5px}
 .misafir-rozet[hidden],.misafirler[hidden]{display:none}
+/* yaklaşan tanışmalar: kırmızı kartın altında küçük, yumuşak şerit */
+.tanisma-serit{display:grid;gap:10px;margin-bottom:14px;padding:12px 18px;border-radius:16px;background:#F8E6E3;color:#151515;text-decoration:none}
+.tanisma-serit[hidden]{display:none}
+.tanisma-serit .t{display:flex;align-items:center;gap:14px;font-family:var(--display);font-size:var(--t-metin);line-height:1.35}
+.tanisma-serit svg{width:26px;height:26px;flex:none;fill:#BC002D;opacity:.75}
+.tanisma-serit .t>span{display:grid}
+.tanisma-serit .z{font-size:var(--t-kucuk);color:#7A3A40}
+.tanisma-serit b{font-weight:600}
+:root[data-theme="dark"] .tanisma-serit{background:#33201F;color:#EDEDE6}
+:root[data-theme="dark"] .tanisma-serit .z{color:#E2B4B0}
+:root[data-theme="dark"] .tanisma-serit svg{fill:#E2B4B0}
 .nokta{display:inline-block;width:8px;height:8px;border-radius:50%;background:#fff;box-shadow:0 0 0 3px rgba(255,255,255,.25);animation:nabiz 2.4s ease-in-out infinite}
 @keyframes nabiz{50%{opacity:.4}}
 @media (prefers-reduced-motion:reduce){.nokta{animation:none}}
