@@ -152,6 +152,19 @@
     var a = w.filter(function (q) { return q[k] >= 2; });
     return a.length >= 2 && a[a.length - 1].z > simdi - 20 * DK;
   }
+  // Çalışma odasında hâlâ biri var mı? (w: son 45 dakika; saSay: salon kamerası takılı değilse true)
+  // Cümle şimdiki zamanda: en son ölçümde odada kişi görülmüşse evet; oda boş okunursa (0) hayır, cümle hemen susar
+  // (25 Aralık 2026 14.55: oda boşken cümle, önceki 45 dakikaya bakıp "çalışıyor" demeyi sürdürüyordu).
+  // Yalnız köpek (2) okunması boş oda değildir: kamera masada kıpırdamadan oturanı kaçırabiliyor (30 Aralık 2026 12.40: bir saattir
+  // bilgisayar başındayken iki ölçümde yalnız köpek görüldü, cümle düştü). Kişi en çok 15 dakika önce görüldüyse ve o zamandan beri
+  // mutfakta ya da salonda kişi görülmediyse cümle sürer. Sayfa da kullanır (EvHal.odadaKisi).
+  function odadaKisi(w, saSay, simdi) {
+    var a = w.filter(function (q) { return q.co !== null; }), kisi = function (v) { return v === 1 || v === 3; }, i = a.length - 1;
+    while (i >= 0 && a[i].co === 2) i--;
+    if (i < 0 || !kisi(a[i].co)) return false;
+    if (i === a.length - 1) return true;
+    return a[i].z > simdi - 15 * DK && !a.slice(i + 1).some(function (q) { return kisi(q.mu) || (saSay && kisi(q.sa)); });
+  }
   function odaHali(hepsi, simdi, muzik, s) {
     // Üst kattaki televizyon açık görünüyorsa ve alt kat kameraları kimseyi görmüyorsa ev yukarıdadır.
     if (s && s.tv_ust === 'acik' && !altKatta(hepsi, simdi)) return null;
@@ -176,10 +189,7 @@
       return muzik ? 'Salonda şömine yanıyor, müzik çalıyor; ateş başı vakti.' : 'Salonda şömine yanıyor; ateş başı vakti.';
     }
     if (s && s.tatil) return null; // tatilde çalışma odasındaki kişi Cihat değil
-    // Cümle şimdiki zamanda: en son ölçümde de çalışma odasında kişi görülmüş olmalı. Odadan çıkınca bir sonraki ölçümde susar
-    // (25 Aralık 2026 14.55: oda boş okunurken cümle, önceki 45 dakikaya bakıp "çalışıyor" demeyi sürdürüyordu). Aynı kural sayfada ve hal.js'te var.
-    var sonCo = w.filter(function (q) { return q.co !== null; }).pop();
-    if (co && sonCo && (sonCo.co === 1 || sonCo.co === 3)) {
+    if (co && odadaKisi(w, !takili('sa'), simdi)) {
       var kopek = yanindaKopek(w, 'co', simdi);
       return (muzik ? 'Cihat çalışma odasında, müzik eşliğinde çalışıyor' : 'Cihat çalışma odasında, bilgisayar başında') + (kopek ? '; köpekler de yanında.' : '.');
     }
@@ -254,7 +264,7 @@
     });
     return a;
   }
-  window.EvHal = { cumle: cumle, akis: akis, tatil: tatil, tatilSoz: tatilSoz, kalanYazi: kalanYazi, temizlik: temizlikte, temizlikSoz: TEMIZLIK_SOZ, takiliCihaz: takiliCihaz, salonHali: salonHali, sesBelirgin: sesBelirgin, yukarida: yukarida, yanindaKopek: yanindaKopek };
+  window.EvHal = { cumle: cumle, akis: akis, tatil: tatil, tatilSoz: tatilSoz, kalanYazi: kalanYazi, temizlik: temizlikte, temizlikSoz: TEMIZLIK_SOZ, takiliCihaz: takiliCihaz, salonHali: salonHali, sesBelirgin: sesBelirgin, yukarida: yukarida, yanindaKopek: yanindaKopek, odadaKisi: odadaKisi };
   // Bant ve noktalar: site.js bantı kurar, bu dosya evden gelen cümleyi yazar
   if (!window.EvHalTest) fetch(KAYNAK + '/ozet', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (o) {
     var c = cumle(o);
