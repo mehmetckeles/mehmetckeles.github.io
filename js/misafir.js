@@ -124,10 +124,24 @@
   function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
   var AY=['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'], GUN=['Pazar','Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartesi'];
   function tarih(t){ var d=t?new Date(t+'T12:00'):new Date(); return d.getDate()+' '+AY[d.getMonth()]+' '+GUN[d.getDay()]; }
+  /* Yaklaşan tanışmalar (v.tanismalar: köpeğin adı, ailenin ön adı, gün, saat). Kırmızı karttan bağımsızdır: evde kimse yokken de görünür, tanışma yoksa hiç görünmez.
+     Köpeği henüz tanımadığımız için yüzü değil, pati çizilir. */
+  var serit=document.querySelector('[data-tanismalar]');
+  var PATI='<svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="16" rx="5.4" ry="4.6"/><circle cx="4.8" cy="10.4" r="2.2"/><circle cx="9.2" cy="6" r="2.3"/><circle cx="14.8" cy="6" r="2.3"/><circle cx="19.2" cy="10.4" r="2.2"/></svg>';
+  function tanismaCiz(v){
+    var l=(v&&v.tanismalar)||[]; if(!serit) return; if(!l.length){ serit.hidden=true; return; }
+    serit.innerHTML=l.map(function(x){
+      var fark=Math.round((new Date(x.gun+'T12:00')-new Date(v.tarih+'T12:00'))/864e5), d=new Date(x.gun+'T12:00');
+      var ne=fark===0?'Bugün':fark===1?'Yarın':d.getDate()+' '+AY[d.getMonth()]+' '+GUN[d.getDay()];
+      return '<span class="t">'+PATI+'<span><span class="z">'+ne+', '+esc(x.saat)+'</span><span><b>'+esc(x.aile?x.ad.replace(' ve ',', '):x.ad)+'</b>'+(x.aile?' ve '+esc(x.aile):'')+' ile tanışıyoruz</span></span></span>';
+    }).join('');
+    serit.hidden=false;
+  }
   /* Bir sayfada iki kez çalışabilir: önce saklı liste, sonra yenisi. Her çizim öncekinin izini siler. */
   var kaydi=false;
   function ciz(v){
     dolu={}; secim={};
+    tanismaCiz(v);
     var misafirMi=function(x){return !evinKopegi(x)}, hepsi=((v&&v.misafirler)||[]).filter(misafirMi), evde=hepsi.filter(function(x){return !x.bekleniyor}),
       bugun=hepsi.filter(function(x){return x.bekleniyor}), yarin=((v&&v.yarin)||[]).filter(misafirMi);
     bugun.concat(yarin).forEach(function(x){ x.yolda=true; });
@@ -190,19 +204,22 @@
   }
   window.mckYuz=yuz;   /* köpek profili sayfası da aynı yüzü çizer */
   if(!rozet&&!liste) return;
-  /* Son liste bu tarayıcıda saklanır ki kart, takvim yanıt verene kadar (1-2 saniye) boş durmasın. Yanlış köpek adı görünmesin diye saklı liste
-     yalnızca aynı günün (İstanbul) listesiyse ve en çok 3 saatlikse gösterilir; hemen ardından yenisi alınır, alınamazsa kart gizlenir. 10 dakikadan yeniyse yeniden sorulmaz. */
-  function sakla(){ if(rozet) rozet.hidden=true; if(liste) liste.hidden=true; }
+  /* Son köpek listesi bu tarayıcıda saklanır ki kart, takvim yanıt verene kadar (1-2 saniye) boş durmasın. Yanlış köpek adı görünmesin diye saklı liste
+     yalnızca aynı günün (İstanbul) listesiyse ve en çok 3 saatlikse gösterilir; hemen ardından yenisi alınır, alınamazsa kart gizlenir.
+     Tanışmalar (aile adı geçer) bu saklı kopyaya girmez. Aynı sekmede 10 dakikadan yeni yanıt varsa yeniden sorulmaz. */
+  function sakla(){ if(rozet) rozet.hidden=true; if(liste) liste.hidden=true; if(serit) serit.hidden=true; }
   function gun(){ return new Date(Date.now()+108e5).toISOString().slice(0,10); }
-  var k='mck-misafir10', TAZE=6e5, ESKI=108e5, eski=null;
+  function kopekler(v){ return JSON.stringify({tarih:v.tarih,misafirler:v.misafirler,yarin:v.yarin}); }
+  var k='mck-misafir10', SON='mck-misafir-son', ESKI=108e5, eski=null;
+  try{ var o=JSON.parse(sessionStorage.getItem(k)||'null'); if(o&&o.gun===gun()&&Date.now()-o.t<600000){ ciz(o.v); return; } }catch(e){}
   try{
-    var o=JSON.parse(localStorage.getItem(k)||'null'), yas=o?Date.now()-o.t:-1;
-    if(o&&yas>=0&&yas<ESKI&&o.gun===gun()&&JSON.parse(o.v).tarih===o.gun){ ciz(JSON.parse(o.v)); eski=o.v; if(yas<TAZE) return; }
-    else if(o) localStorage.removeItem(k);
+    var s=JSON.parse(localStorage.getItem(SON)||'null'), yas=s?Date.now()-s.t:-1;
+    if(s&&yas>=0&&yas<ESKI&&s.gun===gun()&&JSON.parse(s.v).tarih===s.gun){ ciz(JSON.parse(s.v)); eski=s.v; }
+    else if(s) localStorage.removeItem(SON);
   }catch(e){ eski=null; sakla(); }
   fetch(U).then(function(r){ if(!r.ok) throw 0; return r.json(); }).then(function(v){
-    var y=JSON.stringify(v);
-    try{ localStorage.setItem(k,JSON.stringify({t:Date.now(),gun:gun(),v:y})); }catch(e){}
-    if(y!==eski) ciz(v);
+    var y=kopekler(v), t=Date.now();
+    try{ sessionStorage.setItem(k,JSON.stringify({t:t,gun:gun(),v:v})); localStorage.setItem(SON,JSON.stringify({t:t,gun:gun(),v:y})); }catch(e){}
+    if(y===eski) tanismaCiz(v); else ciz(v);
   }).catch(sakla);
 })();
