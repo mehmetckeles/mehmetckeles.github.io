@@ -42,6 +42,7 @@ function kur(saat, n, alan) {
   return { satirlar, ses: [], bahce: [] };
 }
 const dizi = (s) => s.split('').map(Number);
+const yaslar = (n, son) => Array.from({ length: n }, (_, i) => Math.max(0, son - (n - 1 - i) * 5)); // takılı okumanın yaşı: her ölçümde 5 dakika artar
 const sesli = (D, f) => { const son = D.satirlar[D.satirlar.length - 1].t; for (let i = 180; i >= 0; i--) { const v = f(i); D.ses.push({ z: new Date(son - i * DK).toISOString(), t: son - i * DK, v, e: v + 5, a: v - 2 }); } return D; };
 // kapı: [kaç dakika önce, 1 açıldı / 0 kapandı]
 const kapi = (D, l) => { const son = D.satirlar[D.satirlar.length - 1].t; D.bahce = l.map(([dk, s]) => ({ z: new Date(son - dk * DK).toISOString(), t: son - dk * DK, s })); return D; };
@@ -55,6 +56,16 @@ const DURUM = [
   ['30 Aralık 16.40: müzik açık, 25 dakikadır salonda', kur('2026-12-30T16:40', 24, { m: 1, sa: dizi('022033113'), mu: dizi('323233200'), co: dizi('222223000') }), SAY],
   ['30 Aralık 16.35: müzik kapalıyken de salonda olduğu söylenir', kur('2026-12-30T16:35', 24, { sa: dizi('0203333111'), co: dizi('2222223200') }), 'Cihat salonda' + YAN],
   ['13 Aralık 19.45: salon kamerası da kişi okurken saatlerdir çalışma odasında', kur('2026-12-13T19:45', 24, { sa: dizi('000000000022111111'), mu: dizi('000001112331133333'), co: dizi('131133333311313333') }), CO + YAN],
+  ['30 Aralık 19.20: salonda otururken çalışma odası kamerası takılı; yanlış oda söylenmez', kur('2026-12-30T19:20', 24, { m: dizi('1111111111111'), sa: dizi('3333333333333'), mu: dizi('2222222222222'), co: dizi('3333333222222'.split('').reverse().join('')) }), (c) => !/^Cihat/.test(c)],
+  // Takılı kamera (30 Aralık 2026): sa_y, mu_y, co_y kişi okumasının kaç dakikadır değişmediğidir. Oturanın okuması kısa kısa değişir, takılınınki değişmez.
+  ['30 Aralık 19.20, okumanın yaşıyla: çalışma odası kamerası takılı, Mehmet salonda', kur('2026-12-30T19:20', 24, { m: 1, sa: 3, mu: 2, co: dizi('2223333333'), sa_y: 0, co_y: yaslar(24, 33) }), SAY],
+  ['30 Aralık 12.20, okumanın yaşıyla: salon kamerası bir saattir takılı, Mehmet PC başında', kur('2026-12-30T12:20', 24, { m: 1, sa: 3, co: dizi('0000233333'), sa_y: yaslar(24, 61), co_y: yaslar(24, 26) }), 'Cihat çalışma odasında, müzik eşliğinde çalışıyor' + YAN],
+  ['İki kamera da aynı anda donduysa oda söylenmez', kur('2026-12-30T19:20', 24, { m: 1, sa: 3, co: dizi('2223333333'), sa_y: yaslar(24, 33), co_y: yaslar(24, 33) }), 'Evde müzik çalıyor.'],
+  ['Çalışma odası takılıyken salona yeni geçtiyse 15 dakika dolana dek oda söylenmez', kur('2026-12-30T15:00', 24, { m: 1, sa: dizi('111'), co: dizi('111111111'), sa_y: yaslar(24, 119).map((y, i) => (i > 20 ? 1 : y)), co_y: yaslar(24, 38) }), 'Evde müzik çalıyor.'],
+  ['Takılı kamera bir kez kopup gelince canlı sayılmaz', kur('2026-12-30T12:20', 24, { sa: 3, co: dizi('0000133131'), sa_y: yaslar(24, 119).map((y, i) => (i > 21 ? (i - 22) * 5 : y)), co_y: 1 }), (c) => /^Cihat çalışma/.test(c)],
+  ['Saatlerdir PC başında, okuma hep "kişi" ama canlı: takılı sayılmaz', kur('2026-12-30T15:00', 40, { co: Array(30).fill(1), co_y: 1 }), CO + '.'],
+  ['PC başında kıpırdamadan oturan, başka odada kimse yoksa yerinde kalır', kur('2026-12-30T15:00', 24, { co: dizi('11111111'), co_y: yaslar(24, 33) }), CO + '.'],
+  ['Takılı salon kamerası boş evde kimseyi salona oturtmaz', kur('2026-12-30T15:00', 40, { sa: Array(20).fill(3), sa_y: yaslar(40, 95) }), (c) => !c.startsWith('Cihat')],
   // Zaman (30 Aralık 2026, Mehmet): bir hâl ancak yeterince sürünce söylenir, kısa kesintiyle bitmez
   ['30 Aralık 18.13: bahçeden içecek alıp dönmek bahçe partisi değildir', kapi(kur('2026-12-30T18:15', 24, {}), [[2, 1], [0.5, 0]]), partiDegil],
   ['Kapı açılalı 4 dakika: henüz parti değil', kapi(kur('2026-12-30T14:00', 24, {}), [[4, 1]]), partiDegil],
@@ -131,7 +142,7 @@ async function kayitOku() {
     const ham = JSON.parse(fs.readFileSync(kayitYol, 'utf8')), satir = Array.isArray(ham) && ham[0] && ham[0].results ? ham[0].results : ham;
     satir.filter((k) => /^gun:/.test(k.anahtar)).forEach((k) => {
       const G = JSON.parse(k.deger), bas = Date.parse(G.g + 'T00:00:00+03:00'), an = (d) => new Date(bas + d * DK).toISOString(), y = (v) => (v === undefined ? null : v);
-      ekle(D.satirlar, (G.r || []).map((a) => ({ z: a[0], p: a[2], m: a[4], pj: y(a[6]), tv: y(a[7]), ku: y(a[8]), ky: y(a[9]), sa: y(a[10]), mu: y(a[11]), co: y(a[12]) })));
+      ekle(D.satirlar, (G.r || []).map((a) => ({ z: a[0], p: a[2], m: a[4], pj: y(a[6]), tv: y(a[7]), ku: y(a[8]), ky: y(a[9]), sa: y(a[10]), mu: y(a[11]), co: y(a[12]), sa_y: y((a[13] || [])[0]), mu_y: y((a[13] || [])[1]), co_y: y((a[13] || [])[2]) })));
       ekle(D.ses, (G.sd || []).map((a) => ({ z: an(a[0]), v: a[1], e: y(a[2]), a: y(a[3]) })));
       ekle(D.bahce, (G.bk || []).map((a) => ({ z: an(a[0]), s: a[1] })));
     });

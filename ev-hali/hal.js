@@ -64,6 +64,21 @@ var EvinHali = (function () {
   // unavailable → on "açıldı", unavailable → off "biri göründü" demek değildir (30 Aralık 2026: avizenin bağlantısı kopup gelince lambader söndü).
   function biliniyor(d) { return d !== null && d !== undefined && d !== '' && d !== 'unavailable' && d !== 'unknown'; }
   function gercekDegisim(once, simdi) { return biliniyor(once) && biliniyor(simdi) && once !== simdi; }
+  // Okumanın yaşı (satırlarda sa_y, mu_y, co_y): kişi okuması kaç dakikadır hiç değişmedi. Beş dakikalık okuma tek başına takılı kamerayı oturandan
+  // ayıramaz; yaş ayırır, çünkü odada gerçekten biri varken okuma kısa kısa açılıp kapanır. Yaş gelmiyorsa (eski kayıt) null: eskisi gibi davranılır.
+  function yas(satir, oda, t) {
+    for (var i = satir.length - 1; i >= 0; i--) { var q = satir[i]; if (q.z > t) continue; if (q.z <= t - AYAR.eskiDk * DK) break; var y = q[oda.k + '_y']; if (typeof y === 'number') return y + (t - q.z) / DK; }
+    return null;
+  }
+  // Canlı: son 15 dakikada en az iki ayrı ölçümde yeni değişmiş. Kameranın bir kez kopup gelmesi canlılık sayılmaz.
+  function canli(satir, oda, t) {
+    var son = null, n = 0;
+    satir.forEach(function (q) { var y = q[oda.k + '_y']; if (q.z <= t - 15 * DK || q.z > t || typeof y !== 'number' || y >= 5) return; if (son === null || q.z - son >= 3 * DK) { n++; son = q.z; } });
+    return n >= 2;
+  }
+  // Donuk: şu an "kişi var" diyor ama okuma en az 15 dakikadır hiç değişmemiş. Kamera takılmış da olabilir, kişi kıpırdamıyor da olabilir.
+  function donuk(satir, oda, t) { var y = yas(satir, oda, t); return y !== null && y >= AYAR.sure.oda.baslar && sonKisi(satir, oda, t); }
+  function sonKisi(satir, oda, t) { for (var i = satir.length - 1; i >= 0; i--) if (satir[i].z <= t && satir[i][oda.k] !== null && satir[i][oda.k] !== undefined) return KISI(satir[i][oda.k]); return false; }
   // Kameranın sağlığı: 'yok' (son 15 dakikada okuma gelmedi), 'takili' (bir saattir hiç değişmeyen, sıfırdan büyük okuma), 'taze'.
   // 'sabit': salonda saatlerdir değişmeyen "kişi ve köpek". Alt katta birileri olduğunu düşündürür (26 Aralık), ama kişinin hangi odada olduğunu
   // söylemeye yetmez (30 Aralık 12.45: salon 3'te sabitken Mehmet çalışma odasındaydı).
@@ -71,6 +86,7 @@ var EvinHali = (function () {
     var a = satir.filter(function (q) { return q.z > t - 60 * DK && q.z <= t && q[oda.k] !== null; }), n = a.length;
     if (!n || a[n - 1].z <= t - AYAR.eskiDk * DK) return 'yok';
     if (n < 10 || !(a[0][oda.k] > 0) || !a.every(function (q) { return q[oda.k] === a[0][oda.k]; })) return 'taze';
+    if (canli(satir, oda, t)) return 'taze'; // beş dakikada bir hep aynı görünse de okuma arada değişiyor: kamera çalışıyor, odada biri var
     if (!oda.sabitUc || a[0][oda.k] !== 3) return 'takili';
     for (var i = satir.length - 1, b = t; i >= 0; i--) { var q = satir[i]; if (q.z > t || q[oda.k] === null) continue; if (q[oda.k] !== 3) break; b = q.z; }
     return t - b < AYAR.sabitUcSa * SA ? 'sabit' : 'takili';
@@ -140,7 +156,7 @@ var EvinHali = (function () {
     var a = satir.filter(function (q) { return q.z > t - 45 * DK && q.z <= t && KOPEK(q[oda.k]); });
     return a.length >= 2 && a[a.length - 1].z > t - AYAR.sure.kopek.biter * DK;
   }
-  // Evin o anki özeti. satir: eskiden yeniye [{z, m, pj, tv, ku, ky, sa, mu, co}], s: anlık cihaz hâlleri.
+  // Evin o anki özeti. satir: eskiden yeniye [{z, m, pj, tv, ku, ky, sa, mu, co, sa_y, mu_y, co_y}], s: anlık cihaz hâlleri.
   // kisi: { oda, beri } ya da null (bilinmiyor); yukarida: ev üst katta sayılabilir mi.
   function hal(satir, s, t) {
     var saglik = AYAR.odalar.map(function (o) { return kamera(satir, o, t); }), saglam = AYAR.odalar.filter(function (o, i) { return saglik[i] === 'taze'; }), veri = satir.some(function (q) { return q.z > t - 60 * DK && q.z <= t && AYAR.odalar.some(function (o) { return q[o.k] !== null; }); });
@@ -153,6 +169,15 @@ var EvinHali = (function () {
       var say = function (o, x) { return satir.filter(function (q) { return q.z >= x.beri && q.z <= x.son && KISI(q[o.k]); }).length; };
       var a = saglam.map(function (o) { return oturus(satir, o, t, saglam); }).filter(Boolean), sira = function (x) { return x.oda.yedek ? 2 : x.oda.doner ? 1 : a.some(function (y) { return y !== x && !y.oda.yedek && say(y.oda, x) >= say(x.oda, x); }) ? 1.5 : 0; };
       a.sort(function (x, y) { return sira(x) - sira(y); });
+      // Donuk okuma, canlı okumaya karşı kişiyi yerinde tutamaz: başka bir odanın kamerası şu an canlı canlı kişi görüyorsa kişi oradadır.
+      a = a.filter(function (x) { return x.oda.yedek || !donuk(satir, x.oda, t) || !AYAR.odalar.some(function (o) { return o !== x.oda && !o.yedek && canli(satir, o, t) && sonKisi(satir, o, t); }); });
+      // Şüphe: salon bir saattir hep "kişi ve köpek" okunuyorsa ('sabit') orada biri oturuyor da olabilir, kamera takılmış da. Aynı anda başka bir
+      // odanın kamerası da 15 dakika aralıksız kişi okuyorsa hangisinin doğru olduğu bu kayıttan anlaşılamaz; yanlış oda söylemektense oda söylenmez.
+      // 30 Aralık 2026 19.20: Mehmet saatlerdir salondaydı, çalışma odası kamerası 18.47'den beri "kişi var"da takılıydı; ev "çalışma odasında" dedi.
+      // Okumanın yaşı biliniyorsa şüphe kalkar: söylenecek odanınki canlıysa ya da salonunki en az 10 dakika daha eskiyse takılı olan salondur, oda söylenir.
+      var eskisi = function (o, x) { var y = yas(satir, o, t), w = yas(satir, x, t); return y !== null && w !== null && (y >= w + 10 || (canli(satir, x, t) && !canli(satir, o, t))); };
+      var surekli = function (o) { var y = satir.filter(function (q) { return q.z > t - AYAR.sure.oda.baslar * DK - 30000 && q.z <= t && q[o.k] !== null; }); return y.length > 2 && y.every(function (q) { return KISI(q[o.k]); }); };
+      if (a.length && !a[0].oda.yedek && AYAR.odalar.some(function (o, i) { return saglik[i] === 'sabit' && o !== a[0].oda && surekli(o) && !eskisi(o, a[0].oda); }) && surekli(a[0].oda)) { h.supheli = true; a = []; }
       if (a.length) h.kisi = { oda: a[0].oda, beri: a[0].beri };
     }
     // Yukarıda: alt katın boş görünmesi yetmez, boş olduğuna güvenilebilmeli. Müzik ya da projektör açıksa, bütün kameralar takılıysa ya da biri
@@ -263,7 +288,7 @@ var EvinHali = (function () {
     var s = (o && o.simdi) || {}, alindi = zmn(o && o.alindi);
     if (alindi === null || simdi - alindi > AYAR.eskiDk * DK) return null;
     var bas = gunBasi(simdi), aksam = gunBatimi(bas + 12 * SA);
-    var hepsi = ((o && o.satirlar) || []).map(function (x) { return { z: zmn(x.z), m: sayi(x.m), p: sayi(x.p), pj: sayi(x.pj), tv: sayi(x.tv), ku: sayi(x.ku), ky: sayi(x.ky), sa: sayi(x.sa), mu: sayi(x.mu), co: sayi(x.co) }; }).filter(function (x) { return x.z !== null; }).sort(function (a, b) { return a.z - b.z; });
+    var hepsi = ((o && o.satirlar) || []).map(function (x) { return { z: zmn(x.z), m: sayi(x.m), p: sayi(x.p), pj: sayi(x.pj), tv: sayi(x.tv), ku: sayi(x.ku), ky: sayi(x.ky), sa: sayi(x.sa), mu: sayi(x.mu), co: sayi(x.co), sa_y: sayi(x.sa_y), mu_y: sayi(x.mu_y), co_y: sayi(x.co_y) }; }).filter(function (x) { return x.z !== null; }).sort(function (a, b) { return a.z - b.z; });
     s = EvinHali.takiliCihaz(hepsi, s, simdi);
     // Cihazların ham okuması değil, süren hâli konuşur: bir an açılıp kapanan şey cümleyi değiştirmez.
     var surer = function (k, sr) { return !!EvinHali.suren(hepsi, function (q) { return q[k] === null ? null : q[k] > 0; }, simdi, sr); };

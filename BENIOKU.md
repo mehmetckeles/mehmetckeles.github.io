@@ -48,6 +48,10 @@ Ev Hâli cümle kuralları (`ev-hali/hal.js`) değişince: `node _testler/ev_cum
 
 Sürüm 1 (30 Aralık 2026): evin hâli (kim nerede, hangi okumaya güvenilir) tek yerde çıkarılır: `ev-hali/hal.js` içindeki EVİN HÂLİ bölümü. Oda, kamera ve cihaz adları, tatil ve temizlik günleri oradaki `AYAR`dadır; başka bir evde kurarken önce orası değişir. Ev Ekranı aynı bölümün kopyasını taşır: değişince `node _testler/evin_hali_kopya.js --yaz` ve Ev Ekranı'nda `SURUM` artar. Evdeki on kural `ekran/ev/index.html` içindeki `kurallar()` listesindedir; tablet açılınca eve kurar. Hiçbir hâl anlık söylenmez: her hâlin ne kadar sürünce başladığı (`baslar`) ve ne kadar kesilince bittiği (`biter`) `AYAR.sure` tablosundadır; site, Ev Ekranı ve ışık kuralları oradan okur. Akşam salonda oturana yanan hafif ışığın yüzdesi `ekran/hol-isik.json` içinde `salon` ile değişir (yoksa 25, 0 → hiç yanmaz).
 
+Takılı kamera (30 Aralık 2026): `ev-hali/hal.js`, kişi okumasının kaç dakikadır değişmediğine de bakar (satırlarda `sa_y`, `mu_y`, `co_y`; yoksa eskisi gibi davranır). Değer evden gelir: Pi'de bir kez `ekran/ev/kisi-yasi-kur.sh`, serviste (`evhali`) `kam_yas` alanı. Işık kuralları değişince: `_testler/ev_kural_denemesi.py` (kurulumu dosyanın başında).
+
+Köpek kartı (`js/misafir.js`) son listeyi tarayıcıda saklar ve yenisi gelene kadar gösterir; yalnızca aynı günün, en çok 3 saatlik listesi. Değişince: `node _testler/misafir_karti_testi.js`.
+
 ## Panel (Çalışma Merkezi'ne taşındı)
 
 15 Aralık 2026'dan beri panelin bütün işleri Çalışma Merkezi uygulamasında (https://claude.ai/artifact/X8USmxFAmfoXPSGisie3vp): Bugün › Şu an evde'de her köpeğin "Hesap →" düğmesi ödeme sayfasını /odeme/?hazirla&giris&cikis&saat(&kopek) ile dolu açar (alış saati takvim kaydındaki "Ev Ekranı · gidiş saati" satırından, yoksa açıklamadaki "alış … 17.00"dan, o da yoksa 19.00); Bugün › "Ailelere ve okumaya" kutusunda paylaşılan sayfaların bağlantıları (Kopyala, Aç) ve hazırlama ekranları (/bizde/?hazirla, /gelirken/?hazirla, /odeme/?hazirla); Rakamlar › "Site ziyaretleri". Uygulama başka adreslere istek atamadığı için ziyaret sayılarını mck-istatistik D1 veritabanından Mehmet'in Cloudflare bağlantısıyla okur (sorgular worker.js'teki /api/ozet ile aynı; worker'daki sorgu değişirse uygulamadaki de değişir).
@@ -99,6 +103,10 @@ Tanışması kesinleşen aileye gönderilen sayfa: gün ve saat, ailenin tanış
 Köpeği bugün ya da yakında alınacak aileye gönderilen, yalnızca saati soran sayfa: "Pamuk'u bugün ne zaman alırsınız?", yaklaşık saat kutusu, "Henüz belli değil mi?" altında Sabah, Öğle, Öğleden sonra, Akşam. Ücret ve hesap bu sayfada geçmez. Yol: Çalışma Merkezi › Aileler › Şu an evde › "Saat sor →" → /alirken/?hazirla#KOD (kod /bizde/ ve /gelirken/ ile aynı). Arama motorlarına kapalı.
 
 Kayıt: ?alis=1&k=KOD&saat=18:30 (ya da &dilim=…) aynı betikteki gelisSaati()'ne gider; köpeğin adıyla açılan ve son günü alma günü olan Misafirler kaydına "Ev Ekranı · gidiş saati: 18.30" (plan) ya da "Aile · gidiş: akşam" satırı yazılır. "(gitti)" yazılmışsa dokunmaz; önceden saat yazılmışsa gün dilimi yerine yeni saat istenir; bugün için geçmiş saat kabul edilmez, çünkü Ev Ekranı plan saatinden bir saat sonra köpeği gitmiş sayar. Kaydedemezse sayfa WhatsApp'ı önerir.
+
+## Yaklaşan tanışmalar
+
+Ana sayfada kırmızı kartın altında küçük, yumuşak renkli şerit: "Yarın, 11.00 · Leo ve Gizem Hanım ile tanışıyoruz". Dokununca tanışma sayfası açılır. Veri, Mehmet'in kendi takvimindeki saatli "Tanışma görüşmesi · Köpek · Aile" kayıtlarından gelir (betikte yaklasanTanismalar(), `?misafir=1` yanıtındaki `tanismalar`): bugünden 3 gün sonrasına kadar (TANISMA_GOSTER), yalnız köpeğin adı, ailenin ön adı, gün ve saat; soyadı ve telefon çıkmaz. Başlık tam bu biçimde değilse kayıt görünmez; görüşme bitince şerit kalkar, tanışma yoksa hiç görünmez.
 
 ## Bugünkü misafirler
 
