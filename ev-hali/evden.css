@@ -5,7 +5,7 @@
 .evden h2{font-family:var(--display);font-weight:500;font-size:var(--t-giris);line-height:1.2;letter-spacing:-.01em;margin:0}
 .evden-bas span{font-family:var(--display);font-size:var(--t-etiket);color:var(--muted)}
 .evden-serit{display:flex;gap:10px;list-style:none;margin:0;padding:0 0 6px;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch}
-/* üç kare sütuna tam bölünür, kenarda kesik kare kalmaz (16 Aralık 2026, Mehmet) */
+/* üç kare sütuna tam bölünür, kenarda kesik kare kalmaz (16 Aralık 2026, Mehmet). Tek kare de aynı dikey ölçüde, sola dayalı durur (30 Aralık 2026, Mehmet) */
 .evden-serit li{flex:0 0 calc((100% - 20px) / 3);min-width:0;scroll-snap-align:start}
 .evden-serit button{display:block;width:100%;padding:0;border:0;background:none;color:var(--ink);text-align:left;cursor:pointer;font-family:var(--display);font-size:var(--t-etiket);line-height:1.35}
 .evden-kare{position:relative;display:block;aspect-ratio:3/4;border-radius:14px;overflow:hidden;background:var(--paper-2)}
@@ -15,10 +15,6 @@
 .evden-serit b{display:block;font-weight:400;margin:8px 1px 0}
 .evden-serit button:focus-visible{outline:none}
 .evden-serit button:focus-visible .evden-kare{outline:2px solid var(--ink);outline-offset:2px}
-/* tek kare varsa yarım durmaz, geniş açılır */
-.evden-serit.tek li{flex-basis:100%}
-.evden-serit.tek .evden-kare{aspect-ratio:4/3}
-.evden-serit.iki li{flex-basis:calc((100% - 10px) / 2)}
 
 .evden-bak{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#111;color:#fff;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .evden-bak:focus{outline:none}
