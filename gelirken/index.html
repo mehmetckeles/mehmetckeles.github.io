@@ -21,7 +21,7 @@
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="stylesheet" href="../css/site.css">
-<link rel="stylesheet" href="../css/form.css">
+<link rel="stylesheet" href="../css/form.css?v=3">
 <style>
 .bz{max-width:36rem}
 .bz .selam{font-family:var(--display);font-size:var(--t-metin);color:var(--ink-2);margin-bottom:10px}
@@ -142,7 +142,7 @@
       <p class="selam" id="bz-selam" hidden></p>
       <p class="kalan" id="bz-kalan" hidden></p>
       <h1 id="bz-baslik">Köpeğinizi <b>bekliyoruz.</b></h1>
-      <p class="karsi" id="bz-karsi">Gelmeden önce küçük bir hatırlatma bırakıyorum.</p>
+      <p class="karsi" id="bz-karsi">Gelmeden önce küçük bir hatırlatma bırakıyoruz.</p>
       <div class="tarihler">
         <div><p class="label">Getireceğiniz gün</p><p class="gun" id="bz-g1"></p></div>
         <div id="bz-ikinci"><p class="label">Alacağınız gün</p><p class="gun" id="bz-g2"></p></div>
@@ -168,9 +168,15 @@
         <p class="label">Yanınızda getirmeniz gerekenler</p>
         <ul class="liste" id="bz-liste"></ul>
       </div>
+      <div class="kart" id="bz-bakim-kart">
+        <p class="label">Bakım notları</p>
+        <div id="bz-bakim-ic" class="bakim" data-sonra="yok"></div>
+        <button class="btn ghost" type="button" id="bz-bakim-gonder" style="margin-top:18px" hidden>Notları gönder <span class="ar">→</span></button>
+        <p id="bz-bakim-durum" role="status" style="margin-top:12px" hidden></p>
+      </div>
       <div class="kart" id="bz-konak" hidden>
         <p class="label">Acil bir durumda</p>
-        <p>Olur da size ulaşamazsam diye arayabileceğim bir yakınınızı henüz paylaşmadıysanız, buradan gönderebilirsiniz.</p>
+        <p>Size ulaşamazsak arayabileceğimiz bir yakınınızı henüz paylaşmadıysanız buradan gönderebilirsiniz.</p>
         <button class="btn ghost" type="button" id="bz-acil">Bir yakınınızı paylaşın <span class="ar">→</span></button>
         <p class="ipucu" id="bz-ipucu" hidden>WhatsApp açıldığında ataç simgesine, ardından “Kişi”ye dokunarak rehberinizden seçebilirsiniz.</p>
       </div>
@@ -206,7 +212,6 @@
     <div class="reach">
       <p class="label" style="margin-bottom:18px">İletişim</p>
       <h2>Bir sorunuz varsa <b>yazmanız yeterli.</b></h2>
-      <p>Instagram'dan ya da WhatsApp'tan yazabilirsiniz; size kendim dönerim.</p>
       <div class="actions">
         <a class="btn ghost" href="https://www.instagram.com/mehmetckeles">Instagram <span class="ar">→</span></a>
         <a class="btn ghost" href="https://wa.me/905052806448">WhatsApp <span class="ar">→</span></a>
@@ -219,13 +224,22 @@
   </div>
 </footer>
 <script src="../js/site.js"></script>
+<script src="../js/geceler.js?v=2"></script>
+<script src="../js/bakim.js"></script>
 <script>
 /* Hatırlatma: konaklaması ya da gündüz misafirliği yaklaşan aileye, gelmeden önce gönderilen sayfa.
    Bağlantı /bizde/ ile aynı biçimde taşınır (# sonrası, "köpek|kime|giriş|çıkış|n"); ad görünmez, kayıt tutulmaz.
    Panelde "Hatırlatma hazırla" → /gelirken/?hazirla. */
 (function(){
-  /* fiyatlar js/hesap.js ve bizde/index.html ile aynı olmalı: Ocak 2027 güncellemesinde üçü birlikte değişir */
-  var F={gece:2550,gunduz:1900,kopek:function(n){return n>=3?15:(n===2?10:0)},gecelik:function(g){return g>=10?10:(g>=5?5:0)}};
+  /* fiyatlar js/hesap.js ve bizde/index.html ile aynı olmalı: üçü birlikte değişir. Her gece kendi tarihinin ücretiyle hesaplanır */
+  var FIYATLAR=[{bas:'2026-01-01',gece:2550,gunduz:1900},{bas:'2027-01-01',gece:3000,gunduz:2250}];
+  /* 26 Aralık 2026'da kayıtlı olan rezervasyonlar 2026 ücretiyle devam eder (Mehmet, 26 Ara 2026).
+     Köpeğin adı ve bırakılan gün burada açık yazılmaz, özetiyle tanınır. */
+  var ESKI_REZERVASYON=[4287069562, 58078200, 2273071875, 3724836171];
+  function eskiMi(ad,g){var h=2166136261;unescape(encodeURIComponent((ad||'').trim().toLocaleLowerCase('tr-TR')+'|'+g)).split('').forEach(function(c){h=Math.imul(h^c.charCodeAt(0),16777619)>>>0});return ESKI_REZERVASYON.indexOf(h)>=0}
+  function fiyatGunu(x,eski){if(eski)return FIYATLAR[0];var f=FIYATLAR[0];FIYATLAR.forEach(function(y){if(y.bas<=x)f=y});return f}
+  function geceTop(a,g,eski,sayilar,n){var t=0;for(var i=0;i<g;i++){var d=new Date(a+'T12:00');d.setDate(d.getDate()+i);var x=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');t+=Math.round(fiyatGunu(x,eski).gece*(100+(eski?0:Geceler.artis(sayilar,x,n)))/100)}return t}
+  var F={kopek:function(n){return n>=3?15:(n===2?10:0)},gecelik:function(g){return g>=10?10:(g>=5?5:0)}};
   var AY=['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
   var GUN=['Pazar','Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartesi'];
   var tl=function(x){return x.toLocaleString('tr-TR')+' TL'}, tarih=/^\d{4}-\d{2}-\d{2}$/;
@@ -240,9 +254,9 @@
   function geceSay(a,b){return Math.round((new Date(b+'T12:00')-new Date(a+'T12:00'))/864e5)}
   function bugun(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
   function uzun(x){var d=new Date(x+'T12:00');return d.getDate()+' '+AY[d.getMonth()]+', '+GUN[d.getDay()]}
-  function hesap(a,b,n){
+  function hesap(a,b,n,eski,sayilar){
     function top(aksam){
-      var g=geceSay(a,b), per=g>0?g*F.gece+(aksam?F.gunduz:0):F.gunduz, sub=per*n, tot=sub;
+      var g=geceSay(a,b), gunduz=fiyatGunu(b,eski).gunduz, per=g>0?geceTop(a,g,eski,sayilar,n)+(aksam?gunduz:0):gunduz, sub=per*n, tot=sub;
       var kd=F.kopek(n), gd=g>0?F.gecelik(g):0;
       if(kd) tot-=Math.round(sub*kd/100);
       if(gd) tot-=Math.round(sub*gd/100);
@@ -280,7 +294,7 @@
   var u=new URLSearchParams(location.search);
   if(u.has('hazirla')){ hazirla(); return; }
   var o=location.hash.length>1?ac(location.hash.slice(1)):null;
-  if(!o){ var bz=document.getElementById('bz'); bz.innerHTML='<h1>Bu bağlantı <b>eksik açıldı.</b></h1><p class="karsi">Bana WhatsApp\'tan yazarsanız yenisini hemen gönderirim.</p><p style="margin-top:22px"><a class="btn ghost" href="https://wa.me/905052806448">WhatsApp <span class="ar">→</span></a></p>'; return; }
+  if(!o){ var bz=document.getElementById('bz'); bz.innerHTML='<h1>Bu bağlantı <b>eksik açıldı.</b></h1><p class="karsi">WhatsApp\'tan yazarsanız yenisini hemen göndeririz.</p><p style="margin-top:22px"><a class="btn ghost" href="https://wa.me/905052806448">WhatsApp <span class="ar">→</span></a></p>'; return; }
   var k=(o.k||'').trim().slice(0,30), a=o.g, b=tarih.test(o.c)&&o.c>=a?o.c:a, n=Math.min(10,Math.max(1,parseInt(o.n,10)||1)), kime=(o.a||'').trim().slice(0,40);
   var $=function(i){return document.getElementById(i)};
   var ad=k?buyuk(k):'', cok=n>1, kopekAd=ad||(cok?'Köpekleriniz':'Köpeğiniz'), konak=a!==b, z=zaman(a), bitti=bugun()>b;
@@ -294,9 +308,26 @@
   } else {
     /* bağlantı misafirlik başladıktan sonra açıldı: hatırlatma kartları gizlenir */
     var ar=aralik(a,b); h.textContent=kopekAd+' '+ar+de(ar)+' '; bb.textContent=bitti?'ikinci evindeydi.':'ikinci evinde.';
-    ['bz-karsi','bz-liste-kart','bz-saat-kart'].forEach(function(i){$(i).hidden=true});
+    ['bz-karsi','bz-liste-kart','bz-saat-kart','bz-bakim-kart'].forEach(function(i){$(i).hidden=true});
   }
   h.appendChild(bb);
+  /* bakım notları: ön rezervasyonda "Sonra yazayım" diyen aile burada yazar; aynı Google Form'a "Bakım notu" olarak gider */
+  (function(){
+    var el=$('bz-bakim-ic'), dg=$('bz-bakim-gonder'), dr=$('bz-bakim-durum');
+    Bakim.kur(el,ad);
+    if(Bakim.kayitli()){ $('bz-bakim-kart').hidden=true; return; }
+    el.addEventListener('change',function(){dg.hidden=false});
+    dg.addEventListener('click',function(){
+      var m=Bakim.satir(); if(!m){ dr.textContent='Önce bir şey yazar ya da seçer misiniz?'; dr.hidden=false; return; }
+      var p=new URLSearchParams();
+      p.append('entry.1679659265','Bakım notu'); p.append('entry.1228144126',kime||'Aile'); p.append('entry.1329993373','-'); p.append('entry.2127242662',ad||'-');
+      p.append('entry.130478542',aralik(a,b)); p.append('entry.71232531',m);
+      dg.disabled=true;
+      (/[?&]deneme\b/.test(location.search)?Promise.resolve():fetch('https://docs.google.com/forms/d/e/1FAIpQLSdfu0jZr6BJRK3GxRTbwdAbm5t7yUwNxJz2gHfAoy1aWvlW6g/formResponse',{method:'POST',mode:'no-cors',body:p})).then(function(){
+        Bakim.sakla(ad,true); el.hidden=dg.hidden=true; dr.textContent='Notlarınızı aldık, teşekkür ederiz.'; dr.hidden=false;
+      }).catch(function(){ dg.disabled=false; dr.textContent='Şu an gönderilemedi, biraz sonra yeniden dener misiniz?'; dr.hidden=false; });
+    });
+  })();
   $('bz-g1').textContent=uzun(a);
   if(!konak){ $('bz-ikinci').hidden=true; document.querySelector('.tarihler').classList.add('tek'); }
   else $('bz-g2').textContent=uzun(b);
@@ -322,7 +353,7 @@
   ac.addEventListener('click',function(){ acKapa($('bz-dilimler').hidden); });
   saatG.addEventListener('input',function(){ bos(); if(this.value) dilimSec(''); });
   saatG.addEventListener('change',function(){ bos(); if(this.value) dilimSec(''); });
-  function tamam(v){ return DILIM[v]?'Kaydettim, '+DILIM[v]+' bekliyorum. Saat belli olunca seçip kaydedebilirsiniz.':'Kaydettim: '+v.replace(':','.')+' civarında bekliyorum. Değişirse yeni saati seçip yeniden kaydedebilirsiniz.'; }
+  function tamam(v){ return DILIM[v]?'Kaydettik, '+DILIM[v]+' bekliyoruz. Saat belli olunca seçip kaydedebilirsiniz.':'Kaydettik: '+v.replace(':','.')+' civarında bekliyoruz. Değişirse yeni saati seçip yeniden kaydedebilirsiniz.'; }
   try{ var eski=localStorage.getItem(anahtar); if(eski){ if(DILIM[eski]){ dilimSec(eski); acKapa(true); } else saatG.value=eski; yaz(tamam(eski)); } }catch(e){}
   bos();
   function gonder(d,s,bitti){
@@ -330,10 +361,10 @@
       if(!v||!v.ok) throw 0;
       try{ localStorage.setItem(anahtar,d||s); }catch(e){}
       if(d){ dilimSec(d); saatG.value=''; bos(); } else dilimSec('');
-      yaz(v.zaten?'Geldiğinizi zaten işaretlemişim; teşekkür ederim.':tamam(d||s));
+      yaz(v.zaten?'Geldiğinizi zaten işaretlemişiz; teşekkür ederiz.':tamam(d||s));
     }).catch(function(){
       var sp=document.createElement('span'), a=document.createElement('a');
-      sp.textContent='Şu an kaydedemedim. '+(d?'Bana':'Saati bana')+' WhatsApp\'tan yazabilirsiniz: ';
+      sp.textContent='Şu an kaydedilemedi. '+(d?'Bize':'Saati bize')+' WhatsApp\'tan yazabilirsiniz: ';
       a.href=WA+encodeURIComponent('Merhaba, '+(ad?i_(ad):(cok?'köpeklerimi':'köpeğimi'))+' '+uzun(a_).replace(',','')+' '+(d?DILIM[d]:'saat '+s.replace(':','.')+' gibi')+' getireceğim.');
       a.textContent='WhatsApp →'; sp.appendChild(a); yaz(sp);
     }).then(bitti);
@@ -365,13 +396,14 @@
       } else location.href=WA+encodeURIComponent(kim+' acil durumda ulaşabileceğiniz kişiyi paylaşıyorum:');
     });
   }
-  var r=hesap(a,b,n);
+  var r=hesap(a,b,n,eskiMi(k,a));
+  function ucretYaz(v){ r=hesap(a,b,n,eskiMi(k,a),v); $('bz-tutar').textContent=tl(r.tutar); }
+  if(r.g>0&&!eskiMi(k,a)){ $('bz-tutar').textContent='…'; Geceler.getir(ucretYaz,a,b,k); } else ucretYaz(null);
   $('bz-sure').textContent=r.g>0?r.g+' gece':'Gündüz misafirliği';
-  $('bz-tutar').textContent=tl(r.tutar);
   $('bz-dokum').textContent=r.satir.join(' · ');
   if(r.fark){ $('bz-not').textContent='Alış saatinize göre bu tutar değişebilir.'; $('bz-not').hidden=false; }
   document.title=(z.d>=0?onu+' bekliyoruz':kopekAd+(bitti?' ikinci evindeydi':' ikinci evinde'))+' · Mehmet Cihat Keleş';
-  var oq='giris='+a+'&cikis='+b+(konak?'&saat=19:00':'')+(n>1?'&kopek='+n:'')+(kime?'&ad='+encodeURIComponent(kime).replace(/%20/g,'+'):'');
+  var oq='giris='+a+'&cikis='+b+'&tarife='+(eskiMi(k,a)?2026:2027)+(konak?'&saat=19:00':'')+(n>1?'&kopek='+n:'')+(k?'&kd='+encodeURIComponent(k):'')+(kime?'&ad='+encodeURIComponent(kime).replace(/%20/g,'+'):'');
   $('bz-ucret').href='/odeme/#'+btoa(unescape(encodeURIComponent(oq))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 
   function hazirla(){

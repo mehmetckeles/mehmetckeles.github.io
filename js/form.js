@@ -8,11 +8,17 @@
   function gonder(f){
     var fd=new FormData(f), tur=f.dataset.form==='tanisma'?'Tanışma':'Ön rezervasyon', satir=[];
     Object.keys(ETIKET).forEach(function(k){var v=(fd.get(k)||'').toString().trim(); if(v) satir.push(ETIKET[k]+': '+v)});
-    if(fd.get('degisti')==='hayir') satir.push(ETIKET.degisiklik+': yok');
+    if(fd.get('degisti')==='hayir'||fd.get('b_ayni')==='evet') satir.push(ETIKET.degisiklik+': yok');
+    if(f.querySelector('#r-bakim')){var bn=Bakim.satir(); if(bn) satir.push(bn)}
     var ek=fd.getAll('ek_gun').filter(Boolean).map(trTarih);
     var ayniGun=tur!=='Tanışma'&&fd.get('giris')&&fd.get('giris')===fd.get('cikis');
-    var tarih=tur==='Tanışma'?(fd.get('konaklama_tarihleri')||''):(ayniGun?('Gündüz: '+[trTarih(fd.get('giris'))].concat(ek).join(', ')):(trTarih(fd.get('giris'))+' → '+trTarih(fd.get('cikis'))));
+    var tarih=tur==='Tanışma'?(fd.get('tanisma_gun')?Tanisma.yazi(fd.get('tanisma_gun'),fd.get('tanisma_saat')):(fd.get('konaklama_tarihleri')||'')):(ayniGun?('Gündüz: '+[trTarih(fd.get('giris'))].concat(ek).join(', ')):(trTarih(fd.get('giris'))+' → '+trTarih(fd.get('cikis'))));
     if(ayniGun&&ek.length) satir.unshift('Gündüz misafirliği günleri: '+[trTarih(fd.get('giris'))].concat(ek).join(', '));
+    /* ailenin gördüğü artış kayıtla birlikte saklanır; ödeme ve aile sayfaları sonradan bunu okur */
+    if(tur!=='Tanışma'&&!ayniGun&&fd.get('giris')&&fd.get('cikis')){
+      var kn=kacKopek(); if(kn>1) satir.push(kn+' köpek');
+      if(geceSayi) satir.push('Gece artışı: '+Geceler.gunler(fd.get('giris'),fd.get('cikis')).map(function(x){return Geceler.artis(geceSayi,x,kn)}).join(','));
+    }
     var p=new URLSearchParams();
     p.append(ALAN.tur,tur);
     p.append(ALAN.ad,((fd.get('ad')||'')+' '+(fd.get('soyad')||'')).trim());
@@ -63,6 +69,20 @@
     (u.get('ek')||'').split(',').filter(function(x){return /^\d{4}-\d{2}-\d{2}$/.test(x)}).forEach(ekle);
   }
 
+  /* seçilen gecelerde ev doluysa (en çok 8 köpek) ön rezervasyon alınmaz; bilgi gelmezse form olduğu gibi çalışır */
+  var yerKutu=document.getElementById('r-yer'), geceSayi=null;
+  /* köpek sayısı: hesaplayıcıdan geldiyse o, yoksa "Pamuk ve Boncuk" gibi yazılmış iki ad */
+  function kacKopek(){ var h=parseInt(u.get('kopek'),10)||1; return Math.max(h,/ ve /.test(kopekAdi(document.querySelector('[name="kopek"]').value))?2:1); }
+  function yerYok(){
+    if(!yerKutu||!gIn.value||!gOut.value||gIn.value>=gOut.value) return false;
+    return !Geceler.yerVar(geceSayi,gIn.value,gOut.value,kacKopek());
+  }
+  function yerBak(){ var y=yerYok(); yerKutu.hidden=!y; yerKutu.textContent=y?Geceler.YER_YOK:''; }
+  if(yerKutu&&window.Geceler&&gIn&&gOut){
+    [gIn,gOut,document.querySelector('[name="kopek"]')].forEach(function(el){el.addEventListener('change',yerBak);el.addEventListener('input',yerBak)});
+    Geceler.getir(function(v){geceSayi=v;yerBak()});
+  }
+
   /* "değişen bir şey var mı?": Evet seçilirse ne değiştiği sorulur */
   document.querySelectorAll('input[name="degisti"]').forEach(function(r){
     r.addEventListener('change',function(){
@@ -95,6 +115,19 @@
     document.getElementById('r-degistir').addEventListener('click',function(){kart.hidden=true; kisi.hidden=false; kopekAlan.hidden=false; f.querySelector('[name="ad"]').focus({preventScroll:true})});
   })();
 
+  /* bakım notları: köpeğin notu bu cihazda kayıtlıysa "Son görüşmemizden bu yana…" sorusunun yerini "Bakım notları aynı mı?" alır */
+  (function(){
+    var el=document.getElementById('r-bakim'); if(!el) return;
+    var k=document.querySelector('[name="kopek"]'), bilgi=document.getElementById('r-bilgi');
+    function uygula(){
+      var v=Bakim.kayitli(); bilgi.hidden=v;
+      bilgi.querySelectorAll('[name="degisti"]').forEach(function(r){r.required=!v&&r.value==='hayir'; if(v) r.checked=false});
+      document.getElementById('r-bakim-no').textContent=v?'03':'04';
+    }
+    Bakim.kur(el,k.value); uygula();
+    k.addEventListener('change',function(){Bakim.kopek(k.value); uygula()});
+  })();
+
   /* Teşekkür ekranı (ön rezervasyon): seçilen günler görünür, misafir onları
      takvimine, WhatsApp'ta kendine ya da e-postayla kaydedebilir. Hiçbir şey sunucuya gitmez. */
   var AY=['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
@@ -121,7 +154,7 @@
   /* misafirin kendine kaydettiği her şeyin altındaki kişisel not ve iletişim bilgileri */
   function not(o){
     var kim=o.kopek?o.kopek+' için':'Köpeğiniz için';
-    return [kim+' talebiniz bana ulaştı. '+(o.gunduz?'Günleri':'Tarihleri')+' kontrol edip sizi arayacağım. Bu arada bir şey değişirse bana yazmanız yeterli.',
+    return [kim+' talebiniz bize ulaştı. '+(o.gunduz?'Günleri':'Tarihleri')+' kontrol edip sizi arayacağız. Bu arada bir şey değişirse yazmanız yeterli.',
       '','Görüşmek üzere,','',
       'Mehmet Cihat Keleş','Hokairi Köpek Evi · Ataşehir, İstanbul','Telefon ve WhatsApp: 0505 280 64 48','Instagram: @ikinciev.cihat','mehmetcihatkeles.com'].join('\n');
   }
@@ -224,12 +257,24 @@
         warn.textContent=bad.length===1?'Bir soru eksik kaldı; işaretli soruya bakar mısınız?':bad.length+' soru eksik kaldı; işaretli sorulara bakar mısınız?';
         return;
       }
+      if(f.dataset.form==='rezervasyon'&&yerYok()){warn.hidden=false;warn.textContent=Geceler.YER_YOK;return}
       warn.hidden=true;
       var btn=f.querySelector('button[type=submit]'); btn.disabled=true;
       var ozet=f.dataset.form==='rezervasyon'?ozetle(f):null;
       gonder(f).then(function(){
         yaz(f);
+        if(f.querySelector('#r-bakim')){
+          var vardi=Bakim.kayitli();
+          document.getElementById('t-bakim').textContent=Bakim.oku()&&!vardi?' Bakım notlarınızı da aldık, bir dahaki sefere yeniden yazmanız gerekmeyecek.':Bakim.sonra()?' Bakım notlarını, gelmeden önce göndereceğimiz hatırlatmada yazabilirsiniz.':'';
+          var h=document.getElementById('r-hatirla'); if(!h.checked) document.getElementById('t-bakim').textContent=Bakim.oku()?' Bakım notlarınızı da aldık.':document.getElementById('t-bakim').textContent;
+          Bakim.sakla(f.querySelector('[name="kopek"]').value,h.checked);
+        }
         if(ozet) tesekkurGoster(ozet);
+        var tz=document.getElementById('t-secilen-zaman');
+        if(tz&&f.tanisma_gun){
+          tz.querySelector('b').textContent=Tanisma.gunYaz(f.tanisma_gun.value)+', saat '+f.tanisma_saat.value;
+          tz.nextElementSibling.textContent='Sizi arayıp günü ve saati kesinleştireceğiz.'; tz.hidden=false;
+        }
         f.hidden=true;
         var ok=document.getElementById('tesekkur'); ok.hidden=false;
         window.scrollTo(0,0);

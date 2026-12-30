@@ -1,7 +1,7 @@
 # Ücret hesaplama, formlar ve ödeme sayfası için uçtan uca test.
 # Çalıştırma: depo klasöründe 'python3 -m http.server 8767' açıkken 'python3 _testler/hesap_testi.py'.
 # Google Form'a gerçek talep gitmez; gönderimler test sırasında yakalanır.
-# Tarihler testin çalıştığı güne göre kurulur; fiyatlar değişirse beklenen rakamlar da güncellenmeli.
+# Tarihler 1 Haziran 2026'ya göre kurulur; fiyatlar değişirse beklenen rakamlar da güncellenmeli.
 import json, urllib.parse, datetime as dt
 from playwright.sync_api import sync_playwright
 BASE='http://localhost:8767'
@@ -14,10 +14,12 @@ def val(f,label):
         t=r.inner_text().split('\n')
         if t[0].startswith(label): return t[-1]
     return None
-TODAY=dt.date.today(); D=lambda n:(TODAY+dt.timedelta(days=n)).isoformat()
+TODAY=dt.date(2026,6,1);  # saat sabit: beklenen rakamlar 2026 fiyatlarıyla; yıl geçişi fiyat_testi.js'te
+D=lambda n:(TODAY+dt.timedelta(days=n)).isoformat()
 with sync_playwright() as p:
     b=p.chromium.launch(executable_path='/usr/bin/google-chrome')
     ctx=b.new_context(viewport={'width':390,'height':844},permissions=['clipboard-read','clipboard-write'])
+    ctx.clock.set_fixed_time(dt.datetime(2026,6,1,12))
     ctx.add_init_script("try{localStorage.removeItem('mck-aile')}catch(e){}")  # tanıyan-aile kaydı ayrı bağlamda sınanır
     errs=[]
     def page():
@@ -143,8 +145,8 @@ with sync_playwright() as p:
     bl=bz.text_content('#hz-link'); bm=bz.input_value('#hz-mesaj')
     ok('Misafirliği hazırla: mesaj "…8–16 Aralık için rezervasyonunuzu yaptım. Pamuk\'u bekliyoruz…", bağlantıda ad yok', bm.startswith("Merhaba Ali Bey, 8–16 Aralık için rezervasyonunuzu yaptım. Pamuk'u bekliyoruz.") and 'Pamuk' not in bl and 'Ali' not in bl and '/bizde/#' in bl, (bm,bl))
     bz.goto(bl); bz.wait_for_timeout(300)
-    ok('Aile sayfası: "Pamuk 8–16 Aralık\'ta ikinci evinde.", 8 gece, akşam alışla 21.185 TL ve saat notu', bz.text_content('h1')=="Pamuk 8–16 Aralık'ta ikinci evinde." and bz.text_content('#bz-sure')=='8 gece' and bz.text_content('#bz-karsi')=="Rezervasyonunuzu yaptım. Pamuk'u bekliyoruz." and bz.text_content('#bz-g1')=='8 Aralık, Salı' and bz.text_content('#bz-tutar')=='21.185 TL' and bz.text_content('#bz-not')=='Alış saatinize göre bu tutar değişebilir.', (bz.text_content('h1'),bz.text_content('#bz-tutar')))
-    ok('Konaklamada aşı karnesi ricası ve "Bir yakınınızı paylaşın" düğmesi görünür', bz.locator('#bz-konak').is_visible() and bz.text_content('#bz-karne')=="Pamuk'un aşı karnesini de yanınızda getirmenizi rica ederim." and bz.locator('#bz-acil').is_visible())
+    ok('Aile sayfası: "Pamuk 8–16 Aralık\'ta ikinci evinde.", 8 gece, akşam alışla 21.185 TL ve saat notu', bz.text_content('h1')=="Pamuk 8–16 Aralık'ta ikinci evinde." and bz.text_content('#bz-sure')=='8 gece' and bz.text_content('#bz-karsi')=="Rezervasyonunuzu yaptık. Pamuk'u bekliyoruz." and bz.text_content('#bz-g1')=='8 Aralık, Salı' and bz.text_content('#bz-tutar')=='21.185 TL' and bz.text_content('#bz-not')=='Alış saatinize göre bu tutar değişebilir.', (bz.text_content('h1'),bz.text_content('#bz-tutar')))
+    ok('Konaklamada aşı karnesi ricası ve "Bir yakınınızı paylaşın" düğmesi görünür', bz.locator('#bz-konak').is_visible() and bz.text_content('#bz-karne')=="Pamuk'un aşı karnesini de yanınızda getirmenizi rica ederiz." and bz.locator('#bz-acil').is_visible())
     bz.click('#bz-ucret'); bz.wait_for_timeout(800)
     ok('Tahmini ücret kartı ödeme sayfasını aynı tarih ve adla açar', '/odeme/' in bz.url and 'giris=2026-12-08' in bz.url and bz.text_content('#odeme-baslik')=='Ali Bey, şimdiden teşekkürler.' and 'saat=19:00' in bz.url and bz.text_content('#gonder-tutar')=='21.185 TL', (bz.url, bz.text_content('#gonder-tutar')))
     bz.close()
@@ -235,6 +237,23 @@ with sync_playwright() as p:
     pg.click('button[type=submit]'); pg.wait_for_timeout(500)
     d=urllib.parse.parse_qs(pg.sent[0]) if pg.sent else {}
     ok('Tanışma formu gönderilir ("Tanışma" türüyle)', d.get('entry.1679659265',[''])[0]=='Tanışma' and pg.locator('#tesekkur').is_visible())
+    ok('Tanışma: talebin tarihi seçilen gün ve saat', d.get('entry.130478542',[''])[0]=='2 Haziran 2026 Salı, saat 10.00', d.get('entry.130478542'))
+    ok('Tanışma: konaklama tarihi ayrıntıda, ayrı', 'uygun zaman' not in d.get('entry.71232531',[''])[0] and pg.inner_text('#t-secilen-zaman')=='Tanışma için seçtiğiniz zaman: 2 Haziran Salı, saat 10.00')
+    pg=page(); pg.route('**/exec?tanisma=*',lambda r:r.fulfill(body=json.dumps({'gun':r.request.url[-10:],'kopekler':[{'ad':'Lucy','renk':'siyah','boy':'buyuk'},{'ad':'Leila','gelis':3,'ilk':'2025-04','yas':'4 yaş','cins':'schnauzer'}] if r.request.url.endswith('06-03') else []}),content_type='application/json',headers={'Access-Control-Allow-Origin':'*'}))
+    pg.goto(BASE+'/tanisma-gorusmesi/'); pg.wait_for_timeout(300)
+    ok('Tanışma: yarından başlayan 21 gün, saatler 10.00–13.00', pg.locator('#t-gun option').count()==22 and pg.locator('#t-gun option').nth(1).get_attribute('value')==D(1) and pg.locator('#t-saatler label').all_inner_texts()==['10.00','11.00','12.00','13.00'])
+    pg.select_option('#t-gun',D(2)); pg.wait_for_timeout(200)
+    ok('Tanışma: seçilen günün köpekleri ve ev sahibi görünür', pg.locator('#t-ev li b').all_inner_texts()==['Lucy','Leila','Cedric'] and pg.locator('#t-ev svg').count()==3 and 'schnauzer · 4 yaş' in pg.inner_text('#t-ev') and '3. gelişi · ilk kez Nisan 2025' in pg.inner_text('#t-ev'), pg.inner_text('#t-ev'))
+    pg.select_option('#t-gun',D(3)); pg.wait_for_timeout(200)
+    ok('Tanışma: misafir yoksa yalnız Cedric', pg.locator('#t-ev li').count()==1 and 'misafir köpek görünmüyor' in pg.inner_text('#t-ev'))
+    pg.unroute('**/exec?tanisma=*'); pg.route('**/exec?tanisma=*',lambda r:r.fulfill(body='<html>',content_type='text/html',headers={'Access-Control-Allow-Origin':'*'}))
+    pg.select_option('#t-gun',D(4)); pg.wait_for_timeout(200)
+    ok('Tanışma: bilgi gelmezse liste gizli kalır', pg.locator('#t-ev').is_hidden())
+    pg.click('button[type=submit]'); pg.wait_for_timeout(100)
+    ok('Tanışma: saat seçilmeden gönderilmez', len(pg.sent)==0 and pg.locator('.field.bad #t-saatler').count()==1)
+    pg=page(); pg.goto(BASE+'/tanisma-gorusmesi/'); pg.wait_for_timeout(200)
+    pg.click('button[type=submit]'); ilk=int(pg.inner_text('.warn').split()[0]); pg.locator('#t-saatler label').nth(2).click(); pg.click('button[type=submit]')
+    ok('Tanışma: saat tek eksik sayılır', int(pg.inner_text('.warn').split()[0])==ilk-1, pg.inner_text('.warn'))
     # ---------- ÖDEME ----------
     pg=page(); pg.goto(BASE+'/odeme/'); pg.wait_for_timeout(700)
     f=pg.locator('form.calc'); I,O=f.locator('.c-in'),f.locator('.c-out')
@@ -284,7 +303,7 @@ with sync_playwright() as p:
     ok('Müşteri aynı tutarı görür', m.inner_text('.tutar strong')==sahip, (sahip, m.inner_text('.tutar strong')))
     ok('Müşteride "Gönderilecek tutar" dolu', m.inner_text('#gonder-tutar')==sahip)
     ok('Müşteri "Müşteriye gönder" bölümünü görmez', m.locator('#hazirla').is_hidden())
-    ok('Hazır bağlantıda giriş metni "Hesabınızı sizin için hazırladım…"', m.inner_text('#odeme-giris').startswith('Hesabınızı sizin için hazırladım.'))
+    ok('Hazır bağlantıda giriş metni "Hesabınızı hazırladık…"', m.inner_text('#odeme-giris').startswith('Hesabınızı hazırladık.'))
     ok('Kişiye özel sayfada giriş metni sarı kutuda', 'kisisel' in (m.get_attribute('#odeme-giris','class') or ''))
     ok('Hazır bağlantıda 1. adım "Tarihler", "…girin" cümlesi gizli', m.inner_text('#adim1').endswith('Tarihler') and m.locator('#adim1-not').is_hidden())
     m.goto(BASE+'/odeme/?giris=xx&oran=-7&kopek=50'); m.wait_for_timeout(400)
@@ -296,7 +315,7 @@ with sync_playwright() as p:
     pg.fill('#bag-mesaj','Selam, bağlantı:'); pg.fill('#bag-ad','Ali'); pg.wait_for_timeout(60); pg.click('#bag-kopyala')
     ok('Elle değiştirilen mesaj korunur', pg.evaluate('navigator.clipboard.readText()').startswith('Selam, bağlantı:\n'))
     m=page(); m.goto(l); m.wait_for_timeout(500)
-    ok('Adla açılan sayfa: "Ayşe Hanım, şimdiden teşekkürler.", tarihler boş, giriş metni her zamanki', m.inner_text('#odeme-baslik')=='Ayşe Hanım, şimdiden teşekkürler.' and m.locator('form.calc .c-in').input_value()=='' and m.inner_text('#odeme-giris').startswith('Tutarı aşağıda tarihlerinize göre'))
+    ok('Adla açılan sayfa: "Ayşe Hanım, şimdiden teşekkürler.", tarihler boş, giriş metni her zamanki', m.inner_text('#odeme-baslik')=='Ayşe Hanım, şimdiden teşekkürler.' and m.locator('form.calc .c-in').input_value()=='' and m.inner_text('#odeme-giris').startswith('Tarihleri girin, tutarı görün.'))
     m.goto(BASE+'/odeme/?ad=ali+bey'); m.wait_for_timeout(300)
     ok('Adın baş harfleri büyür ("ali bey" → "Ali Bey")', m.inner_text('#odeme-baslik').startswith('Ali Bey,'))
     m.goto(BASE+'/odeme/?ad=ilker+bey'); m.wait_for_timeout(300)

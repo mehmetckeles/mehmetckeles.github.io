@@ -4,6 +4,7 @@ Disallow: /panel/
 Disallow: /merkez/
 Disallow: /bizde/
 Disallow: /gelirken/
+Disallow: /tanismaya-gelirken/
 Disallow: /alirken/
 Disallow: /deneme-panel/
 

@@ -62,6 +62,7 @@
 .tutar-bos{margin-top:10px;color:var(--muted);font-size:var(--t-metin)}
 .hazirla{margin-top:32px;border:1px dashed var(--ink);border-radius:4px;padding:clamp(20px,4vw,32px)}
 .hazirla[hidden]{display:none}
+.hz-tarife{display:flex;gap:10px;align-items:flex-start;margin:16px 0;line-height:1.5}.hz-tarife[hidden]{display:none}.hz-tarife input{margin-top:5px;flex:none}
 .hz-not{margin-top:10px;color:var(--ink-2);font-size:var(--t-metin);line-height:1.6}
 .hz-link{margin-top:14px;font-family:var(--mono);font-size:var(--t-kucuk);color:var(--muted);word-break:break-all}
 .hz-ad{margin-top:16px}
@@ -113,7 +114,7 @@
 <div class="wrap">
 <p class="label">Ödeme</p>
 <h1 id="odeme-baslik">Şimdiden <b>teşekkürler.</b></h1>
-<p class="lead" id="odeme-giris">Tutarı aşağıda tarihlerinize göre hesaplayabilir, ödemeyi size uygun bir zamanda yapabilirsiniz. Aklınıza takılan bir şey olursa bana yazın.</p>
+<p class="lead" id="odeme-giris">Tarihleri girin, tutarı görün. Ödemeyi size uygun bir zamanda yapabilirsiniz.</p>
 
 <div class="odeme-grid">
 <form class="calc" novalidate data-calc data-odeme onsubmit="return false">
@@ -145,6 +146,7 @@
   <p class="adim" id="hz-h"><span>✎</span>Müşteriye gönder</p>
   <p class="hz-not">Bu bölümü yalnızca siz görüyorsunuz. Hesabı yukarıda hazırlayın; bağlantıyı açan kişi sayfayı aynı bilgilerle dolu görür.</p>
   <div class="field hz-ad"><label for="bag-ad">Kime gönderiyorsunuz?</label><input id="bag-ad" maxlength="40" placeholder="Ali Bey" autocomplete="off"></div>
+  <label class="hz-tarife" id="bag-tarife-kutu" hidden><input type="checkbox" id="bag-tarife"> <span>26 Aralık'ta takvimde olan rezervasyon: eski ücretle hesapla</span></label>
   <div class="field hz-mesaj"><label for="bag-mesaj">Mesaj</label><textarea id="bag-mesaj" rows="4"></textarea></div>
   <div class="kopyalar"><button class="btn ghost" type="button" id="bag-paylas" hidden>Paylaş</button><button class="btn ghost" type="button" id="bag-kopyala">Kopyala</button></div>
   <p class="hz-link" id="bag-yazi"></p>
@@ -157,7 +159,6 @@
     <div class="reach">
       <p class="label" style="margin-bottom:18px">İletişim</p>
       <h2>Bir sorunuz varsa <b>yazmanız yeterli.</b></h2>
-      <p>Instagram'dan ya da WhatsApp'tan yazabilirsiniz; size kendim dönerim.</p>
       <div class="actions">
         <a class="btn ghost" href="https://www.instagram.com/mehmetckeles">Instagram <span class="ar">→</span></a>
         <a class="btn ghost" href="https://wa.me/905052806448">WhatsApp <span class="ar">→</span></a>
@@ -170,7 +171,8 @@
   </div>
 </footer>
 <script src="../js/site.js"></script>
-<script src="../js/hesap.js"></script>
+<script src="../js/geceler.js?v=2"></script>
+<script src="../js/hesap.js?v=4"></script>
 <script>
 (function(){
   var tutar=null;
@@ -211,7 +213,11 @@
                     : selam+' ödeme sayfasının bağlantısını gönderiyorum. Tarihleri girdiğinizde tutar kendiliğinden hesaplanıyor; hesap bilgileri de aynı sayfada:';
   }
   function tamMetin(){ var l=link(); return l ? mesaj.value.trim()+'\n'+l : null; }
-  function goster(){ var l=link(); if(!elle) mesaj.value=hazirMesaj(); yazi.textContent=l||'Tarihleri girin ya da yalnızca bir ad yazın.'; kb.disabled=pb.disabled=!l; }
+  /* yalnız kayıtlı rezervasyonların bırakılan günlerinde görünür; o gün için yeni rezervasyon varsa işaret kaldırılır */
+  var tk=document.getElementById('bag-tarife-kutu'), ti=document.getElementById('bag-tarife');
+  ti.addEventListener('change',function(){ calc.tarifeSec(ti.checked?null:'2027'); goster(); });
+  calc.querySelector('.c-in').addEventListener('change',function(){ calc.tarifeSec(null); });
+  function goster(){ tk.hidden=!calc.kayitli(); ti.checked=calc.eskiUcret(); var l=link(); if(!elle) mesaj.value=hazirMesaj(); yazi.textContent=l||'Tarihleri girin ya da yalnızca bir ad yazın.'; kb.disabled=pb.disabled=!l; }
   document.addEventListener('odeme-tutar',function(){ setTimeout(goster,0); });
   calc.addEventListener('click',function(){ setTimeout(goster,0); });
   calc.addEventListener('change',function(){ setTimeout(goster,0); });
@@ -226,7 +232,7 @@
 </script>
 <script>
 /* hazır bağlantı (tarih taşıyan): giriş metni hesabın hazır olduğunu söyler */
-(function(){ var u=new URLSearchParams(location.search); if(u.get('giris')&&!u.has('hazirla')) { document.getElementById('odeme-giris').classList.add('kisisel'); document.getElementById('odeme-giris').textContent='Hesabınızı sizin için hazırladım. Bilgilere bir göz atmanızı rica ederim; ödemeyi size uygun bir zamanda yapabilirsiniz. Aklınıza takılan bir şey olursa bana yazın.';
+(function(){ var u=new URLSearchParams(location.search); if(u.get('giris')&&!u.has('hazirla')) { document.getElementById('odeme-giris').classList.add('kisisel'); document.getElementById('odeme-giris').textContent='Hesabınızı hazırladık. Bilgilere bir göz atmanızı rica ederiz; ödemeyi size uygun bir zamanda yapabilirsiniz. Aklınıza takılan bir şey olursa yazın.';
   var a1=document.getElementById('adim1'); a1.lastChild.textContent='Tarihler'; document.getElementById('adim1-not').hidden=true; } })();
 /* kişiye seslenen başlık: ?ad=Ali Bey → "Ali Bey, şimdiden teşekkürler." */
 window.baslikAdi=function(ad){
