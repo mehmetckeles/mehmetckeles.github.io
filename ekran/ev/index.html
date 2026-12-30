@@ -137,7 +137,7 @@ h1{font-weight:600;letter-spacing:-.03em;line-height:1.04;text-wrap:balance}
 <script>
 (function () {
   try { localStorage.setItem('mck-theme', 'dark'); } catch (e) {}
-  var SURUM = '0.44';  // her yayında değişir; ekran kendi sürümünü sunulan dosyayla karşılaştırır
+  var SURUM = '0.45';  // her yayında değişir; ekran kendi sürümünü sunulan dosyayla karşılaştırır
   var KAYNAK = 'https://evhali.cihatk.workers.dev';
   var $ = function (i) { return document.getElementById(i); };
   var GUN = 86400000, SA = 3600000;
@@ -452,6 +452,10 @@ h1{font-weight:600;letter-spacing:-.03em;line-height:1.04;text-wrap:balance}
     k.forEach(function (q) {
       if (!(simdi >= q.z || (hemenAlt && q.alt))) { kalan.push(q); return; }
       degisti = true; if (q.alt) yukariYaz(simdi);
+      // Gece boyu kısık hol ışığı (30 Aralık 2026, 0.45): hava karanlıksa alt kat kararırken hol lambası sönmez, kısığa iner ve sabaha kadar kalır.
+      if (q.alt && geceHol() && karanlik()) {
+        yap(['light', 'turn_off', {}, salonHolsuz().concat([LAMBADER])]); holKis(); kayit('Alt kat karardı: gece hol ışığı kaldı'); return;
+      }
       // İnsan gider, hayat kalabilir: alt katta köpek görülüyorsa salon kapanmaz, kısık bir dinlenme ışığına geçer; dört saat sonra söner.
       if (q.alt && q.din && !hemenAlt && altKopek()) {
         // 15 Aralık (Mehmet, "A"): kısık ışık kuşun olduğu salonda değil holde yanar; salon tamamen kararır.
@@ -502,7 +506,8 @@ h1{font-weight:600;letter-spacing:-.03em;line-height:1.04;text-wrap:balance}
       window.HAWS.callService(hat, 'light', 'turn_on', { brightness_pct: 15, color_temp_kelvin: 2200 }, { entity_id: [HOL] }); kayit('Gece inişi: yol ışığı yandı');
     } else if (!var_ && inis) {
       try { localStorage.removeItem('evEkraniInis'); } catch (e) {}
-      if (dinlenmede()) window.HAWS.callService(hat, 'light', 'turn_on', { brightness_pct: 6, color_temp_kelvin: 2200 }, { entity_id: [HOL] });
+      if (geceHol() && karanlik()) holKis();
+      else if (dinlenmede()) window.HAWS.callService(hat, 'light', 'turn_on', { brightness_pct: 6, color_temp_kelvin: 2200 }, { entity_id: [HOL] });
       else window.HAWS.callService(hat, 'light', 'turn_off', {}, { entity_id: [HOL] });
     }
   }
@@ -1081,7 +1086,7 @@ h1{font-weight:600;letter-spacing:-.03em;line-height:1.04;text-wrap:balance}
     var svg = d && d.querySelector('.saat svg');
     if (svg && svg.outerHTML !== sonSvg) { sonSvg = svg.outerHTML; $('halka').innerHTML = sonSvg; halkaSaati(); }
     var n = new Date(); $('tarih').textContent = n.getDate() + ' ' + AY[n.getMonth()] + ', ' + bas(GUNAD[n.getDay()]);
-    yoklukIzle(); disariIsle(); kuyrukIsle(false); gece(); holAksam(); baglantiTazele(); evKurallari();
+    yoklukIzle(); disariIsle(); kuyrukIsle(false); gece(); holAksam(); holGece(); baglantiTazele(); evKurallari();
     kartlar(); yiginCiz('ust'); yiginCiz('alt'); if (solYuz) benimCiz();
     listeGozle();
     if (tamNe === 'muzik') { var iz = [spoCaliyor(), EV[SPO] && EV[SPO].attributes.media_playlist, listeler.length].join('|'); if (iz !== muzikIz) { muzikIz = iz; muzikCiz(); } else if ($('cubuk') && !document.querySelector('#cubuk:active')) $('cubuk').querySelector('.dolu').style.height = sesOran() + '%'; }
@@ -1157,7 +1162,7 @@ h1{font-weight:600;letter-spacing:-.03em;line-height:1.04;text-wrap:balance}
   // akşam boyunca açık tutulur; bir şey söndürürse ekran bir dakika içinde yeniden yakar. Salona dokunmaz (15 Aralık, "A": kuş salonda).
   // Durduğu yerler: Sinema ya da Uyku seçilince o akşam için biter; yukarıdayken ve dışarıdayken ekranın kendi gece ve dinlenme ışığı işler.
   // Ayarlar sitedeki /ekran/hol-isik.json dosyasında: acik (false → hiç karışmaz), son ("00:00" gibi; o saatte biter, ışığa dokunmaz),
-  // parlaklik (yüzde), renk (kelvin), simdi ("yak" → saat ve karanlık fark etmeksizin açık tut; "birak" → karışma).
+  // parlaklik (yüzde), renk (kelvin), gece (yüzde, gece boyu kısık ışık; 0 → yok), simdi ("yak" → saat ve karanlık fark etmeksizin açık tut; "birak" → karışma).
   var HOLA = { acik: true, son: '00:00', parlaklik: 35, renk: 2400 }, holSon = 0;
   function holAksamGun() { var d = new Date(); if (d.getHours() < 12) d.setDate(d.getDate() - 1); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
   function holSusYaz() { try { localStorage.setItem('evEkraniHolSus', holAksamGun()); } catch (e) {} }
@@ -1178,6 +1183,16 @@ h1{font-weight:600;letter-spacing:-.03em;line-height:1.04;text-wrap:balance}
     window.HAWS.callService(hat, 'light', 'turn_on', { brightness_pct: +HOLA.parlaklik || 35, color_temp_kelvin: +HOLA.renk || 2400 }, { entity_id: [HOL] });
     kayit('Akşam hol ışığı yandı');
   }
+  // Gece boyu kısık hol ışığı (30 Aralık 2026, 0.45; Mehmet kartta seçti: sabah 07.50'de indiğinde alt kat karanlıktı). Akşam kuralının bittiği
+  // saatten gün doğumuna kadar hol lambası %6 yanar; köpekler de gece karanlıkta kalmaz. Salona dokunmaz (kuş). Kuralı ev uygular (ev_gece_hol_isigi);
+  // ekran yalnızca iki yeri tamamlar: gece yarısından önce yukarı çıkılmışsa ve kural eve kurulamamışsa. Ayar: hol-isik.json'da gece (yüzde; 0 → yok).
+  function geceYuzde() { return HOLA.gece === undefined ? 6 : +HOLA.gece || 0; }
+  function geceHol() { return HOLA.acik && HOLA.simdi !== 'birak' && geceYuzde() > 0 && !tatilde(); }
+  function holKis() { holSon = Date.now(); window.HAWS.callService(hat, 'light', 'turn_on', { brightness_pct: geceYuzde(), color_temp_kelvin: 2200 }, { entity_id: [HOL] }); }
+  function holGece() {
+    if (!hat || !holOkundu || !geceHol() || !karanlik() || evDurum(HOL) !== 'off' || Date.now() - holSon < 60000) return;
+    if (yukari() || (!holPencere() && !kuralVar('ev_gece_hol_isigi') && !disariUzun())) { holKis(); kayit('Gece hol ışığı yandı'); }
+  }
   function holOku() {
     fetch('https://mehmetcihatkeles.com/ekran/hol-isik.json?s=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); })
       .then(function (j) { if (j && typeof j === 'object') { HOLA = j; holOkundu = true; } holAksam(); }).catch(function () {});
@@ -1193,15 +1208,26 @@ h1{font-weight:600;letter-spacing:-.03em;line-height:1.04;text-wrap:balance}
   function kuralVar(id) { var k = kuralBul(id); return !!k && EV[k].state !== 'unavailable'; }
   function kuralAcik(id) { var k = kuralBul(id); return !!k && EV[k].state === 'on'; }
   function kurallar() {
-    var son = (kusDk(HOLA.son) === null ? '00:00' : ('0' + HOLA.son).slice(-5)) + ':00', bul = "{{ states.automation | selectattr('attributes.id', 'eq', 'ev_aksam_hol_isigi') | map(attribute='entity_id') | list }}";
+    var son = (kusDk(HOLA.son) === null ? '00:00' : ('0' + HOLA.son).slice(-5)) + ':00', bul = "{{ states.automation | selectattr('attributes.id', 'in', ['ev_aksam_hol_isigi', 'ev_gece_hol_isigi']) | map(attribute='entity_id') | list }}";
     // SmartThings'ten gelen klima ve TV'lerden, 12 saattir hiç değişmeden 'açık' okunan var mı?
     var takili = "{% set g = config_entry_id('" + KLIMA_UST + "') %}{% set ns = namespace(t=false) %}{% for e in [states." + KLIMA_UST + "] + states.media_player | selectattr('attributes.device_class', 'defined') | selectattr('attributes.device_class', 'eq', 'tv') | list %}{% if e and g and config_entry_id(e.entity_id) == g and e.state not in ['off', 'standby', 'unavailable', 'unknown'] and now() - e.last_changed > timedelta(hours=12) %}{% set ns.t = true %}{% endif %}{% endfor %}{{ ns.t }}";
+    var kis = { action: 'light.turn_on', target: { entity_id: HOL }, data: { brightness_pct: geceYuzde() || 6, color_temp_kelvin: 2200 } };
     return [
       { id: 'ev_aksam_hol_isigi', alias: 'Ev · akşam hol ışığı', mode: 'single',
         triggers: [{ trigger: 'time_pattern', minutes: '/1' }],
         conditions: [{ condition: 'template', value_template: HOLA.acik && HOLA.simdi !== 'birak' ? '{{ true }}' : '{{ false }}' }, { condition: 'state', entity_id: 'sun.sun', state: 'below_horizon' },
           { condition: 'time', after: '12:00:00', before: son }, { condition: 'state', entity_id: HOL, state: 'off', 'for': { minutes: 1 } }],
         actions: [{ action: 'light.turn_on', target: { entity_id: HOL }, data: { brightness_pct: +HOLA.parlaklik || 35, color_temp_kelvin: +HOLA.renk || 2400 } }] },
+      // Gece: akşam kuralı bitince hol kısığa iner, sönerse bir dakikada yeniden yanar; gün doğunca, hâlâ kısıksa söner.
+      { id: 'ev_gece_hol_isigi', alias: 'Ev · gece boyu kısık hol ışığı', mode: 'queued', max: 5,
+        triggers: [{ trigger: 'time_pattern', minutes: '/1', id: 'bak' }, { trigger: 'time', at: son, id: 'kis' }, { trigger: 'sun', event: 'sunrise', id: 'sabah' }],
+        // Bütün koşullar burada: iş yoksa kural çalışmış sayılmaz, evin günlüğü dakikada bir satırla dolmaz.
+        conditions: [{ condition: 'template', value_template: HOLA.acik && HOLA.simdi !== 'birak' && geceYuzde() > 0 ? '{{ true }}' : '{{ false }}' }, { condition: 'or', conditions: [
+          { condition: 'and', conditions: [{ condition: 'trigger', id: 'bak' }, { condition: 'state', entity_id: 'sun.sun', state: 'below_horizon' }, { condition: 'time', after: son, before: '12:00:00' }, { condition: 'state', entity_id: HOL, state: 'off', 'for': { minutes: 1 } }] },
+          { condition: 'and', conditions: [{ condition: 'trigger', id: 'kis' }, { condition: 'state', entity_id: 'sun.sun', state: 'below_horizon' }, { condition: 'state', entity_id: HOL, state: 'on' }] },
+          { condition: 'and', conditions: [{ condition: 'trigger', id: 'sabah' }, { condition: 'state', entity_id: HOL, state: 'on' }, { condition: 'template', value_template: "{{ state_attr('" + HOL + "', 'brightness') | int(255) <= " + Math.ceil(geceYuzde() * 2.55 + 3) + " }}" }] }
+        ] }],
+        actions: [{ choose: [{ conditions: [{ condition: 'trigger', id: 'sabah' }], sequence: [{ action: 'light.turn_off', target: { entity_id: HOL } }] }], 'default': [kis] }] },
       { id: 'ev_aksam_hol_sifirla', alias: 'Ev · akşam hol ışığı, öğlen sıfırlama', mode: 'single', triggers: [{ trigger: 'time', at: '12:00:00' }], conditions: [],
         actions: [{ action: 'automation.turn_on', target: { entity_id: bul } }] },
       { id: 'ev_takili_okuma', alias: 'Ev · takılı klima ve TV okuması', mode: 'single', triggers: [{ trigger: 'time_pattern', minutes: '/30' }],
@@ -1218,11 +1244,11 @@ h1{font-weight:600;letter-spacing:-.03em;line-height:1.04;text-wrap:balance}
   function evKurallari() {
     if (!hat || !bagli || !oturum || !holOkundu) return;
     // Susturma: ekranın bildiği hâl ile evdeki kuralın hâli ayrıysa eşitlenir.
-    var h = kuralBul('ev_aksam_hol_isigi');
-    if (h && Date.now() - kuralSusSon > 15000) {
-      var sussun = holSus() || !!yukari() || !!disariUzun() || tatilde();
+    // Akşam kuralı: Sinema, Uyku, yukarıdayken, dışarıdayken ve tatilde susar. Gece kuralı yalnızca tatilde susar.
+    if (Date.now() - kuralSusSon > 15000) [['ev_aksam_hol_isigi', holSus() || !!yukari() || !!disariUzun() || tatilde()], ['ev_gece_hol_isigi', tatilde()]].forEach(function (x) {
+      var h = kuralBul(x[0]), sussun = x[1]; if (!h) return;
       if ((EV[h].state === 'on') === sussun && EV[h].state !== 'unavailable') { kuralSusSon = Date.now(); window.HAWS.callService(hat, 'automation', sussun ? 'turn_off' : 'turn_on', sussun ? { stop_actions: false } : {}, { entity_id: h }); }
-    }
+    });
     var l = kurallar(), iz = l.map(function (k) { return k.description; }).join();
     if (kuralIs || iz === kuralTamam || Date.now() - kuralSon < 10 * 60000) return;
     kuralIs = true; kuralSon = Date.now();
