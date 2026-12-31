@@ -41,7 +41,7 @@
     let i; do i = Math.floor(Math.random() * hisirti.length); while (i === sonHisirti && hisirti.length > 1);
     sonHisirti = i;
     const s = ac.createBufferSource(), g = ac.createGain();
-    s.buffer = hisirti[i]; s.playbackRate.value = .94 + Math.random() * .12; g.gain.value = .26 + Math.random() * .08;
+    s.buffer = hisirti[i]; s.playbackRate.value = .94 + Math.random() * .12; g.gain.value = .14 + Math.random() * .05;
     s.connect(g); g.connect(ac.destination); s.start();
   }
 
@@ -306,7 +306,7 @@
       if (n !== yukleme) return;
       P = v.paragraflar; K = []; sure = v.sure; konum.max = Math.floor(sure); $('toplam').textContent = sa(sure);
       P.forEach(p => { p.bas = K.length; K.push(...p.k); }); yazildi = true;
-      if (kelime > 0 && K[kelime]) { bekleyen = K[kelime][1]; if (ses.readyState >= 1) uygula(); }
+      if (kelime > 0 && K[kelime]) { bekleyen = K[P.filter(p => p.bas <= kelime).pop().bas][1];   /* paragrafın başından sürer */ if (ses.readyState >= 1) uygula(); }
       icindekiler(); boy = ''; simdi = -1; diz(true); if (basladi) kaydet(an()); if (calsin && !kapali()) sakince(2100);
     }).catch(() => soyle('Kitabın metni açılamadı. Sayfayı yenileyip yeniden deneyin.'));
   }
