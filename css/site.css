@@ -39,7 +39,7 @@ header.top.scrolled{border-bottom-color:var(--rule)}
 .top .wrap{display:flex;align-items:center;justify-content:space-between;height:64px}
 .brand{font-family:var(--display);font-weight:600;font-size:var(--t-metin);letter-spacing:-.01em}
 .brand span{font-weight:300}
-nav.main{display:none;gap:28px;align-items:center;font-family:var(--display);font-size:var(--t-kucuk)}
+nav.main{display:none;gap:16px;align-items:center;font-family:var(--display);font-size:var(--t-kucuk)}
 nav.main a{color:var(--ink-2);padding:4px 0;border-bottom:1px solid transparent}
 nav.main a:hover{color:var(--ink);border-bottom-color:var(--ink)}
 .theme{font-family:var(--mono);font-size:var(--t-etiket);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);
@@ -52,7 +52,7 @@ nav.main a:hover{color:var(--ink);border-bottom-color:var(--ink)}
 .planla-btn{font-family:var(--display);font-size:var(--t-kucuk);font-weight:500;background:var(--hl);color:var(--hl-ink);
   border:1px solid var(--hl);border-radius:99px;padding:7px 16px}
 .planla-btn:hover{filter:brightness(.96)}
-@media(min-width:860px){.top .sag{margin-left:28px}}
+@media(min-width:860px){.top .sag{margin-left:16px}}
 @media(max-width:369px){.top .brand{font-size:.82rem;white-space:nowrap}.planla-btn,.menu-btn{padding:6px 12px}}
 /* ana sayfa: tanıyan aileler için hızlı kapı */
 .aile{padding:18px 0 0}
