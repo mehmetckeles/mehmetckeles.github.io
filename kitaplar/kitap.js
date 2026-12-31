@@ -326,5 +326,16 @@
   /* sekme kapanırken son kelime yazılır; geri gelince yeni bölüm açılmış mı bakılır */
   addEventListener('pagehide', () => { if (basladi && !sonda && !ses.ended) kaydet(an()); });
   document.addEventListener('visibilitychange', () => { if (document.hidden) { if (basladi && !sonda && !ses.ended) kaydet(an()); } else if (sonda) sonaGel(); });
+  /* Kitap açık ve ses çalarken telefonun ekranı kararmaz; duraklayınca, bitince ya da kitap kapanınca telefon kendi hâline döner */
+  let isik = null, isikYolda = false;
+  function isikBak() {
+    const gerek = document.body.classList.contains('caliyor') && !kapali() && !document.hidden && !ses.error;
+    if (!gerek) { if (isik) { isik.release().catch(() => {}); isik = null; } return; }
+    if (isik || isikYolda || !('wakeLock' in navigator)) return;
+    isikYolda = true;
+    navigator.wakeLock.request('screen').then(k => { isik = k; isikYolda = false; k.addEventListener('release', () => { if (isik === k) isik = null; }); isikBak(); }, () => { isikYolda = false; });
+  }
+  const goz = new MutationObserver(isikBak); [document.body, kitap].forEach(e => goz.observe(e, { attributes: true, attributeFilter: ['class'] }));
+  document.addEventListener('visibilitychange', isikBak); ses.addEventListener('error', isikBak); ses.addEventListener('playing', isikBak);
   window.__kitap = () => ({ bolum, sonda, sayfalar, K, P, acik, simdi });
 }
