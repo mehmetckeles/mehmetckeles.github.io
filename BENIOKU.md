@@ -21,7 +21,7 @@ Cevaplar Drive'daki "Site talepleri · mehmetcihatkeles.com" tablosuna düşer; 
 
 ## Kitaplar (/kitaplar/)
 
-Oysa'nın dinlendiği sayfa. Bölümler `kitaplar/bolumler.json` dosyasındadır: `ses` ve `metin` alanı olan bölüm açıktır, olmayan İçindekiler'de günüyle soluk durur; bir bölüm bitince sonraki açıksa "Devam et", değilse günü görünür. Bu depo herkese açıktır: henüz yayımlanmamış bölümün sesi, metni ve başlığı buraya (hiçbir dala) konmaz. Yeni bölüm, açılacağı gün iki dosyası ve `bolumler.json` satırıyla eklenir. Dosya adı sürümlüdür (`oysa-1-v2.mp3`); ses yenilenirse yeni adla konur.
+Oysa'nın dinlendiği sayfa. Bölümler `kitaplar/bolumler.json` dosyasındadır: `ses` ve `metin` alanı olan bölüm açıktır, olmayan İçindekiler'de günüyle soluk durur; bir bölüm bitince sonraki açıksa "Devam et", değilse günü görünür. Ses, metin ve kelime zamanları bu depoya HİÇ konmaz (depo herkese açık, geçmişi kalıcıdır): Cloudflare'deki ücretsiz `kitap` servisinde (kodu `_kitap/kitap-servis.js`) dururlar, `bolumler.json` onların tam adresini yazar. Yükleme `_kitap/yukle.sh` ile, tek kullanımlık anahtarla yapılır; anahtarın SHA-256 özeti D1 `kitap` tablosuna yazılır, iş bitince silinir. Yayımlanmamış bölüm servise de yüklenmez. Dosya adı sürümlüdür (`oysa-1-v2.mp3`): ses yenilenirse yeni adla yüklenir, `bolumler.json`'daki satır değişir, eskisi servisten silinir. Bölümü tümüyle kaldırmak için `bolumler.json` satırındaki `ses` ve `metin` çıkarılır, dosyalar servisten silinir.
 
 ## Eski adresler
 `post/…` ve `blog/`, `on-rezervasyon/` gibi klasörler, Wix'teki eski adresleri yeni sayfalara yönlendirir.
