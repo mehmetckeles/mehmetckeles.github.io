@@ -45,6 +45,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
 .kitap{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none}
 .yer,.kapak{pointer-events:none}
 .fihrist{touch-action:pan-y}
+@media(max-height:539px){.kitap{touch-action:pan-y}}
 .sayfa,.fihrist,.arka-yuz{color:var(--murekkep);background:linear-gradient(90deg,rgba(74,50,24,.26),rgba(74,50,24,.07) 4.5%,transparent 11%,transparent 94%,rgba(74,50,24,.06)),var(--lif),var(--kagit)}
 .sayfa{overflow:hidden;user-select:none;-webkit-user-select:none;border-radius:1px 3px 3px 1px}
 .sayfa.solda{background:linear-gradient(270deg,rgba(74,50,24,.26),rgba(74,50,24,.07) 4.5%,transparent 11%,transparent 94%,rgba(74,50,24,.06)),var(--lif),var(--kagit);left:-100%;right:100%;border-radius:3px 1px 1px 3px}
@@ -135,6 +136,7 @@ footer{padding:54px 24px 30px;text-align:center;color:var(--kahve);font-size:16p
   .oda::after{z-index:1;width:46px;margin-left:-46px;background:linear-gradient(270deg,rgba(40,24,8,.42),rgba(40,24,8,.12) 40%,transparent)}
   .oda.oku::before,.oda.oku::after{opacity:0}
   .oda>.golge.g1{left:var(--fw);opacity:.2}
+  .oda.oku>.golge.g1{-webkit-mask-image:linear-gradient(90deg,transparent,#000 45%);mask-image:linear-gradient(90deg,transparent,#000 45%)}
   .giris{left:calc(var(--fw) + (100% - var(--fw))/2);top:47%;width:300px}
   .dinle svg{width:66px;height:66px}.dinle span{font-size:46px;margin-top:14px}.dinle.uzun span{font-size:40px}
   .giris p{font-size:20px;margin-top:8px}.giris p:has(+:not([hidden]))::after{margin-top:18px}.bastan{font-size:18px;margin-top:6px}

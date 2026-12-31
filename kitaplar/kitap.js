@@ -273,7 +273,7 @@
   konum.onchange = () => { surukleme = false; git(+konum.value); };
 
   /* Sayfaya dokunmak hiçbir şeyi değiştirmez: atlama, çevirme, kaydırma, metin seçme yok; dinleme düğmelerle yönetilir */
-  ['touchmove', 'contextmenu', 'selectstart', 'dragstart'].forEach(a => oda.addEventListener(a, e => { if (basladi && !e.target.closest('.kumanda, .fihrist') && (a !== 'touchmove' || e.target.closest('.kitap'))) e.preventDefault(); }, { passive: false }));
+  ['touchmove', 'contextmenu', 'selectstart', 'dragstart'].forEach(a => oda.addEventListener(a, e => { if (basladi && !e.target.closest('.kumanda, .fihrist') && (a !== 'touchmove' || innerHeight >= 540 && e.target.closest('.kitap'))) e.preventDefault(); }, { passive: false }));
   addEventListener('keydown', e => { if (e.key === 'Escape') fihrist(false); });
   let bekle; addEventListener('resize', () => { clearTimeout(bekle); bekle = setTimeout(() => { yerlestir(); diz(); }, 200); });
 
