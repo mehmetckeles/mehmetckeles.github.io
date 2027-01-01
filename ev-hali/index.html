@@ -272,24 +272,19 @@ h1 .tatil-yuz svg{width:100%;height:100%;display:block}
     r.forEach(function (q, i) { var a = []; for (var j = i; j >= 0 && r[j].z > q.z - 10 * DK; j--) if (r[j].pm25 !== null && r[j].pm25 !== undefined) a.push(r[j].pm25); q.toz = a.length >= 2 && a.reduce(function (x, y) { return x + y; }, 0) / a.length > 35; });
     return r;
   }
-  // Yemek tahmini (1 Ocak 2027, Mehmet kartta seçti; yemek yokken de söyleyebileceği biliniyor): cihaz yemeği tozdan ayırmaz.
-  // Ölçüm 15 dakika içinde en az 100 sıçradıysa, önceki 35 dakikanın okumalarının en az %60'ında mutfak kamerası kişi gördüyse
-  // ve o an temizlik yoksa (robot saati, temizlik günü) yemek sayılır. Söz en çok bir saat sürer; hava açılınca hemen biter.
+  // Yemek tahmini (1 Ocak 2027, ölçüsünü Mehmet verdi): cihaz yemeği tozdan ayırmaz. Ölçüm 200'ü geçtiyse, mutfak kamerası son 10 dakikanın
+  // her okumasında kişi gördüyse ve o an temizlik yoksa (robot saati, temizlik günü) yemek sayılır. Mutfakta 10 dakikadır kimse görünmüyorsa,
+  // hava açılınca ya da bir saat dolunca söz biter: kimsenin başında durmadığı duman yemek diye anlatılmaz.
   function yemekIsaretle(r) {
     var bas = null;
     r.forEach(function (q, i) {
       q.yemek = false;
       if (q.pm25 === null || q.pm25 === undefined) return;
       if (!q.toz) { bas = null; return; }
-      if (bas === null && q.c !== 1 && !temizlikte(q.z)) {
-        var w = [], dip = null;
-        for (var j = i; j >= 0 && r[j].z > q.z - 35 * DK; j--) {
-          if (r[j].mu !== null && r[j].mu !== undefined) w.push(r[j].mu);
-          if (r[j].z <= q.z - 4 * DK && r[j].z >= q.z - 16 * DK && r[j].pm25 !== null && r[j].pm25 !== undefined) dip = dip === null ? r[j].pm25 : Math.min(dip, r[j].pm25);
-        }
-        if (dip !== null && q.pm25 - dip >= 100 && w.length >= 5 && w.filter(function (m) { return m === 1 || m === 3; }).length >= w.length * .6) bas = q.z;
-      }
-      q.yemek = bas !== null && q.z - bas <= SA;
+      var w = [];
+      for (var j = i; j >= 0 && r[j].z > q.z - 11 * DK; j--) if (r[j].mu !== null && r[j].mu !== undefined) w.push(r[j].mu === 1 || r[j].mu === 3);
+      if (bas === null && q.pm25 >= 200 && q.c !== 1 && !temizlikte(q.z) && w.length >= 2 && w.every(Boolean)) bas = q.z;
+      q.yemek = bas !== null && q.z - bas <= SA && w.some(Boolean);
     });
     return r;
   }
