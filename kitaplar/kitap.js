@@ -13,9 +13,15 @@
   let P = [], K = [], sayfalar = [], acik = -1, simdi = -1, isaretli = [], sure = 1499, bekleyen = null, istendi = false, surukleme = false, sonKayit = 0, blobYolda = null, boy = '', donen = null, basladi = false, cift = false,
     bolumler = [], bolum = null, yazildi = false, sonda = false, bekleyis = 0, sira = 0, yukleme = 0, bekler = false, ilkSes = 0;
 
-  /* kalınan yer: bölüm ve kelime. Ses yenilenip zamanlar kaysa da kelime yerinde kalır */
+  /* kalınan yer: bölüm, paragraf ve kelime. Ses yenilenip zamanlar kaysa da yerinde kalır */
   const oku = () => { try { return JSON.parse(localStorage.getItem(ANAHTAR)) || {}; } catch (e) { return {}; } };
-  const kaydet = (t, bitti) => { sonKayit = Date.now(); if (!yazildi) return; try { localStorage.setItem(ANAHTAR, JSON.stringify({ b: bolum.no, k: Math.max(0, bul(K.length, m => K[m][1] <= t + .04)), bitti: bitti ? 1 : 0 })); } catch (e) {} };
+  const kaydet = (t, bitti) => { sonKayit = Date.now(); if (!yazildi) return; const k = Math.max(0, bul(K.length, m => K[m][1] <= t + .04)), p = Math.max(0, bul(P.length, m => P[m].bas <= k)); try { localStorage.setItem(ANAHTAR, JSON.stringify({ b: bolum.no, k, p, i: k - P[p].bas, bitti: bitti ? 1 : 0 })); } catch (e) {} };
+  /* Kayıtlı yer: paragraf ve içindeki kelime. Metinde kelime eklenip çıksa da paragraf yerinde kalır.
+     Eski kayıtlarda yalnız kelimenin sırası (k) var; metin dosyasındaki "eski" listesi, yani önceki metnin paragraf başları, onu paragrafa çevirir */
+  const kayitli = (y, eski) => {
+    let p = y.p, i = y.i; if (p == null) { if (!eski) return y.k || 0; p = Math.max(0, bul(eski.length, m => eski[m] <= y.k)); i = y.k - eski[p]; }
+    return P[p] ? P[p].bas + Math.min(Math.max(0, i), P[p].k.length - 1) : 0;
+  };
   const SIRA = ['', 'Birinci', 'İkinci', 'Üçüncü', 'Dördüncü', 'Beşinci', 'Altıncı'], bolumAdi = b => SIRA[b.no] + ' bölüm';
   const icinde = b => b.basliklar ? b.basliklar.join(', ') : bolumAdi(b);      /* bölümde ne var: kitabın kendi başlıkları */
   const AY = [['Ocak', 'ta'], ['Şubat', 'ta'], ['Mart', 'ta'], ['Nisan', 'da'], ['Mayıs', 'ta'], ['Haziran', 'da'], ['Temmuz', 'da'], ['Ağustos', 'ta'], ['Eylül', 'de'], ['Ekim', 'de'], ['Kasım', 'da'], ['Aralık', 'ta']];
@@ -486,7 +492,7 @@
     }));
   }
   /* Bölümü olduğu yerde açar. Ses, dokunuşun içinde istenir; yoksa telefon çalmaz */
-  function bolumAc(b, calsin, kelime) {
+  function bolumAc(b, calsin, kaldigi) {
     sondanCik(); const n = ++yukleme; ses.pause(); bolum = b; yazildi = false; blobYolda = null; bekleyen = 0; istendi = !!calsin; surukleme = false;
     ses.src = b.ses; ses.load(); if (calsin) kilitAc();
     try { navigator.mediaSession.metadata = new MediaMetadata({ title: 'Oysa · ' + bolumAdi(b), artist: 'Mehmet Cihat Keleş' }); } catch (e) {}
@@ -495,15 +501,16 @@
       if (n !== yukleme) return;
       P = v.paragraflar; K = []; sure = v.sure; konum.max = Math.floor(sure); $('toplam').textContent = sa(sure);
       P.forEach(p => { p.bas = K.length; K.push(...p.k); }); yazildi = true;
+      const kelime = kaldigi ? kayitli(kaldigi, v.eski) : 0;
       if (kelime > 0 && K[kelime]) { bekleyen = parBasi(K[kelime][1]); if (ses.readyState >= 1) uygula(); }
       icindekiler(); boy = ''; simdi = -1; diz(true); if (basladi) kaydet(an()); if (calsin && !kapali()) sakince(2100);
     }).catch(() => soyle('Kitabın metni açılamadı. Sayfayı yenileyip yeniden deneyin.'));
   }
   listeOku().then(async () => {
-    const y = oku(); let b = bolumler.find(x => x.no === y.b && hazir(x)) || bolumler[0], kelime = y.b === b.no ? y.k : 0;
+    const y = oku(); let b = bolumler.find(x => x.no === y.b && hazir(x)) || bolumler[0], kaldigi = y.b === b.no ? y : null;
     const s = bolumler.find(x => x.no === b.no + 1);
-    if (y.bitti && y.b === b.no) { kelime = 0; if (hazir(s)) b = s; }
-    yer.inert = true; await bolumAc(b, false, kelime); if (basladi && !kapansin && !kapaniyor) { kilitAc(); sakince(2500); } if (!yazildi) return;
+    if (y.bitti && y.b === b.no) { kaldigi = null; if (hazir(s)) b = s; }
+    yer.inert = true; await bolumAc(b, false, kaldigi); if (basladi && !kapansin && !kapaniyor) { kilitAc(); sakince(2500); } if (!yazildi) return;
     if (!basladi) girisYaz();
     yerlestir();
   }).catch(() => soyle('Kitap açılamadı. Sayfayı yenileyip yeniden deneyin.'));
