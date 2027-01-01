@@ -359,16 +359,17 @@ h1 .tatil-yuz svg{width:100%;height:100%;display:block}
     var top = pen.reduce(function (x, y) { return x + y.ms; }, 0) + BAH.reduce(function (x, d) { return x + (d.son - d.bas); }, 0);
     var olc = r.filter(function (q) { return q.pm25 !== null && q.pm25 !== undefined && q.z <= simdi; }), havaS, havaR = 'hava';
     // Satır günün temiz geçen payını söyler (27 Aralık 2026, Mehmet: "Bugün neredeyse bütün gündür hava temiz. Bunu neden söyleyemiyoruz?").
-    // Payı en az %85 ise "neredeyse hep", en az %60 ise "çoğunlukla"; o an toz varsa önce o söylenir.
+    // Payı en az %85 ise "neredeyse hep", en az %60 ise "çoğunlukla"; o an hava yoğunsa önce o söylenir.
+    // "Toz" denmez: cihaz yemek buharını da toz gibi sayar, kayıt ikisini ayırt etmeye yetmez (1 Ocak 2027, Mehmet: "Ama bu toz değil mesela, bu yemek.").
     var olcMs = 0, tozMs = 0;
     olc.forEach(function (q, i) { if (!i) return; var d = Math.min(q.z - olc[i - 1].z, 10 * DK); olcMs += d; if (q.toz) tozMs += d; });
     var pay = olcMs ? 1 - tozMs / olcMs : 1, hep = pay >= .85 ? 'neredeyse hep temiz' : pay >= .6 ? 'çoğunlukla temiz' : null, tozVar = olc.some(function (q) { return q.toz; });
     if (!olc.length) havaS = top ? (GUNSEC ? '' : 'bugün ') + kisa(top) + ' havalandırıldı' : 'ölçüm bekleniyor';
-    else if (GUNSEC && !AN) havaS = !tozVar ? 'gün boyu temiz' : hep ? 'gün ' + hep + ' geçti' : 'zaman zaman toz kalktı';
-    else if (olc[olc.length - 1].toz) { havaS = AN ? 'biraz toz vardı' : 'şu an biraz toz var' + (hep ? ' · bugün ' + hep : ''); havaR = 'toz'; }
+    else if (GUNSEC && !AN) havaS = !tozVar ? 'gün boyu temiz' : hep ? 'gün ' + hep + ' geçti' : 'zaman zaman yoğunlaştı';
+    else if (olc[olc.length - 1].toz) { havaS = AN ? 'yoğundu' : 'şu an yoğun' + (hep ? ' · bugün ' + hep : ''); havaR = 'toz'; }
     else if (!tozVar) havaS = AN ? 'temizdi' : 'bugün gün boyu temiz';
-    else havaS = AN ? 'temizdi' : hep ? 'bugün ' + hep : 'şu an temiz · bugün zaman zaman toz kalktı';
-    sat.push([havaR, 'Hava', havaS, 'Holdeki SONOFF cihazı evin havasını gün boyu izliyor. Havada toz bir süre yükselirse halka sarıya döner, ortalık yatışınca yeniden yeşile kavuşur. Pencereyi ya da bahçeye açılan kapıyı açıp evi havalandırdığımız zamanlar da halkada ince, koyu bir çizgi olarak görünür.']);
+    else havaS = AN ? 'temizdi' : hep ? 'bugün ' + hep : 'şu an temiz · bugün zaman zaman yoğunlaştı';
+    sat.push([havaR, 'Hava', havaS, 'Holdeki SONOFF cihazı evin havasını gün boyu izliyor. Yemek pişerken ya da ev hareketlenince hava bir süre yoğunlaşabilir; halka o zaman sarıya döner, ortalık yatışınca yeniden yeşile kavuşur. Pencereyi ya da bahçeye açılan kapıyı açıp evi havalandırdığımız zamanlar da halkada ince, koyu bir çizgi olarak görünür.']);
     var bKac = BAH.filter(function (d) { return d.bas <= simdi; }).length, bSay = ['', 'bir', 'iki', 'üç', 'dört', 'beş', 'altı', 'yedi', 'sekiz', 'dokuz', 'on'];
     if (bKac) sat.push(['bah', 'Bahçe', (GUNSEC ? '' : 'bugün ') + (bSay[bKac] || bKac) + ' kez bahçe partisi', 'Evin bahçeye açılan kapısında bir Tapo sensörü var. Kapı beş dakikadan uzun açık kalırsa köpekler bahçeye çıkmış demektir; biz buna bahçe partisi diyoruz. Kapı kapandığında herkes içeri dönmüştür.']);
     if (SES) {
