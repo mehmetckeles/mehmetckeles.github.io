@@ -20,7 +20,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baskervville&family=EB+Garamond:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
 <link rel="preload" as="image" href="masa.jpg">
-<link rel="stylesheet" href="kitap.css?v=feec1911">
+<link rel="stylesheet" href="kitap.css?v=a3959497">
 </head>
 <body>
 <header class="serit-ust">
@@ -75,11 +75,17 @@
         <button class="yazi" id="kapat" type="button">Kitabı kapat</button>
       </div>
     </div>
+    <div class="secim" id="secim" role="toolbar" aria-label="Seçilen yer" hidden><button id="secPaylas" type="button">Paylaş</button><button id="secPar" type="button">Paragrafın tamamı</button><button id="secKapat" type="button" aria-label="Seçimi bırak"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg></button></div>
     <p class="durum" id="durum" role="status" hidden></p>
   </section>
 </div>
+<dialog class="onizle" id="onizle" aria-label="Paylaşılacak görsel">
+  <img id="onGorsel" alt="" width="1080" height="1920">
+  <p id="onSoz" role="status"></p>
+  <div><button class="ana" id="onPaylas" type="button">Paylaş</button><button class="ana" id="onIndir" type="button">Görseli kaydet</button><button id="onBag" type="button">Bağlantıyı kopyala</button><button id="onKapat" type="button">Vazgeç</button></div>
+</dialog>
 <audio id="ses" preload="metadata"></audio>
-<script src="kitap.js?v=3cb7d6ad"></script>
+<script src="kitap.js?v=0ae3dc42"></script>
 <script src="/js/say.js" defer></script>
 </body>
 </html>
