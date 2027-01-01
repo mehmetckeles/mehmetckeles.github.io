@@ -272,6 +272,27 @@ h1 .tatil-yuz svg{width:100%;height:100%;display:block}
     r.forEach(function (q, i) { var a = []; for (var j = i; j >= 0 && r[j].z > q.z - 10 * DK; j--) if (r[j].pm25 !== null && r[j].pm25 !== undefined) a.push(r[j].pm25); q.toz = a.length >= 2 && a.reduce(function (x, y) { return x + y; }, 0) / a.length > 35; });
     return r;
   }
+  // Yemek tahmini (1 Ocak 2027, Mehmet kartta seçti; yemek yokken de söyleyebileceği biliniyor): cihaz yemeği tozdan ayırmaz.
+  // Ölçüm 15 dakika içinde en az 100 sıçradıysa, önceki 35 dakikanın okumalarının en az %60'ında mutfak kamerası kişi gördüyse
+  // ve o an temizlik yoksa (robot saati, temizlik günü) yemek sayılır. Söz en çok bir saat sürer; hava açılınca hemen biter.
+  function yemekIsaretle(r) {
+    var bas = null;
+    r.forEach(function (q, i) {
+      q.yemek = false;
+      if (q.pm25 === null || q.pm25 === undefined) return;
+      if (!q.toz) { bas = null; return; }
+      if (bas === null && q.c !== 1 && !temizlikte(q.z)) {
+        var w = [], dip = null;
+        for (var j = i; j >= 0 && r[j].z > q.z - 35 * DK; j--) {
+          if (r[j].mu !== null && r[j].mu !== undefined) w.push(r[j].mu);
+          if (r[j].z <= q.z - 4 * DK && r[j].z >= q.z - 16 * DK && r[j].pm25 !== null && r[j].pm25 !== undefined) dip = dip === null ? r[j].pm25 : Math.min(dip, r[j].pm25);
+        }
+        if (dip !== null && q.pm25 - dip >= 100 && w.length >= 5 && w.filter(function (m) { return m === 1 || m === 3; }).length >= w.length * .6) bas = q.z;
+      }
+      q.yemek = bas !== null && q.z - bas <= SA;
+    });
+    return r;
+  }
   var VERI = null, AN = null, GUNSEC = null;
   function yaz(o) {
     if (o !== undefined) VERI = o; o = VERI;
@@ -280,7 +301,7 @@ h1 .tatil-yuz svg{width:100%;height:100%;display:block}
     var bas = GUNSEC ? GUNSEC.bas : gunBasi(gercek), aksam = gunBatimi(bas + 12 * SA);
     if (GUNSEC && !AN) simdi = bas + 24 * SA - 1;
     var hepsi = ((GUNSEC ? GUNSEC.satirlar : (o && o.satirlar)) || []).map(function (x) { return { z: zmn(x.z), t: sayi(x.t), p: sayi(x.p) || 0, m: sayi(x.m), c: sayi(x.c), pm25: sayi(x.pm25), pj: sayi(x.pj), tv: sayi(x.tv), ku: sayi(x.ku), ky: sayi(x.ky), sa: sayi(x.sa), mu: sayi(x.mu), co: sayi(x.co), sa_y: sayi(x.sa_y), mu_y: sayi(x.mu_y), co_y: sayi(x.co_y) }; }).filter(function (x) { return x.z !== null; }).sort(function (a, b) { return a.z - b.z; });
-    tozIsaretle(hepsi); robotIsaretle(hepsi);
+    tozIsaretle(hepsi); robotIsaretle(hepsi); yemekIsaretle(hepsi);
     if (window.EvHal && window.EvHal.takiliCihaz) s = window.EvHal.takiliCihaz(hepsi, s, simdi); // 7 saattir hiç kapanmayan TV/klima okuması sayılmaz (kural hal.js'te)
     var r = hepsi.filter(function (q) { return q.z > bas && q.z <= simdi; });
     $('geri').hidden = !(AN || GUNSEC);
@@ -360,13 +381,13 @@ h1 .tatil-yuz svg{width:100%;height:100%;display:block}
     var olc = r.filter(function (q) { return q.pm25 !== null && q.pm25 !== undefined && q.z <= simdi; }), havaS, havaR = 'hava';
     // Satır günün temiz geçen payını söyler (27 Aralık 2026, Mehmet: "Bugün neredeyse bütün gündür hava temiz. Bunu neden söyleyemiyoruz?").
     // Payı en az %85 ise "neredeyse hep", en az %60 ise "çoğunlukla"; o an hava yoğunsa önce o söylenir.
-    // "Toz" denmez: cihaz yemek buharını da toz gibi sayar, kayıt ikisini ayırt etmeye yetmez (1 Ocak 2027, Mehmet: "Ama bu toz değil mesela, bu yemek.").
+    // "Toz" denmez: cihaz yemek dumanını da toz gibi sayar; yemek tahmini tutmazsa nedeni söylenmez (1 Ocak 2027, Mehmet: "Ama bu toz değil mesela, bu yemek.").
     var olcMs = 0, tozMs = 0;
     olc.forEach(function (q, i) { if (!i) return; var d = Math.min(q.z - olc[i - 1].z, 10 * DK); olcMs += d; if (q.toz) tozMs += d; });
     var pay = olcMs ? 1 - tozMs / olcMs : 1, hep = pay >= .85 ? 'neredeyse hep temiz' : pay >= .6 ? 'çoğunlukla temiz' : null, tozVar = olc.some(function (q) { return q.toz; });
     if (!olc.length) havaS = top ? (GUNSEC ? '' : 'bugün ') + kisa(top) + ' havalandırıldı' : 'ölçüm bekleniyor';
     else if (GUNSEC && !AN) havaS = !tozVar ? 'gün boyu temiz' : hep ? 'gün ' + hep + ' geçti' : 'zaman zaman yoğunlaştı';
-    else if (olc[olc.length - 1].toz) { havaS = AN ? 'yoğundu' : 'şu an yoğun' + (hep ? ' · bugün ' + hep : ''); havaR = 'toz'; }
+    else if (olc[olc.length - 1].toz) { havaS = (olc[olc.length - 1].yemek ? (AN ? 'mutfakta yemek vardı' : 'mutfakta yemek var') : AN ? 'yoğundu' : 'şu an yoğun') + (hep ? ' · bugün ' + hep : ''); havaR = 'toz'; }
     else if (!tozVar) havaS = AN ? 'temizdi' : 'bugün gün boyu temiz';
     else havaS = AN ? 'temizdi' : hep ? 'bugün ' + hep : 'şu an temiz · bugün zaman zaman yoğunlaştı';
     sat.push([havaR, 'Hava', havaS, 'Holdeki SONOFF cihazı evin havasını gün boyu izliyor. Yemek pişerken ya da ev hareketlenince hava bir süre yoğunlaşabilir; halka o zaman sarıya döner, ortalık yatışınca yeniden yeşile kavuşur. Pencereyi ya da bahçeye açılan kapıyı açıp evi havalandırdığımız zamanlar da halkada ince, koyu bir çizgi olarak görünür.']);
