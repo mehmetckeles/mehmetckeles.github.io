@@ -77,6 +77,7 @@ h1 .tatil-yuz svg{width:100%;height:100%;display:block}
       <a href="/okullar.html">Okullar</a>
       <a href="/tut.html">Temel Uyum Terapisi</a>
       <a href="/yazilar.html">Yazılar</a>
+      <a href="/kitaplar/">Kitaplar</a>
       <a href="/cv.html">CV</a>
       <button class="theme" type="button" data-theme-toggle>Gece</button>
     </nav>
@@ -94,7 +95,8 @@ h1 .tatil-yuz svg{width:100%;height:100%;display:block}
     <li><a href="/okullar.html" data-close><small>02</small>Okullar</a></li>
     <li><a href="/tut.html" data-close><small>03</small>Temel Uyum Terapisi</a></li>
     <li><a href="/yazilar.html" data-close><small>04</small>Yazılar</a></li>
-    <li><a href="/cv.html" data-close><small>05</small>CV</a></li>
+    <li><a href="/kitaplar/" data-close><small>05</small>Kitaplar</a></li>
+    <li><a href="/cv.html" data-close><small>06</small>CV</a></li>
   </ol>
   <div class="sheet-foot">
     <span class="label">Ataşehir · İstanbul</span>
@@ -427,9 +429,20 @@ h1 .tatil-yuz svg{width:100%;height:100%;display:block}
     kap.addEventListener('pointerup', function () { surukle = false; });
   })();
   $('geri').onclick = function () { AN = null; GUNSEC = null; yaz(); };
-  setInterval(function () { if (!AN && !GUNSEC) fetch(KAYNAK + '/ozet', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(yaz).catch(function () {}); }, 60000);
+  // Ev Ekranı bu sayfayı bir çerçevede açar ve halkayı buradan alır (1 Ocak 2027: tablet servise ulaşamayınca saat durdu, halkalar boşaldı).
+  // Orada saat, cevap gelmese de her dakika ilerler; son ölçüm tablette saklanır ki sayfa bağlantı yokken açılınca halkalar boş kalmasın.
+  var EKRANDA = window.parent !== window, SAKLA = 'evhaliSonOzet', cizilenDk = 0;
+  function geldi(j) {
+    if (EKRANDA) { if (!j || !j.alindi) { if (!VERI) yaz(null); return; } try { localStorage.setItem(SAKLA, JSON.stringify(j)); localStorage.setItem('evhaliSonOlcum', j.alindi); } catch (e) {} cizilenDk = Math.floor(Date.now() / DK); }
+    yaz(j);
+  }
+  if (EKRANDA) {
+    try { var sonOzet = JSON.parse(localStorage.getItem(SAKLA) || 'null'); if (sonOzet && sonOzet.alindi) { cizilenDk = Math.floor(Date.now() / DK); yaz(sonOzet); } } catch (e) {}
+    setInterval(function () { var dk = Math.floor(Date.now() / DK); if (dk === cizilenDk || AN || GUNSEC) return; cizilenDk = dk; yaz(); }, 5000);
+  }
+  setInterval(function () { if (!AN && !GUNSEC) fetch(KAYNAK + '/ozet', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(geldi).catch(function () {}); }, 60000);
   gecmisYukle();
-  fetch(KAYNAK + '/ozet', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(yaz).catch(function () { yaz(null); });
+  fetch(KAYNAK + '/ozet', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(geldi).catch(function () { if (!VERI) yaz(null); });
 })();
 </script>
 <script src="/ev-hali/evden.js?v=2" defer></script>

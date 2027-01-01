@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kitaplar · Mehmet Cihat Keleş</title>
+<meta name="description" content="Oysa: Tekrar, Sorumluluk ve Tanıklık Üzerine. Birinci bölümü dinleyin, sayfalar sesle birlikte çevrilsin.">
+<meta property="og:title" content="Oysa · Mehmet Cihat Keleş">
+<meta property="og:description" content="Oysa: Tekrar, Sorumluluk ve Tanıklık Üzerine. Birinci bölümü dinleyin, sayfalar sesle birlikte çevrilsin.">
+<meta property="og:image" content="https://mehmetcihatkeles.com/kitaplar/masa.jpg">
+<meta property="og:url" content="https://mehmetcihatkeles.com/kitaplar/">
+<meta property="og:locale" content="tr_TR">
+<link rel="canonical" href="https://mehmetcihatkeles.com/kitaplar/">
+<link rel="preconnect" href="https://kitap.cihatk.workers.dev">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="theme-color" content="#d3c4ad">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baskervville&family=EB+Garamond:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<link rel="preload" as="image" href="masa.jpg">
+<link rel="stylesheet" href="kitap.css?v=a3959497">
+</head>
+<body>
+<header class="serit-ust">
+  <a class="ev" href="https://mehmetcihatkeles.com/">Mehmet Cihat Keleş</a>
+  <a class="kitaplar" id="kitaplar" href="https://mehmetcihatkeles.com/kitaplar/" aria-current="page">Kitaplar</a>
+</header>
+<div id="sayfa">
+<main>
+  <h1 class="gizli">Kitaplar</h1>
+  <section class="sahne" aria-labelledby="oysa-h">
+    <div class="resim">
+      <img class="foto" id="foto" src="masa.jpg" width="1080" height="1650" alt="Gün ışığı vuran eski bir ahşap masada Oysa kitabı, yanında yarım bardak su, arkada ahşap bir sandalye">
+      <button class="masadaki" id="masadaki" type="button" aria-label="Oysa'yı aç ve dinle"></button>
+    </div>
+    <div class="kunye">
+      <div class="adlar"><h2 id="oysa-h">oysa</h2><p>Tekrar, Sorumluluk ve Tanıklık Üzerine</p></div>
+      <button class="dinle" id="dinle" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15L19.5 12z"/></svg><span id="dinleYazi">Birinci bölümü dinle</span><em id="kaldi">25 dk</em></button>
+      <div class="altsira"><button class="bolumler-ac" id="bolumlerAc" type="button" aria-expanded="false" aria-controls="bolumListe">Bölümler<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 6 8 10.5 12.5 6"/></svg></button><button class="bastan" id="bastan" type="button" hidden>Baştan dinle</button></div>
+      <ol class="bolum-liste" id="bolumListe" hidden></ol>
+    </div>
+  </section>
+  <section class="raf" aria-labelledby="raf-h">
+    <h2 id="raf-h">Bekleyen kitaplar</h2>
+    <ul>
+      <li class="s1"><span>Pozitif Eğitim<em>O Kadar da Pozitif Değil</em></span></li>
+      <li class="s2"><span>Köpek Nedir?</span></li>
+      <li class="s3"><span>Taron</span></li>
+    </ul>
+    <div class="tahta"></div>
+  </section>
+</main>
+<footer><a href="https://mehmetcihatkeles.com/">Mehmet Cihat Keleş</a></footer>
+</div>
+<div class="perde" id="perde">
+  <section class="oda" id="oda" aria-label="Oysa, birinci bölüm">
+    <div class="golge g1" aria-hidden="true"></div>
+    <div class="kitap" id="kitap">
+      <div class="blok sagb" aria-hidden="true"></div><div class="blok solb" aria-hidden="true"></div>
+      <div class="yer" id="yer"></div>
+      <div class="fihrist" id="fihrist" hidden><h2>İçindekiler</h2><ol id="yerler"></ol></div>
+      <div class="kapak" id="kapak" aria-hidden="true"><span class="on"></span><span class="ic"></span></div>
+      <div class="golge g2" aria-hidden="true"></div>
+    </div>
+    <div class="ucan" id="ucan" aria-hidden="true" hidden></div>
+    <div class="kumanda" id="kumanda">
+      <div class="cizgi"><span id="gecen">0.00</span><input id="konum" type="range" min="0" max="1499" step="1" value="0" aria-label="Dinleme konumu"><span id="toplam">24.59</span></div>
+      <div class="tuslar">
+        <button class="yazi" id="bol" type="button" aria-expanded="false" aria-controls="fihrist">İçindekiler</button>
+        <button class="tus" id="geri" type="button" aria-label="15 saniye geri"><svg viewBox="0 0 32 32"><path d="M8 11a11 11 0 1 1-3 7M8 5v6h6"/><text x="16.5" y="21">15</text></svg></button>
+        <button class="tus oynat" id="oynat" type="button" aria-label="Dinle"><svg viewBox="0 0 32 32"><path class="d" d="M12 8.5v15l12-7.5z"/><path class="p" d="M11.5 9v14M20.5 9v14"/></svg></button>
+        <button class="tus" id="ileri" type="button" aria-label="15 saniye ileri"><svg viewBox="0 0 32 32"><path d="M24 11a11 11 0 1 0 3 7M24 5v6h-6"/><text x="15.5" y="21">15</text></svg></button>
+        <button class="yazi" id="kapat" type="button">Kitabı kapat</button>
+      </div>
+    </div>
+    <div class="secim" id="secim" role="toolbar" aria-label="Seçilen yer" hidden><button id="secPaylas" type="button">Paylaş</button><button id="secPar" type="button">Paragrafın tamamı</button><button id="secKapat" type="button" aria-label="Seçimi bırak"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg></button></div>
+    <p class="durum" id="durum" role="status" hidden></p>
+  </section>
+</div>
+<dialog class="onizle" id="onizle" aria-label="Paylaşılacak görsel">
+  <img id="onGorsel" alt="" width="1080" height="1920">
+  <p id="onSoz" role="status"></p>
+  <div><button class="ana" id="onPaylas" type="button">Paylaş</button><button class="ana" id="onIndir" type="button">Görseli kaydet</button><button id="onBag" type="button">Bağlantıyı kopyala</button><button id="onKapat" type="button">Vazgeç</button></div>
+</dialog>
+<audio id="ses" preload="metadata"></audio>
+<script src="kitap.js?v=0ae3dc42"></script>
+<script src="/js/say.js" defer></script>
+</body>
+</html>
