@@ -10,7 +10,7 @@
 <title>Ev Ekranı</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
 /* Ev Ekranı, sürüm 0 (12 Aralık 2026). Holdeki yatay tablet; Pi'de /local/ekran/ altında durur, Home Assistant'a canlı hatla bağlanır.
    Kaynak: site deposunda ekran/ev/; Pi dosyaları üç dakikada bir kendisi çeker (ekran-cek.sh).
@@ -325,11 +325,19 @@ var EvinHali = (function () {
 /* EVİN HÂLİ · SONU */
 (function () {
   try { localStorage.setItem('mck-theme', 'dark'); } catch (e) {}
-  var SURUM = '1.3';  // her yayında değişir; ekran kendi sürümünü sunulan dosyayla karşılaştırır
+  var SURUM = '1.4';  // her yayında değişir; ekran kendi sürümünü sunulan dosyayla karşılaştırır
   var KAYNAK = 'https://evhali.cihatk.workers.dev';
   var $ = function (i) { return document.getElementById(i); };
   var GUN = 86400000, SA = 3600000;
-  var cer = document.createElement('iframe'); cer.id = 'kaynak'; cer.src = '/local/ekran/evhali.html?s=' + Date.now(); cer.setAttribute('aria-hidden', 'true'); document.body.appendChild(cer);
+  // Halkayı çizen sayfa evin içinden okunur; internetten gelen yazı tipleri ve sitenin öbür parçaları çıkarılır.
+  // 1 Ocak 2027: tabletin interneti cevap vermeden asılı kalınca sayfa yazı tipini bekledi, saat de halkalar da hiç çizilmedi.
+  var cer = document.createElement('iframe'); cer.id = 'kaynak'; cer.setAttribute('aria-hidden', 'true'); document.body.appendChild(cer);
+  function halkaYukle() {
+    fetch('/local/ekran/evhali.html?s=' + Date.now(), { cache: 'no-store' }).then(function (r) { if (!r.ok) throw 0; return r.text(); }).then(function (t) {
+      cer.srcdoc = t.replace(/<link[^>]+(fonts\.g|\/ev-hali\/)[^>]*>/g, '').replace(/<script[^>]+src="\/js\/[^>]*><\/script>/g, '').replace(/<script[^>]+evden\.js[^>]*><\/script>/g, '').replace(/hal\.js"/, 'hal.js?s=' + Date.now() + '"');
+    }).catch(function () { setTimeout(halkaYukle, 30000); });
+  }
+  halkaYukle();
   var disIsi = null, sonSvg = '', EV = {}, bagli = false, hat = null, kapiAn = 0, kapiGosterilen = 0;
   var tahmin = [], misafir = [];
   // Cihazlar, odalar, tatil ve temizlik günleri tek yerde: EVİN HÂLİ bölümündeki AYAR.
@@ -1278,6 +1286,23 @@ var EvinHali = (function () {
       else if (t[i].textContent === 'bugün' || (t[i].getAttribute('y') === '172' && t[i].getAttribute('font-size') === '8')) { t[i].setAttribute('y', '177'); }
     }
   }
+  // Saat ekranın kendisinindir: halka hiç gelmediyse boş halkalarla çizilir, geldiyse ortadaki saat ve ibre her an tabletin saatine göre düzeltilir.
+  var NSVG = 'http://www.w3.org/2000/svg';
+  function svgEk(g, ad, at, yazi) { var e = document.createElementNS(NSVG, ad); for (var k in at) e.setAttribute(k, at[k]); if (yazi) e.textContent = yazi; g.appendChild(e); return e; }
+  function bosHalka() {
+    var g = document.createElementNS(NSVG, 'svg'); g.setAttribute('viewBox', '-14 -8 328 316');
+    [130, 115, 100, 85, 70, 55].forEach(function (r) { svgEk(g, 'circle', { cx: 150, cy: 150, r: r, fill: 'none', stroke: 'var(--rule)', 'stroke-width': 10, opacity: .55 }); });
+    [['07', 150, 7], ['13', 296, 153], ['19', 150, 299], ['01', 4, 153]].forEach(function (x) { svgEk(g, 'text', { x: x[1], y: x[2], 'text-anchor': 'middle', 'font-size': 9 }, x[0]); });
+    svgEk(g, 'line', { 'stroke-width': 1.4, stroke: 'var(--ink)', 'stroke-linecap': 'round' }); svgEk(g, 'circle', { r: 3, fill: 'var(--ink)' });
+    svgEk(g, 'text', { x: 150, y: 157, 'text-anchor': 'middle', 'font-size': 24, style: 'fill:var(--ink);font-family:var(--display)' }, saatYazi(gunDk())); svgEk(g, 'text', { x: 150, y: 172, 'text-anchor': 'middle', 'font-size': 8 }, 'bugün');
+    $('halka').replaceChildren(g); halkaSaati();
+  }
+  function saatiIlerlet() {
+    var h = $('halka'), t = h.querySelector('text[font-size="34"]'), l = h.querySelector('line[stroke-width="1.4"]'), c = h.querySelector('circle[r="3"]'), y = saatYazi(gunDk());
+    if (!t || !l || !c || tatilde() || (t.textContent === y && l.hasAttribute('x1'))) return;
+    var a = ((gunDk() - 420 + 1440) % 1440) / 1440 * 2 * Math.PI - Math.PI / 2, k = Math.cos(a), s = Math.sin(a);
+    t.textContent = y; l.setAttribute('x1', 150 + 48 * k); l.setAttribute('y1', 150 + 48 * s); l.setAttribute('x2', 150 + 140 * k); l.setAttribute('y2', 150 + 140 * s); c.setAttribute('cx', 150 + 140 * k); c.setAttribute('cy', 150 + 140 * s);
+  }
   // Halkaların son ölçümü 15 dakikadan eskiyse ekran bunu tarihin altında söyler (saat yine ilerler). Zamanı halkanın sayfası yazar (evhaliSonOlcum).
   function olcumSoz() {
     var z = NaN; try { z = Date.parse(localStorage.getItem('evhaliSonOlcum')); } catch (e) {}
@@ -1289,6 +1314,8 @@ var EvinHali = (function () {
     var d = null; try { d = cer.contentDocument; } catch (e) {}
     var svg = d && d.querySelector('.saat svg');
     if (svg && svg.outerHTML !== sonSvg) { sonSvg = svg.outerHTML; $('halka').innerHTML = sonSvg; halkaSaati(); }
+    else if (!sonSvg && !$('halka').firstChild) bosHalka();
+    saatiIlerlet();
     var n = new Date(); $('tarih').textContent = n.getDate() + ' ' + AY[n.getMonth()] + ', ' + bas(GUNAD[n.getDay()]);
     var os = olcumSoz(); if (os) { var oe = document.createElement('small'); oe.textContent = os; $('tarih').appendChild(oe); }
     yoklukIzle(); if (bagli) bahceSay(); disariIsle(); kuyrukIsle(false); gece(); holAksam(); holGece(); baglantiTazele(); evKurallari();
@@ -1305,7 +1332,15 @@ var EvinHali = (function () {
   }
 
   /* ---------- veri ---------- */
-  function veri() { fetch(KAYNAK + '/ozet', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) { var s = (j && j.simdi) || {}; kapiOlay = (j && j.bahce) || []; satirlar = ((j && j.satirlar) || []).map(function (x) { return Object.assign({}, x, { z: Date.parse(x.z) }); }); disIsi = typeof s.disari === 'number' ? s.disari : (j && typeof j.disari === 'number' ? j.disari : null); ciz(); }).catch(function () {}); }
+  // Ölçümün neden gelmediği evin günlüğüne yazılır (kesinti başına bir satır, dönünce bir satır): 20 saniyede cevap yoksa beklemekten vazgeçilir.
+  var kesik = 0, acilisYazildi = false;
+  function sureli(ms) { return window.AbortSignal && AbortSignal.timeout ? AbortSignal.timeout(ms) : undefined; }
+  function olcumYok(e) {
+    if (kesik || !hat) return; kesik = Date.now(); var ne = e && e.name === 'TimeoutError' ? 'cevap yok' : String(e && e.message || e).slice(0, 60);
+    fetch('https://mehmetcihatkeles.com/ekran/hol-isik.json?s=' + Date.now(), { cache: 'no-store', signal: sureli(15000) }).then(function () { return 'site açılıyor'; }, function () { return 'site de açılmıyor'; }).then(function (s) { kayit('Ölçüm gelmiyor: ' + ne + ' · ' + s + (navigator.onLine ? '' : ' · tablet bağlı değil')); });
+  }
+  function olcumVar() { if (kesik) { kayit('Ölçüm yeniden geliyor, ' + Math.max(1, Math.round((Date.now() - kesik) / 60000)) + ' dk sonra'); kesik = 0; } }
+  function veri() { fetch(KAYNAK + '/ozet', { cache: 'no-store', signal: sureli(20000) }).then(function (r) { return r.json(); }).then(function (j) { var s = (j && j.simdi) || {}; kapiOlay = (j && j.bahce) || []; satirlar = ((j && j.satirlar) || []).map(function (x) { return Object.assign({}, x, { z: Date.parse(x.z) }); }); disIsi = typeof s.disari === 'number' ? s.disari : (j && typeof j.disari === 'number' ? j.disari : null); olcumVar(); ciz(); }).catch(olcumYok); }
   var takvimVar = false;
   function sor(domain, service, data, hedef) { return hat.sendMessagePromise({ type: 'call_service', domain: domain, service: service, service_data: data, target: { entity_id: hedef }, return_response: true }).then(function (r) { return (r && r.response && r.response[hedef]) || {}; }); }
   function evSor() {
@@ -1339,6 +1374,7 @@ var EvinHali = (function () {
         if (EvinHali.gercekDegisim(once, su) && su === 'on') kapiAn = Date.now();
         if (ilk) { ilk = false; evSor(); }
         ciz();
+        if (!acilisYazildi) { acilisYazildi = true; setTimeout(function () { kayit('Ekran açıldı · sürüm ' + SURUM + ' · ' + (sonSvg ? 'halkalar çizildi' : 'halkalar gelmedi, yalnızca saat')); }, 25000); }
       });
       clearInterval(sorgu); sorgu = setInterval(evSor, 600000);
     }).catch(function (e) {
@@ -1350,7 +1386,7 @@ var EvinHali = (function () {
   }
   veri(); setInterval(veri, 60000); setInterval(ciz, 5000); baglan();
   // Halkanın kaynağı saatte bir tazelenir (tarayıcı önbelleğine takılmasın diye adres her seferinde değişir)
-  setInterval(function () { cer.src = '/local/ekran/evhali.html?s=' + Date.now(); }, 3600000);
+  setInterval(function () { halkaYukle(); }, 3600000);
   // Tam ekran: ilk dokunuş yalnızca tam ekrana geçirir
   document.addEventListener('pointerup', function (ev) {
     var k = document.documentElement;

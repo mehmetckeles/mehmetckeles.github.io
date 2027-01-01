@@ -440,9 +440,9 @@ h1 .tatil-yuz svg{width:100%;height:100%;display:block}
     try { var sonOzet = JSON.parse(localStorage.getItem(SAKLA) || 'null'); if (sonOzet && sonOzet.alindi) { cizilenDk = Math.floor(Date.now() / DK); yaz(sonOzet); } } catch (e) {}
     setInterval(function () { var dk = Math.floor(Date.now() / DK); if (dk === cizilenDk || AN || GUNSEC) return; cizilenDk = dk; yaz(); }, 5000);
   }
-  setInterval(function () { if (!AN && !GUNSEC) fetch(KAYNAK + '/ozet', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(geldi).catch(function () {}); }, 60000);
+  setInterval(function () { if (!AN && !GUNSEC) fetch(KAYNAK + '/ozet', { cache: 'no-store', signal: window.AbortSignal && AbortSignal.timeout ? AbortSignal.timeout(20000) : undefined }).then(function (r) { return r.json(); }).then(geldi).catch(function () {}); }, 60000);
   gecmisYukle();
-  fetch(KAYNAK + '/ozet', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(geldi).catch(function () { if (!VERI) yaz(null); });
+  fetch(KAYNAK + '/ozet', { cache: 'no-store', signal: window.AbortSignal && AbortSignal.timeout ? AbortSignal.timeout(20000) : undefined }).then(function (r) { return r.json(); }).then(geldi).catch(function () { if (!VERI) yaz(null); });
 })();
 </script>
 <script src="/ev-hali/evden.js?v=2" defer></script>
