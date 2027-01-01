@@ -11,7 +11,7 @@ Mehmet Cihat Keleş'in kişisel sitesi. GitHub Pages'te yayınlanır.
 2. `python3 build.py` çalıştır. Yazı sayfası, Yazılar listesi ve ana sayfadaki "Son yazılar" güncellenir.
 
 ## Fiyatı güncellemek
-`js/hesap.js` dosyasının başındaki `FIYATLAR` listesi. Yeni fiyat, başladığı günle (`bas`) listenin sonuna eklenir; her gece kendi tarihinin ücretiyle hesaplanır, sayfalardaki fiyat yazısı (gecelikte en az–en çok aralığı, `EN_COK_ARTIS`) ve "… itibaren" notu kendiliğinden değişir. Aynı liste `bizde/index.html` ve `gelirken/index.html` içinde de durur; üçü birlikte değişir. Sonra `node _testler/fiyat_testi.js`. 26 Aralık 2026'da kayıtlı olan dört rezervasyon eski ücretle sürer (`ESKI_REZERVASYON`; ödeme sayfasında bırakılan günden, bizde ve gelirken sayfalarında köpeğin adı ve bırakılan günden tanınır); hepsi bitince liste silinebilir.
+`js/hesap.js` dosyasının başındaki `FIYATLAR` listesi. Yeni fiyat, başladığı günle (`bas`) listenin sonuna eklenir; her gece kendi tarihinin ücretiyle hesaplanır, sayfalardaki fiyat yazısı (gecelikte en az–en çok aralığı, `EN_COK_ARTIS`) ve "… itibaren" notu kendiliğinden değişir. Aynı liste `bizde/index.html` ve `gelirken/index.html` içinde de durur; üçü birlikte değişir. Sonra `node _testler/fiyat_testi.js`. 26 Aralık 2026'da kayıtlı olan dört rezervasyon eski ücretle sürer (`js/geceler.js` › `ESKI`; günü değişse de köpeğin adından, ad yoksa ödeme sayfasında bırakılan günden tanınır); hepsi bitince liste silinebilir.
 Fiyat geçmişi tablosuna yeni satır aynı dosyada, `<table class="hist">` içine eklenir.
 
 ## Formlar

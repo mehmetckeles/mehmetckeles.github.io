@@ -18,7 +18,13 @@ let hata=0; const ok=(ad,var_,bek)=>{const g=var_===bek; if(!g)hata++; console.l
   ok('Gündüz, Ocak',await top('giris=2027-01-05&cikis=2027-01-05'),'2.250 TL');
   ok('Gündüz, Aralık + Ocak',await top('giris=2026-12-30&cikis=2026-12-30&ek=2027-01-05'),'4.150 TL');
   const od=async q=>{await p.goto(B+'/odeme/?'+q);return p.locator('.tutar strong').first().textContent()};
-  ok('Ödeme, yeni rezervasyon',await od('giris=2026-12-30&cikis=2027-01-03&saat=18:00'),'13.350 TL');
+  ok('Ödeme, yeni rezervasyon',await od('giris=2026-12-29&cikis=2027-01-02&saat=18:00'),'12.900 TL');
+  ok('Ödeme, kayıtlı 30 Ara–3 Oca (günü değişmiş): eski ücret',await od('giris=2026-12-30&cikis=2027-01-03&saat=19:00'),'12.100 TL');
+  // Adla tanınan kayıtlar. Köpeklerin adı depoya yazılmaz; ortamdan verilir, verilmezse bu adım atlanır:
+  // ESKI_ORNEK='[["ad","2027-01-22","2027-01-31","23.607 TL"]]' node _testler/fiyat_testi.js   (alış 19.00)
+  const ORNEK=JSON.parse(process.env.ESKI_ORNEK||'[]'); if(!ORNEK.length) console.log('ATLANDI adla tanınan kayıtlar (ESKI_ORNEK verilmedi)');
+  for(const [k,g,c,t] of ORNEK) for(const ek of ['','&tarife=2027']) ok('Ödeme, adıyla '+g+ek,await od('giris='+g+'&cikis='+c+'&saat=19:00&kd='+encodeURIComponent(k)+ek),t);
+  ok('Aynı günlerde başka köpek: yeni ücret',await od('giris=2027-01-22&cikis=2027-01-31&saat=12:00&kd=Pamuk'),'25.650 TL');
   ok('Ödeme, kayıtlı 31 Ara–3 Oca: eski ücret',await od('giris=2026-12-31&cikis=2027-01-03&saat=18:00'),'9.550 TL');
   ok('Ödeme, kayıtlı 21–31 Oca, öğlen: eski ücret, %10',await od('giris=2027-01-21&cikis=2027-01-31&saat=12:00'),'22.950 TL');
   ok('Ödeme, aynı gün başlayan yeni rezervasyon (tarife=2027)',await od('giris=2026-12-31&cikis=2027-01-03&saat=18:00&tarife=2027'),'10.800 TL');
@@ -36,7 +42,7 @@ let hata=0; const ok=(ad,var_,bek)=>{const g=var_===bek; if(!g)hata++; console.l
     await p.goto(B+new URL(await p.locator('#bz-ucret').getAttribute('href'),B).href.slice(B.length)); await p.waitForTimeout(200);
     ok(y+' → ödeme aynı tutarı gösterir',await p.locator('.tutar strong').first().textContent(),t);
   }
-  for(const y of ['bizde','gelirken']) for(const [k,g,c,t] of [['Pamuk','2027-01-21','2027-01-31','29.025 TL']]){
+  for(const y of ['bizde','gelirken']) for(const [k,g,c,t] of [['Pamuk','2027-01-21','2027-01-31','29.025 TL'],...ORNEK]){
     await p.goto('about:blank'); await p.goto(B+'/'+y+'/#'+Buffer.from([k,'',g,c,1].join('|')).toString('base64url'));
     ok(y+' '+k+' '+g,await p.locator('#bz-tutar').textContent(),t);
   }

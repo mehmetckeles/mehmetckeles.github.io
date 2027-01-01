@@ -7,9 +7,9 @@ var FIYATLAR=[
   {bas:"2027-01-01", gece:3000, gunduz:2250}
 ];
 /* 26 Aralık 2026'da kayıtlı olan rezervasyonlar 1 Ocak'tan sonra da 2026 ücretiyle devam eder (Mehmet, 26 Ara 2026).
-   Ödeme sayfası onları bırakılan günden tanır; ?tarife=2026 ya da ?tarife=2027 bu tanımanın önüne geçer.
+   Liste js/geceler.js › ESKI'de. Ödeme sayfası onları köpeğin adından (?kd=), ad yoksa bırakılan günden tanır;
+   ?tarife=2026 ya da ?tarife=2027 bu tanımanın önüne geçer. Yalnız adıyla tanınan rezervasyonun eski bağlantısındaki 2027 dikkate alınmaz.
    Konaklama ve ücret sayfaları yeni rezervasyon içindir, bu listeye bakmaz. */
-var ESKI_REZERVASYON=["2026-12-25","2026-12-27","2026-12-31","2027-01-21"];
 function fiyatGunu(gun,eski){if(eski)return FIYATLAR[0];var f=FIYATLAR[0];FIYATLAR.forEach(function(x){if(x.bas<=gun)f=x});return f}
 var FIYAT={teslimSiniri:"15:00",
   /* alış günü: 15.00'ten sonra gündüz misafirliği, 19.00'dan sonra bir gecelik ücret (Mehmet, 13 Ara 2026).
@@ -83,7 +83,7 @@ function odemeTutar(o){window.sonOdemeTutar=o.detail;document.dispatchEvent(new 
     var oran=0, odeme=('odeme' in root.dataset), tarife=null, kopekAdi=odeme?(new URLSearchParams(location.search).get('kd')||''):'';
     if(!odeme) Geceler.getir(function(){});   /* sayılar tarih seçilmeden hazır olsun */
     /* yalnız ödeme sayfası: bu rezervasyon eski ücretle mi hesaplanıyor? */
-    root.kayitli=function(){return odeme&&ESKI_REZERVASYON.indexOf(q('.c-in').value)>=0};
+    root.kayitli=function(){var g=q('.c-in').value;return odeme&&(Geceler.eskiMi(kopekAdi,g)||Geceler.eskiGun(g))};
     root.eskiUcret=function(){return odeme&&(tarife?tarife==='2026':root.kayitli())};
     root.tarifeSec=function(x){tarife=x;calc()};
     if(odeme) res.addEventListener('click',function(e){
@@ -209,6 +209,7 @@ function odemeTutar(o){window.sonOdemeTutar=o.detail;document.dispatchEvent(new 
       var k=parseInt(u.get('kopek'),10); if(k>=1&&k<=10){ n=k; out.textContent=n; }
       (u.get('ek')||'').split(',').filter(function(x){return tarih.test(x)}).forEach(ekGun);
       if(odeme&&/^202[67]$/.test(u.get('tarife')||'')) tarife=u.get('tarife');
+      if(tarife==='2027'&&!u.has('hazirla')&&Geceler.eskiMi(kopekAdi,q('.c-in').value)) tarife=null;
       var o=parseInt(u.get('oran'),10);
       if(odeme&&!isNaN(o)&&o%FIYAT.karar.adim===0) oran=Math.min(FIYAT.karar.ust,Math.max(FIYAT.karar.alt,o));
     })();
