@@ -17,6 +17,7 @@
   const oku = () => { try { return JSON.parse(localStorage.getItem(ANAHTAR)) || {}; } catch (e) { return {}; } };
   const kaydet = (t, bitti) => { sonKayit = Date.now(); if (!yazildi) return; try { localStorage.setItem(ANAHTAR, JSON.stringify({ b: bolum.no, k: Math.max(0, bul(K.length, m => K[m][1] <= t + .04)), bitti: bitti ? 1 : 0 })); } catch (e) {} };
   const SIRA = ['', 'Birinci', 'İkinci', 'Üçüncü', 'Dördüncü', 'Beşinci', 'Altıncı'], bolumAdi = b => SIRA[b.no] + ' bölüm';
+  const icinde = b => b.basliklar ? b.basliklar.join(', ') : bolumAdi(b);      /* bölümde ne var: kitabın kendi başlıkları */
   const AY = [['Ocak', 'ta'], ['Şubat', 'ta'], ['Mart', 'ta'], ['Nisan', 'da'], ['Mayıs', 'ta'], ['Haziran', 'da'], ['Temmuz', 'da'], ['Ağustos', 'ta'], ['Eylül', 'de'], ['Ekim', 'de'], ['Kasım', 'da'], ['Aralık', 'ta']];
   const hazir = b => !!(b && b.ses && b.metin);
   const gun = b => { const [y, a, g] = (b.tarih || '').split('-').map(Number); return a && new Date(y, a - 1, g) > new Date() ? g + ' ' + AY[a - 1][0] : ''; };
@@ -139,6 +140,7 @@
   function goster(i, sessiz) {
     i = sag(i);
     if (i === acik || (!sayfalar[i] && !sayfalar[i - 1])) return;
+    secBirak();
     const ileri = i > acik, eskiSira = acik, yeniler = cift ? [sayfaYap(i - 1), sayfaYap(i)] : [sayfaYap(i)];
     if (donen) donen();
     const ilkKez = !yer.querySelector('.sayfa'); acik = i;
@@ -215,7 +217,7 @@
   function git(t) { sondanCik(); t = Math.min(Math.max(0, t), sure - .5); bekleyen = t; if (ses.readyState >= 1) uygula(); ciz(t); kaydet(t); }
   ses.onloadedmetadata = uygula;
   ses.onplay = () => { if (!basladi || kapaniyor) return ses.pause();      /* kulaklık ya da kilit ekranı, kitap masadayken çalmaz */
-    if (bekler) return; document.body.classList.add('caliyor'); $('oynat').setAttribute('aria-label', 'Duraklat'); requestAnimationFrame(akis); };
+    if (bekler || ses.paused) return; secBirak(); document.body.classList.add('caliyor'); $('oynat').setAttribute('aria-label', 'Duraklat'); requestAnimationFrame(akis); };
   ses.onpause = () => { if (bekler) return; document.body.classList.remove('caliyor'); $('oynat').setAttribute('aria-label', 'Dinle'); if (bekleyen === null && !ses.ended && yazildi) kaydet(ses.currentTime); };
   ses.onended = () => { istendi = false; kaydet(sure, true); sonaGel(); };
   ses.onwaiting = () => { if (!bekler) soyle('Ses yükleniyor…'); };
@@ -272,6 +274,7 @@
   function birak() {                   /* sesi durdurur, yeri saklar, kitabı masaya koyar */
     if (!basladi) return;
     if (yolda) { kapansin = true; return; }
+    secBirak(); if ($('onizle').open) $('onizle').close();
     const bitti = sonda || ses.ended, t = yazildi ? parBasi(an()) : an();
     yolda = kapaniyor = true; vazgec(); ses.pause(); soyle(''); if (!bitti) { bekleyen = t; if (ses.readyState >= 1) uygula(); kaydet(t); }
     $('kumanda').inert = true; kapagi(false); girisYaz();
@@ -293,16 +296,18 @@
     $('dinleYazi').textContent = yarim ? 'Devam et' : bitti ? 'Yeniden dinle' : bolumAdi(bolum).replace('bölüm', 'bölümü') + ' dinle';
     $('kaldi').textContent = yarim ? sa(t) + ' / ' + sa(sure) : Math.round(sure / 60) + ' dk';
     $('bastan').hidden = !yarim;
+    let kisim = '';
     $('bolumListe').replaceChildren(...bolumler.map(b => {
       const li = el('li'), acik = hazir(b), d = el(acik ? 'button' : 'div', acik ? '' : 'soluk'); if (acik) d.type = 'button';
-      d.append(el('span', '', bolumAdi(b)), el('b', '', acik ? Math.round(b.sure / 60) + ' dk' : gun(b) || 'hazırlanıyor'));
+      d.append(el('i', '', b.no), el('span', '', icinde(b)), el('b', '', acik ? Math.round(b.sure / 60) + ' dk' : gun(b) || 'hazırlanıyor'));
       if (acik) d.onclick = () => { if (b.no !== bolum.no) bolumAc(b, false); basla(); };
+      if (b.kisim && b.kisim !== kisim) li.append(el('div', 'kisim', kisim = b.kisim));
       li.append(d); return li;
     }));
   }
   $('bolumlerAc').onclick = () => { const a = $('bolumListe').hidden; $('bolumListe').hidden = !a; $('bolumlerAc').setAttribute('aria-expanded', a); };
   $('kitaplar').onclick = e => { e.preventDefault(); if (basladi) birak(); else scrollTo({ top: 0, behavior: sakin.matches ? 'auto' : 'smooth' }); };
-  function fihrist(a) { $('fihrist').hidden = !a; $('bol').setAttribute('aria-expanded', a); }
+  function fihrist(a) { if (a) secBirak(); $('fihrist').hidden = !a; $('bol').setAttribute('aria-expanded', a); }
   $('dinle').onclick = $('masadaki').onclick = basla;
   $('bastan').onclick = () => { git(0); basla(); };
   $('kumanda').inert = true;
@@ -314,9 +319,151 @@
   konum.oninput = () => { surukleme = true; cubuk(+konum.value); };
   konum.onchange = () => { surukleme = false; git(+konum.value); };
 
-  /* Sayfaya dokunmak hiçbir şeyi değiştirmez: atlama, çevirme, kaydırma, metin seçme yok; dinleme düğmelerle yönetilir */
-  ['touchmove', 'contextmenu', 'selectstart', 'dragstart'].forEach(a => oda.addEventListener(a, e => { if (basladi && !e.target.closest('.kumanda, .fihrist') && (a !== 'touchmove' || (innerHeight >= 546 || yan.matches) && e.target.closest('.kitap'))) e.preventDefault(); }, { passive: false }));
-  addEventListener('keydown', e => { if (e.key === 'Escape') fihrist(false); });
+  /* ---------- sevilen cümleyi paylaşma ----------
+     Parmağı cümlenin üstünde tutmak (farede sürüklemek) cümleyi seçer, ses durur. Seçim cümle cümle büyür, paragrafı aşmaz.
+     Seçim yokken sıradan dokunuş yine hiçbir şey yapmaz. */
+  const BAG = 'https://mehmetcihatkeles.com/kitaplar/';
+  let sec = null, basili = null;       /* sec: {p, a, b, ilk, caldi}; a ve b paragrafın içindeki kelimeler, b dahil */
+  const secSil = () => { yer.querySelectorAll('mark').forEach(m => m.replaceWith(...m.childNodes)); yer.querySelectorAll('.sec').forEach(e => e.classList.remove('sec')); };
+  function secBirak() { if (!sec) return; sec = null; $('secim').hidden = true; secSil(); }
+  function secBitir() { const c = sec && sec.caldi; secBirak(); if (c) cal(); }
+  function kelimede(x, y, yakin) {     /* parmağın altındaki, yoksa en yakın kelime */
+    let en = null, uz = yakin ? 1e9 : 15;
+    yer.querySelectorAll('.sayfa:not(.baslik) [data-i]').forEach(e => { for (const k of e.getClientRects()) { const d = Math.hypot(Math.max(k.left - x, 0, x - k.right), 1.6 * Math.max(k.top - y, 0, y - k.bottom)); if (d < uz) { uz = d; en = +e.dataset.i; } } });
+    return en;
+  }
+  function cumlesi(i) {                /* kelimenin cümlesi: [paragraf, ilk, son] */
+    const n = P.findIndex(p => i < p.bas + p.k.length), p = P[n]; if (!p || p.tur) return null;
+    let a = i - p.bas, b = a; while (a > 0 && !cumleSonu(p.k[a - 1][0])) a--; while (b < p.k.length - 1 && !cumleSonu(p.k[b][0])) b++;
+    return [n, a, b];
+  }
+  function secCiz() {
+    const p = P[sec.p]; secSil();
+    yer.querySelectorAll('.sayfa p').forEach(q => {
+      const s = [...q.querySelectorAll('[data-i]')].filter(e => { const i = e.dataset.i - p.bas; return i >= sec.a && i <= sec.b; }); if (!s.length) return;
+      s.forEach(e => e.classList.add('sec')); const m = el('mark'), c = document.createRange(); c.setStartBefore(s[0]); c.setEndAfter(s[s.length - 1]); c.surroundContents(m);      /* kelime araları da boyansın */
+    });
+    $('secPar').hidden = sec.a === 0 && sec.b === p.k.length - 1;
+  }
+  function secBasla(x, y) {
+    const i = kelimede(x, y), c = i !== null && cumlesi(i); if (!c) return false;
+    const caldi = sec ? sec.caldi : !ses.paused; istendi = false; ses.pause();
+    sec = { p: c[0], a: c[1], b: c[2], ilk: c, caldi }; $('secim').hidden = true; secCiz();
+    try { navigator.vibrate && navigator.vibrate(8); } catch (e) {}
+    return true;
+  }
+  function secUzat(x, y) {
+    const i = kelimede(x, y, true), c = i !== null && cumlesi(i); if (!c || c[0] !== sec.p) return;
+    sec.a = Math.min(sec.ilk[1], c[1]); sec.b = Math.max(sec.ilk[2], c[2]); secCiz();
+  }
+  function secCubuk() {                /* seçimin üstünde; yer yoksa altında */
+    const c = $('secim'), o = oda.getBoundingClientRect(), h = [...yer.querySelectorAll('.sec')].map(e => e.getBoundingClientRect()); if (!h.length) return;
+    c.hidden = false;
+    const ust = Math.min(...h.map(k => k.top)) - o.top, alt = Math.max(...h.map(k => k.bottom)) - o.top, orta = (Math.min(...h.map(k => k.left)) + Math.max(...h.map(k => k.right))) / 2 - o.left, w = c.offsetWidth, y = c.offsetHeight;
+    c.style.left = Math.max(8, Math.min(o.width - w - 8, orta - w / 2)) + 'px';
+    c.style.top = (ust - y - 5 >= $('perde').scrollTop + 2 ? ust - y - 5 : Math.min(alt + 8, oda.clientHeight - y - 6)) + 'px';
+  }
+  const secilir = () => basladi && !yolda && !bekler && !donen && !sonda && yazildi && !kapali() && $('fihrist').hidden;
+  kitap.addEventListener('pointerdown', e => {
+    if (!e.isPrimary) { if (basili) { clearTimeout(basili.z); basili = null; } return; }
+    if (e.button || !secilir() || e.target.closest('button')) return;
+    const b = basili = { x: e.clientX, y: e.clientY, fare: e.pointerType === 'mouse', no: e.pointerId };
+    b.z = setTimeout(() => { if (basili === b && secilir()) b.secti = secBasla(b.x, b.y); }, 420);
+    try { kitap.setPointerCapture(e.pointerId); } catch (x) {}
+  });
+  kitap.addEventListener('pointermove', e => {
+    const b = basili; if (!b || e.pointerId !== b.no) return;
+    const uzak = Math.hypot(e.clientX - b.x, e.clientY - b.y) > (b.fare ? 5 : 10);
+    if (b.secti) { if (uzak && sec) secUzat(e.clientX, e.clientY); return; }
+    if (!uzak) return;
+    clearTimeout(b.z); if (b.fare && secilir()) b.secti = secBasla(b.x, b.y); if (!b.secti) basili = null;
+  });
+  const birakildi = e => {
+    const b = basili; if (!b || e.pointerId !== b.no) return; clearTimeout(b.z); basili = null;
+    if (b.secti) { if (sec) secCubuk(); return; }
+    if (!sec || e.type === 'pointercancel') return;
+    const i = kelimede(b.x, b.y), c = i !== null && cumlesi(i);      /* seçim varken: aynı paragrafta dokunulan cümleye uzar, başka yerde seçim kalkar */
+    if (!c || c[0] !== sec.p || c[1] >= sec.a && c[2] <= sec.b) return secBitir();
+    sec.a = Math.min(sec.a, c[1]); sec.b = Math.max(sec.b, c[2]); secCiz(); secCubuk();
+  };
+  kitap.addEventListener('pointerup', birakildi); kitap.addEventListener('pointercancel', birakildi);
+  $('secKapat').onclick = secBitir;
+  $('secPar').onclick = () => { if (!sec) return; sec.a = 0; sec.b = P[sec.p].k.length - 1; secCiz(); secCubuk(); };
+
+  /* Görsel: gorsel.jpg (duvar, gölge, boş kitap sayfası) üstüne seçilen sözler, kitabın adı ve yazarı. 1080 × 1920, hikâye boyu */
+  const resimAl = a => new Promise((t, h) => { const r = new Image(); r.onload = () => t(r); r.onerror = h; r.src = a; });
+  const ADRES = 'mehmetcihatkeles.com/kitaplar';      /* görselde, kitabın altındaki zeminde; hikâyede düğmelerin kapattığı yerin üstünde kalır */
+  function tirnaksiz(kel) {            /* söz büyük tırnakların içinde duracak: bütünü saran tırnak kalkar, içeridekiler teke iner, eşi seçilmemiş olan silinir */
+    const h = [...kel.join(' ')], ac = [], es = {}; h.forEach((c, i) => { if (c === '“') ac.push(i); else if (c === '”' && ac.length) { const a = ac.pop(); es[a] = i; es[i] = a; } });
+    const butun = es[0] === h.length - 1;
+    return h.map((c, i) => c !== '“' && c !== '”' ? c : !(i in es) || butun && (!i || i === h.length - 1) ? '' : c === '“' ? '‘' : '’').join('').split(' ');
+  }
+  async function gorselYap(kel, adres = ADRES) {
+    kel = tirnaksiz(kel);
+    const GAR = '"EB Garamond",Garamond,Georgia,serif', BAS = 'Baskervville,Baskerville,Georgia,serif', metin = kel.join(' ');
+    const [zemin] = await Promise.all([resimAl('gorsel.jpg'), document.fonts.load('400 40px "EB Garamond"', metin + '-Mehmet Cihat Keleş'), document.fonts.load('italic 400 40px "EB Garamond"', 'Tekrar, Sorumluluk ve Tanıklık Üzerine'), document.fonts.load('400 40px Baskervville', 'oysa')].map((x, i) => i ? x.catch(() => {}) : x));
+    const t = el('canvas'); t.width = 1080; t.height = 1920; const c = t.getContext('2d'); c.drawImage(zemin, 0, 0);
+    const uzun = kel.join(' ').length > 420, KEN = uzun ? 80 : 102, X = 90 + KEN + 6, EN = 900 - 2 * KEN, TIR = uzun ? 94 : 104, UST = 240 + (uzun ? 66 : 84) + TIR, BOY = (uzun ? 1312 : 1290) - UST - TIR;
+    const satirla = () => {            /* satırlar; uzun kelime kitabın hece yerlerinden bölünür */
+      const S = []; let s = []; const sig = a => c.measureText(a.join(' ')).width <= EN;
+      kel.forEach(w => {
+        const h = w.split('\u00ad'), d = h.join('');
+        if (sig([...s, d])) return s.push(d);
+        for (let q = h.length - 1; q > 0; q--) { const on = h.slice(0, q).join(''), ar = h.slice(q).join(''); if (on.length > 1 && ar.length > 2 && sig([...s, on + '-'])) { S.push([...s, on + '-']); s = [ar]; return; } }
+        if (s.length) S.push(s); s = [d];
+      });
+      S.push(s); return S;
+    };
+    let fs = 66, S, lh;
+    for (; ; fs--) { c.font = `400 ${fs}px ${GAR}`; S = satirla(); lh = Math.round(fs * (uzun ? 1.37 : 1.42)); if (S.length * lh <= BOY && (fs <= 46 || S.length * lh <= 620) || fs <= 28) break; }
+    const kisa = S.length < 7; if (kisa) { kel = kel.map(w => w.replace(/\u00ad/g, '')); S = satirla(); }
+    let y = UST + (BOY - S.length * lh) / 2; c.fillStyle = '#241c15'; c.textBaseline = 'alphabetic';
+    S.forEach((s, i) => {
+      const b = y + i * lh + lh * .5 + fs * .3, g = c.measureText(s.join(' ')).width;
+      if (kisa) return c.fillText(s.join(' '), X + (EN - g) / 2, b);
+      if (i === S.length - 1 || s.length < 2 || g < EN * .72) return c.fillText(s.join(' '), X, b);
+      const ara = (EN - s.reduce((m, w) => m + c.measureText(w).width, 0)) / (s.length - 1); let x = X; s.forEach(w => { c.fillText(w, x, b); x += c.measureText(w).width + ara; });
+    });
+    /* tırnaklar: kapaktaki yazının harfinden, iri ve toprak rengi; sözün iki ucunda karşılıklı durur */
+    const genis = kisa ? Math.max(...S.map(s => c.measureText(s.join(' ')).width)) : EN, sol = X + (EN - genis) / 2, son = y + S.length * lh;
+    c.font = `400 210px ${BAS}`; c.fillStyle = '#a67c4a';
+    const tirnak = (h, x, ust) => { const m = c.measureText(h); c.fillText(h, x === null ? sol + genis - m.actualBoundingBoxRight : x + m.actualBoundingBoxLeft, ust + m.actualBoundingBoxAscent); };
+    tirnak('“', sol, y - 88); tirnak('”', null, son + 26);
+    const o = X + EN / 2; c.textAlign = 'center'; c.fillStyle = 'rgba(77,58,41,.55)'; c.fillRect(o - 34, 1330, 68, 2);
+    c.fillStyle = '#241c15'; c.font = `400 62px ${BAS}`; if ('letterSpacing' in c) c.letterSpacing = '8px'; c.fillText('oysa', o + 4, 1402); if ('letterSpacing' in c) c.letterSpacing = '0px';
+    c.fillStyle = '#4d3a29'; c.font = `italic 400 34px ${GAR}`; c.fillText('Tekrar, Sorumluluk ve Tanıklık Üzerine', o, 1462);
+    c.fillStyle = '#5d4936'; c.font = `400 30px ${GAR}`; c.fillText('Mehmet Cihat Keleş', o, 1520);
+    if (adres) { c.fillStyle = '#3f2e1e'; c.font = `400 31px ${GAR}`; if ('letterSpacing' in c) c.letterSpacing = '1.5px'; c.fillText(adres, 540, 1648); }
+    gorselYap.boy = fs;
+    return new Promise((ol, h) => t.toBlob(b => b ? ol(b) : h(), 'image/jpeg', .93));
+  }
+  let gorsel = null, gorselAdres = '', acildi = 0;
+  const onizle = $('onizle'), soz = s => { $('onSoz').textContent = s || ''; };
+  const paylasir = f => { try { return !!navigator.share && navigator.canShare({ files: [f] }); } catch (e) { return false; } };
+  $('secPaylas').onclick = async () => {
+    if (!sec) return; const kel = P[sec.p].k.slice(sec.a, sec.b + 1).map(w => w[0]), d = $('secPaylas'); d.disabled = true;
+    try {
+      gorsel = new File([await gorselYap(kel)], 'oysa.jpg', { type: 'image/jpeg' });
+      if (!sec) return;
+      URL.revokeObjectURL(gorselAdres); $('onGorsel').src = gorselAdres = URL.createObjectURL(gorsel); $('onGorsel').alt = kel.join(' ').replace(/\u00ad/g, '') + ' Oysa, Mehmet Cihat Keleş';
+      const p = paylasir(gorsel); $('onPaylas').hidden = !p; $('onIndir').classList.toggle('ana', !p); soz(''); onizle.showModal(); acildi = Date.now();
+    } catch (e) { soyle('Görsel hazırlanamadı. Yeniden deneyin.'); setTimeout(() => soyle(''), 3500); }
+    finally { d.disabled = false; }
+  };
+  $('onPaylas').onclick = () => navigator.share({ files: [gorsel], text: 'Oysa, Mehmet Cihat Keleş\n' + BAG }).then(() => { onizle.close(); secBirak(); }, e => {
+    if (e.name === 'AbortError' || e.name === 'InvalidStateError') return;      /* vazgeçildi ya da paylaşma ekranı zaten açık */
+    $('onPaylas').hidden = true; $('onIndir').classList.add('ana'); soz('Burada paylaşma açılmadı. Görseli kaydedip paylaşabilirsiniz.');
+  });
+  $('onIndir').onclick = () => { const a = el('a'); a.href = gorselAdres; a.download = 'oysa.jpg'; document.body.append(a); a.click(); a.remove(); };
+  $('onBag').onclick = async () => {
+    try { await navigator.clipboard.writeText(BAG); soz('Bağlantı kopyalandı.'); } catch (e) { soz(BAG); }
+  };
+  $('onKapat').onclick = () => onizle.close();
+  onizle.onclick = e => { if (e.target === onizle && Date.now() - acildi > 600) onizle.close(); };      /* çift dokunuşun ikincisi kapatmasın */
+
+  /* Sayfaya sıradan dokunmak hiçbir şeyi değiştirmez: atlama, çevirme, kaydırma, metin kopyalama yok; dinleme düğmelerle yönetilir */
+  ['touchmove', 'contextmenu', 'selectstart', 'dragstart'].forEach(a => oda.addEventListener(a, e => { if (basladi && !e.target.closest('.kumanda, .fihrist, .secim') && (a !== 'touchmove' || (innerHeight >= 546 || yan.matches) && e.target.closest('.kitap'))) e.preventDefault(); }, { passive: false }));
+  addEventListener('keydown', e => { if (e.key === 'Escape') { fihrist(false); if (sec && !$('onizle').open) secBitir(); } });
   let bekle; addEventListener('resize', () => { clearTimeout(bekle); bekle = setTimeout(() => { yerlestir(); diz(); }, 200); });
 
   if ('mediaSession' in navigator) {
@@ -330,7 +477,7 @@
   function icindekiler() {
     $('yerler').replaceChildren(...bolumler.map(b => {
       const li = el('li'), acik = hazir(b), d = el(acik ? 'button' : 'span', 'bolumu', null); if (acik) d.type = 'button'; else li.className = 'soluk';
-      d.append(el('span', '', bolumAdi(b)), el('b', '', acik ? sa(b.sure) : gun(b) || 'hazırlanıyor')); li.append(d);
+      d.append(el('span', '', b.no === bolum.no ? bolumAdi(b) : icinde(b)), el('b', '', acik ? sa(b.sure) : gun(b) || 'hazırlanıyor')); li.append(d);
       if (b.no !== bolum.no) { if (acik) d.onclick = () => { fihrist(false); bolumAc(b, true); }; return li; }
       const yaz = (yazi, t) => { fihrist(false); git(t); if (ses.paused) cal(); }, ol = el('ol');
       d.onclick = () => yaz('', 0); d.setAttribute('aria-current', 'true');
@@ -374,5 +521,5 @@
   }
   const goz = new MutationObserver(isikBak); [document.body, kitap].forEach(e => goz.observe(e, { attributes: true, attributeFilter: ['class'] }));
   document.addEventListener('visibilitychange', isikBak); ses.addEventListener('error', isikBak); ses.addEventListener('playing', isikBak);
-  window.__kitap = () => ({ bolum, sonda, sayfalar, K, P, acik, simdi });
+  window.__kitap = () => ({ bolum, sonda, sayfalar, K, P, acik, simdi, gorselYap, tirnaksiz });
 }
