@@ -325,16 +325,26 @@ var EvinHali = (function () {
 /* EVİN HÂLİ · SONU */
 (function () {
   try { localStorage.setItem('mck-theme', 'dark'); } catch (e) {}
-  var SURUM = '1.4';  // her yayında değişir; ekran kendi sürümünü sunulan dosyayla karşılaştırır
+  var SURUM = '1.5';  // her yayında değişir; ekran kendi sürümünü sunulan dosyayla karşılaştırır
   var KAYNAK = 'https://evhali.cihatk.workers.dev';
   var $ = function (i) { return document.getElementById(i); };
   var GUN = 86400000, SA = 3600000;
+  // Ekranın kendi hataları evin günlüğüne yazılır (1 Ocak 2027, Mehmet kartta seçti): aynı hata bir kez, açılış başına en çok beş satır.
+  // Ev bağlı değilken bekletilir. Bağlantı kopmasının kendisi hata sayılmaz.
+  var hatalar = [], hataGoruldu = {}, hataSayi = 0, hataYaz = function () {};
+  function hata(m, satir) {
+    m = String(m || '').slice(0, 140) + (satir ? ' · satır ' + satir : ''); if (!m || hataGoruldu[m] || hataSayi >= 5) return;
+    hataGoruldu[m] = 1; hataSayi++; hatalar.push(m); hataYaz();
+  }
+  window.addEventListener('error', function (e) { if (e.message) hata(e.message, e.lineno); });
+  window.addEventListener('unhandledrejection', function (e) { var n = e.reason; if (n instanceof Error) hata(n.message); });
+  window.__ekranHata = function (m, satir) { hata('halka: ' + m, satir); };
   // Halkayı çizen sayfa evin içinden okunur; internetten gelen yazı tipleri ve sitenin öbür parçaları çıkarılır.
   // 1 Ocak 2027: tabletin interneti cevap vermeden asılı kalınca sayfa yazı tipini bekledi, saat de halkalar da hiç çizilmedi.
   var cer = document.createElement('iframe'); cer.id = 'kaynak'; cer.setAttribute('aria-hidden', 'true'); document.body.appendChild(cer);
   function halkaYukle() {
     fetch('/local/ekran/evhali.html?s=' + Date.now(), { cache: 'no-store' }).then(function (r) { if (!r.ok) throw 0; return r.text(); }).then(function (t) {
-      cer.srcdoc = t.replace(/<link[^>]+(fonts\.g|\/ev-hali\/)[^>]*>/g, '').replace(/<script[^>]+src="\/js\/[^>]*><\/script>/g, '').replace(/<script[^>]+evden\.js[^>]*><\/script>/g, '').replace(/hal\.js"/, 'hal.js?s=' + Date.now() + '"');
+      cer.srcdoc = t.replace(/<head>/, '<head><script>window.addEventListener("error",function(e){if(e.message&&parent.__ekranHata)parent.__ekranHata(e.message,e.lineno)})<\/script>').replace(/<link[^>]+(fonts\.g|\/ev-hali\/)[^>]*>/g, '').replace(/<script[^>]+src="\/js\/[^>]*><\/script>/g, '').replace(/<script[^>]+evden\.js[^>]*><\/script>/g, '').replace(/hal\.js"/, 'hal.js?s=' + Date.now() + '"');
     }).catch(function () { setTimeout(halkaYukle, 30000); });
   }
   halkaYukle();
@@ -626,6 +636,7 @@ var EvinHali = (function () {
   function tamKapat() { if (tamNe === 'soru' && soru && !soruCevap) kayit('Teklif cevapsız kaldı: ' + soru.soz); $('tam').className = ''; tamNe = null; clearTimeout(kapat); }
   // Sessiz kullanım kaydı: ekran kendi kullanımını evin günlüğüne yazar. Kimseye bir şey sormaz, ekranda görünmez.
   function kayit(m) { if (hat) window.HAWS.callService(hat, 'logbook', 'log', { name: 'Ev Ekranı', message: m }); }
+  hataYaz = function () { while (hat && hatalar.length) kayit('Ekranda hata · sürüm ' + SURUM + ' · ' + hatalar.shift()); };
   function blok(renk, et, soz, sinif, ek) { return '<section class="b ' + renk + '"' + (ek || '') + '><span class="et">' + et + '</span><h1 class="' + (sinif || '') + '">' + soz + '</h1></section>'; }
   /* ---------- anlar ---------- */
   // "Evi kur": her an evde bir düzen kurar. Gündüz bir düzen kurmaz, ışık ekranını açar.
@@ -1372,7 +1383,7 @@ var EvinHali = (function () {
       H.subscribeEntities(conn, function (st) {
         var once = evDurum(KAPI); izle(st); EV = st; var su = evDurum(KAPI);
         if (EvinHali.gercekDegisim(once, su) && su === 'on') kapiAn = Date.now();
-        if (ilk) { ilk = false; evSor(); }
+        if (ilk) { ilk = false; evSor(); hataYaz(); }
         ciz();
         if (!acilisYazildi) { acilisYazildi = true; setTimeout(function () { kayit('Ekran açıldı · sürüm ' + SURUM + ' · ' + (sonSvg ? 'halkalar çizildi' : 'halkalar gelmedi, yalnızca saat')); }, 25000); }
       });
