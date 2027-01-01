@@ -71,6 +71,7 @@ h1{font-weight:600;letter-spacing:-.03em;line-height:1.04;text-wrap:balance}
 #tam.ictima [data-say] .tane i.yeni{opacity:1;box-shadow:0 0 0 .7vh rgba(255,255,255,.35)}
 #tam.ictima #tamam h1{font-size:5.6vh}
 #tarih{position:absolute;left:5.2vh;right:5.2vh;bottom:4.4vh;font-size:4.4vh;font-weight:500;color:var(--ink-2);text-align:center}
+#tarih small{position:absolute;left:0;right:0;top:100%;font-size:2.2vh;font-weight:400;line-height:1.3;color:var(--muted)}
 .mor{background:#8684C8;color:#14132B}.kirmizi{background:#C4553F;color:#FFF3EE}.mavi{background:#24384A;color:#E6EEF5}.lacivert{background:#1B2A3A;color:#DCE7F2}.sari{background:#F3FF53;color:#151515}.turuncu{background:#D9925F;color:#2A1608}.kagit{background:#EDEDE6;color:#151515}.yesil{background:#2F5D50;color:#E9F3EC}.koyu{background:#1C1C1A;color:#CFCFC7}
 /* Tam ekran katmanı: bir kart ya da bir geçiş ânı ekranı alır */
 #tam{position:fixed;inset:0;display:grid;gap:.9vh;padding:.9vh;background:#000;opacity:0;pointer-events:none;transform:scale(.96);transition:opacity .35s,transform .45s cubic-bezier(.6,0,.2,1)}
@@ -324,7 +325,7 @@ var EvinHali = (function () {
 /* EVİN HÂLİ · SONU */
 (function () {
   try { localStorage.setItem('mck-theme', 'dark'); } catch (e) {}
-  var SURUM = '1.2';  // her yayında değişir; ekran kendi sürümünü sunulan dosyayla karşılaştırır
+  var SURUM = '1.3';  // her yayında değişir; ekran kendi sürümünü sunulan dosyayla karşılaştırır
   var KAYNAK = 'https://evhali.cihatk.workers.dev';
   var $ = function (i) { return document.getElementById(i); };
   var GUN = 86400000, SA = 3600000;
@@ -1260,7 +1261,7 @@ var EvinHali = (function () {
       tamAc('topluluk', blok('turuncu', 'bugün', evdeSoz(b, 'Evde'), 'orta') + blok('sari', 'yarın', evdeSoz(b + 1, 'Yarın evde'), 'orta') + blok('koyu', 'sırada', g || 'Takvimde bekleyen yok.', 'kucuk', ' style="grid-column:1/3"'), ['1fr 1fr', '1.15fr 1fr'], 30000);
     } else if (id === 'durum') {
       var w = null, c = null; for (var k in EV) { if (!w && k.indexOf('weather.') === 0) w = k; if (!c && k.indexOf('calendar.') === 0) c = k; }
-      tamAc('durum', blok('koyu', 'ev ekranı · sürüm ' + SURUM, [bagli ? 'Evle bağlantı var.' : 'Evle bağlantı yok; yeniden deneniyor.', c ? 'Takvim okunuyor: ' + misafir.length + ' kayıt.' : 'Takvim bağlı değil.', w ? (tahmin.length ? 'Hava tahmini geliyor.' : 'Hava var, tahmin gelmedi.') : 'Hava kaynağı yok.', sonSvg ? 'Halka çiziliyor.' : 'Halka henüz gelmedi.'].concat(takili(KLIMA_UST) ? ['Üst kat klimasının okuması takılı' + (tazeleNot ? '; tazelenemedi: ' + tazeleNot : '') + '.'] : []).concat([kuralTamam ? 'Hol ışığı ve okuma kuralları evde kurulu.' : kuralNot ? 'Kurallar eve kurulamadı: ' + kuralNot + '.' : 'Evdeki kurallar denetleniyor.']).join('<br>'), 'kucuk'), ['1fr', '1fr'], 15000);
+      tamAc('durum', blok('koyu', 'ev ekranı · sürüm ' + SURUM, [bagli ? 'Evle bağlantı var.' : 'Evle bağlantı yok; yeniden deneniyor.', c ? 'Takvim okunuyor: ' + misafir.length + ' kayıt.' : 'Takvim bağlı değil.', w ? (tahmin.length ? 'Hava tahmini geliyor.' : 'Hava var, tahmin gelmedi.') : 'Hava kaynağı yok.', sonSvg ? olcumSoz() ? 'Halkalar yeni ölçüm almıyor. ' + olcumSoz() + '.' : 'Halka çiziliyor.' : 'Halka henüz gelmedi.'].concat(takili(KLIMA_UST) ? ['Üst kat klimasının okuması takılı' + (tazeleNot ? '; tazelenemedi: ' + tazeleNot : '') + '.'] : []).concat([kuralTamam ? 'Hol ışığı ve okuma kuralları evde kurulu.' : kuralNot ? 'Kurallar eve kurulamadı: ' + kuralNot + '.' : 'Evdeki kurallar denetleniyor.']).join('<br>'), 'kucuk'), ['1fr', '1fr'], 15000);
     } else if (id === 'cikis') cikisAc();
     else if (id === 'ev') anlarAc();
     else if (id === 'muzik') muzikAc();
@@ -1277,11 +1278,19 @@ var EvinHali = (function () {
       else if (t[i].textContent === 'bugün' || (t[i].getAttribute('y') === '172' && t[i].getAttribute('font-size') === '8')) { t[i].setAttribute('y', '177'); }
     }
   }
+  // Halkaların son ölçümü 15 dakikadan eskiyse ekran bunu tarihin altında söyler (saat yine ilerler). Zamanı halkanın sayfası yazar (evhaliSonOlcum).
+  function olcumSoz() {
+    var z = NaN; try { z = Date.parse(localStorage.getItem('evhaliSonOlcum')); } catch (e) {}
+    if (!isFinite(z) || Date.now() - z <= 15 * 60000) return '';
+    var d = new Date(z), f = gunNo(Date.now()) - gunNo(z);
+    return 'Son ölçüm ' + (f === 0 ? '' : f === 1 ? 'dün ' : d.getDate() + ' ' + AY[d.getMonth()] + ' ') + saatYazi(d.getHours() * 60 + d.getMinutes());
+  }
   function ciz() {
     var d = null; try { d = cer.contentDocument; } catch (e) {}
     var svg = d && d.querySelector('.saat svg');
     if (svg && svg.outerHTML !== sonSvg) { sonSvg = svg.outerHTML; $('halka').innerHTML = sonSvg; halkaSaati(); }
     var n = new Date(); $('tarih').textContent = n.getDate() + ' ' + AY[n.getMonth()] + ', ' + bas(GUNAD[n.getDay()]);
+    var os = olcumSoz(); if (os) { var oe = document.createElement('small'); oe.textContent = os; $('tarih').appendChild(oe); }
     yoklukIzle(); if (bagli) bahceSay(); disariIsle(); kuyrukIsle(false); gece(); holAksam(); holGece(); baglantiTazele(); evKurallari();
     kartlar(); yiginCiz('ust'); yiginCiz('alt'); if (solYuz) benimCiz();
     listeGozle();
@@ -1348,12 +1357,18 @@ var EvinHali = (function () {
     if (!document.fullscreenElement && k.requestFullscreen) { k.requestFullscreen({ navigationUI: 'hide' }).catch(function () {}); }
   }, true);
   // Sayfa değiştiyse kendini yeniler: sunulan dosyadaki sürüm, çalışan sürümden farklıysa
-  setInterval(function () {
+  // Ev bu dosyayı 31 gün önbelleğe verir: düz adres açılınca eski bir sürüm gelebilir (1 Ocak 2027'de 0.47 geldi, evdeki iki kuralı eskisine çevirdi).
+  // Bu yüzden sürüm açılışta da denetlenir, düz adresin önbelleği tazelenir ve sürümü doğrulanmamış ekran eve kural yazmaz.
+  var surumDogru = false;
+  function surumBak() {
     fetch(location.pathname + '?s=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
-      var m = t.match(/var SURUM = '([^']+)'/);
-      if (m && m[1] !== SURUM && !tamNe) location.replace(location.pathname + '?s=' + Date.now());
+      var m = t.match(/var SURUM = '([^']+)'/); if (!m) return;
+      surumDogru = m[1] === SURUM;
+      if (!surumDogru && !tamNe) location.replace(location.pathname + '?s=' + Date.now());
     }).catch(function () {});
-  }, 90000);
+  }
+  surumBak(); setInterval(surumBak, 90000);
+  fetch(location.pathname, { cache: 'reload' }).catch(function () {});
   // Akşam hol ışığı (20 Aralık 2026, Mehmet): hol lambası açık olunca köpeklerin içi rahat eder. Hava kararınca hol lambası yanar ve
   // akşam boyunca açık tutulur; bir şey söndürürse ekran bir dakika içinde yeniden yakar. Salona dokunmaz (15 Aralık, "A": kuş salonda).
   // Durduğu yerler: Sinema ya da Uyku seçilince o akşam için biter; yukarıdayken ve dışarıdayken ekranın kendi gece ve dinlenme ışığı işler.
@@ -1476,7 +1491,7 @@ var EvinHali = (function () {
     }).then(function (r) { if (r.status === 404 && yontem === 'GET') return null; if (!r.ok) throw new Error('hata ' + r.status); return r.json(); });
   }
   function evKurallari() {
-    if (!hat || !bagli || !oturum || !holOkundu) return;
+    if (!hat || !bagli || !oturum || !holOkundu || !surumDogru) return;
     // Susturma: ekranın bildiği hâl ile evdeki kuralın hâli ayrıysa eşitlenir.
     // Akşam kuralı: Sinema, Uyku, yukarıdayken, dışarıdayken ve tatilde susar. Gece kuralı yalnızca tatilde susar.
     if (Date.now() - kuralSusSon > 15000) [['ev_aksam_hol_isigi', holSus() || !!yukari() || !!disariUzun() || tatilde()], ['ev_gece_hol_isigi', tatilde()], ['ev_salon_oturma_isigi', tatilde()]].forEach(function (x) {
