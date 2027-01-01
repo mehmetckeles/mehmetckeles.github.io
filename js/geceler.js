@@ -33,9 +33,10 @@ window.Geceler=(function(){
     {ad:[57778474,4078570074],ilk:'2026-12-27',son:'2026-12-27',gunler:['2026-12-27']},
     {ad:[4148361694],ilk:'2026-12-30',son:'2026-12-31',gunler:['2026-12-30','2026-12-31']},
     {ad:[2235724788],ilk:'2027-01-07',son:'2027-02-04',gunler:['2027-01-21']}];
-  function ozet(ad){var h=2166136261;unescape(encodeURIComponent((ad||'').trim().toLocaleLowerCase('tr-TR'))).split('').forEach(function(c){h=Math.imul(h^c.charCodeAt(0),16777619)>>>0});return h}
+  function ozet(ad){var h=2166136261;unescape(encodeURIComponent((ad||'').trim().toLocaleLowerCase('tr-TR').replace(/ı/g,'i'))).split('').forEach(function(c){h=Math.imul(h^c.charCodeAt(0),16777619)>>>0});return h}
   function eskiMi(ad,giris){var h=ozet(ad);return ESKI.some(function(x){return x.ad.indexOf(h)>=0&&giris>=x.ilk&&giris<=x.son})}
   function eskiGun(giris){return ESKI.some(function(x){return x.gunler.indexOf(giris)>=0})}
+  function eskiAralik(giris){return ESKI.some(function(x){return giris>=x.ilk&&giris<=x.son})}
   /* o günlerin en kalabalık gecesinde evdeki misafir köpek sayısı (yeni gelen hariç); esit: her gece aynı mı */
   function ev(sayilar,a,b){var l=gunler(a,b).map(function(x){return sayilar[x]||0}),k=Math.max.apply(null,l);return {k:k,esit:l.every(function(x){return x===k})}}
   /* aynı uzunlukta, yeri olan en yakın günler: varsa bir önceki, bir sonraki (en çok 60 gün ötesi) */
@@ -44,5 +45,5 @@ window.Geceler=(function(){
     [-1,1].forEach(function(yon){for(var i=1;i<=60;i++){var x=kay(a,yon*i),y=kay(b,yon*i);if(x<bugun)break;if(yerVar(sayilar,x,y,n)){l.push([x,y]);break}}});
     return l;
   }
-  return {EN_COK:EN_COK,eskiMi:eskiMi,eskiGun:eskiGun,ev:ev,yakin:yakin,artis:artis,yerVar:yerVar,getir:getir,gunler:gunler,YER_YOK:'Bu tarihlerde yeni misafir kabul edemiyoruz. Başka bir tarih seçebilir ya da bize yazabilirsiniz.'};
+  return {EN_COK:EN_COK,eskiMi:eskiMi,eskiGun:eskiGun,eskiAralik:eskiAralik,ev:ev,yakin:yakin,artis:artis,yerVar:yerVar,getir:getir,gunler:gunler,YER_YOK:'Bu tarihlerde yeni misafir kabul edemiyoruz. Başka bir tarih seçebilir ya da bize yazabilirsiniz.'};
 })();

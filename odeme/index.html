@@ -215,11 +215,11 @@
                     : selam+' ödeme sayfasının bağlantısını gönderiyorum. Tarihleri girdiğinizde tutar kendiliğinden hesaplanıyor; hesap bilgileri de aynı sayfada:';
   }
   function tamMetin(){ var l=link(); return l ? mesaj.value.trim()+'\n'+l : null; }
-  /* yalnız kayıtlı rezervasyonların bırakılan günlerinde görünür; o gün için yeni rezervasyon varsa işaret kaldırılır */
+  /* yalnız kayıtlı rezervasyonların günlerinde ve kayabilecekleri aralıkta görünür; tanınan günde işaretli gelir, yeni rezervasyon içinse kaldırılır */
   var tk=document.getElementById('bag-tarife-kutu'), ti=document.getElementById('bag-tarife');
-  ti.addEventListener('change',function(){ calc.tarifeSec(ti.checked?null:'2027'); goster(); });
+  ti.addEventListener('change',function(){ calc.tarifeSec(ti.checked?'2026':'2027'); goster(); });
   calc.querySelector('.c-in').addEventListener('change',function(){ calc.tarifeSec(null); });
-  function goster(){ tk.hidden=!calc.kayitli(); ti.checked=calc.eskiUcret(); var l=link(); if(!elle) mesaj.value=hazirMesaj(); yazi.textContent=l||'Tarihleri girin ya da yalnızca bir ad yazın.'; kb.disabled=pb.disabled=!l; }
+  function goster(){ tk.hidden=!calc.eskiOlabilir(); ti.checked=calc.eskiUcret(); var l=link(); if(!elle) mesaj.value=hazirMesaj(); yazi.textContent=l||'Tarihleri girin ya da yalnızca bir ad yazın.'; kb.disabled=pb.disabled=!l; }
   document.addEventListener('odeme-tutar',function(){ setTimeout(goster,0); });
   calc.addEventListener('click',function(){ setTimeout(goster,0); });
   calc.addEventListener('change',function(){ setTimeout(goster,0); });

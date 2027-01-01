@@ -83,7 +83,9 @@ function odemeTutar(o){window.sonOdemeTutar=o.detail;document.dispatchEvent(new 
     var oran=0, odeme=('odeme' in root.dataset), tarife=null, kopekAdi=odeme?(new URLSearchParams(location.search).get('kd')||''):'';
     if(!odeme) Geceler.getir(function(){});   /* sayılar tarih seçilmeden hazır olsun */
     /* yalnız ödeme sayfası: bu rezervasyon eski ücretle mi hesaplanıyor? */
-    root.kayitli=function(){var g=q('.c-in').value;return odeme&&(Geceler.eskiMi(kopekAdi,g)||Geceler.eskiGun(g))};
+    root.kayitli=function(){var g=q('.c-in').value;return odeme&&(kopekAdi?Geceler.eskiMi(kopekAdi,g):Geceler.eskiGun(g))};
+    /* hazırlama ekranı: ad bilinmiyorsa, kayıtlı bir rezervasyonun kayabileceği günlerde işaret seçenek olarak görünür */
+    root.eskiOlabilir=function(){return odeme&&(root.kayitli()||(!kopekAdi&&Geceler.eskiAralik(q('.c-in').value)))};
     root.eskiUcret=function(){return odeme&&(tarife?tarife==='2026':root.kayitli())};
     root.tarifeSec=function(x){tarife=x;calc()};
     if(odeme) res.addEventListener('click',function(e){

@@ -24,6 +24,7 @@ let hata=0; const ok=(ad,var_,bek)=>{const g=var_===bek; if(!g)hata++; console.l
   // ESKI_ORNEK='[["ad","2027-01-22","2027-01-31","23.607 TL"]]' node _testler/fiyat_testi.js   (alış 19.00)
   const ORNEK=JSON.parse(process.env.ESKI_ORNEK||'[]'); if(!ORNEK.length) console.log('ATLANDI adla tanınan kayıtlar (ESKI_ORNEK verilmedi)');
   for(const [k,g,c,t] of ORNEK) for(const ek of ['','&tarife=2027']) ok('Ödeme, adıyla '+g+ek,await od('giris='+g+'&cikis='+c+'&saat=19:00&kd='+encodeURIComponent(k)+ek),t);
+  ok('Aynı gün gelen başka köpek: yeni ücret',await od('giris=2026-12-30&cikis=2027-01-03&saat=19:00&kd=Pamuk'),'13.350 TL');
   ok('Aynı günlerde başka köpek: yeni ücret',await od('giris=2027-01-22&cikis=2027-01-31&saat=12:00&kd=Pamuk'),'25.650 TL');
   ok('Ödeme, kayıtlı 31 Ara–3 Oca: eski ücret',await od('giris=2026-12-31&cikis=2027-01-03&saat=18:00'),'9.550 TL');
   ok('Ödeme, kayıtlı 21–31 Oca, öğlen: eski ücret, %10',await od('giris=2027-01-21&cikis=2027-01-31&saat=12:00'),'22.950 TL');
@@ -34,7 +35,11 @@ let hata=0; const ok=(ad,var_,bek)=>{const g=var_===bek; if(!g)hata++; console.l
   ok('Hazırlama: bağlantı eski ücreti taşır',(await git()).includes('tarife=2026'),true);
   await p.locator('#bag-tarife').uncheck(); await p.waitForTimeout(100);
   ok('Hazırlama: işaret kalkınca yeni ücret',[await p.locator('.tutar strong').first().textContent(),(await git()).includes('tarife=2027')].join(),'29.025 TL,true');
-  await od('hazirla&giris=2027-01-10&cikis=2027-01-12&saat=19:00'); await p.waitForTimeout(100);
+  await od('hazirla&giris=2027-01-22&cikis=2027-01-31&saat=19:00'); await p.waitForTimeout(100);
+  ok('Hazırlama: günü kaymış olabilir, işaret görünür ama boş',[await p.locator('#bag-tarife-kutu').isVisible(),await p.locator('#bag-tarife').isChecked()].join(),'true,false');
+  await p.locator('#bag-tarife').check(); await p.waitForTimeout(100);
+  ok('Hazırlama: işaretlenince eski ücret',[await p.locator('.tutar strong').first().textContent(),(await git()).includes('tarife=2026')].join(),'23.607 TL,true');
+  await od('hazirla&giris=2027-02-10&cikis=2027-02-12&saat=19:00'); await p.waitForTimeout(100);
   ok('Hazırlama: yeni rezervasyonda işaret görünmez',await p.locator('#bag-tarife-kutu').isVisible(),false);
   for(const y of ['bizde','gelirken']) for(const [g,c,n,t] of [['2026-12-27','2026-12-30',1,'9.550 TL'],['2026-12-31','2027-01-03',1,'10.800 TL'],['2027-01-10','2027-01-13',2,'20.250 TL'],['2027-01-05','2027-01-05',1,'2.250 TL']]){
     await p.goto('about:blank'); await p.goto(B+'/'+y+'/#'+Buffer.from(['pamuk','',g,c,n].join('|')).toString('base64url'));
