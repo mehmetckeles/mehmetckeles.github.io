@@ -62,7 +62,7 @@
 .gorus{margin-top:22px}
 .gorus[hidden]{display:none}
 .gorus-soru{font-family:var(--display);font-weight:500;font-size:var(--t-metin);color:var(--ink)}
-.gorus-cubuk{-webkit-appearance:none;appearance:none;display:block;width:100%;height:60px;margin:4px 0 0;background:transparent;cursor:grab;touch-action:pan-y}
+.gorus-cubuk{-webkit-appearance:none;appearance:none;display:block;width:100%;height:60px;margin:4px 0 0;background:transparent;cursor:grab;touch-action:pan-y pinch-zoom}
 /* tutamak: evin köpeği Cedric (js/misafir.js'teki çizim) */
 .gorus-cubuk::-webkit-slider-runnable-track{height:16px;border-radius:8px;background:linear-gradient(90deg,#8ED1E6,#F3FF53 50%,#F0707F)}
 .gorus-cubuk::-moz-range-track{height:16px;border-radius:8px;background:linear-gradient(90deg,#8ED1E6,#F3FF53 50%,#F0707F)}
@@ -295,7 +295,7 @@ window.baslikAdi=function(ad){
   function gonder(){
     if(tutar===null) return;
     var yer=+cubuk.value, p=Math.round(yer), k=anahtar(), eski=oku(k)||{}, id=eski.id||Math.random().toString(36).slice(2,12)+Date.now().toString(36);
-    if(eski.yer===yer||yolda===k+yer) return;
+    if(yolda?yolda===k+yer:eski.yer===yer) return;
     var bu=++sira; yolda=k+yer;
     isaretle(yer); not.textContent='Gönderiliyor…'; sakla(k,{id:id,yer:eski.yer||null});
     var q=new URLSearchParams({gorus:p,id:id,giris:gun('.c-in'),cikis:gun('.c-out'),kopek:calc.querySelector('.c-n').textContent,tutar:tutar,ad:new URLSearchParams(location.search).get('ad')||''});
