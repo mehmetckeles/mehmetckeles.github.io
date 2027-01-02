@@ -158,7 +158,7 @@ function odemeTutar(o){window.sonOdemeTutar=o.detail;document.dispatchEvent(new 
         var kresNot=(k>=4&&!kres)?'<p class="fine">Dört günlük kreş indirimi, üç ay içindeki günlere uygulanır.</p>':'';
       }
       else{
-        geceGrupla(geceler(a,g),n,sayilar,eski).forEach(function(x){per+=x.adet*x.ucret;h+=row(x.adet+' gece × '+tl(x.ucret),tl(x.adet*x.ucret))});
+        geceGrupla(geceler(a,g),n,sayilar,eski).forEach(function(x){per+=x.adet*x.ucret;h+=row(x.adet+' gece × '+tl(x.ucret)+(odeme&&x.artis?'<small class="dokum-not">Kalabalık gece: ilk 5 köpekten sonra %'+x.artis+' artış</small>':''),tl(x.adet*x.ucret))});
         var alis=fiyatGunu(b,eski);
         var tamGun=FIYAT.tamGunDahil?t>=FIYAT.tamGunSiniri:t>FIYAT.tamGunSiniri, sinir2=FIYAT.tamGunSiniri.replace(':','.');
         if(tamGun){per+=alis.gece;h+=row(sinir2+(odeme?"'dan sonra aldınız":"'dan sonra alıyorsunuz")+" · bir gecelik ücret",tl(alis.gece));}
@@ -174,9 +174,9 @@ function odemeTutar(o){window.sonOdemeTutar=o.detail;document.dispatchEvent(new 
       if(kres){var z=Math.round(sub*kres/100);tot-=z;h+=row('4 gün ve üzeri kreş indirimi (%'+kres+')','−'+tl(z),'minus');}
       if(!odeme) h+=row('Toplam',tl(tot),'total');
       if(odeme){
-        /* ödeme sayfası: tek büyük rakam, döküm kapalı, − / + rakamın yanında */
+        /* ödeme sayfası: tek büyük rakam, döküm baştan açık (Mehmet, 2 Oca 2027), − / + rakamın yanında */
         var son=Math.round(tot*(100+oran)/100), isaret=oran>0?'+%'+oran:'−%'+(-oran);
-        var dokum='<details class="dokum"><summary>Hesap dökümü</summary>'+h+row('Hesaplanan tutar',tl(tot),oran!==0?'':'total')
+        var dokum='<details class="dokum" open><summary>Hesap dökümü</summary>'+h+row('Hesaplanan tutar',tl(tot),oran!==0?'':'total')
           +(oran!==0?row((oran<0?'Kendi indiriminiz':'Kendi eklemeniz')+' ('+isaret+')',(oran<0?'−':'+')+tl(Math.abs(son-tot)),oran<0?'minus':'')+row('Ödeyeceğiniz tutar',tl(son),'total'):'')+'</details>';
         h='<div class="tutar-blok">'
           +'<p class="adim"><span>2</span>Ödeyeceğiniz tutar</p>'
@@ -194,9 +194,9 @@ function odemeTutar(o){window.sonOdemeTutar=o.detail;document.dispatchEvent(new 
       if(g>0&&!odeme) h=evCumlesi(sayilar,a,b,n,false)+h;
       var ekq=(g===0&&gunler.length>1)?'&ek='+gunler.filter(function(x){return x!==a}).join(','):'';
       if(!('odeme' in root.dataset)) h+='<div class="actions"><a class="btn ghost" href="'+rezLink+'?giris='+a+'&cikis='+b+ekq+(n>1?'&kopek='+n:'')+'">'+(g>0?'Bu tarihlerle ön rezervasyon':(gunler.length>1?'Bu günler için ön rezervasyon':'Bu gün için ön rezervasyon'))+' <span class="ar">→</span></a></div>';
-      var dk=res.querySelector('.dokum'), dkAcik=dk&&dk.open;
+      var dk=res.querySelector('.dokum'), dkKapali=dk&&!dk.open;   /* aile kapattıysa kapalı kalır */
       res.innerHTML=h;
-      if(dkAcik&&res.querySelector('.dokum')) res.querySelector('.dokum').open=true;
+      if(dkKapali&&res.querySelector('.dokum')) res.querySelector('.dokum').open=false;
     }
     /* bağlantıyla gelen hazır hesap: ?giris=YYYY-AA-GG&cikis=…&saat=SS:DD&kopek=2&ek=…,…&oran=-5 */
     (function(){

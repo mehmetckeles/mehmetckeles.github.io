@@ -270,7 +270,7 @@ with sync_playwright() as p:
     ok('−: 28.343 TL, eski tutar üstü çizili', big()=='28.343 TL' and pg.inner_text('.tutar s')=='29.835 TL')
     ok('−: en fazla %5 (− düğmesi kapanır)', pg.is_disabled('[data-karar="-1"]'))
     ok('−: tarafsız metin', pg.inner_text('.karar-metin').startswith('Hesaplanan tutarın %5 altında: 1.492 TL eksik.'))
-    pg.click('.dokum summary')
+    ok('Döküm baştan açık', pg.evaluate("document.querySelector('.dokum').open"))
     ok('Döküm: otomatik indirim koşuluyla yazar', any('10 gece ve üzeri indirimi (%10)' in r for r in rows(f)))
     ok('Döküm: "Kendi indiriminiz (−%5)" ayrı satır', any('Kendi indiriminiz (−%5) | −1.492 TL' in r for r in rows(f)), rows(f))
     ok('Gönderilecek tutar güncellenir', pg.inner_text('#gonder-tutar')=='28.343 TL')
