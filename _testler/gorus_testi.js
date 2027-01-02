@@ -8,22 +8,25 @@ const B='http://localhost:8767'; let hata=0; const ok=(a,k,x)=>{if(!k)hata++;con
     await c.route(u=>u.hostname==='script.google.com',r=>{const u=new URL(r.request().url());if(u.searchParams.has('gorus')){s.ist.push(Object.fromEntries(u.searchParams));return s.ok?r.fulfill({json:{ok:true}}):r.fulfill({body:'<html>'})}return r.fulfill({json:{artis:o.artis||{}}})});
     const p=await c.newPage();p.on('pageerror',e=>s.hata.push(String(e)));await p.goto(B+'/odeme/'+q);await p.waitForTimeout(500);return {p,s}};
   const Q='?giris=2027-02-10&cikis=2027-02-16&saat=18:00&ad=ali+bey';
-  let {p,s}=await ac(Q,{artis:{'2027-02-12':10}}); const not=()=>p.textContent('#gorus-not');
+  let {p,s}=await ac(Q,{artis:{'2027-02-12':10}}); const sur=async(o,pp=p)=>{const k=await pp.locator('#gorus-cubuk').boundingBox();const y=k.y+k.height/2;await pp.mouse.move(k.x+k.width/2,y);await pp.mouse.down();await pp.mouse.move(k.x+23+(k.width-46)*o,y,{steps:5});await pp.mouse.up();await pp.waitForTimeout(200)}; const yer=()=>p.$eval('#gorus-cubuk',e=>+e.value); const not=()=>p.textContent('#gorus-not');
   ok('Döküm açık gelir',await p.evaluate(()=>document.querySelector('.dokum').open));
   ok('Kalabalık gecenin nedeni yazar',(await p.textContent('.dokum')).includes('ilk 5 köpekten sonra %10 artış'));
-  ok('Soru görünür, seçim yok',await p.isVisible('#gorus')&&await p.locator('#gorus [aria-pressed=true]').count()===0);
+  ok('Soru görünür, seçim yok',await p.isVisible('#gorus')&&!await p.locator('#gorus-cubuk.secili').count());
+  ok('Soruda hiçbir rakam yok',!/\d/.test(await p.innerText('#gorus')),await p.innerText('#gorus'));
   ok('Yatay taşma yok',await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
   if(g) await p.screenshot({path:g+'/telefon.png',fullPage:true});
+  ok('Yakınlaştırma serbest',!/user-scalable|maximum-scale/.test(await p.getAttribute('meta[name=viewport]','content')));
   const once=await p.textContent('.tutar strong');
-  await p.click('#gorus-olcek button:nth-child(6)'); await p.waitForTimeout(200);
-  ok('Tek dokunuş gönderir',s.ist.length===1&&s.ist[0].gorus==='6'&&s.ist[0].ad==='ali bey'&&s.ist[0].giris==='2027-02-10'&&+s.ist[0].tutar>0,s.ist);
+  await p.locator('#gorus-cubuk').scrollIntoViewIfNeeded(); await sur(.5);
+  ok('Ortada bırakmak da cevaptır, bir kez gider',s.ist.length===1&&['5','6'].includes(s.ist[0].gorus),s.ist); s.ist.length=0; await sur(.55);
+  ok('Bırakınca gönderir',s.ist.length===1&&s.ist[0].gorus==='6'&&s.ist[0].ad==='ali bey'&&s.ist[0].giris==='2027-02-10'&&+s.ist[0].tutar>0,s.ist);
   ok('Teşekkür yazar, tutar değişmez',(await not()).startsWith('Cevabınız bize ulaştı')&&await p.textContent('.tutar strong')===once,await not());
-  await p.click('#gorus-olcek button:nth-child(7)'); await p.waitForTimeout(200);
+  await sur(.667); const son=await yer();
   ok('Değiştirince aynı kimlik',s.ist[1]&&s.ist[1].id===s.ist[0].id&&s.ist[1].gorus==='7');
-  s.ok=false; await p.click('#gorus-olcek button:nth-child(2)'); await p.waitForTimeout(200);
-  ok('Ulaşmazsa söyler, eski seçim döner',(await not()).includes('ulaşmadı')&&await p.textContent('#gorus [aria-pressed=true]')==='7',await not());
+  s.ok=false; await sur(0);
+  ok('Ulaşmazsa söyler, eski seçim döner',(await not()).includes('ulaşmadı')&&await yer()===son,await not());
   await p.reload(); await p.waitForTimeout(500);
-  ok('Yeniden açınca cevap durur',await p.textContent('#gorus [aria-pressed=true]')==='7');
+  ok('Yeniden açınca cevap durur',await yer()===son);
   await p.click('.dokum summary'); await p.click('[data-karar="1"]');
   ok('Ailenin kapattığı döküm kapalı kalır',!await p.evaluate(()=>document.querySelector('.dokum').open));
   ok('Betik hatası yok',!s.hata.length,s.hata);
@@ -31,7 +34,7 @@ const B='http://localhost:8767'; let hata=0; const ok=(a,k,x)=>{if(!k)hata++;con
   ({p,s}=await ac('?hazirla&giris=2027-02-10&cikis=2027-02-12')); ok('Hazırlama ekranında soru yok',!await p.isVisible('#gorus')&&await p.isVisible('#hazirla'));
   ({p,s}=await ac(Q,{w:320})); ok('320 px: taşma yok',await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
   if(g){({p,s}=await ac(Q,{w:1280}));await p.screenshot({path:g+'/bilgisayar.png',fullPage:true});
-    ({p,s}=await ac(Q));await p.evaluate(()=>document.querySelector('[data-theme-toggle]').click());await p.click('#gorus-olcek button:nth-child(6)');await p.waitForTimeout(300);await (await p.$('form.calc')).screenshot({path:g+'/gece.png'})}
+    ({p,s}=await ac(Q));await p.evaluate(()=>document.querySelector('[data-theme-toggle]').click());await p.locator('#gorus-cubuk').scrollIntoViewIfNeeded();await sur(.6,p);await (await p.$('form.calc')).screenshot({path:g+'/gece.png'})}
   await b.close();
   // betik: sahte tabloyla
   const sat=[],posta=[],kes={};const sh={appendRow:v=>sat.push(v),getLastRow:()=>sat.length,getSheetId:()=>1,setFrozenRows(){},getRange:(r,c,n)=>({setValues(v){sat[r-1]=v[0];return{setFontWeight(){}}},getValue:()=>sat[r-1][c-1],getDisplayValues:()=>sat.slice(r-1,r-1+n).map(x=>[String(x[c-1]).replace(/^'/,'')])})};
