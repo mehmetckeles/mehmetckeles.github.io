@@ -279,7 +279,7 @@ window.baslikAdi=function(ad){
   if(new URLSearchParams(location.search).has('hazirla')) return;
   var UC='https://script.google.com/macros/s/AKfycbwKtB63l09gq7bLoSmVAFuQLSMHf54G9StF38-EkFIHp2IwLJDZESgdLMna8PoAlIDb/exec';
   var kutu=document.getElementById('gorus'), cubuk=document.getElementById('gorus-cubuk'), not=document.getElementById('gorus-not'), calc=document.querySelector('form.calc[data-odeme]');
-  var BOS=not.textContent, tutar=null, sira=0, yolda='', bellek={};
+  var BOS=not.textContent, tutar=null, sira=0, b_=null, bellek={};
   var oku=function(k){ try{ return JSON.parse(localStorage.getItem(k))||bellek[k]||null }catch(e){ return bellek[k]||null } };
   var sakla=function(k,v){ bellek[k]=v; try{ localStorage.setItem(k,JSON.stringify(v)) }catch(e){} };
   var gun=function(c){ return calc.querySelector(c).value };
@@ -288,6 +288,7 @@ window.baslikAdi=function(ad){
   function isaretle(yer){ cubuk.value=yer||5.5; cubuk.classList.toggle('secili',!!yer); soz(); }
   function goster(d){
     tutar=d?d.tutar:null; kutu.hidden=!d; if(!d) return;
+    if(b_&&b_.k===anahtar()) return;   /* cevap yoldayken tutar değişirse çubuk yerinde kalır */
     var v=oku(anahtar()); isaretle(v&&v.yer); not.textContent=v&&v.yer?'Cevabınız bize ulaştı.':BOS;
   }
   /* İz (Mehmet, 2 Oca 2027): ilk gidilen yer, dönüşler, en az 0,6 sn durulan yerler ve bırakılan yer. Başka bir şey kaydedilmez. */
@@ -305,19 +306,20 @@ window.baslikAdi=function(ad){
   }
   cubuk.addEventListener('input',function(){ cubuk.classList.add('secili'); soz(); clearTimeout(bekle); izle(+cubuk.value); });
   /* bırakınca iki saniye beklenir: aile çekmeyi sürdürürse tek cevap gider; sayfa kapanırsa hemen gider */
-  function birak(){ if(tutar===null) return; var v=+cubuk.value, e=oku(anahtar()); if(e&&e.yer===v&&!yolda&&!bekle) return; izle(v); izEkle(v); yon=0; cubuk.classList.add('secili'); clearTimeout(bekle); bekle=setTimeout(gonder,2000); }
+  function birak(){ if(tutar===null) return; var v=+cubuk.value, e=oku(anahtar()); if(e&&e.yer===v&&!b_) return; izle(v); izEkle(v); yon=0; cubuk.classList.add('secili'); clearTimeout(bekle); bekle=setTimeout(gonder,2000);
+    b_={k:anahtar(),yer:v,giris:gun('.c-in'),cikis:gun('.c-out'),kopek:calc.querySelector('.c-n').textContent,tutar:tutar,iz:izAc()}; }
   addEventListener('pagehide',function(){ if(bekle) gonder(); });
   function gonder(){
     clearTimeout(bekle); bekle=0;
-    if(tutar===null) return;
-    var yer=+cubuk.value, p=Math.round(yer), k=anahtar(), eski=oku(k)||{}, id=eski.id||Math.random().toString(36).slice(2,12)+Date.now().toString(36), yol=izAc();
-    var bu=++sira; yolda=k+yer;
-    isaretle(yer); not.textContent='Gönderiliyor…'; sakla(k,{id:id,yer:eski.yer||null,iz:yol});
-    var q=new URLSearchParams({gorus:p,id:id,giris:gun('.c-in'),cikis:gun('.c-out'),kopek:calc.querySelector('.c-n').textContent,tutar:tutar,iz:yol.y.join('-'),ad:new URLSearchParams(location.search).get('ad')||''});
+    var b=b_; if(!b) return;
+    var yer=b.yer, p=Math.round(yer), k=b.k, eski=oku(k)||{}, id=eski.id||Math.random().toString(36).slice(2,12)+Date.now().toString(36), yol=b.iz;
+    var bu=++sira;
+    if(anahtar()===k){ isaretle(yer); not.textContent='Gönderiliyor…'; } sakla(k,{id:id,yer:eski.yer||null,iz:yol});
+    var q=new URLSearchParams({gorus:p,id:id,giris:b.giris,cikis:b.cikis,kopek:b.kopek,tutar:b.tutar,iz:yol.y.join('-'),ad:new URLSearchParams(location.search).get('ad')||''});
     fetch(UC+'?'+q,{keepalive:true}).then(function(r){return r.json()}).then(function(v){
-      if(!v||!v.ok) throw 0; if(bu!==sira) return; yolda='';
+      if(!v||!v.ok) throw 0; if(bu!==sira) return; if(b_===b) b_=null;
       sakla(k,{id:id,yer:yer,iz:yol}); if(anahtar()===k) not.textContent='Cevabınız bize ulaştı.';
-    }).catch(function(){ if(bu!==sira) return; yolda=''; if(anahtar()!==k) return; isaretle(eski.yer); not.textContent='Cevabınız ulaşmadı, yeniden deneyebilirsiniz.'; });
+    }).catch(function(){ if(bu!==sira) return; if(b_===b) b_=null; else return; if(anahtar()!==k) return; isaretle(eski.yer); not.textContent='Cevabınız ulaşmadı, yeniden deneyebilirsiniz.'; });
   }
   cubuk.addEventListener('change',birak);
   cubuk.addEventListener('click',birak);    /* ortaya dokunup bırakan da cevap vermiş sayılır */

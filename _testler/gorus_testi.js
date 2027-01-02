@@ -33,6 +33,9 @@ const B='http://localhost:8767'; let hata=0; const ok=(a,k,x)=>{if(!k)hata++;con
    ok('İz: fazla, fazlaya yakın, adil; tek gönderim',y.s.ist.length===1&&/^10-8-[56]$/.test(y.s.ist[0].iz),y.s.ist);
    await q.mouse.click(X(0),yy);await q.evaluate(()=>dispatchEvent(new Event('pagehide')));await q.waitForTimeout(200);
    ok('Sayfa kapanırken bekletmez, iz sürer',y.s.ist.length===2&&/-1$/.test(y.s.ist[1].iz)&&y.s.ist[1].id===y.s.ist[0].id,y.s.ist)}
+  {const y=await ac(Q);const q=y.p;await q.locator('#gorus-cubuk').scrollIntoViewIfNeeded();const k=await q.locator('#gorus-cubuk').boundingBox();
+   await q.mouse.click(k.x+k.width-25,k.y+k.height/2);await q.click('[data-karar="1"]');await q.waitForTimeout(2400);
+   ok('Hemen ardından tutar değişse de bırakılan yer gider',y.s.ist.length===1&&y.s.ist[0].gorus==='10'&&await q.$eval('#gorus-cubuk',e=>+e.value)>9.5,y.s.ist)}
   await sur(.72); const son2=await yer();
   await p.reload(); await p.waitForTimeout(500);
   ok('Yeniden açınca cevap durur',await yer()===son2);
