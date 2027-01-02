@@ -15,6 +15,7 @@ const B='http://localhost:8767'; let hata=0; const ok=(a,k,x)=>{if(!k)hata++;con
   ok('Soruda hiçbir rakam yok',!/\d/.test(await p.innerText('#gorus')),await p.innerText('#gorus'));
   ok('Yatay taşma yok',await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
   if(g) await p.screenshot({path:g+'/telefon.png',fullPage:true});
+  ok('Çubuğun altında yalnız "adil" yazar',/\badil\b/.test(await p.innerText('#gorus'))&&!/düşük|fazla/.test(await p.innerText('#gorus')));
   ok('Yakınlaştırma serbest',!/user-scalable|maximum-scale/.test(await p.getAttribute('meta[name=viewport]','content')));
   const once=await p.textContent('.tutar strong');
   await p.locator('#gorus-cubuk').scrollIntoViewIfNeeded(); await sur(.5);
