@@ -147,10 +147,11 @@
   async function sonaGel() {           /* son cümle biraz havada kalsın, sonra yaprak döner */
     const n = ++sira; clearTimeout(bekleyis);
     await Promise.all([new Promise(t => { bekleyis = setTimeout(t, 2600); }), listeOku()]);
-    if (n !== sira || !ses.paused) return;
+    if (n !== sira || !ses.paused || !sondaMi(an())) return;
     sonda = true; kitap.classList.add('bitti'); ciz(sure);
     yer.querySelectorAll('.sayfa.son .govde').forEach(g => g.replaceChildren(...sonYazi()));
   }
+  const sondaMi = t => t > sure - 5;
   function sondanCik() { sira++; sonda = false; kitap.classList.remove('bitti'); }
 
   /* ---------- sayfayı çevirme ----------
@@ -207,6 +208,7 @@
   const sayfaAn = t => sonda ? sayfalar.length - 1 : Math.max(0, bul(sayfalar.length, m => sayfalar[m].t <= t + .02));
   function ciz(t, sessiz) {
     if (!sayfalar.length || !yazildi) return;
+    if (sonda && !sondaMi(t)) sondanCik();      /* ses kilit ekranından, kulaklıktan baştan başlatılsa da sayfa sesle gider */
     if (!surukleme) { konum.value = t; cubuk(t); }
     const w = bul(K.length, m => K[m][1] <= t + .04), s = sayfaAn(t);
     if (w !== simdi) { simdi = w; isaretle(w); }
@@ -239,7 +241,8 @@
   ses.onplay = () => { if (!basladi || kapaniyor) return ses.pause();      /* kulaklık ya da kilit ekranı, kitap masadayken çalmaz */
     if (bekler || ses.paused) return; secBirak(); document.body.classList.add('caliyor'); $('oynat').setAttribute('aria-label', 'Duraklat'); requestAnimationFrame(akis); };
   ses.onpause = () => { if (bekler) return; document.body.classList.remove('caliyor'); $('oynat').setAttribute('aria-label', 'Dinle'); if (bekleyen === null && !ses.ended && yazildi) kaydet(ses.currentTime); };
-  ses.onended = () => { istendi = false; kaydet(sure, true); sonaGel(); };
+  ses.onended = () => { if (!sondaMi(ses.currentTime)) return;      /* iPhone ses daha başlarken de "bitti" diyebiliyor */
+    istendi = false; kaydet(sure, true); sonaGel(); };
   ses.onwaiting = () => { if (!bekler) soyle('Ses yükleniyor…'); };
   ses.onplaying = () => { if (bekler) return; soyle(''); isaretle(simdi); };
   ses.ontimeupdate = () => { if (bekleyen !== null) return; ciz(ses.currentTime); if (!ses.paused && Date.now() - sonKayit > 5000) kaydet(ses.currentTime); };
@@ -296,7 +299,7 @@
     if (basladi || yolda) return;
     basladi = yolda = true; kapansin = false; document.body.classList.add('okuyor'); $('sayfa').inert = true; $('kumanda').inert = false;
     try { history.pushState({ kitap: 1 }, '', '#oysa'); gecmiste = true; } catch (e) {}
-    sayfayiKoy(); kilitAc();
+    sondanCik(); sayfayiKoy(); kilitAc();
     ucur(false, () => { yolda = false; if (kapansin) return birak(); kapagi(true); sakince(sakin.matches ? 900 : 2250); });
   }
   function birak() {                   /* sesi durdurur, yeri saklar, kitabı masaya koyar */
