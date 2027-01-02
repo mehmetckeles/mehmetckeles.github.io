@@ -865,9 +865,16 @@ function gelisSaati(p) {
 }
 
 /* ---------- Ücret görüşü (/odeme/): ailenin 1 (düşük) – 10 (fazla) cevabı ----------
-   ?gorus=6&id=…&giris=…&cikis=…&kopek=1&tutar=12000&ad=Ali Bey. Tablonun "Ücret görüşleri" sekmesine bir satır yazar,
+   ?gorus=6&id=…&giris=…&cikis=…&kopek=1&tutar=12000&iz=10-8-6&ad=Ali Bey. iz: çubukta gezilen yerler. Tablonun "Ücret görüşleri" sekmesine bir satır yazar,
    Mehmet'e kısa bir e-posta gönderir. Aynı id yeniden gelirse satır güncellenir. Takvime hiçbir şey yazılmaz. */
 var GORUS_SEKME = 'Ücret görüşleri';
+// "10-8-6" → "fazla → fazlaya yakın → adil"
+function gorusYolu(iz) {
+  if (!/^\d{1,2}(-\d{1,2}){0,11}$/.test(String(iz || ''))) return '';
+  var l = String(iz).split('-').map(function (x) { x = +x; return x <= 2 ? 'düşük' : x <= 4 ? 'düşüğe yakın' : x <= 6 ? 'adil' : x <= 8 ? 'fazlaya yakın' : 'fazla'; })
+    .filter(function (x, i, a) { return x !== a[i - 1]; });
+  return l.length > 1 ? l.join(' → ') : 'doğrudan ' + l[0];
+}
 function ucretGorusu(p) {
   var cevap = function (o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); };
   var puan = /^([1-9]|10)$/.test(String(p.gorus)) ? +p.gorus : 0, G = /^\d{4}-\d{2}-\d{2}$/;
@@ -883,18 +890,20 @@ function ucretGorusu(p) {
       sh.getRange(1, 1, 1, 8).setValues([['Zaman', 'Aile', 'Bıraktığı gün', 'Aldığı gün', 'Köpek', 'Tutar (TL)', 'Görüş (1 düşük – 10 fazla)', 'Kimlik']]).setFontWeight('bold');
       sh.setFrozenRows(1);
     }
+    if (!sh.getRange(1, 9).getValue()) sh.getRange(1, 9).setValue('Çubuktaki yolu').setFontWeight('bold');
+    var yol = gorusYolu(p.iz);
     var son = sh.getLastRow(), sira = son > 1 ? sh.getRange(2, 8, son - 1, 1).getDisplayValues().map(function (r) { return r[0]; }).indexOf(id) : -1;
     if (sira < 0 && son > 2000) return cevap({ ok: false });
     var yer = sira < 0 ? son + 1 : sira + 2, onceki = sira < 0 ? 0 : +sh.getRange(yer, 7).getValue();
-    var satir = [new Date(), ad, p.giris, p.cikis, kopek, tutar, puan, "'" + id];
-    if (sira < 0) sh.appendRow(satir); else sh.getRange(yer, 1, 1, 8).setValues([satir]);
+    var satir = [new Date(), ad, p.giris, p.cikis, kopek, tutar, puan, "'" + id, yol];
+    if (sira < 0) sh.appendRow(satir); else sh.getRange(yer, 1, 1, 9).setValues([satir]);
     // herkese açık uç: günde en çok 10 e-posta (kota talep bildirimleriyle ortak). Posta gitmese de cevap tabloda durur
     var c = PropertiesService.getScriptProperties(), bugun = gunYazi(new Date()), s = String(c.getProperty('GORUS_POSTA') || '').split('|'), n = s[0] === bugun ? +s[1] : 0;
     if (onceki !== puan && n < 10) try {
       c.setProperty('GORUS_POSTA', bugun + '|' + (n + 1));
       MailApp.sendEmail({ to: Session.getEffectiveUser().getEmail(), name: 'Site talepleri',
         subject: 'Ücret görüşü: ' + ad + ' · ' + puan + '/10',
-        body: ad + ' ücrete ' + puan + ' verdi' + (onceki ? ' (önce ' + onceki + ' demişti)' : '') + '. 1 düşük, 10 fazla.\n' +
+        body: ad + ' ücrete ' + puan + ' verdi' + (onceki ? ' (önce ' + onceki + ' demişti)' : '') + '. 1 düşük, 10 fazla.\n' + (yol ? 'Çubuktaki yolu: ' + yol + '\n' : '') +
           p.giris.split('-').reverse().join('.') + ' – ' + p.cikis.split('-').reverse().join('.') + ' · ' + kopek + ' köpek · ' + tutar.toLocaleString('tr-TR') + ' TL\n\nBütün cevaplar: ' + ss.getUrl() + '#gid=' + sh.getSheetId() });
     } catch (x) { console.error(x); }
   } finally { lock.releaseLock(); }
