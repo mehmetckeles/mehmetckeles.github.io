@@ -11,7 +11,7 @@ window.cedricCubuk=function(cubuk){
    +'<g class="kulak"><path d="M13 27 Q10 10 14 3 Q23 7 29 16Z" fill="#FBF8F2"/><path d="M15.5 21 Q14 12 15.8 7.5 Q21 11 24.5 16Z" fill="#E9B9AE"/></g>'
    +'<g class="kulak"><path d="M51 27 Q54 10 50 3 Q41 7 35 16Z" fill="#FBF8F2"/><path d="M48.5 21 Q50 12 48.2 7.5 Q43 11 39.5 16Z" fill="#E9B9AE"/></g>'
    +'<path d="M32 12 Q45 12 50 23 Q53 29 52 35 L56 39 L51.5 41 L53 46 L47.5 46.5 Q42 53 32 53 Q22 53 16.5 46.5 L11 46 L12.5 41 L8 39 L12 35 Q11 29 14 23 Q19 12 32 12Z" fill="#FFFDF9"/>'
-   +'<g class="yuz"><path d="M28 13 Q30 19 29 23 M32 12.5 Q32.5 18 32 21 M36 13 Q35 18 35.5 22" stroke="#E2D9CB" stroke-width="1.1" fill="none" stroke-linecap="round"/>'
+   +'<g class="c-yuz"><path d="M28 13 Q30 19 29 23 M32 12.5 Q32.5 18 32 21 M36 13 Q35 18 35.5 22" stroke="#E2D9CB" stroke-width="1.1" fill="none" stroke-linecap="round"/>'
    +'<g class="yanak" fill="#F4A3A0"><ellipse cx="17.8" cy="37.5" rx="3.6" ry="2.5"/><ellipse cx="46.2" cy="37.5" rx="3.6" ry="2.5"/></g>'
    +goz(24)+goz(40)
    +'<path class="gulen" d="M19.8 32 Q24 26 28.2 32 M35.8 32 Q40 26 44.2 32" stroke="#1A1512" stroke-width="2" fill="none" stroke-linecap="round"/>'
@@ -26,11 +26,11 @@ window.cedricCubuk=function(cubuk){
    +'<ellipse cx="32" cy="37.8" rx="3.9" ry="2.9" fill="#1A1512"/></g></g>'
    +pati('pati')+pati('pati')+'</svg>';
   alan.appendChild(d); cubuk.classList.add('canli');
-  var $=function(s){ return d.querySelectorAll(s) }, bas=$('.bas')[0], kulak=$('.kulak'), gz=$('.goz'), gulen=$('.gulen')[0], kas=$('.kas')[0], yanak=$('.yanak')[0], agiz=$('.agiz')[0], dil=$('.dil')[0], dudak=$('.dudak')[0], o=$('.o')[0], yuz=$('.yuz')[0], burun=$('.burun')[0], yumuk=$('.yumuk')[0], kacamak=$('.kacamak')[0], buzuk=$('.buzuk')[0], pt=$('.pati');
+  var $=function(s){ return d.querySelectorAll(s) }, bas=$('.bas')[0], kulak=$('.kulak'), gz=$('.goz'), gulen=$('.gulen')[0], kas=$('.kas')[0], yanak=$('.yanak')[0], agiz=$('.agiz')[0], dil=$('.dil')[0], dudak=$('.dudak')[0], o=$('.o')[0], yuz=$('.c-yuz')[0], burun=$('.burun')[0], yumuk=$('.yumuk')[0], kacamak=$('.kacamak')[0], buzuk=$('.buzuk')[0], pt=$('.pati');
   var ara=function(x,a,b){ return Math.max(0,Math.min(1,(x-a)/(b-a))) }, T=function(e,s){ e.setAttribute('transform',s) }, O=function(e,v){ e.setAttribute('opacity',v.toFixed(2)) };
   var hedef=0, m=0, hiz=0, el=0, sonM=0, pati_=0, alkis=0, kirp=0, q=0, qh=0, geldi=0, cerceve=0, son=0;
-  /* küsme: 0,45 sn şaşkın kalır, başını çevirir; sonra üç kez göz ucuyla bakıp hemen kapatır */
-  var KUS=.95, bakiyor=function(t){ var g=t-geldi; if(durgun) return 1; if(!geldi) return 0; for(var i=0;i<3;i++){ var b=1700+i*2700; if(g>b&&g<b+950) return Math.min(1,(g-b)/110,(b+950-g)/110); } return 0; };
+  /* küsme: 0,45 sn şaşkın kalır, başını çevirir; iki kez göz ucuyla bakıp hemen kapatır, üçüncüde bakakalır */
+  var KUS=.95, bakiyor=function(t){ var g=t-geldi; if(durgun) return 1; if(!geldi) return 0; if(g>7100) return Math.min(1,(g-7100)/110); for(var i=0;i<2;i++){ var b=1700+i*2700; if(g>b&&g<b+950) return Math.min(1,(g-b)/110,(b+950-g)/110); } return 0; };
   function ciz(t){
     var c=Math.max(0,Math.min(1,q)), bak=bakiyor(t)*ara(c,.8,1), s=Math.max(0,m)*(1-c), h=Math.max(0,-m), kapa=ara(h,.2,.36), kr=kirp?Math.abs(Math.cos(Math.min(1,(t-kirp)/170)*Math.PI)):1;
     var vur=alkis?Math.abs(Math.sin((t-alkis)/1000*Math.PI*3.2)):0;
