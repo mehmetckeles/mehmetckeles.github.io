@@ -12,7 +12,7 @@ Mehmet Cihat Keleş'in kişisel sitesi. GitHub Pages'te yayınlanır.
 
 ## Fiyatı güncellemek
 `js/hesap.js` dosyasının başındaki `FIYATLAR` listesi. Yeni fiyat, başladığı günle (`bas`) listenin sonuna eklenir; her gece kendi tarihinin ücretiyle hesaplanır, sayfalardaki fiyat yazısı (gecelikte en az–en çok aralığı, `EN_COK_ARTIS`) ve "… itibaren" notu kendiliğinden değişir. Aynı liste `bizde/index.html` ve `gelirken/index.html` içinde de durur; üçü birlikte değişir. Sonra `node _testler/fiyat_testi.js`. 26 Aralık 2026'da kayıtlı olan dört rezervasyon eski ücretle sürer (`ESKI_REZERVASYON`; ödeme sayfasında bırakılan günden, bizde ve gelirken sayfalarında köpeğin adı ve bırakılan günden tanınır); hepsi bitince liste silinebilir.
-Fiyat geçmişi tablosuna yeni satır aynı dosyada, `<table class="hist">` içine eklenir.
+Fiyat geçmişi tablosuna yeni satır `konaklama.html` içinde, `<table class="hist">` içine eklenir; altındaki nottaki yıl da güncellenir. Tablo açık durur, Ücret sayfası ona bağlantı verir.
 
 ## Formlar
 Tanışma (`tanisma-gorusmesi/`) ve ön rezervasyon (`on-rezervasyon/`) formları Google Form'a gönderir (`js/form.js` içinde `FORM` ve `ALAN`).
