@@ -16,6 +16,7 @@ window.cedricCubuk=function(cubuk){
    +'<path d="M32 33 Q40 33 42 41 Q42 49 32 49.5 Q22 49 22 41 Q24 33 32 33Z" fill="#F1E8DA"/>'
    +goz(24)+goz(40)
    +'<path class="gulen" d="M19.8 32 Q24 26 28.2 32 M35.8 32 Q40 26 44.2 32" stroke="#1A1512" stroke-width="2" fill="none" stroke-linecap="round"/>'
+   +'<path class="yumuk" opacity="0" d="M20.4 30.4 Q24 33.8 27.6 30.4 M36.4 30.4 Q40 33.8 43.6 30.4" stroke="#1A1512" stroke-width="1.8" fill="none" stroke-linecap="round"/>'
    +'<path class="kas" d="M20.5 25.5 Q23.5 23 26.5 24.6 M37.5 24.6 Q40.5 23 43.5 25.5" stroke="#8C7B69" stroke-width="1.5" fill="none" stroke-linecap="round"/>'
    +'<path class="agiz" fill="#6E2530"/><path class="dil" fill="#E86A7A"/>'
    +'<path class="dudak" stroke="#1A1512" stroke-width="1.2" fill="none" stroke-linecap="round"/>'
@@ -23,7 +24,7 @@ window.cedricCubuk=function(cubuk){
    +'<ellipse cx="32" cy="37.8" rx="3.9" ry="2.9" fill="#1A1512"/></g>'
    +pati('pati')+pati('pati')+'</svg>';
   alan.appendChild(d); cubuk.classList.add('canli');
-  var $=function(s){ return d.querySelectorAll(s) }, bas=$('.bas')[0], kulak=$('.kulak'), gz=$('.goz'), gulen=$('.gulen')[0], kas=$('.kas')[0], yanak=$('.yanak')[0], agiz=$('.agiz')[0], dil=$('.dil')[0], dudak=$('.dudak')[0], o=$('.o')[0], pt=$('.pati');
+  var $=function(s){ return d.querySelectorAll(s) }, bas=$('.bas')[0], kulak=$('.kulak'), gz=$('.goz'), gulen=$('.gulen')[0], yumuk=$('.yumuk')[0], kas=$('.kas')[0], yanak=$('.yanak')[0], agiz=$('.agiz')[0], dil=$('.dil')[0], dudak=$('.dudak')[0], o=$('.o')[0], pt=$('.pati');
   var ara=function(x,a,b){ return Math.max(0,Math.min(1,(x-a)/(b-a))) }, T=function(e,s){ e.setAttribute('transform',s) }, O=function(e,v){ e.setAttribute('opacity',v.toFixed(2)) };
   var hedef=0, m=0, hiz=0, el=0, sonM=0, pati_=0, alkis=0, kirp=0, q=0, geldi=0, cerceve=0, son=0;
   function ciz(t){
@@ -33,15 +34,15 @@ window.cedricCubuk=function(cubuk){
     T(bas,'translate(0 '+(-1.5*s-(alkis?2.2*vur:0)+2.6*egil).toFixed(2)+') rotate('+(9*ara(s,.25,1)+el).toFixed(2)+' 32 48)');
     [-1,1].forEach(function(y,i){ T(kulak[i],'translate('+(32+y*11.5)+' 24) rotate('+(y*(24*h-5*s)).toFixed(2)+') scale('+(1+.06*s).toFixed(3)+' '+(1+.2*s-.1*h).toFixed(3)+') translate('+(-32-y*11.5)+' -24)');
       var x=32+y*8, b=1+.5*s; T(gz[i],'translate('+x+' '+(30.5-.5*s)+') scale('+b.toFixed(3)+' '+(b*Math.max(.08,(1-kapa)*kr)).toFixed(3)+') translate('+(-x)+' -30.5)'); O(gz[i],1-ara(kapa,.4,.75)); });
-    O(gulen,ara(kapa,.35,.75)); O(kas,ara(s,.15,.6)); T(kas,'translate(0 '+(1-5*s).toFixed(2)+')'); O(yanak,.75*h);
+    O(gulen,egil?0:ara(kapa,.35,.75)); O(yumuk,ara(egil,.35,.75)); O(kas,ara(s,.15,.6)); T(kas,'translate(0 '+(1-5*s).toFixed(2)+')'); O(yanak,.75*h);
     /* ağız: gülüş genişler ya da küçük bir "o" olur */
     h=Math.max(h,.26*q); var g=ara(s,.12,.5)*(1-ara(q,.1,.7)), w=4+3.2*h, y=45-1.6*h, dp=8.5*h, dw=2.2+1.6*h;
     dudak.setAttribute('d','M32 40.5 Q32 '+(44-.6*h)+' '+(32-w)+' '+y+' M32 40.5 Q32 '+(44-.6*h)+' '+(32+w)+' '+y); O(dudak,1-g);
     agiz.setAttribute('d','M'+(32-w+.6)+' '+(y-.1)+' Q32 '+(y-1.6*h)+' '+(32+w-.6)+' '+(y-.1)+' Q'+(32+w-1)+' '+(y+dp)+' 32 '+(y+dp)+' Q'+(32-w+1)+' '+(y+dp)+' '+(32-w+.6)+' '+(y-.1)+'Z'); O(agiz,ara(h,.08,.25));
-    dil.setAttribute('d','M'+(32-dw)+' '+(y+.3*dp)+' Q32 '+(51.5+5*h)+' '+(32+dw)+' '+(y+.3*dp)+'Z'); O(dil,1-g);
+    dil.setAttribute('d','M'+(32-dw)+' '+(y+.3*dp)+' Q32 '+(51.5+5*h)+' '+(32+dw)+' '+(y+.3*dp)+'Z'); O(dil,(1-g)*(1-q));
     o.setAttribute('rx',(1.2+2*s).toFixed(2)); o.setAttribute('ry',(1+3*s).toFixed(2)); O(o,g);
     [-1,1].forEach(function(yn,i){ T(pt[i],'translate('+(32+yn*(alkis?7+8*(1-vur):7)).toFixed(2)+' '+(62+22*(1-pati_)).toFixed(2)+') rotate('+(yn*(alkis?4+14*(1-vur):4)).toFixed(1)+')'); O(pt[i],ara(pati_,0,.3)); });
-    if(q>.01){ T(pt[1],'translate('+(45-10*q).toFixed(2)+' '+(76-17.5*q).toFixed(2)+') rotate('+(-52*q).toFixed(1)+')'); O(pt[1],ara(q,0,.3)); }
+    if(q>.01){ T(pt[1],'translate('+(45-8.5*q).toFixed(2)+' '+(78-16*q).toFixed(2)+') rotate('+(-52*q).toFixed(1)+')'); O(pt[1],ara(q,0,.3)); }
   }
   function adim(t){
     var dt=Math.min(.032,(t-son)/1000||.016); son=t; cerceve=0;

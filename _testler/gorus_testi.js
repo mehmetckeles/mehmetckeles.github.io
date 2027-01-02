@@ -36,8 +36,8 @@ const B='http://localhost:8767'; let hata=0; const ok=(a,k,x)=>{if(!k)hata++;con
   {const y=await ac(Q);const q=y.p;await q.locator('#gorus-cubuk').scrollIntoViewIfNeeded();const k=await q.locator('#gorus-cubuk').boundingBox();
    await q.mouse.click(k.x+k.width-25,k.y+k.height/2);await q.click('[data-karar="1"]');await q.waitForTimeout(2400);
    ok('Hemen ardından tutar değişse de bırakılan yer gider',y.s.ist.length===1&&y.s.ist[0].gorus==='10'&&await q.$eval('#gorus-cubuk',e=>+e.value)>9.5,y.s.ist)}
-  {const y=await ac(Q);const q=y.p;await sur(1,q);const pati=()=>q.$$eval('.cedric .pati',e=>e.map(x=>+x.getAttribute('opacity')));
-   ok('En sağda tek pati kalbe gider',JSON.stringify(await pati())==='[0,1]',await pati());await q.reload();await q.waitForTimeout(500);
+  {const y=await ac(Q);const q=y.p;await q.locator('#gorus-cubuk').scrollIntoViewIfNeeded();await sur(1,q);const pati=()=>q.$$eval('.cedric .pati',e=>e.map(x=>+x.getAttribute('opacity')));
+   ok('En sağda tek pati kalbe gider',JSON.stringify(await pati())==='[0,1]',await pati());await q.reload();await q.waitForTimeout(500);await q.locator('#gorus-cubuk').scrollIntoViewIfNeeded();
    ok('Yeniden açınca jest durur, kalp yeniden uçmaz',JSON.stringify(await pati())==='[0,1]'&&!await q.locator('.cedric b').count());await sur(0,q);
    ok('En solda iki pati alkışlar, kalp kalmaz',JSON.stringify(await pati())==='[1,1]'&&!await q.locator('.cedric b').count(),await pati())}
   await sur(.72); const son2=await yer();
