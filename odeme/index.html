@@ -54,6 +54,18 @@
 .dokum summary::-webkit-details-marker{display:none}
 .dokum summary::before{content:'+ '}
 .dokum[open] summary::before{content:'− '}
+.dokum-not{display:block;margin-top:2px;font-size:var(--t-kucuk);color:var(--muted)}
+.gorus{margin-top:22px;border-top:1px solid var(--rule);padding-top:18px}
+.gorus[hidden]{display:none}
+.gorus-soru{font-family:var(--display);font-weight:500;font-size:var(--t-metin);color:var(--ink)}
+.gorus-olcek{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));margin-top:12px;border:1px solid var(--rule);border-radius:4px;overflow:hidden}
+.gorus-olcek button{min-height:46px;padding:0;border:0;border-left:1px solid var(--rule);background:transparent;color:var(--ink);font-family:var(--display);font-size:var(--t-metin);font-variant-numeric:tabular-nums;cursor:pointer}
+.gorus-olcek button:first-child{border-left:0}
+.gorus-olcek button:hover{background:color-mix(in srgb,var(--hl) 30%,transparent)}
+.gorus-olcek button[aria-pressed="true"]{background:var(--hl);color:var(--hl-ink);font-weight:600}
+.gorus-olcek button:focus-visible{outline:2px solid var(--ink);outline-offset:-3px}
+.gorus-uc{display:flex;justify-content:space-between;margin-top:8px;font-family:var(--display);font-size:var(--t-kucuk);color:var(--ink-2)}
+.gorus-not{margin-top:10px;font-size:var(--t-kucuk);color:var(--muted)}
 .kopyalar [hidden]{display:none}
 .kopyalar{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
 .hesap .kopyalar .kopyala{margin-top:0}
@@ -132,6 +144,12 @@
       </div></div>
   </div>
   <div class="result c-res" aria-live="polite"></div>
+  <div class="gorus" id="gorus" role="group" aria-labelledby="gorus-soru" aria-describedby="gorus-uc" hidden>
+    <p class="gorus-soru" id="gorus-soru">Ücreti nasıl buluyorsunuz?</p>
+    <div class="gorus-olcek" id="gorus-olcek"></div>
+    <p class="gorus-uc" id="gorus-uc"><span>1 düşük</span><span>adil</span><span>10 fazla</span></p>
+    <p class="gorus-not" id="gorus-not" role="status">Cevabınız yalnız bize ulaşır.</p>
+  </div>
 </form>
 
 <section class="hesap" aria-labelledby="hesap-h">
@@ -174,7 +192,7 @@
 </footer>
 <script src="../js/site.js"></script>
 <script src="../js/geceler.js?v=2"></script>
-<script src="../js/hesap.js?v=4"></script>
+<script src="../js/hesap.js?v=5"></script>
 <script>
 (function(){
   var tutar=null;
@@ -245,6 +263,38 @@ window.baslikAdi=function(ad){
   var b=document.createElement('b'); b.textContent='teşekkürler.'; h.appendChild(b);
 };
 (function(){ var u=new URLSearchParams(location.search), ad=u.get('ad'); if(ad){ baslikAdi(ad); if(!u.has('hazirla')) document.getElementById('odeme-giris').classList.add('kisisel'); } })();
+</script>
+<script>
+/* Ücret görüşü (Mehmet, 2 Oca 2027): 1 düşük – 10 fazla, tek dokunuş. Tutarı değiştirmez.
+   "Site talepleri" tablosunun "Ücret görüşleri" sekmesine yazılır (_bildirim/talep-bildirimi.gs › ucretGorusu). Hazırlama ekranında görünmez. */
+(function(){
+  if(new URLSearchParams(location.search).has('hazirla')) return;
+  var UC='https://script.google.com/macros/s/AKfycbwKtB63l09gq7bLoSmVAFuQLSMHf54G9StF38-EkFIHp2IwLJDZESgdLMna8PoAlIDb/exec';
+  var kutu=document.getElementById('gorus'), olcek=document.getElementById('gorus-olcek'), not=document.getElementById('gorus-not'), calc=document.querySelector('form.calc[data-odeme]');
+  var BOS=not.textContent, tutar=null, sira=0, bellek={};
+  var oku=function(k){ try{ return JSON.parse(localStorage.getItem(k))||bellek[k]||null }catch(e){ return bellek[k]||null } };
+  var sakla=function(k,v){ bellek[k]=v; try{ localStorage.setItem(k,JSON.stringify(v)) }catch(e){} };
+  var gun=function(c){ return calc.querySelector(c).value };
+  var anahtar=function(){ return 'mck-gorus|'+gun('.c-in')+'|'+gun('.c-out') };
+  function isaretle(p){ [].forEach.call(olcek.children,function(b){ b.setAttribute('aria-pressed',String(+b.textContent===p)) }); }
+  for(var i=1;i<=10;i++){ var b=document.createElement('button'); b.type='button'; b.textContent=i; b.setAttribute('aria-pressed','false'); olcek.appendChild(b); }
+  function goster(d){
+    tutar=d?d.tutar:null; kutu.hidden=!d; if(!d) return;
+    var v=oku(anahtar()); isaretle(v&&v.puan); not.textContent=v&&v.puan?'Teşekkürler, cevabınız bize ulaştı.':BOS;
+  }
+  olcek.addEventListener('click',function(e){
+    var b=e.target.closest('button'); if(!b||tutar===null) return;
+    var p=+b.textContent, k=anahtar(), eski=oku(k)||{}, id=eski.id||Math.random().toString(36).slice(2,12)+Date.now().toString(36), bu=++sira;
+    isaretle(p); not.textContent='Gönderiliyor…'; sakla(k,{id:id,puan:eski.puan||null});
+    var q=new URLSearchParams({gorus:p,id:id,giris:gun('.c-in'),cikis:gun('.c-out'),kopek:calc.querySelector('.c-n').textContent,tutar:tutar,ad:new URLSearchParams(location.search).get('ad')||''});
+    fetch(UC+'?'+q,{keepalive:true}).then(function(r){return r.json()}).then(function(v){
+      if(!v||!v.ok) throw 0; if(bu!==sira) return;
+      sakla(k,{id:id,puan:p}); if(anahtar()===k) not.textContent='Teşekkürler, cevabınız bize ulaştı.';
+    }).catch(function(){ if(bu!==sira||anahtar()!==k) return; isaretle(eski.puan); not.textContent='Cevabınız ulaşmadı, yeniden dokunabilirsiniz.'; });
+  });
+  document.addEventListener('odeme-tutar',function(e){ goster(e.detail) });
+  goster(window.sonOdemeTutar||null);
+})();
 </script>
 <script src="/js/say.js" defer></script>
 </body>

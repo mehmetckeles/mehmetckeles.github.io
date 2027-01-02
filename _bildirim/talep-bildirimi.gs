@@ -208,6 +208,7 @@ function gunTarihi(d) { return new Date(d.y, d.a - 1, d.g); }
 
 /* "Takvime işle" bağlantısı: yalnızca Mehmet'in hesabıyla açılır (web uygulaması, erişim: yalnızca ben). */
 function doGet(e) {
+  if (e.parameter.gorus) return ucretGorusu(e.parameter);
   if (e.parameter.gelis || e.parameter.alis) return gelisSaati(e.parameter);
   if (e.parameter.misafir) return misafirlerJson();
   if (e.parameter.tanisma) return tanismaGunuJson(String(e.parameter.tanisma));
@@ -861,4 +862,40 @@ function gelisSaati(p) {
     if (varsayilan) ev.resetRemindersToDefault();
   } finally { lock.releaseLock(); }
   return cevap(dilim ? { ok: true, dilim: dilim } : { ok: true, saat: ('0' + saat[1]).slice(-2) + '.' + saat[2] });
+}
+
+/* ---------- Ücret görüşü (/odeme/): ailenin 1 (düşük) – 10 (fazla) cevabı ----------
+   ?gorus=6&id=…&giris=…&cikis=…&kopek=1&tutar=12000&ad=Ali Bey. Tablonun "Ücret görüşleri" sekmesine bir satır yazar,
+   Mehmet'e kısa bir e-posta gönderir. Aynı id yeniden gelirse satır güncellenir. Takvime hiçbir şey yazılmaz. */
+var GORUS_SEKME = 'Ücret görüşleri';
+function ucretGorusu(p) {
+  var cevap = function (o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); };
+  var puan = /^([1-9]|10)$/.test(String(p.gorus)) ? +p.gorus : 0, G = /^\d{4}-\d{2}-\d{2}$/;
+  var id = String(p.id || ''), tutar = /^\d{1,7}$/.test(String(p.tutar)) ? +p.tutar : 0, kopek = /^\d{1,2}$/.test(String(p.kopek)) ? +p.kopek : 1;
+  if (!puan || !tutar || !/^[a-z0-9]{8,30}$/.test(id) || !G.test(p.giris || '') || !G.test(p.cikis || '')) return cevap({ ok: false });
+  // ad bağlantıdan gelir: yalnız harf, boşluk, nokta, kesme ve tire kalır (tabloda formüle dönüşemez)
+  var ad = kelimeler(String(p.ad || '').replace(/[^A-Za-zÇĞİÖŞÜçğıöşüâîû .'-]/g, '').replace(/^[^A-Za-zÇĞİÖŞÜçğıöşü]+/, '').slice(0, 40)) || 'Adsız bağlantı';
+  var lock = LockService.getScriptLock(); lock.waitLock(10000);
+  try {
+    var ss = SpreadsheetApp.getActive(), sh = ss.getSheetByName(GORUS_SEKME);
+    if (!sh) {
+      sh = ss.insertSheet(GORUS_SEKME, ss.getNumSheets());   // sona eklenir: ilk sekme form talepleridir
+      sh.getRange(1, 1, 1, 8).setValues([['Zaman', 'Aile', 'Bıraktığı gün', 'Aldığı gün', 'Köpek', 'Tutar (TL)', 'Görüş (1 düşük – 10 fazla)', 'Kimlik']]).setFontWeight('bold');
+      sh.setFrozenRows(1);
+    }
+    var son = sh.getLastRow(), sira = son > 1 ? sh.getRange(2, 8, son - 1, 1).getDisplayValues().map(function (r) { return r[0]; }).indexOf(id) : -1;
+    if (sira < 0 && son > 2000) return cevap({ ok: false });
+    var yer = sira < 0 ? son + 1 : sira + 2, onceki = sira < 0 ? 0 : +sh.getRange(yer, 7).getValue();
+    sh.getRange(yer, 1, 1, 8).setValues([[new Date(), ad, p.giris, p.cikis, kopek, tutar, puan, "'" + id]]);
+    // herkese açık uç: altı saatte en çok 20 e-posta
+    var c = CacheService.getScriptCache(), n = +(c.get('gorus-posta') || 0);
+    if (onceki !== puan && n < 20) {
+      c.put('gorus-posta', String(n + 1), 21600);
+      MailApp.sendEmail({ to: Session.getEffectiveUser().getEmail(), name: 'Site talepleri',
+        subject: 'Ücret görüşü: ' + ad + ' · ' + puan + '/10',
+        body: ad + ' ücrete ' + puan + ' verdi' + (onceki ? ' (önce ' + onceki + ' demişti)' : '') + '. 1 düşük, 10 fazla.\n' +
+          p.giris.split('-').reverse().join('.') + ' – ' + p.cikis.split('-').reverse().join('.') + ' · ' + kopek + ' köpek · ' + tutar.toLocaleString('tr-TR') + ' TL\n\nBütün cevaplar: ' + ss.getUrl() + '#gid=' + sh.getSheetId() });
+    }
+  } finally { lock.releaseLock(); }
+  return cevap({ ok: true });
 }
