@@ -62,17 +62,23 @@
 .gorus{margin-top:22px}
 .gorus[hidden]{display:none}
 .gorus-soru{font-family:var(--display);font-weight:500;font-size:var(--t-metin);color:var(--ink)}
-.gorus-cubuk{-webkit-appearance:none;appearance:none;display:block;width:100%;height:60px;margin:4px 0 0;background:transparent;cursor:grab;touch-action:pan-y pinch-zoom}
-/* tutamak: evin köpeği Cedric (js/misafir.js'teki çizim) */
+.cubuk-alan{position:relative;margin-top:14px}
+.gorus-cubuk{-webkit-appearance:none;appearance:none;display:block;width:100%;height:84px;margin:0;background:transparent;cursor:grab;touch-action:pan-y pinch-zoom}
+.gorus-cubuk:active{cursor:grabbing}
 .gorus-cubuk::-webkit-slider-runnable-track{height:16px;border-radius:8px;background:linear-gradient(90deg,#8ED1E6,#F3FF53 50%,#F0707F)}
 .gorus-cubuk::-moz-range-track{height:16px;border-radius:8px;background:linear-gradient(90deg,#8ED1E6,#F3FF53 50%,#F0707F)}
-.gorus-cubuk::-webkit-slider-thumb{-webkit-appearance:none;width:46px;height:46px;margin-top:-15px;border:0;border-radius:50%;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E' viewBox='0 0 64 64' aria-hidden='true'%3E%3Cpath d='M14 43 Q10 51 13 58 L18 56 L21 62 L27 59 L32 64 L37 59 L43 62 L46 56 L51 58 Q54 51 50 43Z' fill='%23EFE7DA'/%3E%3Cpath d='M13 27 Q10 10 14 3 Q23 7 29 16Z' fill='%23FBF8F2'/%3E%3Cpath d='M51 27 Q54 10 50 3 Q41 7 35 16Z' fill='%23FBF8F2'/%3E%3Cpath d='M15.5 21 Q14 12 15.8 7.5 Q21 11 24.5 16Z' fill='%23E9B9AE'/%3E%3Cpath d='M48.5 21 Q50 12 48.2 7.5 Q43 11 39.5 16Z' fill='%23E9B9AE'/%3E%3Cpath d='M32 12 Q45 12 50 23 Q53 29 52 35 L56 39 L51.5 41 L53 46 L47.5 46.5 Q42 53 32 53 Q22 53 16.5 46.5 L11 46 L12.5 41 L8 39 L12 35 Q11 29 14 23 Q19 12 32 12Z' fill='%23FFFDF9'/%3E%3Cpath d='M28 13 Q30 19 29 23 M32 12.5 Q32.5 18 32 21 M36 13 Q35 18 35.5 22' stroke='%23E2D9CB' stroke-width='1.1' fill='none' stroke-linecap='round'/%3E%3Cpath d='M32 33 Q40 33 42 41 Q42 49 32 49.5 Q22 49 22 41 Q24 33 32 33Z' fill='%23F1E8DA'/%3E%3Ccircle cx='24' cy='30.5' r='3.1' fill='%233A2418'/%3E%3Ccircle cx='40' cy='30.5' r='3.1' fill='%233A2418'/%3E%3Ccircle cx='24' cy='30.5' r='2' fill='%230E0B0A'/%3E%3Ccircle cx='40' cy='30.5' r='2' fill='%230E0B0A'/%3E%3Ccircle cx='25' cy='29.4' r='1' fill='%23fff'/%3E%3Ccircle cx='41' cy='29.4' r='1' fill='%23fff'/%3E%3Cellipse cx='32' cy='37.8' rx='3.9' ry='2.9' fill='%231A1512'/%3E%3Cpath d='M32 40.5 Q32 44 28 45 M32 40.5 Q32 44 36 45' stroke='%231A1512' stroke-width='1.2' fill='none' stroke-linecap='round'/%3E%3Cpath d='M29.8 45 Q32 51.5 34.2 45Z' fill='%23E86A7A'/%3E%3C/svg%3E") center 55%/82% no-repeat;box-shadow:0 0 0 2px #151515,0 3px 8px rgba(0,0,0,.22)}
-.gorus-cubuk::-moz-range-thumb{width:46px;height:46px;border:0;border-radius:50%;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E' viewBox='0 0 64 64' aria-hidden='true'%3E%3Cpath d='M14 43 Q10 51 13 58 L18 56 L21 62 L27 59 L32 64 L37 59 L43 62 L46 56 L51 58 Q54 51 50 43Z' fill='%23EFE7DA'/%3E%3Cpath d='M13 27 Q10 10 14 3 Q23 7 29 16Z' fill='%23FBF8F2'/%3E%3Cpath d='M51 27 Q54 10 50 3 Q41 7 35 16Z' fill='%23FBF8F2'/%3E%3Cpath d='M15.5 21 Q14 12 15.8 7.5 Q21 11 24.5 16Z' fill='%23E9B9AE'/%3E%3Cpath d='M48.5 21 Q50 12 48.2 7.5 Q43 11 39.5 16Z' fill='%23E9B9AE'/%3E%3Cpath d='M32 12 Q45 12 50 23 Q53 29 52 35 L56 39 L51.5 41 L53 46 L47.5 46.5 Q42 53 32 53 Q22 53 16.5 46.5 L11 46 L12.5 41 L8 39 L12 35 Q11 29 14 23 Q19 12 32 12Z' fill='%23FFFDF9'/%3E%3Cpath d='M28 13 Q30 19 29 23 M32 12.5 Q32.5 18 32 21 M36 13 Q35 18 35.5 22' stroke='%23E2D9CB' stroke-width='1.1' fill='none' stroke-linecap='round'/%3E%3Cpath d='M32 33 Q40 33 42 41 Q42 49 32 49.5 Q22 49 22 41 Q24 33 32 33Z' fill='%23F1E8DA'/%3E%3Ccircle cx='24' cy='30.5' r='3.1' fill='%233A2418'/%3E%3Ccircle cx='40' cy='30.5' r='3.1' fill='%233A2418'/%3E%3Ccircle cx='24' cy='30.5' r='2' fill='%230E0B0A'/%3E%3Ccircle cx='40' cy='30.5' r='2' fill='%230E0B0A'/%3E%3Ccircle cx='25' cy='29.4' r='1' fill='%23fff'/%3E%3Ccircle cx='41' cy='29.4' r='1' fill='%23fff'/%3E%3Cellipse cx='32' cy='37.8' rx='3.9' ry='2.9' fill='%231A1512'/%3E%3Cpath d='M32 40.5 Q32 44 28 45 M32 40.5 Q32 44 36 45' stroke='%231A1512' stroke-width='1.2' fill='none' stroke-linecap='round'/%3E%3Cpath d='M29.8 45 Q32 51.5 34.2 45Z' fill='%23E86A7A'/%3E%3C/svg%3E") center 55%/82% no-repeat;box-shadow:0 0 0 2px #151515,0 3px 8px rgba(0,0,0,.22)}
-.gorus-cubuk.secili::-webkit-slider-thumb{background-color:#F3FF53}
-.gorus-cubuk.secili::-moz-range-thumb{background-color:#F3FF53}
+/* tutamak: Cedric, js/cubuk.js çizer; betik gelmezse düz yuvarlak kalır */
+.gorus-cubuk::-webkit-slider-thumb{-webkit-appearance:none;width:72px;height:72px;margin-top:-28px;border:0;border-radius:50%;background:#F3FF53;box-shadow:0 0 0 2px #151515}
+.gorus-cubuk::-moz-range-thumb{width:72px;height:72px;border:0;border-radius:50%;background:#F3FF53;box-shadow:0 0 0 2px #151515}
+.gorus-cubuk.canli::-webkit-slider-thumb{opacity:0}
+.gorus-cubuk.canli::-moz-range-thumb{opacity:0}
+.cedric{position:absolute;top:6px;left:calc(var(--o,.5)*(100% - 72px));width:72px;height:72px;border-radius:50%;background:#F5F8C8;box-shadow:0 0 0 2px #151515,0 3px 8px rgba(0,0,0,.22);pointer-events:none}
+.gorus-cubuk.secili + .cedric{background:#F3FF53}
+.cedric svg{display:block;width:100%;height:100%;overflow:visible}
+.cedric i{position:absolute;left:50%;top:40%;width:7px;height:11px;border-radius:2px;opacity:0;animation:cubuk-konfeti .95s cubic-bezier(.15,.7,.4,1)}
+@keyframes cubuk-konfeti{0%{opacity:1;transform:translate(-50%,-50%) scale(.4)}70%{opacity:1}100%{opacity:0;transform:translate(calc(-50% + var(--x)),calc(-50% + var(--y))) rotate(var(--d))}}
 .gorus-cubuk:focus{outline:none}
 .gorus-cubuk:focus-visible{outline:2px solid var(--ink);outline-offset:2px;border-radius:8px}
-.gorus-orta{text-align:center;font-family:var(--display);font-weight:600;font-size:var(--t-giris);line-height:1.3;color:var(--ink)}
 .gorus-not{margin-top:10px;font-size:var(--t-metin);color:var(--ink-2)}
 .kopyalar [hidden]{display:none}
 .kopyalar{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
@@ -153,9 +159,8 @@
   </div>
   <div class="result c-res" aria-live="polite"></div>
   <div class="gorus" id="gorus" hidden>
-    <p class="gorus-soru" id="gorus-soru">Ücreti nasıl buluyorsunuz?</p>
+    <p class="gorus-soru" id="gorus-soru">Ücret size az mı geldi, çok mu?</p>
     <input type="range" class="gorus-cubuk" id="gorus-cubuk" min="1" max="10" step="0.1" value="5.5" aria-labelledby="gorus-soru" autocomplete="off">
-    <p class="gorus-orta">adil</p>
     <p class="gorus-not" id="gorus-not" role="status">Cevabınız yalnız bize ulaşır.</p>
   </div>
 </form>
@@ -272,6 +277,7 @@ window.baslikAdi=function(ad){
 };
 (function(){ var u=new URLSearchParams(location.search), ad=u.get('ad'); if(ad){ baslikAdi(ad); if(!u.has('hazirla')) document.getElementById('odeme-giris').classList.add('kisisel'); } })();
 </script>
+<script src="/js/cubuk.js?v=1"></script>
 <script>
 /* Ücret görüşü (Mehmet, 2 Oca 2027): rakamsız kaydırma çubuğu. Aile rakam görmez; düşük–fazla arası bize 1–10 olarak gelir. Tutarı değiştirmez.
    "Site talepleri" tablosunun "Ücret görüşleri" sekmesine yazılır (_bildirim/talep-bildirimi.gs › ucretGorusu). Hazırlama ekranında görünmez. */
@@ -279,13 +285,13 @@ window.baslikAdi=function(ad){
   if(new URLSearchParams(location.search).has('hazirla')) return;
   var UC='https://script.google.com/macros/s/AKfycbwKtB63l09gq7bLoSmVAFuQLSMHf54G9StF38-EkFIHp2IwLJDZESgdLMna8PoAlIDb/exec';
   var kutu=document.getElementById('gorus'), cubuk=document.getElementById('gorus-cubuk'), not=document.getElementById('gorus-not'), calc=document.querySelector('form.calc[data-odeme]');
-  var BOS=not.textContent, tutar=null, sira=0, b_=null, bellek={};
+  var BOS=not.textContent, tutar=null, sira=0, b_=null, bellek={}, yuz=window.cedricCubuk?cedricCubuk(cubuk):null;
   var oku=function(k){ try{ return JSON.parse(localStorage.getItem(k))||bellek[k]||null }catch(e){ return bellek[k]||null } };
   var sakla=function(k,v){ bellek[k]=v; try{ localStorage.setItem(k,JSON.stringify(v)) }catch(e){} };
   var gun=function(c){ return calc.querySelector(c).value };
   var anahtar=function(){ return 'mck-gorus|'+gun('.c-in')+'|'+gun('.c-out') };
   function soz(){ var v=+cubuk.value; cubuk.setAttribute('aria-valuetext',v<4?'düşük':v<=7?'adil':'fazla'); }
-  function isaretle(yer){ cubuk.value=yer||5.5; cubuk.classList.toggle('secili',!!yer); soz(); }
+  function isaretle(yer){ cubuk.value=yer||5.5; cubuk.classList.toggle('secili',!!yer); soz(); if(yuz) yuz.guncelle(); }
   function goster(d){
     tutar=d?d.tutar:null; kutu.hidden=!d; if(!d) return;
     if(b_&&b_.k===anahtar()) return;   /* cevap yoldayken tutar değişirse çubuk yerinde kalır */

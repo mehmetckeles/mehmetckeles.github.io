@@ -8,14 +8,14 @@ const B='http://localhost:8767'; let hata=0; const ok=(a,k,x)=>{if(!k)hata++;con
     await c.route(u=>u.hostname==='script.google.com',r=>{const u=new URL(r.request().url());if(u.searchParams.has('gorus')){s.ist.push(Object.fromEntries(u.searchParams));return s.ok?r.fulfill({json:{ok:true}}):r.fulfill({body:'<html>'})}return r.fulfill({json:{artis:o.artis||{}}})});
     const p=await c.newPage();p.on('pageerror',e=>s.hata.push(String(e)));await p.goto(B+'/odeme/'+q);await p.waitForTimeout(500);return {p,s}};
   const Q='?giris=2027-02-10&cikis=2027-02-16&saat=18:00&ad=ali+bey';
-  let {p,s}=await ac(Q,{artis:{'2027-02-12':10}}); const sur=async(o,pp=p)=>{const k=await pp.locator('#gorus-cubuk').boundingBox();const y=k.y+k.height/2;await pp.mouse.move(k.x+k.width/2,y);await pp.mouse.down();await pp.mouse.move(k.x+23+(k.width-46)*o,y,{steps:5});await pp.mouse.up();await pp.waitForTimeout(2300)}; const yer=()=>p.$eval('#gorus-cubuk',e=>+e.value); const not=()=>p.textContent('#gorus-not');
+  let {p,s}=await ac(Q,{artis:{'2027-02-12':10}}); const sur=async(o,pp=p)=>{const k=await pp.locator('#gorus-cubuk').boundingBox();const y=k.y+k.height/2;await pp.mouse.move(k.x+k.width/2,y);await pp.mouse.down();await pp.mouse.move(k.x+36+(k.width-72)*o,y,{steps:5});await pp.mouse.up();await pp.waitForTimeout(2300)}; const yer=()=>p.$eval('#gorus-cubuk',e=>+e.value); const not=()=>p.textContent('#gorus-not');
   ok('Döküm açık gelir',await p.evaluate(()=>document.querySelector('.dokum').open));
   ok('Kalabalık gecenin nedeni yazar',(await p.textContent('.dokum')).includes('ilk 5 köpekten sonra %10 artış'));
   ok('Soru görünür, seçim yok',await p.isVisible('#gorus')&&!await p.locator('#gorus-cubuk.secili').count());
   ok('Soruda hiçbir rakam yok',!/\d/.test(await p.innerText('#gorus')),await p.innerText('#gorus'));
   ok('Yatay taşma yok',await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
   if(g) await p.screenshot({path:g+'/telefon.png',fullPage:true});
-  ok('Çubuğun altında yalnız "adil" yazar',/\badil\b/.test(await p.innerText('#gorus'))&&!/düşük|fazla/.test(await p.innerText('#gorus')));
+  ok('Çubukta söz yok, Cedric var, okuyucu karşılığı durur',await p.locator('.cedric svg').count()===1&&await p.getAttribute('#gorus-cubuk','aria-valuetext')==='adil'&&!/adil|düşük|fazla/.test(await p.innerText('#gorus')));
   ok('Yakınlaştırma serbest',!/user-scalable|maximum-scale/.test(await p.getAttribute('meta[name=viewport]','content')));
   const once=await p.textContent('.tutar strong');
   await p.locator('#gorus-cubuk').scrollIntoViewIfNeeded(); await sur(.5);
@@ -27,7 +27,7 @@ const B='http://localhost:8767'; let hata=0; const ok=(a,k,x)=>{if(!k)hata++;con
   s.ok=false; await sur(0);
   ok('Ulaşmazsa söyler, eski seçim döner',(await not()).includes('ulaşmadı')&&await yer()===son,await not());
   s.ok=true; s.ist.length=0; await p.evaluate(()=>{for(const k of Object.keys(localStorage))if(k.startsWith('mck-gorus'))localStorage.removeItem(k)});
-  {const y=await ac(Q+'&kopek=2');const q=y.p;await q.locator('#gorus-cubuk').scrollIntoViewIfNeeded();const k=await q.locator('#gorus-cubuk').boundingBox(),yy=k.y+k.height/2,X=o=>k.x+23+(k.width-46)*o;
+  {const y=await ac(Q+'&kopek=2');const q=y.p;await q.locator('#gorus-cubuk').scrollIntoViewIfNeeded();const k=await q.locator('#gorus-cubuk').boundingBox(),yy=k.y+k.height/2,X=o=>k.x+36+(k.width-72)*o;
    await q.mouse.move(X(.5),yy);await q.mouse.down();await q.mouse.move(X(1),yy,{steps:6});await q.waitForTimeout(700);await q.mouse.move(X(.75),yy,{steps:5});await q.waitForTimeout(700);await q.mouse.move(X(.5),yy,{steps:5});await q.mouse.up();await q.waitForTimeout(500);
    ok('Hemen göndermez, çekmeyi bekler',!y.s.ist.length); await q.waitForTimeout(1900);
    ok('İz: fazla, fazlaya yakın, adil; tek gönderim',y.s.ist.length===1&&/^10-8-[56]$/.test(y.s.ist[0].iz),y.s.ist);
