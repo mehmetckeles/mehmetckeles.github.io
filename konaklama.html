@@ -101,16 +101,13 @@
 .note a{color:var(--ink);border-bottom:1px solid var(--ink)}
 
 /* fiyat geçmişi */
-details.history{margin-top:28px;border-top:1px solid var(--rule)}
-details.history summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;padding:16px 0;font-family:var(--display);font-weight:500;font-size:var(--t-metin)}
-details.history summary::-webkit-details-marker{display:none}
-details.history summary::after{content:"+";font-weight:300;font-size:var(--t-giris);color:var(--muted)}
-details.history[open] summary::after{content:"−"}
+.history{margin-top:44px;scroll-margin-top:150px}
+.history h3{font-family:var(--display);font-weight:500;font-size:var(--t-govde);margin-bottom:10px}
 .hist{width:100%;border-collapse:collapse;font-family:var(--display);font-size:var(--t-metin);margin-top:4px}
 .hist td{padding:10px 0;border-top:1px solid var(--rule);color:var(--ink-2)}
 .hist td:nth-child(2){text-align:right;color:var(--ink);font-weight:500;white-space:nowrap}
 .hist td:nth-child(3){text-align:right;font-family:var(--mono);font-size:var(--t-etiket);color:var(--muted);width:30%}
-.hist tr:last-child td{color:var(--ink)}
+.hist tr.simdi td{color:var(--ink)}
 .hist-note{margin-top:12px;font-size:var(--t-kucuk);color:var(--muted);line-height:1.6}
 </style>
 </head>
@@ -338,8 +335,8 @@ details.history[open] summary::after{content:"−"}
         </div>
 
 
-        <details class="history" id="fiyat-gecmisi">
-          <summary>Fiyat geçmişi</summary>
+        <div class="history" id="fiyat-gecmisi">
+          <h3>Fiyat geçmişi</h3>
           <table class="hist">
             <tbody>
               <tr><td>2023 · ilk yarı</td><td>500 TL</td><td>%1,7</td></tr>
@@ -349,10 +346,12 @@ details.history[open] summary::after{content:"−"}
               <tr><td>2025 · ilk yarı</td><td>1.650 TL</td><td>%2,0</td></tr>
               <tr><td>2025 · ikinci yarı</td><td>2.150 TL</td><td>%2,3</td></tr>
               <tr><td>2026</td><td>2.550 TL</td><td>%2,3</td></tr>
+              <tr class="simdi"><td>2027 · ilk yarı</td><td>3.000 TL</td><td>≈ %2,0</td></tr>
+              <tr><td>2027 · ikinci yarı</td><td>≈ 3.300 TL</td><td>planlanan</td></tr>
             </tbody>
           </table>
-          <p class="hist-note">Yüzdeler, gecelik ücretin dört kişilik bir hanenin İstanbul'daki aylık yaşam maliyetine oranı. Kaynak: İPA (İstanbul Planlama Ajansı), 2023–2025 verileri. Rakamları paylaşıyoruz, çünkü ücretin nereden geldiğini bilmenizi önemsiyoruz.</p>
-        </details>
+          <p class="hist-note">Yüzdeler, gecelik ücretin dört kişilik bir hanenin İstanbul'daki aylık yaşam maliyetine oranı. Kaynak: İPA (İstanbul Planlama Ajansı), 2023–2025 verileri. 2027 tutarları gecelik başlangıç ücretidir; oran, İstanbul enflasyonuna göre bir tahmindir. İkinci yarının ücreti temmuzda kesinleşir. Rakamları paylaşıyoruz, çünkü ücretin nereden geldiğini bilmenizi önemsiyoruz.</p>
+        </div>
       </div>
     </div>
   </section>
@@ -429,7 +428,7 @@ details.history[open] summary::after{content:"−"}
   var h=location.hash;
   if(h==='#tanisma-formu'){location.replace('tanisma-gorusmesi/');return}
   if(h==='#on-rezervasyon'){location.replace('on-rezervasyon/');return}
-  if(h==='#fiyat-gecmisi'){var d=document.getElementById('fiyat-gecmisi');d.open=true;d.scrollIntoView({block:'start',behavior:'instant'})}
+  if(h==='#fiyat-gecmisi'){var d=document.getElementById('fiyat-gecmisi');d.scrollIntoView({block:'start',behavior:'instant'})}
 })();
 </script>
 <script src="js/misafir.js?v=17" defer></script>
