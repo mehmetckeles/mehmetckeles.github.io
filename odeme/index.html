@@ -50,11 +50,11 @@
 .tutar s{display:block;margin-top:4px;font-family:var(--display);font-size:var(--t-metin);color:var(--muted)}
 .karar{margin:2px 0 0}
 .dokum{margin-top:18px;border-top:1px solid var(--rule);padding-top:10px}
-.dokum summary{cursor:pointer;font-family:var(--display);font-size:var(--t-kucuk);color:var(--muted);padding:6px 0;list-style:none}
+.dokum summary{cursor:pointer;font-family:var(--display);font-weight:500;font-size:var(--t-metin);color:var(--ink);padding:6px 0;list-style:none}
 .dokum summary::-webkit-details-marker{display:none}
 .dokum summary::before{content:'+ '}
 .dokum[open] summary::before{content:'− '}
-.dokum-not{display:block;margin-top:2px;font-size:var(--t-kucuk);color:var(--muted)}
+.dokum-not{display:block;margin-top:2px;font-size:var(--t-kucuk);color:var(--ink-2)}
 .gorus{margin-top:22px;border-top:1px solid var(--rule);padding-top:18px}
 .gorus[hidden]{display:none}
 .gorus-soru{font-family:var(--display);font-weight:500;font-size:var(--t-metin);color:var(--ink)}
@@ -65,7 +65,7 @@
 .gorus-olcek button[aria-pressed="true"]{background:var(--hl);color:var(--hl-ink);font-weight:600}
 .gorus-olcek button:focus-visible{outline:2px solid var(--ink);outline-offset:-3px}
 .gorus-uc{display:flex;justify-content:space-between;margin-top:8px;font-family:var(--display);font-size:var(--t-kucuk);color:var(--ink-2)}
-.gorus-not{margin-top:10px;font-size:var(--t-kucuk);color:var(--muted)}
+.gorus-not{margin-top:10px;font-size:var(--t-metin);color:var(--ink-2)}
 .kopyalar [hidden]{display:none}
 .kopyalar{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
 .hesap .kopyalar .kopyala{margin-top:0}
@@ -280,7 +280,7 @@ window.baslikAdi=function(ad){
   for(var i=1;i<=10;i++){ var b=document.createElement('button'); b.type='button'; b.textContent=i; b.setAttribute('aria-pressed','false'); olcek.appendChild(b); }
   function goster(d){
     tutar=d?d.tutar:null; kutu.hidden=!d; if(!d) return;
-    var v=oku(anahtar()); isaretle(v&&v.puan); not.textContent=v&&v.puan?'Teşekkürler, cevabınız bize ulaştı.':BOS;
+    var v=oku(anahtar()); isaretle(v&&v.puan); not.textContent=v&&v.puan?'Cevabınız bize ulaştı.':BOS;
   }
   olcek.addEventListener('click',function(e){
     var b=e.target.closest('button'); if(!b||tutar===null) return;
@@ -289,7 +289,7 @@ window.baslikAdi=function(ad){
     var q=new URLSearchParams({gorus:p,id:id,giris:gun('.c-in'),cikis:gun('.c-out'),kopek:calc.querySelector('.c-n').textContent,tutar:tutar,ad:new URLSearchParams(location.search).get('ad')||''});
     fetch(UC+'?'+q,{keepalive:true}).then(function(r){return r.json()}).then(function(v){
       if(!v||!v.ok) throw 0; if(bu!==sira) return;
-      sakla(k,{id:id,puan:p}); if(anahtar()===k) not.textContent='Teşekkürler, cevabınız bize ulaştı.';
+      sakla(k,{id:id,puan:p}); if(anahtar()===k) not.textContent='Cevabınız bize ulaştı.';
     }).catch(function(){ if(bu!==sira||anahtar()!==k) return; isaretle(eski.puan); not.textContent='Cevabınız ulaşmadı, yeniden dokunabilirsiniz.'; });
   });
   document.addEventListener('odeme-tutar',function(e){ goster(e.detail) });

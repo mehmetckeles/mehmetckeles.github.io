@@ -886,16 +886,17 @@ function ucretGorusu(p) {
     var son = sh.getLastRow(), sira = son > 1 ? sh.getRange(2, 8, son - 1, 1).getDisplayValues().map(function (r) { return r[0]; }).indexOf(id) : -1;
     if (sira < 0 && son > 2000) return cevap({ ok: false });
     var yer = sira < 0 ? son + 1 : sira + 2, onceki = sira < 0 ? 0 : +sh.getRange(yer, 7).getValue();
-    sh.getRange(yer, 1, 1, 8).setValues([[new Date(), ad, p.giris, p.cikis, kopek, tutar, puan, "'" + id]]);
-    // herkese açık uç: altı saatte en çok 20 e-posta
-    var c = CacheService.getScriptCache(), n = +(c.get('gorus-posta') || 0);
-    if (onceki !== puan && n < 20) {
-      c.put('gorus-posta', String(n + 1), 21600);
+    var satir = [new Date(), ad, p.giris, p.cikis, kopek, tutar, puan, "'" + id];
+    if (sira < 0) sh.appendRow(satir); else sh.getRange(yer, 1, 1, 8).setValues([satir]);
+    // herkese açık uç: günde en çok 10 e-posta (kota talep bildirimleriyle ortak). Posta gitmese de cevap tabloda durur
+    var c = PropertiesService.getScriptProperties(), bugun = gunYazi(new Date()), s = String(c.getProperty('GORUS_POSTA') || '').split('|'), n = s[0] === bugun ? +s[1] : 0;
+    if (onceki !== puan && n < 10) try {
+      c.setProperty('GORUS_POSTA', bugun + '|' + (n + 1));
       MailApp.sendEmail({ to: Session.getEffectiveUser().getEmail(), name: 'Site talepleri',
         subject: 'Ücret görüşü: ' + ad + ' · ' + puan + '/10',
         body: ad + ' ücrete ' + puan + ' verdi' + (onceki ? ' (önce ' + onceki + ' demişti)' : '') + '. 1 düşük, 10 fazla.\n' +
           p.giris.split('-').reverse().join('.') + ' – ' + p.cikis.split('-').reverse().join('.') + ' · ' + kopek + ' köpek · ' + tutar.toLocaleString('tr-TR') + ' TL\n\nBütün cevaplar: ' + ss.getUrl() + '#gid=' + sh.getSheetId() });
-    }
+    } catch (x) { console.error(x); }
   } finally { lock.releaseLock(); }
   return cevap({ ok: true });
 }

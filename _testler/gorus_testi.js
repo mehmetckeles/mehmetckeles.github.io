@@ -17,7 +17,7 @@ const B='http://localhost:8767'; let hata=0; const ok=(a,k,x)=>{if(!k)hata++;con
   const once=await p.textContent('.tutar strong');
   await p.click('#gorus-olcek button:nth-child(6)'); await p.waitForTimeout(200);
   ok('Tek dokunuş gönderir',s.ist.length===1&&s.ist[0].gorus==='6'&&s.ist[0].ad==='ali bey'&&s.ist[0].giris==='2027-02-10'&&+s.ist[0].tutar>0,s.ist);
-  ok('Teşekkür yazar, tutar değişmez',(await not()).startsWith('Teşekkürler')&&await p.textContent('.tutar strong')===once,await not());
+  ok('Teşekkür yazar, tutar değişmez',(await not()).startsWith('Cevabınız bize ulaştı')&&await p.textContent('.tutar strong')===once,await not());
   await p.click('#gorus-olcek button:nth-child(7)'); await p.waitForTimeout(200);
   ok('Değiştirince aynı kimlik',s.ist[1]&&s.ist[1].id===s.ist[0].id&&s.ist[1].gorus==='7');
   s.ok=false; await p.click('#gorus-olcek button:nth-child(2)'); await p.waitForTimeout(200);
@@ -34,8 +34,8 @@ const B='http://localhost:8767'; let hata=0; const ok=(a,k,x)=>{if(!k)hata++;con
     ({p,s}=await ac(Q));await p.evaluate(()=>document.querySelector('[data-theme-toggle]').click());await p.click('#gorus-olcek button:nth-child(6)');await p.waitForTimeout(300);await (await p.$('form.calc')).screenshot({path:g+'/gece.png'})}
   await b.close();
   // betik: sahte tabloyla
-  const sat=[],posta=[],kes={};const sh={getLastRow:()=>sat.length,getSheetId:()=>1,setFrozenRows(){},getRange:(r,c,n)=>({setValues(v){sat[r-1]=v[0];return{setFontWeight(){}}},getValue:()=>sat[r-1][c-1],getDisplayValues:()=>sat.slice(r-1,r-1+n).map(x=>[String(x[c-1]).replace(/^'/,'')])})};
-  let var_=false;const x=vm.createContext({SpreadsheetApp:{getActive:()=>({getSheetByName:()=>var_?sh:null,insertSheet(){var_=true;return sh},getNumSheets:()=>1,getUrl:()=>'U'})},LockService:{getScriptLock:()=>({waitLock(){},releaseLock(){}})},CacheService:{getScriptCache:()=>({get:k=>kes[k],put:(k,v)=>kes[k]=v})},MailApp:{sendEmail:m=>posta.push(m)},Session:{getEffectiveUser:()=>({getEmail:()=>'x'})},ContentService:{MimeType:{},createTextOutput:t=>({setMimeType:()=>t})}});
+  const sat=[],posta=[],kes={};const sh={appendRow:v=>sat.push(v),getLastRow:()=>sat.length,getSheetId:()=>1,setFrozenRows(){},getRange:(r,c,n)=>({setValues(v){sat[r-1]=v[0];return{setFontWeight(){}}},getValue:()=>sat[r-1][c-1],getDisplayValues:()=>sat.slice(r-1,r-1+n).map(x=>[String(x[c-1]).replace(/^'/,'')])})};
+  let var_=false;const x=vm.createContext({SpreadsheetApp:{getActive:()=>({getSheetByName:()=>var_?sh:null,insertSheet(){var_=true;return sh},getNumSheets:()=>1,getUrl:()=>'U'})},LockService:{getScriptLock:()=>({waitLock(){},releaseLock(){}})},Utilities:{formatDate:()=>'2027-01-02'},console,PropertiesService:{getScriptProperties:()=>({getProperty:k=>kes[k],setProperty:(k,v)=>kes[k]=v})},MailApp:{sendEmail:m=>posta.push(m)},Session:{getEffectiveUser:()=>({getEmail:()=>'x'})},ContentService:{MimeType:{},createTextOutput:t=>({setMimeType:()=>t})}});
   vm.runInContext(fs.readFileSync(__dirname+'/../_bildirim/talep-bildirimi.gs','utf8'),x);
   const c=o=>JSON.parse(x.doGet({parameter:{id:'abcdefgh12',giris:'2027-02-10',cikis:'2027-02-16',kopek:'1',tutar:'18000',ad:'ali bey',...o}})).ok;
   ok('Betik: satır ve e-posta',c({gorus:'6'})&&sat.length===2&&sat[1][1]==='Ali Bey'&&sat[1][6]===6&&posta.length===1,[sat,posta]);
@@ -43,6 +43,6 @@ const B='http://localhost:8767'; let hata=0; const ok=(a,k,x)=>{if(!k)hata++;con
   ok('Betik: aynı puan yeniden posta atmaz',c({gorus:'7'})&&posta.length===2);
   ok('Betik: bozuk puan, tutar, tarih yazılmaz',!c({gorus:'11'})&&!c({gorus:'x'})&&!c({gorus:'5',tutar:'a'})&&!c({gorus:'5',giris:'='})&&sat.length===2);
   c({gorus:'5',id:'zzzzzzzz99',ad:'=HYPERLINK("x")'}); ok('Betik: ad formüle dönüşmez',/^[A-Za-z]/.test(sat[2][1]),sat[2]);
-  for(let i=0;i<30;i++)c({gorus:'4',id:'dddddddd'+i}); ok('Betik: e-posta sınırı 20',posta.length===20,posta.length);
+  for(let i=0;i<30;i++)c({gorus:'4',id:'dddddddd'+i}); ok('Betik: e-posta sınırı günde 10',posta.length===10&&sat.length===33,posta.length);
   console.log(hata?hata+' HATA':'HEPSİ GEÇTİ'); process.exit(hata?1:0);
 })();
