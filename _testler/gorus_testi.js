@@ -36,6 +36,10 @@ const B='http://localhost:8767'; let hata=0; const ok=(a,k,x)=>{if(!k)hata++;con
   {const y=await ac(Q);const q=y.p;await q.locator('#gorus-cubuk').scrollIntoViewIfNeeded();const k=await q.locator('#gorus-cubuk').boundingBox();
    await q.mouse.click(k.x+k.width-25,k.y+k.height/2);await q.click('[data-karar="1"]');await q.waitForTimeout(2400);
    ok('Hemen ardından tutar değişse de bırakılan yer gider',y.s.ist.length===1&&y.s.ist[0].gorus==='10'&&await q.$eval('#gorus-cubuk',e=>+e.value)>9.5,y.s.ist)}
+  {const y=await ac(Q);const q=y.p;const gor=()=>q.locator('#gorus-cubuk').scrollIntoViewIfNeeded(),kus=()=>q.$eval('.cedric .buzuk',e=>+e.getAttribute('opacity'));await gor();
+   await sur(.9,q);ok('Uca gelmeden küsmez',await kus()===0);await sur(1,q);ok('Tam en sağda küser',await kus()===1&&y.s.ist.length===2&&y.s.ist[1].gorus==='10',y.s.ist);
+   await q.reload();await q.waitForTimeout(500);await gor();ok('Yeniden açınca küs durur, puf yeniden çıkmaz',await kus()===1&&!await q.locator('.cedric b').count());
+   await sur(0,q);ok('En sola çekince barışır, alkışlar',await kus()===0&&await q.$$eval('.cedric .pati',e=>e.every(x=>+x.getAttribute('opacity')===1))&&!await q.locator('.cedric b').count())}
   await sur(.72); const son2=await yer();
   await p.reload(); await p.waitForTimeout(500);
   ok('Yeniden açınca cevap durur',await yer()===son2);
