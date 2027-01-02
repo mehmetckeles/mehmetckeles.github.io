@@ -19,8 +19,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baskervville&family=EB+Garamond:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
-<link rel="preload" as="image" href="masa.jpg">
-<link rel="stylesheet" href="kitap.css?v=a3959497">
+<link rel="preload" as="image" href="masa.jpg?v=3fb4a933">
+<link rel="stylesheet" href="kitap.css?v=42c3898d">
 </head>
 <body>
 <header class="serit-ust">
@@ -32,7 +32,7 @@
   <h1 class="gizli">Kitaplar</h1>
   <section class="sahne" aria-labelledby="oysa-h">
     <div class="resim">
-      <img class="foto" id="foto" src="masa.jpg" width="1080" height="1650" alt="Gün ışığı vuran eski bir ahşap masada Oysa kitabı, yanında yarım bardak su, arkada ahşap bir sandalye">
+      <img class="foto" id="foto" src="masa.jpg?v=3fb4a933" width="1080" height="1650" alt="Gün ışığı vuran eski bir ahşap masada Oysa kitabı, yanında yarım bardak su, arkada ahşap bir sandalye">
       <button class="masadaki" id="masadaki" type="button" aria-label="Oysa'yı aç ve dinle"></button>
     </div>
     <div class="kunye">
@@ -57,14 +57,13 @@
 <div class="perde" id="perde">
   <section class="oda" id="oda" aria-label="Oysa, birinci bölüm">
     <div class="golge g1" aria-hidden="true"></div>
-    <div class="kitap" id="kitap">
+    <div class="el" id="el"><div class="kitap" id="kitap">
       <div class="blok sagb" aria-hidden="true"></div><div class="blok solb" aria-hidden="true"></div>
       <div class="yer" id="yer"></div>
       <div class="fihrist" id="fihrist" hidden><h2>İçindekiler</h2><ol id="yerler"></ol></div>
-      <div class="kapak" id="kapak" aria-hidden="true"><span class="on"></span><span class="ic"></span></div>
+      <div class="kapak" id="kapak" aria-hidden="true"><span class="on"><i class="kalkis" id="kalkis"></i></span><span class="ic"></span></div>
       <div class="golge g2" aria-hidden="true"></div>
-    </div>
-    <div class="ucan" id="ucan" aria-hidden="true" hidden></div>
+    </div></div>
     <div class="kumanda" id="kumanda">
       <div class="cizgi"><span id="gecen">0.00</span><input id="konum" type="range" min="0" max="1499" step="1" value="0" aria-label="Dinleme konumu"><span id="toplam">24.59</span></div>
       <div class="tuslar">
@@ -85,7 +84,7 @@
   <div><button class="ana" id="onPaylas" type="button">Paylaş</button><button class="ana" id="onIndir" type="button">Görseli kaydet</button><button id="onBag" type="button">Bağlantıyı kopyala</button><button id="onKapat" type="button">Vazgeç</button></div>
 </dialog>
 <audio id="ses" preload="metadata"></audio>
-<script src="kitap.js?v=799a6c96"></script>
+<script src="kitap.js?v=02cc339a"></script>
 <script src="/js/say.js" defer></script>
 </body>
 </html>
