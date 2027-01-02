@@ -290,21 +290,37 @@ window.baslikAdi=function(ad){
     tutar=d?d.tutar:null; kutu.hidden=!d; if(!d) return;
     var v=oku(anahtar()); isaretle(v&&v.yer); not.textContent=v&&v.yer?'Cevabınız bize ulaştı.':BOS;
   }
-  cubuk.addEventListener('input',function(){ cubuk.classList.add('secili'); soz(); });
+  /* İz (Mehmet, 2 Oca 2027): ilk gidilen yer, dönüşler, en az 0,6 sn durulan yerler ve bırakılan yer. Başka bir şey kaydedilmez. */
+  var iz=null, izAnahtar='', sonV=null, sonT=0, yon=0, uc=0, bekle=0;
+  function izAc(){ var k=anahtar(); if(izAnahtar!==k){ izAnahtar=k; iz=(oku(k)||{}).iz||{y:[]}; sonV=null; yon=0; } return iz; }
+  function izEkle(v){ var l=izAc().y, r=Math.round(v); if(l[l.length-1]!==r){ l.push(r); if(l.length>12) l.splice(1,1); } }
+  function izle(v){
+    var t=Date.now(); izAc();
+    if(sonV!==null){
+      if(t-sonT>=600) izEkle(sonV);
+      var d=v>sonV?1:v<sonV?-1:0;
+      if(!yon){ yon=d; uc=v; } else if((v-uc)*yon>=0) uc=v; else if((uc-v)*yon>=.8){ izEkle(uc); yon=-yon; uc=v; }
+    }
+    sonV=v; sonT=t;
+  }
+  cubuk.addEventListener('input',function(){ cubuk.classList.add('secili'); soz(); clearTimeout(bekle); izle(+cubuk.value); });
+  /* bırakınca iki saniye beklenir: aile çekmeyi sürdürürse tek cevap gider; sayfa kapanırsa hemen gider */
+  function birak(){ if(tutar===null) return; var v=+cubuk.value, e=oku(anahtar()); if(e&&e.yer===v&&!yolda&&!bekle) return; izle(v); izEkle(v); yon=0; cubuk.classList.add('secili'); clearTimeout(bekle); bekle=setTimeout(gonder,2000); }
+  addEventListener('pagehide',function(){ if(bekle) gonder(); });
   function gonder(){
+    clearTimeout(bekle); bekle=0;
     if(tutar===null) return;
-    var yer=+cubuk.value, p=Math.round(yer), k=anahtar(), eski=oku(k)||{}, id=eski.id||Math.random().toString(36).slice(2,12)+Date.now().toString(36);
-    if(yolda?yolda===k+yer:eski.yer===yer) return;
+    var yer=+cubuk.value, p=Math.round(yer), k=anahtar(), eski=oku(k)||{}, id=eski.id||Math.random().toString(36).slice(2,12)+Date.now().toString(36), yol=izAc();
     var bu=++sira; yolda=k+yer;
-    isaretle(yer); not.textContent='Gönderiliyor…'; sakla(k,{id:id,yer:eski.yer||null});
-    var q=new URLSearchParams({gorus:p,id:id,giris:gun('.c-in'),cikis:gun('.c-out'),kopek:calc.querySelector('.c-n').textContent,tutar:tutar,ad:new URLSearchParams(location.search).get('ad')||''});
+    isaretle(yer); not.textContent='Gönderiliyor…'; sakla(k,{id:id,yer:eski.yer||null,iz:yol});
+    var q=new URLSearchParams({gorus:p,id:id,giris:gun('.c-in'),cikis:gun('.c-out'),kopek:calc.querySelector('.c-n').textContent,tutar:tutar,iz:yol.y.join('-'),ad:new URLSearchParams(location.search).get('ad')||''});
     fetch(UC+'?'+q,{keepalive:true}).then(function(r){return r.json()}).then(function(v){
       if(!v||!v.ok) throw 0; if(bu!==sira) return; yolda='';
-      sakla(k,{id:id,yer:yer}); if(anahtar()===k) not.textContent='Cevabınız bize ulaştı.';
+      sakla(k,{id:id,yer:yer,iz:yol}); if(anahtar()===k) not.textContent='Cevabınız bize ulaştı.';
     }).catch(function(){ if(bu!==sira) return; yolda=''; if(anahtar()!==k) return; isaretle(eski.yer); not.textContent='Cevabınız ulaşmadı, yeniden deneyebilirsiniz.'; });
   }
-  cubuk.addEventListener('change',gonder);   /* bırakınca gönderir */
-  cubuk.addEventListener('click',gonder);    /* ortaya dokunup bırakan da cevap vermiş sayılır */
+  cubuk.addEventListener('change',birak);
+  cubuk.addEventListener('click',birak);    /* ortaya dokunup bırakan da cevap vermiş sayılır */
   document.addEventListener('odeme-tutar',function(e){ goster(e.detail) });
   goster(window.sonOdemeTutar||null);
 })();
