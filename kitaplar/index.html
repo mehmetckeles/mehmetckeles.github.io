@@ -20,7 +20,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baskervville&family=EB+Garamond:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
 <link rel="preload" as="image" href="masa.jpg?v=3fb4a933">
-<link rel="stylesheet" href="kitap.css?v=42c3898d">
+<link rel="stylesheet" href="kitap.css?v=2c0a085f">
 </head>
 <body>
 <header class="serit-ust">
@@ -40,6 +40,17 @@
       <button class="dinle" id="dinle" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15L19.5 12z"/></svg><span id="dinleYazi">Birinci bölümü dinle</span><em id="kaldi">25 dk</em></button>
       <div class="altsira"><button class="bolumler-ac" id="bolumlerAc" type="button" aria-expanded="false" aria-controls="bolumListe">Bölümler<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 6 8 10.5 12.5 6"/></svg></button><button class="bastan" id="bastan" type="button" hidden>Baştan dinle</button></div>
       <ol class="bolum-liste" id="bolumListe" hidden></ol>
+      <div class="dinleti" id="dinleti" role="group" aria-label="Dinleme" hidden>
+        <div class="soz" id="soz" aria-hidden="true"><div class="akan" id="akan"></div></div>
+        <div class="sozson" id="sozSon" hidden></div>
+        <div class="cizgi"><span id="sGecen">0.00</span><input id="sKonum" type="range" min="0" max="1499" step="1" value="0" aria-label="Dinleme konumu"><span id="sToplam">24.58</span></div>
+        <div class="stuslar">
+          <button class="tus" id="sGeri" type="button" aria-label="15 saniye geri"><svg viewBox="0 0 32 32"><path d="M8 11a11 11 0 1 1-3 7M8 5v6h6"/><text x="16.5" y="21">15</text></svg></button>
+          <button class="scal" id="sCal" type="button" aria-label="Dinle"><svg viewBox="0 0 32 32" aria-hidden="true"><path class="d" d="M11.5 7.5v17l14-8.5z"/><path class="p" d="M11.5 9v14M20.5 9v14"/></svg></button>
+          <button class="tus" id="sIleri" type="button" aria-label="15 saniye ileri"><svg viewBox="0 0 32 32"><path d="M24 11a11 11 0 1 0 3 7M24 5v6h-6"/><text x="15.5" y="21">15</text></svg></button>
+        </div>
+        <div class="salt"><button class="yazi" id="sKitap" type="button">Kitabı aç</button><span class="sdurum" id="sDurum" role="status"></span><button class="yazi" id="sKapat" type="button">Kapat</button></div>
+      </div>
     </div>
   </section>
   <section class="raf" aria-labelledby="raf-h">
@@ -84,7 +95,7 @@
   <div><button class="ana" id="onPaylas" type="button">Paylaş</button><button class="ana" id="onIndir" type="button">Görseli kaydet</button><button id="onBag" type="button">Bağlantıyı kopyala</button><button id="onKapat" type="button">Vazgeç</button></div>
 </dialog>
 <audio id="ses" preload="metadata"></audio>
-<script src="kitap.js?v=bfc6bc5b"></script>
+<script src="kitap.js?v=4d8a45ee"></script>
 <script src="/js/say.js" defer></script>
 </body>
 </html>
